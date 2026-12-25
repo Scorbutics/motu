@@ -34,7 +34,7 @@ public struct AVLayerVideoGravity: Hashable, Equatable, RawRepresentable, @unche
 open class AVAsset: NSObject, AVAsynchronousKeyValueLoading {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAsset() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAsset() } }
     public convenience init(url URL: URL) { self.init(); Behaviour.call("AVFoundation.AVAsset.init(url:)", [self, URL]) }
     open var duration: CMTime { get { _stubValues.get("AVAsset.duration", "AVFoundation.AVAsset.duration", Behaviour.value("AVFoundation.AVAsset.duration", [self])) } }
     open var preferredTransform: CGAffineTransform { get { _stubValues.get("AVAsset.preferredTransform", "AVFoundation.AVAsset.preferredTransform", Behaviour.value("AVFoundation.AVAsset.preferredTransform", [self])) } }
@@ -55,7 +55,7 @@ open class AVAsset: NSObject, AVAsynchronousKeyValueLoading {
 extension AVAsset: _StubMakeable {}
 open class AVURLAsset: AVAsset, @unchecked Sendable {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVURLAsset() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVURLAsset() } }
     public init(url URL: URL, options: [String : Any]? = nil) { super.init(); _stubValues.set("AVURLAsset.url", URL as URL); Behaviour.call("AVFoundation.AVURLAsset.init(url:options:)", [self, URL, options]) }
     open var url: URL { get { _stubValues.get("AVURLAsset.url", "AVFoundation.AVURLAsset.url", Behaviour.value("AVFoundation.AVURLAsset.url", [self])) } }
     open var resourceLoader: AVAssetResourceLoader { get { _stubValues.get("AVURLAsset.resourceLoader", "AVFoundation.AVURLAsset.resourceLoader", Behaviour.value("AVFoundation.AVURLAsset.resourceLoader", [self])) } }
@@ -64,7 +64,7 @@ open class AVURLAsset: AVAsset, @unchecked Sendable {
 open class AVAssetExportSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetExportSession() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetExportSession() } }
     public init?(asset: AVAsset, presetName: String) { super.init(); _stubValues.set("AVAssetExportSession.asset", asset as AVAsset); _stubValues.set("AVAssetExportSession.presetName", presetName as String); Behaviour.call("AVFoundation.AVAssetExportSession.init(asset:presetName:)", [self, asset, presetName]) }
     open var presetName: String { get { _stubValues.get("AVAssetExportSession.presetName", "AVFoundation.AVAssetExportSession.presetName", Behaviour.value("AVFoundation.AVAssetExportSession.presetName", [self])) } }
     open var asset: AVAsset { get { _stubValues.get("AVAssetExportSession.asset", "AVFoundation.AVAssetExportSession.asset", Behaviour.value("AVFoundation.AVAssetExportSession.asset", [self])) } }
@@ -101,7 +101,7 @@ extension AVAssetExportSession: _StubMakeable {}
 open class AVAssetImageGenerator: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetImageGenerator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetImageGenerator() } }
     open var asset: AVAsset { get { _stubValues.get("AVAssetImageGenerator.asset", "AVFoundation.AVAssetImageGenerator.asset", Behaviour.value("AVFoundation.AVAssetImageGenerator.asset", [self])) } }
     open var appliesPreferredTrackTransform: Bool { get { _stubValues.get("AVAssetImageGenerator.appliesPreferredTrackTransform", "AVFoundation.AVAssetImageGenerator.appliesPreferredTrackTransform", Behaviour.value("AVFoundation.AVAssetImageGenerator.appliesPreferredTrackTransform", [self])) } set { _stubValues.set("AVAssetImageGenerator.appliesPreferredTrackTransform", newValue); Behaviour.call("AVFoundation.AVAssetImageGenerator.appliesPreferredTrackTransform=", [self, newValue]) } }
     open var maximumSize: CGSize { get { _stubValues.get("AVAssetImageGenerator.maximumSize", "AVFoundation.AVAssetImageGenerator.maximumSize", Behaviour.value("AVFoundation.AVAssetImageGenerator.maximumSize", [self])) } set { _stubValues.set("AVAssetImageGenerator.maximumSize", newValue); Behaviour.call("AVFoundation.AVAssetImageGenerator.maximumSize=", [self, newValue]) } }
@@ -143,7 +143,7 @@ extension AVAssetImageGenerator: _StubMakeable {}
 open class AVAssetReader: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReader() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetReader() } }
     public init(asset: AVAsset) throws { super.init(); _stubValues.set("AVAssetReader.asset", asset as AVAsset); Behaviour.call("AVFoundation.AVAssetReader.init(asset:)", [self, asset]) }
     open var asset: AVAsset { get { _stubValues.get("AVAssetReader.asset", "AVFoundation.AVAssetReader.asset", Behaviour.value("AVFoundation.AVAssetReader.asset", [self])) } }
     open var status: AVAssetReader.Status { get { _stubValues.get("AVAssetReader.status", "AVFoundation.AVAssetReader.status", Behaviour.value("AVFoundation.AVAssetReader.status", [self])) } }
@@ -166,7 +166,7 @@ extension AVAssetReader: _StubMakeable {}
 open class AVAssetReaderOutput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderOutput() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetReaderOutput() } }
     open var mediaType: AVMediaType { get { _stubValues.get("AVAssetReaderOutput.mediaType", "AVFoundation.AVAssetReaderOutput.mediaType", Behaviour.value("AVFoundation.AVAssetReaderOutput.mediaType", [self])) } }
     open var alwaysCopiesSampleData: Bool { get { _stubValues.get("AVAssetReaderOutput.alwaysCopiesSampleData", "AVFoundation.AVAssetReaderOutput.alwaysCopiesSampleData", Behaviour.value("AVFoundation.AVAssetReaderOutput.alwaysCopiesSampleData", [self])) } set { _stubValues.set("AVAssetReaderOutput.alwaysCopiesSampleData", newValue); Behaviour.call("AVFoundation.AVAssetReaderOutput.alwaysCopiesSampleData=", [self, newValue]) } }
     open func copyNextSampleBuffer() -> CMSampleBuffer? { Stub.answer(Behaviour.value("AVFoundation.AVAssetReaderOutput.copyNextSampleBuffer()", [self]), "AVFoundation.AVAssetReaderOutput.copyNextSampleBuffer()") }
@@ -174,14 +174,14 @@ open class AVAssetReaderOutput: NSObject {
 extension AVAssetReaderOutput: _StubMakeable {}
 open class AVAssetReaderTrackOutput: AVAssetReaderOutput {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderTrackOutput() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAssetReaderTrackOutput() } }
     public init(track: AVAssetTrack, outputSettings: [String : Any]?) { super.init(); _stubValues.set("AVAssetReaderTrackOutput.track", track as AVAssetTrack); _stubValues.set("AVAssetReaderTrackOutput.outputSettings", outputSettings as [String : Any]?); Behaviour.call("AVFoundation.AVAssetReaderTrackOutput.init(track:outputSettings:)", [self, track, outputSettings]) }
     open var track: AVAssetTrack { get { _stubValues.get("AVAssetReaderTrackOutput.track", "AVFoundation.AVAssetReaderTrackOutput.track", Behaviour.value("AVFoundation.AVAssetReaderTrackOutput.track", [self])) } }
     open var outputSettings: [String : Any]? { get { _stubValues.get("AVAssetReaderTrackOutput.outputSettings", "AVFoundation.AVAssetReaderTrackOutput.outputSettings", Behaviour.value("AVFoundation.AVAssetReaderTrackOutput.outputSettings", [self])) } }
 }
 open class AVAssetReaderVideoCompositionOutput: AVAssetReaderOutput {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetReaderVideoCompositionOutput() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAssetReaderVideoCompositionOutput() } }
     public init(videoTracks: [AVAssetTrack], videoSettings: [String : Any]?) { super.init(); _stubValues.set("AVAssetReaderVideoCompositionOutput.videoTracks", videoTracks as [AVAssetTrack]); _stubValues.set("AVAssetReaderVideoCompositionOutput.videoSettings", videoSettings as [String : Any]?); Behaviour.call("AVFoundation.AVAssetReaderVideoCompositionOutput.init(videoTracks:videoSettings:)", [self, videoTracks, videoSettings]) }
     open var videoTracks: [AVAssetTrack] { get { _stubValues.get("AVAssetReaderVideoCompositionOutput.videoTracks", "AVFoundation.AVAssetReaderVideoCompositionOutput.videoTracks", Behaviour.value("AVFoundation.AVAssetReaderVideoCompositionOutput.videoTracks", [self])) } }
     open var videoSettings: [String : Any]? { get { _stubValues.get("AVAssetReaderVideoCompositionOutput.videoSettings", "AVFoundation.AVAssetReaderVideoCompositionOutput.videoSettings", Behaviour.value("AVFoundation.AVAssetReaderVideoCompositionOutput.videoSettings", [self])) } }
@@ -191,7 +191,7 @@ open class AVAssetReaderVideoCompositionOutput: AVAssetReaderOutput {
 open class AVAssetResourceLoader: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetResourceLoader() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetResourceLoader() } }
     open func setDelegate(_ delegate: (any AVAssetResourceLoaderDelegate)?, queue delegateQueue: dispatch_queue_t?) { Behaviour.call("AVFoundation.AVAssetResourceLoader.setDelegate(_:queue:)", [self, delegate, delegateQueue]) }
     open var delegate: (any AVAssetResourceLoaderDelegate)? { get { _stubValues.get("AVAssetResourceLoader.delegate", "AVFoundation.AVAssetResourceLoader.delegate", Behaviour.value("AVFoundation.AVAssetResourceLoader.delegate", [self])) } }
     open var delegateQueue: dispatch_queue_t? { get { _stubValues.get("AVAssetResourceLoader.delegateQueue", "AVFoundation.AVAssetResourceLoader.delegateQueue", Behaviour.value("AVFoundation.AVAssetResourceLoader.delegateQueue", [self])) } }
@@ -214,7 +214,7 @@ extension AVAssetResourceLoaderDelegate {
 open class AVAssetResourceLoadingRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetResourceLoadingRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetResourceLoadingRequest() } }
     open var request: URLRequest { get { _stubValues.get("AVAssetResourceLoadingRequest.request", "AVFoundation.AVAssetResourceLoadingRequest.request", Behaviour.value("AVFoundation.AVAssetResourceLoadingRequest.request", [self])) } }
     open var isFinished: Bool { get { _stubValues.get("AVAssetResourceLoadingRequest.isFinished", "AVFoundation.AVAssetResourceLoadingRequest.isFinished", Behaviour.value("AVFoundation.AVAssetResourceLoadingRequest.isFinished", [self])) } }
     open var isCancelled: Bool { get { _stubValues.get("AVAssetResourceLoadingRequest.isCancelled", "AVFoundation.AVAssetResourceLoadingRequest.isCancelled", Behaviour.value("AVFoundation.AVAssetResourceLoadingRequest.isCancelled", [self])) } }
@@ -227,12 +227,12 @@ open class AVAssetResourceLoadingRequest: NSObject {
 }
 extension AVAssetResourceLoadingRequest: _StubMakeable {}
 open class AVAssetResourceRenewalRequest: AVAssetResourceLoadingRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetResourceRenewalRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAssetResourceRenewalRequest() } }
 }
 open class AVAssetResourceLoadingContentInformationRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetResourceLoadingContentInformationRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetResourceLoadingContentInformationRequest() } }
     open var contentType: String? { get { _stubValues.get("AVAssetResourceLoadingContentInformationRequest.contentType", "AVFoundation.AVAssetResourceLoadingContentInformationRequest.contentType", Behaviour.value("AVFoundation.AVAssetResourceLoadingContentInformationRequest.contentType", [self])) } set { _stubValues.set("AVAssetResourceLoadingContentInformationRequest.contentType", newValue); Behaviour.call("AVFoundation.AVAssetResourceLoadingContentInformationRequest.contentType=", [self, newValue]) } }
     open var allowedContentTypes: [String]? { get { _stubValues.get("AVAssetResourceLoadingContentInformationRequest.allowedContentTypes", "AVFoundation.AVAssetResourceLoadingContentInformationRequest.allowedContentTypes", Behaviour.value("AVFoundation.AVAssetResourceLoadingContentInformationRequest.allowedContentTypes", [self])) } }
     open var contentLength: Int64 { get { _stubValues.get("AVAssetResourceLoadingContentInformationRequest.contentLength", "AVFoundation.AVAssetResourceLoadingContentInformationRequest.contentLength", Behaviour.value("AVFoundation.AVAssetResourceLoadingContentInformationRequest.contentLength", [self])) } set { _stubValues.set("AVAssetResourceLoadingContentInformationRequest.contentLength", newValue); Behaviour.call("AVFoundation.AVAssetResourceLoadingContentInformationRequest.contentLength=", [self, newValue]) } }
@@ -242,7 +242,7 @@ extension AVAssetResourceLoadingContentInformationRequest: _StubMakeable {}
 open class AVAssetResourceLoadingDataRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetResourceLoadingDataRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetResourceLoadingDataRequest() } }
     open var requestedOffset: Int64 { get { _stubValues.get("AVAssetResourceLoadingDataRequest.requestedOffset", "AVFoundation.AVAssetResourceLoadingDataRequest.requestedOffset", Behaviour.value("AVFoundation.AVAssetResourceLoadingDataRequest.requestedOffset", [self])) } }
     open var requestedLength: Int { get { _stubValues.get("AVAssetResourceLoadingDataRequest.requestedLength", "AVFoundation.AVAssetResourceLoadingDataRequest.requestedLength", Behaviour.value("AVFoundation.AVAssetResourceLoadingDataRequest.requestedLength", [self])) } }
     open var requestsAllDataToEndOfResource: Bool { get { _stubValues.get("AVAssetResourceLoadingDataRequest.requestsAllDataToEndOfResource", "AVFoundation.AVAssetResourceLoadingDataRequest.requestsAllDataToEndOfResource", Behaviour.value("AVFoundation.AVAssetResourceLoadingDataRequest.requestsAllDataToEndOfResource", [self])) } }
@@ -257,13 +257,13 @@ public enum AVAssetSegmentType: Int, @unchecked Sendable {
 open class AVAssetSegmentReport: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetSegmentReport() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetSegmentReport() } }
 }
 extension AVAssetSegmentReport: _StubMakeable {}
 open class AVAssetTrack: NSObject, AVAsynchronousKeyValueLoading {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetTrack() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetTrack() } }
     open var asset: AVAsset? { get { _stubValues.get("AVAssetTrack.asset", "AVFoundation.AVAssetTrack.asset", Behaviour.value("AVFoundation.AVAssetTrack.asset", [self])) } }
     open var trackID: CMPersistentTrackID { get { _stubValues.get("AVAssetTrack.trackID", "AVFoundation.AVAssetTrack.trackID", Behaviour.value("AVFoundation.AVAssetTrack.trackID", [self])) } }
     open var mediaType: AVMediaType { get { _stubValues.get("AVAssetTrack.mediaType", "AVFoundation.AVAssetTrack.mediaType", Behaviour.value("AVFoundation.AVAssetTrack.mediaType", [self])) } }
@@ -288,25 +288,25 @@ open class AVAssetTrack: NSObject, AVAsynchronousKeyValueLoading {
 }
 extension AVAssetTrack: _StubMakeable {}
 open class AVFragmentedAssetTrack: AVAssetTrack, @unchecked Sendable {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVFragmentedAssetTrack() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVFragmentedAssetTrack() } }
 }
 open class AVAssetTrackSegment: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetTrackSegment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetTrackSegment() } }
     open var isEmpty: Bool { get { _stubValues.get("AVAssetTrackSegment.isEmpty", "AVFoundation.AVAssetTrackSegment.isEmpty", Behaviour.value("AVFoundation.AVAssetTrackSegment.isEmpty", [self])) } }
 }
 extension AVAssetTrackSegment: _StubMakeable {}
 open class AVAssetVariant: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetVariant() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetVariant() } }
 }
 extension AVAssetVariant: _StubMakeable {}
 open class AVAssetWriter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetWriter() } }
     public convenience init(url outputURL: URL, fileType outputFileType: AVFileType) throws { self.init(); Behaviour.call("AVFoundation.AVAssetWriter.init(url:fileType:)", [self, outputURL, outputFileType]) }
     public init(outputURL: URL, fileType outputFileType: AVFileType) throws { super.init(); _stubValues.set("AVAssetWriter.outputURL", outputURL as URL); Behaviour.call("AVFoundation.AVAssetWriter.init(outputURL:fileType:)", [self, outputURL, outputFileType]) }
     open var outputURL: URL { get { _stubValues.get("AVAssetWriter.outputURL", "AVFoundation.AVAssetWriter.outputURL", Behaviour.value("AVFoundation.AVAssetWriter.outputURL", [self])) } }
@@ -336,7 +336,7 @@ open class AVAssetWriter: NSObject {
 }
 extension AVAssetWriter: _StubMakeable {}
 open class AVAssetWriterInputGroup: AVMediaSelectionGroup {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriterInputGroup() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAssetWriterInputGroup() } }
     open var inputs: [AVAssetWriterInput] { get { _stubValues.get("AVAssetWriterInputGroup.inputs", "AVFoundation.AVAssetWriterInputGroup.inputs", Behaviour.value("AVFoundation.AVAssetWriterInputGroup.inputs", [self])) } }
 }
 public protocol AVAssetWriterDelegate: AnyObject, Sendable {
@@ -350,7 +350,7 @@ extension AVAssetWriterDelegate {
 open class AVAssetWriterInput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriterInput() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetWriterInput() } }
     public convenience init(mediaType: AVMediaType, outputSettings: [String : Any]?) { self.init(); _stubValues.set("AVAssetWriterInput.mediaType", mediaType as AVMediaType); _stubValues.set("AVAssetWriterInput.outputSettings", outputSettings as [String : Any]?); Behaviour.call("AVFoundation.AVAssetWriterInput.init(mediaType:outputSettings:)", [self, mediaType, outputSettings]) }
     open var mediaType: AVMediaType { get { _stubValues.get("AVAssetWriterInput.mediaType", "AVFoundation.AVAssetWriterInput.mediaType", Behaviour.value("AVFoundation.AVAssetWriterInput.mediaType", [self])) } }
     open var outputSettings: [String : Any]? { get { _stubValues.get("AVAssetWriterInput.outputSettings", "AVFoundation.AVAssetWriterInput.outputSettings", Behaviour.value("AVFoundation.AVAssetWriterInput.outputSettings", [self])) } }
@@ -371,7 +371,7 @@ extension AVAssetWriterInput: _StubMakeable {}
 open class AVAssetWriterInputPixelBufferAdaptor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAssetWriterInputPixelBufferAdaptor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetWriterInputPixelBufferAdaptor() } }
     public init(assetWriterInput input: AVAssetWriterInput, sourcePixelBufferAttributes: [String : Any]? = nil) { super.init(); _stubValues.set("AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", input as AVAssetWriterInput); _stubValues.set("AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", sourcePixelBufferAttributes as [String : Any]?); Behaviour.call("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.init(assetWriterInput:sourcePixelBufferAttributes:)", [self, input, sourcePixelBufferAttributes]) }
     open var assetWriterInput: AVAssetWriterInput { get { _stubValues.get("AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", "AVFoundation.AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", Behaviour.value("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", [self])) } }
     open var sourcePixelBufferAttributes: [String : Any]? { get { _stubValues.get("AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", "AVFoundation.AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", Behaviour.value("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", [self])) } }
@@ -397,14 +397,14 @@ extension AVAsynchronousKeyValueLoading {
 open class AVCaptureControl: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureControl() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureControl() } }
     open var isEnabled: Bool { get { _stubValues.get("AVCaptureControl.isEnabled", "AVFoundation.AVCaptureControl.isEnabled", Behaviour.value("AVFoundation.AVCaptureControl.isEnabled", [self])) } set { _stubValues.set("AVCaptureControl.isEnabled", newValue); Behaviour.call("AVFoundation.AVCaptureControl.isEnabled=", [self, newValue]) } }
 }
 extension AVCaptureControl: _StubMakeable {}
 open class AVCaptureDevice: NSObject { open class func `default`(for mediaType: AVMediaType) -> AVCaptureDevice? { nil }; open class func `default`(_ deviceType: AVCaptureDevice.DeviceType, for mediaType: AVMediaType?, position: AVCaptureDevice.Position) -> AVCaptureDevice? { nil }
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDevice() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureDevice() } }
     open class func devices() -> [AVCaptureDevice] { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.devices()", []), "AVFoundation.AVCaptureDevice.devices()") }
     open class func devices(for mediaType: AVMediaType) -> [AVCaptureDevice] { Stub.answer(Behaviour.value("AVFoundation.AVCaptureDevice.devices(for:)", [mediaType]), "AVFoundation.AVCaptureDevice.devices(for:)") }
     open var modelID: String { get { _stubValues.get("AVCaptureDevice.modelID", "AVFoundation.AVCaptureDevice.modelID", Behaviour.value("AVFoundation.AVCaptureDevice.modelID", [self])) } }
@@ -521,14 +521,14 @@ open class AVCaptureDevice: NSObject { open class func `default`(for mediaType: 
     open class DiscoverySession: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { DiscoverySession() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { DiscoverySession() } }
         public convenience init(deviceTypes: [AVCaptureDevice.DeviceType], mediaType: AVMediaType?, position: AVCaptureDevice.Position) { self.init(); Behaviour.call("AVFoundation.AVCaptureDevice.DiscoverySession.init(deviceTypes:mediaType:position:)", [self, deviceTypes, mediaType, position]) }
         open var devices: [AVCaptureDevice] { get { _stubValues.get("AVCaptureDevice.DiscoverySession.devices", "AVFoundation.AVCaptureDevice.DiscoverySession.devices", Behaviour.value("AVFoundation.AVCaptureDevice.DiscoverySession.devices", [self])) } }
     }
     open class RotationCoordinator: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { RotationCoordinator() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { RotationCoordinator() } }
         public init(device: AVCaptureDevice, previewLayer: CALayer?) { super.init(); _stubValues.set("AVCaptureDevice.RotationCoordinator.device", device as AVCaptureDevice?); _stubValues.set("AVCaptureDevice.RotationCoordinator.previewLayer", previewLayer as CALayer?); Behaviour.call("AVFoundation.AVCaptureDevice.RotationCoordinator.init(device:previewLayer:)", [self, device, previewLayer]) }
         open var device: AVCaptureDevice? { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.device", "AVFoundation.AVCaptureDevice.RotationCoordinator.device", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.device", [self])) } }
         open var previewLayer: CALayer? { get { _stubValues.get("AVCaptureDevice.RotationCoordinator.previewLayer", "AVFoundation.AVCaptureDevice.RotationCoordinator.previewLayer", Behaviour.value("AVFoundation.AVCaptureDevice.RotationCoordinator.previewLayer", [self])) } }
@@ -538,7 +538,7 @@ open class AVCaptureDevice: NSObject { open class func `default`(for mediaType: 
     open class Format: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Format() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Format() } }
         open var mediaType: AVMediaType { get { _stubValues.get("AVCaptureDevice.Format.mediaType", "AVFoundation.AVCaptureDevice.Format.mediaType", Behaviour.value("AVFoundation.AVCaptureDevice.Format.mediaType", [self])) } }
         open var formatDescription: CMFormatDescription { get { _stubValues.get("AVCaptureDevice.Format.formatDescription", "AVFoundation.AVCaptureDevice.Format.formatDescription", Behaviour.value("AVFoundation.AVCaptureDevice.Format.formatDescription", [self])) } }
         open var videoFieldOfView: Float { get { _stubValues.get("AVCaptureDevice.Format.videoFieldOfView", "AVFoundation.AVCaptureDevice.Format.videoFieldOfView", Behaviour.value("AVFoundation.AVCaptureDevice.Format.videoFieldOfView", [self])) } }
@@ -558,7 +558,7 @@ open class AVCaptureDevice: NSObject { open class func `default`(for mediaType: 
     open class SystemPressureState: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SystemPressureState() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { SystemPressureState() } }
         open var level: AVCaptureDevice.SystemPressureState.Level { get { _stubValues.get("AVCaptureDevice.SystemPressureState.level", "AVFoundation.AVCaptureDevice.SystemPressureState.level", Behaviour.value("AVFoundation.AVCaptureDevice.SystemPressureState.level", [self])) } }
         open var factors: AVCaptureDevice.SystemPressureState.Factors { get { _stubValues.get("AVCaptureDevice.SystemPressureState.factors", "AVFoundation.AVCaptureDevice.SystemPressureState.factors", Behaviour.value("AVFoundation.AVCaptureDevice.SystemPressureState.factors", [self])) } }
         public struct Level: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
@@ -601,12 +601,12 @@ public enum AVCaptureVideoStabilizationMode: Int, @unchecked Sendable {
 open class AVCaptureInput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureInput() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureInput() } }
     open var ports: [AVCaptureInput.Port] { get { _stubValues.get("AVCaptureInput.ports", "AVFoundation.AVCaptureInput.ports", Behaviour.value("AVFoundation.AVCaptureInput.ports", [self])) } }
     open class Port: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Port() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Port() } }
         open var input: AVCaptureInput { get { _stubValues.get("AVCaptureInput.Port.input", "AVFoundation.AVCaptureInput.Port.input", Behaviour.value("AVFoundation.AVCaptureInput.Port.input", [self])) } }
         open var mediaType: AVMediaType { get { _stubValues.get("AVCaptureInput.Port.mediaType", "AVFoundation.AVCaptureInput.Port.mediaType", Behaviour.value("AVFoundation.AVCaptureInput.Port.mediaType", [self])) } }
         open var formatDescription: CMFormatDescription? { get { _stubValues.get("AVCaptureInput.Port.formatDescription", "AVFoundation.AVCaptureInput.Port.formatDescription", Behaviour.value("AVFoundation.AVCaptureInput.Port.formatDescription", [self])) } }
@@ -618,12 +618,12 @@ extension AVCaptureInput.Port: _StubMakeable {}
 extension AVCaptureInput: _StubMakeable {}
 open class AVCaptureDeviceInput: AVCaptureInput {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDeviceInput() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVCaptureDeviceInput() } }
     public init(device: AVCaptureDevice) throws { super.init(); _stubValues.set("AVCaptureDeviceInput.device", device as AVCaptureDevice); Behaviour.call("AVFoundation.AVCaptureDeviceInput.init(device:)", [self, device]) }
     open var device: AVCaptureDevice { get { _stubValues.get("AVCaptureDeviceInput.device", "AVFoundation.AVCaptureDeviceInput.device", Behaviour.value("AVFoundation.AVCaptureDeviceInput.device", [self])) } }
 }
 open class AVCaptureMetadataOutput: AVCaptureOutput {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureMetadataOutput() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVCaptureMetadataOutput() } }
     open func setMetadataObjectsDelegate(_ objectsDelegate: (any AVCaptureMetadataOutputObjectsDelegate)?, queue objectsCallbackQueue: dispatch_queue_t?) { Behaviour.call("AVFoundation.AVCaptureMetadataOutput.setMetadataObjectsDelegate(_:queue:)", [self, objectsDelegate, objectsCallbackQueue]) }
     open var metadataObjectTypes: [AVMetadataObject.ObjectType]! { get { _stubValues.get("AVCaptureMetadataOutput.metadataObjectTypes", "AVFoundation.AVCaptureMetadataOutput.metadataObjectTypes", Behaviour.value("AVFoundation.AVCaptureMetadataOutput.metadataObjectTypes", [self])) } set { _stubValues.set("AVCaptureMetadataOutput.metadataObjectTypes", newValue); Behaviour.call("AVFoundation.AVCaptureMetadataOutput.metadataObjectTypes=", [self, newValue]) } }
 }
@@ -636,7 +636,7 @@ extension AVCaptureMetadataOutputObjectsDelegate {
 open class AVCaptureOutput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureOutput() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureOutput() } }
     open var connections: [AVCaptureConnection] { get { _stubValues.get("AVCaptureOutput.connections", "AVFoundation.AVCaptureOutput.connections", Behaviour.value("AVFoundation.AVCaptureOutput.connections", [self])) } }
     open func connection(with mediaType: AVMediaType) -> AVCaptureConnection? { Stub.answer(Behaviour.value("AVFoundation.AVCaptureOutput.connection(with:)", [self, mediaType]), "AVFoundation.AVCaptureOutput.connection(with:)") }
     public enum DataDroppedReason: Int, @unchecked Sendable {
@@ -648,7 +648,7 @@ open class AVCaptureOutput: NSObject {
 }
 extension AVCaptureOutput: _StubMakeable {}
 open class AVCapturePhotoOutput: AVCaptureOutput {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhotoOutput() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVCapturePhotoOutput() } }
     open func capturePhoto(with settings: AVCapturePhotoSettings, delegate: any AVCapturePhotoCaptureDelegate) { Behaviour.call("AVFoundation.AVCapturePhotoOutput.capturePhoto(with:delegate:)", [self, settings, delegate]) }
     open var maxPhotoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization { get { _stubValues.get("AVCapturePhotoOutput.maxPhotoQualityPrioritization", "AVFoundation.AVCapturePhotoOutput.maxPhotoQualityPrioritization", Behaviour.value("AVFoundation.AVCapturePhotoOutput.maxPhotoQualityPrioritization", [self])) } set { _stubValues.set("AVCapturePhotoOutput.maxPhotoQualityPrioritization", newValue); Behaviour.call("AVFoundation.AVCapturePhotoOutput.maxPhotoQualityPrioritization=", [self, newValue]) } }
     public enum QualityPrioritization: Int, @unchecked Sendable {
@@ -691,7 +691,7 @@ extension AVCapturePhotoCaptureDelegate {
 open class AVCapturePhotoSettings: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhotoSettings() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCapturePhotoSettings() } }
     public convenience init(format: [String : Any]?) { self.init(); _stubValues.set("AVCapturePhotoSettings.format", format as [String : Any]?); Behaviour.call("AVFoundation.AVCapturePhotoSettings.init(format:)", [self, format]) }
     public convenience init(from photoSettings: AVCapturePhotoSettings) { self.init(); Behaviour.call("AVFoundation.AVCapturePhotoSettings.init(from:)", [self, photoSettings]) }
     open var format: [String : Any]? { get { _stubValues.get("AVCapturePhotoSettings.format", "AVFoundation.AVCapturePhotoSettings.format", Behaviour.value("AVFoundation.AVCapturePhotoSettings.format", [self])) } }
@@ -703,13 +703,13 @@ extension AVCapturePhotoSettings: _StubMakeable {}
 open class AVCaptureResolvedPhotoSettings: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureResolvedPhotoSettings() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureResolvedPhotoSettings() } }
 }
 extension AVCaptureResolvedPhotoSettings: _StubMakeable {}
 open class AVCapturePhoto: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCapturePhoto() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCapturePhoto() } }
     open var timestamp: CMTime { get { _stubValues.get("AVCapturePhoto.timestamp", "AVFoundation.AVCapturePhoto.timestamp", Behaviour.value("AVFoundation.AVCapturePhoto.timestamp", [self])) } }
     open var depthData: AVDepthData? { get { _stubValues.get("AVCapturePhoto.depthData", "AVFoundation.AVCapturePhoto.depthData", Behaviour.value("AVFoundation.AVCapturePhoto.depthData", [self])) } }
     open var metadata: [String : Any] { get { _stubValues.get("AVCapturePhoto.metadata", "AVFoundation.AVCapturePhoto.metadata", Behaviour.value("AVFoundation.AVCapturePhoto.metadata", [self])) } }
@@ -719,7 +719,7 @@ open class AVCapturePhoto: NSObject {
 }
 extension AVCapturePhoto: _StubMakeable {}
 open class AVCaptureDeferredPhotoProxy: AVCapturePhoto {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureDeferredPhotoProxy() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVCaptureDeferredPhotoProxy() } }
 }
 public protocol AVCapturePhotoFileDataRepresentationCustomizer: AnyObject {
     func replacementMetadata(for photo: AVCapturePhoto) -> [String : Any]?
@@ -744,7 +744,7 @@ public enum AVCaptureVideoOrientation: Int, @unchecked Sendable {
 open class AVCaptureSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureSession() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureSession() } }
     open var sessionPreset: AVCaptureSession.Preset { get { _stubValues.get("AVCaptureSession.sessionPreset", "AVFoundation.AVCaptureSession.sessionPreset", Behaviour.value("AVFoundation.AVCaptureSession.sessionPreset", [self])) } set { _stubValues.set("AVCaptureSession.sessionPreset", newValue); Behaviour.call("AVFoundation.AVCaptureSession.sessionPreset=", [self, newValue]) } }
     open var inputs: [AVCaptureInput] { get { _stubValues.get("AVCaptureSession.inputs", "AVFoundation.AVCaptureSession.inputs", Behaviour.value("AVFoundation.AVCaptureSession.inputs", [self])) } }
     open func canAddInput(_ input: AVCaptureInput) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVCaptureSession.canAddInput(_:)", [self, input]), "AVFoundation.AVCaptureSession.canAddInput(_:)") }
@@ -768,7 +768,7 @@ extension AVCaptureSession: _StubMakeable {}
 open class AVCaptureConnection: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureConnection() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureConnection() } }
     open var output: AVCaptureOutput? { get { _stubValues.get("AVCaptureConnection.output", "AVFoundation.AVCaptureConnection.output", Behaviour.value("AVFoundation.AVCaptureConnection.output", [self])) } }
     open var videoPreviewLayer: AVCaptureVideoPreviewLayer? { get { _stubValues.get("AVCaptureConnection.videoPreviewLayer", "AVFoundation.AVCaptureConnection.videoPreviewLayer", Behaviour.value("AVFoundation.AVCaptureConnection.videoPreviewLayer", [self])) } }
     open var isEnabled: Bool { get { _stubValues.get("AVCaptureConnection.isEnabled", "AVFoundation.AVCaptureConnection.isEnabled", Behaviour.value("AVFoundation.AVCaptureConnection.isEnabled", [self])) } set { _stubValues.set("AVCaptureConnection.isEnabled", newValue); Behaviour.call("AVFoundation.AVCaptureConnection.isEnabled=", [self, newValue]) } }
@@ -783,11 +783,11 @@ extension AVCaptureConnection: _StubMakeable {}
 open class AVCaptureBracketedStillImageSettings: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureBracketedStillImageSettings() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureBracketedStillImageSettings() } }
 }
 extension AVCaptureBracketedStillImageSettings: _StubMakeable {}
 open class AVCaptureVideoDataOutput: AVCaptureOutput {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureVideoDataOutput() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVCaptureVideoDataOutput() } }
     open func setSampleBufferDelegate(_ sampleBufferDelegate: (any AVCaptureVideoDataOutputSampleBufferDelegate)?, queue sampleBufferCallbackQueue: dispatch_queue_t?) { Behaviour.call("AVFoundation.AVCaptureVideoDataOutput.setSampleBufferDelegate(_:queue:)", [self, sampleBufferDelegate, sampleBufferCallbackQueue]) }
     open var videoSettings: [String : Any]! { get { _stubValues.get("AVCaptureVideoDataOutput.videoSettings", "AVFoundation.AVCaptureVideoDataOutput.videoSettings", Behaviour.value("AVFoundation.AVCaptureVideoDataOutput.videoSettings", [self])) } set { _stubValues.set("AVCaptureVideoDataOutput.videoSettings", newValue); Behaviour.call("AVFoundation.AVCaptureVideoDataOutput.videoSettings=", [self, newValue]) } }
 }
@@ -801,7 +801,7 @@ extension AVCaptureVideoDataOutputSampleBufferDelegate {
 }
 open class AVCaptureVideoPreviewLayer: CALayer {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureVideoPreviewLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVCaptureVideoPreviewLayer() } }
     public init(session: AVCaptureSession) { super.init(); _stubValues.set("AVCaptureVideoPreviewLayer.session", session as AVCaptureSession?); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.init(session:)", [self, session]) }
     open var session: AVCaptureSession? { get { _stubValues.get("AVCaptureVideoPreviewLayer.session", "AVFoundation.AVCaptureVideoPreviewLayer.session", Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.session", [self])) } set { _stubValues.set("AVCaptureVideoPreviewLayer.session", newValue); Behaviour.call("AVFoundation.AVCaptureVideoPreviewLayer.session=", [self, newValue]) } }
     open var connection: AVCaptureConnection? { get { _stubValues.get("AVCaptureVideoPreviewLayer.connection", "AVFoundation.AVCaptureVideoPreviewLayer.connection", Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.connection", [self])) } }
@@ -809,7 +809,7 @@ open class AVCaptureVideoPreviewLayer: CALayer {
     open func captureDevicePointConverted(fromLayerPoint pointInLayer: CGPoint) -> CGPoint { Stub.answer(Behaviour.value("AVFoundation.AVCaptureVideoPreviewLayer.captureDevicePointConverted(fromLayerPoint:)", [self, pointInLayer]), "AVFoundation.AVCaptureVideoPreviewLayer.captureDevicePointConverted(fromLayerPoint:)") }
 }
 open class AVComposition: AVAsset {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVComposition() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVComposition() } }
     open var naturalSize: CGSize { get { _stubValues.get("AVComposition.naturalSize", "AVFoundation.AVComposition.naturalSize", Behaviour.value("AVFoundation.AVComposition.naturalSize", [self])) } }
     open override var duration: CMTime { get { _stubValues.get("AVComposition.duration", "AVFoundation.AVComposition.duration", Behaviour.value("AVFoundation.AVComposition.duration", [self])) } }
     open override var preferredTransform: CGAffineTransform { get { _stubValues.get("AVComposition.preferredTransform", "AVFoundation.AVComposition.preferredTransform", Behaviour.value("AVFoundation.AVComposition.preferredTransform", [self])) } }
@@ -821,7 +821,7 @@ open class AVComposition: AVAsset {
     open override var isReadable: Bool { get { _stubValues.get("AVComposition.isReadable", "AVFoundation.AVComposition.isReadable", Behaviour.value("AVFoundation.AVComposition.isReadable", [self])) } }
 }
 open class AVMutableComposition: AVComposition {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMutableComposition() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMutableComposition() } }
     open override var naturalSize: CGSize { get { _stubValues.get("AVMutableComposition.naturalSize", "AVFoundation.AVMutableComposition.naturalSize", Behaviour.value("AVFoundation.AVMutableComposition.naturalSize", [self])) } set { _stubValues.set("AVMutableComposition.naturalSize", newValue); Behaviour.call("AVFoundation.AVMutableComposition.naturalSize=", [self, newValue]) } }
     public convenience init(urlAssetInitializationOptions URLAssetInitializationOptions: [String : Any]? = nil) { self.init(); Behaviour.call("AVFoundation.AVMutableComposition.init(urlAssetInitializationOptions:)", [self, URLAssetInitializationOptions]) }
     final public func insertTimeRange(_ timeRange: CMTimeRange, of asset: AVAsset, at time: CMTime, isolation: isolated (any Actor)? = #isolation) async throws { Behaviour.call("AVFoundation.AVMutableComposition.insertTimeRange(_:of:at:isolation:)", [self, timeRange, asset, time, isolation]) }
@@ -832,7 +832,7 @@ open class AVMutableComposition: AVComposition {
     open func addMutableTrack(withMediaType mediaType: AVMediaType, preferredTrackID: CMPersistentTrackID) -> AVMutableCompositionTrack? { Stub.answer(Behaviour.value("AVFoundation.AVMutableComposition.addMutableTrack(withMediaType:preferredTrackID:)", [self, mediaType, preferredTrackID]), "AVFoundation.AVMutableComposition.addMutableTrack(withMediaType:preferredTrackID:)") }
 }
 open class AVCompositionTrack: AVAssetTrack {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCompositionTrack() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVCompositionTrack() } }
     open override var formatDescriptions: [Any] { get { _stubValues.get("AVCompositionTrack.formatDescriptions", "AVFoundation.AVCompositionTrack.formatDescriptions", Behaviour.value("AVFoundation.AVCompositionTrack.formatDescriptions", [self])) } }
     open override var isPlayable: Bool { get { _stubValues.get("AVCompositionTrack.isPlayable", "AVFoundation.AVCompositionTrack.isPlayable", Behaviour.value("AVFoundation.AVCompositionTrack.isPlayable", [self])) } }
     open override var isDecodable: Bool { get { _stubValues.get("AVCompositionTrack.isDecodable", "AVFoundation.AVCompositionTrack.isDecodable", Behaviour.value("AVFoundation.AVCompositionTrack.isDecodable", [self])) } }
@@ -848,7 +848,7 @@ open class AVCompositionTrack: AVAssetTrack {
     open override var metadata: [AVMetadataItem] { get { _stubValues.get("AVCompositionTrack.metadata", "AVFoundation.AVCompositionTrack.metadata", Behaviour.value("AVFoundation.AVCompositionTrack.metadata", [self])) } }
 }
 open class AVMutableCompositionTrack: AVCompositionTrack {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMutableCompositionTrack() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMutableCompositionTrack() } }
     open override var isEnabled: Bool { get { _stubValues.get("AVMutableCompositionTrack.isEnabled", "AVFoundation.AVMutableCompositionTrack.isEnabled", Behaviour.value("AVFoundation.AVMutableCompositionTrack.isEnabled", [self])) } set { _stubValues.set("AVMutableCompositionTrack.isEnabled", newValue); Behaviour.call("AVFoundation.AVMutableCompositionTrack.isEnabled=", [self, newValue]) } }
     open override var naturalTimeScale: CMTimeScale { get { _stubValues.get("AVMutableCompositionTrack.naturalTimeScale", "AVFoundation.AVMutableCompositionTrack.naturalTimeScale", Behaviour.value("AVFoundation.AVMutableCompositionTrack.naturalTimeScale", [self])) } set { _stubValues.set("AVMutableCompositionTrack.naturalTimeScale", newValue); Behaviour.call("AVFoundation.AVMutableCompositionTrack.naturalTimeScale=", [self, newValue]) } }
     open override var languageCode: String? { get { _stubValues.get("AVMutableCompositionTrack.languageCode", "AVFoundation.AVMutableCompositionTrack.languageCode", Behaviour.value("AVFoundation.AVMutableCompositionTrack.languageCode", [self])) } set { _stubValues.set("AVMutableCompositionTrack.languageCode", newValue); Behaviour.call("AVFoundation.AVMutableCompositionTrack.languageCode=", [self, newValue]) } }
@@ -859,7 +859,7 @@ open class AVMutableCompositionTrack: AVCompositionTrack {
 }
 open class AVCompositionTrackSegment: AVAssetTrackSegment, @unchecked Sendable {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVCompositionTrackSegment() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVCompositionTrackSegment() } }
     public init(timeRange: CMTimeRange) { super.init(); Behaviour.call("AVFoundation.AVCompositionTrackSegment.init(timeRange:)", [self, timeRange]) }
     open override var isEmpty: Bool { get { _stubValues.get("AVCompositionTrackSegment.isEmpty", "AVFoundation.AVCompositionTrackSegment.isEmpty", Behaviour.value("AVFoundation.AVCompositionTrackSegment.isEmpty", [self])) } }
     open var sourceURL: URL? { get { _stubValues.get("AVCompositionTrackSegment.sourceURL", "AVFoundation.AVCompositionTrackSegment.sourceURL", Behaviour.value("AVFoundation.AVCompositionTrackSegment.sourceURL", [self])) } }
@@ -868,7 +868,7 @@ open class AVCompositionTrackSegment: AVAssetTrackSegment, @unchecked Sendable {
 open class AVDepthData: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVDepthData() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVDepthData() } }
     public enum Quality: Int, @unchecked Sendable {
         case low = 0
         case high = 1
@@ -987,7 +987,7 @@ public struct AVFileType: Hashable, Equatable, RawRepresentable, @unchecked Send
 open class AVMediaSelectionGroup: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVMediaSelectionGroup() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVMediaSelectionGroup() } }
     open var options: [AVMediaSelectionOption] { get { _stubValues.get("AVMediaSelectionGroup.options", "AVFoundation.AVMediaSelectionGroup.options", Behaviour.value("AVFoundation.AVMediaSelectionGroup.options", [self])) } }
     open var defaultOption: AVMediaSelectionOption? { get { _stubValues.get("AVMediaSelectionGroup.defaultOption", "AVFoundation.AVMediaSelectionGroup.defaultOption", Behaviour.value("AVFoundation.AVMediaSelectionGroup.defaultOption", [self])) } }
 }
@@ -995,7 +995,7 @@ extension AVMediaSelectionGroup: _StubMakeable {}
 open class AVMediaSelectionOption: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVMediaSelectionOption() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVMediaSelectionOption() } }
     open var mediaType: AVMediaType { get { _stubValues.get("AVMediaSelectionOption.mediaType", "AVFoundation.AVMediaSelectionOption.mediaType", Behaviour.value("AVFoundation.AVMediaSelectionOption.mediaType", [self])) } }
     open var isPlayable: Bool { get { _stubValues.get("AVMediaSelectionOption.isPlayable", "AVFoundation.AVMediaSelectionOption.isPlayable", Behaviour.value("AVFoundation.AVMediaSelectionOption.isPlayable", [self])) } }
     open var locale: Locale? { get { _stubValues.get("AVMediaSelectionOption.locale", "AVFoundation.AVMediaSelectionOption.locale", Behaviour.value("AVFoundation.AVMediaSelectionOption.locale", [self])) } }
@@ -1012,7 +1012,7 @@ public struct AVMetadataIdentifier: Hashable, Equatable, RawRepresentable, @unch
 open class AVMetadataItem: NSObject, AVAsynchronousKeyValueLoading {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVMetadataItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVMetadataItem() } }
     open var identifier: AVMetadataIdentifier? { get { _stubValues.get("AVMetadataItem.identifier", "AVFoundation.AVMetadataItem.identifier", Behaviour.value("AVFoundation.AVMetadataItem.identifier", [self])) } }
     open var locale: Locale? { get { _stubValues.get("AVMetadataItem.locale", "AVFoundation.AVMetadataItem.locale", Behaviour.value("AVFoundation.AVMetadataItem.locale", [self])) } }
     open var time: CMTime { get { _stubValues.get("AVMetadataItem.time", "AVFoundation.AVMetadataItem.time", Behaviour.value("AVFoundation.AVMetadataItem.time", [self])) } }
@@ -1031,7 +1031,7 @@ extension AVMetadataItem: _StubMakeable {}
 open class AVMetadataObject: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVMetadataObject() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVMetadataObject() } }
     open var time: CMTime { get { _stubValues.get("AVMetadataObject.time", "AVFoundation.AVMetadataObject.time", Behaviour.value("AVFoundation.AVMetadataObject.time", [self])) } }
     open var duration: CMTime { get { _stubValues.get("AVMetadataObject.duration", "AVFoundation.AVMetadataObject.duration", Behaviour.value("AVFoundation.AVMetadataObject.duration", [self])) } }
     open var bounds: CGRect { get { _stubValues.get("AVMetadataObject.bounds", "AVFoundation.AVMetadataObject.bounds", Behaviour.value("AVFoundation.AVMetadataObject.bounds", [self])) } }
@@ -1043,15 +1043,15 @@ open class AVMetadataObject: NSObject {
 }
 extension AVMetadataObject: _StubMakeable {}
 open class AVMetadataMachineReadableCodeObject: AVMetadataObject {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMetadataMachineReadableCodeObject() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMetadataMachineReadableCodeObject() } }
     open var stringValue: String? { get { _stubValues.get("AVMetadataMachineReadableCodeObject.stringValue", "AVFoundation.AVMetadataMachineReadableCodeObject.stringValue", Behaviour.value("AVFoundation.AVMetadataMachineReadableCodeObject.stringValue", [self])) } }
     public var corners: [CGPoint] { get { _stubValues.get("AVMetadataMachineReadableCodeObject.corners", "AVFoundation.AVMetadataMachineReadableCodeObject.corners", Behaviour.value("AVFoundation.AVMetadataMachineReadableCodeObject.corners", [self])) } }
 }
 open class AVMovieTrack: AVAssetTrack {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMovieTrack() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMovieTrack() } }
 }
 open class AVMutableMovieTrack: AVMovieTrack {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVMutableMovieTrack() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVMutableMovieTrack() } }
     open override var isEnabled: Bool { get { _stubValues.get("AVMutableMovieTrack.isEnabled", "AVFoundation.AVMutableMovieTrack.isEnabled", Behaviour.value("AVFoundation.AVMutableMovieTrack.isEnabled", [self])) } set { _stubValues.set("AVMutableMovieTrack.isEnabled", newValue); Behaviour.call("AVFoundation.AVMutableMovieTrack.isEnabled=", [self, newValue]) } }
     open var hasProtectedContent: Bool { get { _stubValues.get("AVMutableMovieTrack.hasProtectedContent", "AVFoundation.AVMutableMovieTrack.hasProtectedContent", Behaviour.value("AVFoundation.AVMutableMovieTrack.hasProtectedContent", [self])) } }
     open var timescale: CMTimeScale { get { _stubValues.get("AVMutableMovieTrack.timescale", "AVFoundation.AVMutableMovieTrack.timescale", Behaviour.value("AVFoundation.AVMutableMovieTrack.timescale", [self])) } set { _stubValues.set("AVMutableMovieTrack.timescale", newValue); Behaviour.call("AVFoundation.AVMutableMovieTrack.timescale=", [self, newValue]) } }
@@ -1073,12 +1073,12 @@ open class AVMutableMovieTrack: AVMovieTrack {
     open override var segments: [AVAssetTrackSegment] { get { _stubValues.get("AVMutableMovieTrack.segments", "AVFoundation.AVMutableMovieTrack.segments", Behaviour.value("AVFoundation.AVMutableMovieTrack.segments", [self])) } }
 }
 open class AVFragmentedMovieTrack: AVMovieTrack, @unchecked Sendable {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVFragmentedMovieTrack() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVFragmentedMovieTrack() } }
 }
 @preconcurrency @MainActor open class AVPlayer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVPlayer() } }
     nonisolated public init(url URL: URL) { super.init(); Behaviour.call("AVFoundation.AVPlayer.init(url:)", [self, URL]) }
     nonisolated public init(playerItem item: AVPlayerItem?) { super.init(); Behaviour.call("AVFoundation.AVPlayer.init(playerItem:)", [self, item]) }
     nonisolated open var status: AVPlayer.Status { get { _stubValues.get("AVPlayer.status", "AVFoundation.AVPlayer.status", Behaviour.value("AVFoundation.AVPlayer.status", [self])) } }
@@ -1140,7 +1140,7 @@ open class AVFragmentedMovieTrack: AVMovieTrack, @unchecked Sendable {
 extension AVPlayer: _StubMakeable {}
 open class AVQueuePlayer: AVPlayer {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVQueuePlayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVQueuePlayer() } }
     nonisolated public init(items: [AVPlayerItem]) { super.init(); Behaviour.call("AVFoundation.AVQueuePlayer.init(items:)", [self, items]) }
     nonisolated open func items() -> [AVPlayerItem] { Stub.answer(Behaviour.value("AVFoundation.AVQueuePlayer.items()", [self]), "AVFoundation.AVQueuePlayer.items()") }
     nonisolated open func insert(_ item: AVPlayerItem, after afterItem: AVPlayerItem?) { Behaviour.call("AVFoundation.AVQueuePlayer.insert(_:after:)", [self, item, afterItem]) }
@@ -1150,7 +1150,7 @@ open class AVQueuePlayer: AVPlayer {
 @preconcurrency @MainActor open class AVPlayerItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVPlayerItem() } }
     nonisolated public convenience init(url URL: URL) { self.init(); Behaviour.call("AVFoundation.AVPlayerItem.init(url:)", [self, URL]) }
     public convenience init(asset: AVAsset) { self.init(); _stubValues.set("AVPlayerItem.asset", asset as AVAsset); Behaviour.call("AVFoundation.AVPlayerItem.init(asset:)", [self, asset]) }
     nonisolated open func copy(with zone: NSZone? = nil) -> Any { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItem.copy(with:)", [self, zone]), "AVFoundation.AVPlayerItem.copy(with:)") }
@@ -1193,26 +1193,26 @@ extension AVPlayerItem: _StubMakeable {}
 open class AVPlayerItemMediaDataCollector: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItemMediaDataCollector() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVPlayerItemMediaDataCollector() } }
 }
 extension AVPlayerItemMediaDataCollector: _StubMakeable {}
 open class AVPlayerItemOutput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItemOutput() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVPlayerItemOutput() } }
 }
 extension AVPlayerItemOutput: _StubMakeable {}
 @preconcurrency @MainActor open class AVPlayerItemTrack: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerItemTrack() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVPlayerItemTrack() } }
     open var assetTrack: AVAssetTrack? { get { _stubValues.get("AVPlayerItemTrack.assetTrack", "AVFoundation.AVPlayerItemTrack.assetTrack", Behaviour.value("AVFoundation.AVPlayerItemTrack.assetTrack", [self])) } }
     nonisolated open var isEnabled: Bool { get { _stubValues.get("AVPlayerItemTrack.isEnabled", "AVFoundation.AVPlayerItemTrack.isEnabled", Behaviour.value("AVFoundation.AVPlayerItemTrack.isEnabled", [self])) } set { _stubValues.set("AVPlayerItemTrack.isEnabled", newValue); Behaviour.call("AVFoundation.AVPlayerItemTrack.isEnabled=", [self, newValue]) } }
 }
 extension AVPlayerItemTrack: _StubMakeable {}
 open class AVPlayerLayer: CALayer {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVPlayerLayer() } }
     public init(player: AVPlayer?) { super.init(); _stubValues.set("AVPlayerLayer.player", player as AVPlayer?); Behaviour.call("AVFoundation.AVPlayerLayer.init(player:)", [self, player]) }
     open var player: AVPlayer? { get { _stubValues.get("AVPlayerLayer.player", "AVFoundation.AVPlayerLayer.player", Behaviour.value("AVFoundation.AVPlayerLayer.player", [self])) } set { _stubValues.set("AVPlayerLayer.player", newValue); Behaviour.call("AVFoundation.AVPlayerLayer.player=", [self, newValue]) } }
     open var videoGravity: AVLayerVideoGravity { get { _stubValues.get("AVPlayerLayer.videoGravity", "AVFoundation.AVPlayerLayer.videoGravity", Behaviour.value("AVFoundation.AVPlayerLayer.videoGravity", [self])) } set { _stubValues.set("AVPlayerLayer.videoGravity", newValue); Behaviour.call("AVFoundation.AVPlayerLayer.videoGravity=", [self, newValue]) } }
@@ -1223,7 +1223,7 @@ open class AVPlayerLayer: CALayer {
 open class AVPortraitEffectsMatte: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPortraitEffectsMatte() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVPortraitEffectsMatte() } }
     open var pixelFormatType: OSType { get { _stubValues.get("AVPortraitEffectsMatte.pixelFormatType", "AVFoundation.AVPortraitEffectsMatte.pixelFormatType", Behaviour.value("AVFoundation.AVPortraitEffectsMatte.pixelFormatType", [self])) } }
 }
 extension AVPortraitEffectsMatte: _StubMakeable {}
@@ -1251,7 +1251,7 @@ extension AVQueuedSampleBufferRendering {
     public var hasSufficientMediaDataForReliablePlaybackStart: Bool { get { Stub.answer(Behaviour.value("AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart", [self]), "AVFoundation.AVQueuedSampleBufferRendering.hasSufficientMediaDataForReliablePlaybackStart") } }
 }
 open class AVSampleBufferDisplayLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVSampleBufferDisplayLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVSampleBufferDisplayLayer() } }
     open var videoGravity: AVLayerVideoGravity { get { _stubValues.get("AVSampleBufferDisplayLayer.videoGravity", "AVFoundation.AVSampleBufferDisplayLayer.videoGravity", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.videoGravity", [self])) } set { _stubValues.set("AVSampleBufferDisplayLayer.videoGravity", newValue); Behaviour.call("AVFoundation.AVSampleBufferDisplayLayer.videoGravity=", [self, newValue]) } }
     open var isReadyForDisplay: Bool { get { _stubValues.get("AVSampleBufferDisplayLayer.isReadyForDisplay", "AVFoundation.AVSampleBufferDisplayLayer.isReadyForDisplay", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.isReadyForDisplay", [self])) } }
     open var timebase: CMTimebase { get { _stubValues.get("AVSampleBufferDisplayLayer.timebase", "AVFoundation.AVSampleBufferDisplayLayer.timebase", Behaviour.value("AVFoundation.AVSampleBufferDisplayLayer.timebase", [self])) } }
@@ -1266,7 +1266,7 @@ open class AVSampleBufferDisplayLayer: CALayer {
 open class AVSampleBufferVideoRenderer: NSObject, AVQueuedSampleBufferRendering {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSampleBufferVideoRenderer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSampleBufferVideoRenderer() } }
     open var status: AVQueuedSampleBufferRenderingStatus { get { _stubValues.get("AVSampleBufferVideoRenderer.status", "AVFoundation.AVSampleBufferVideoRenderer.status", Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.status", [self])) } }
     open var error: (any Error)? { get { _stubValues.get("AVSampleBufferVideoRenderer.error", "AVFoundation.AVSampleBufferVideoRenderer.error", Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.error", [self])) } }
 }
@@ -1274,7 +1274,7 @@ extension AVSampleBufferVideoRenderer: _StubMakeable {}
 open class AVSemanticSegmentationMatte: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSemanticSegmentationMatte() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSemanticSegmentationMatte() } }
     open var matteType: AVSemanticSegmentationMatte.MatteType { get { _stubValues.get("AVSemanticSegmentationMatte.matteType", "AVFoundation.AVSemanticSegmentationMatte.matteType", Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.matteType", [self])) } }
     open var pixelFormatType: OSType { get { _stubValues.get("AVSemanticSegmentationMatte.pixelFormatType", "AVFoundation.AVSemanticSegmentationMatte.pixelFormatType", Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.pixelFormatType", [self])) } }
     public struct MatteType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
@@ -1286,7 +1286,7 @@ extension AVSemanticSegmentationMatte: _StubMakeable {}
 open class AVVideoCompositionRenderContext: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionRenderContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVVideoCompositionRenderContext() } }
     open var size: CGSize { get { _stubValues.get("AVVideoCompositionRenderContext.size", "AVFoundation.AVVideoCompositionRenderContext.size", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.size", [self])) } }
     open var renderScale: Float { get { _stubValues.get("AVVideoCompositionRenderContext.renderScale", "AVFoundation.AVVideoCompositionRenderContext.renderScale", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.renderScale", [self])) } }
     open var videoComposition: AVVideoComposition { get { _stubValues.get("AVVideoCompositionRenderContext.videoComposition", "AVFoundation.AVVideoCompositionRenderContext.videoComposition", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.videoComposition", [self])) } }
@@ -1295,7 +1295,7 @@ extension AVVideoCompositionRenderContext: _StubMakeable {}
 open class AVVideoCompositionRenderHint: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionRenderHint() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVVideoCompositionRenderHint() } }
 }
 extension AVVideoCompositionRenderHint: _StubMakeable {}
 public protocol AVVideoCompositing: AnyObject, Sendable {
@@ -1325,7 +1325,7 @@ extension AVVideoCompositing {
 open class AVAsynchronousVideoCompositionRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAsynchronousVideoCompositionRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAsynchronousVideoCompositionRequest() } }
     open var renderContext: AVVideoCompositionRenderContext { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.renderContext", "AVFoundation.AVAsynchronousVideoCompositionRequest.renderContext", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.renderContext", [self])) } }
     open var compositionTime: CMTime { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.compositionTime", "AVFoundation.AVAsynchronousVideoCompositionRequest.compositionTime", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.compositionTime", [self])) } }
     open var sourceTrackIDs: [NSNumber] { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.sourceTrackIDs", "AVFoundation.AVAsynchronousVideoCompositionRequest.sourceTrackIDs", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.sourceTrackIDs", [self])) } }
@@ -1353,7 +1353,7 @@ extension AVVideoCompositionInstructionProtocol {
 open class AVVideoComposition: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoComposition() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVVideoComposition() } }
     open var customVideoCompositorClass: (any AVVideoCompositing.Type)? { get { _stubValues.get("AVVideoComposition.customVideoCompositorClass", "AVFoundation.AVVideoComposition.customVideoCompositorClass", Behaviour.value("AVFoundation.AVVideoComposition.customVideoCompositorClass", [self])) } }
     open var frameDuration: CMTime { get { _stubValues.get("AVVideoComposition.frameDuration", "AVFoundation.AVVideoComposition.frameDuration", Behaviour.value("AVFoundation.AVVideoComposition.frameDuration", [self])) } }
     open var sourceTrackIDForFrameTiming: CMPersistentTrackID { get { _stubValues.get("AVVideoComposition.sourceTrackIDForFrameTiming", "AVFoundation.AVVideoComposition.sourceTrackIDForFrameTiming", Behaviour.value("AVFoundation.AVVideoComposition.sourceTrackIDForFrameTiming", [self])) } }
@@ -1369,7 +1369,7 @@ extension AVVideoComposition: _StubMakeable {}
 open class AVVideoCompositionInstruction: NSObject, AVVideoCompositionInstructionProtocol {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionInstruction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVVideoCompositionInstruction() } }
     open var timeRange: CMTimeRange { get { _stubValues.get("AVVideoCompositionInstruction.timeRange", "AVFoundation.AVVideoCompositionInstruction.timeRange", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.timeRange", [self])) } }
     open var backgroundColor: CGColor? { get { _stubValues.get("AVVideoCompositionInstruction.backgroundColor", "AVFoundation.AVVideoCompositionInstruction.backgroundColor", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.backgroundColor", [self])) } }
     open var layerInstructions: [AVVideoCompositionLayerInstruction] { get { _stubValues.get("AVVideoCompositionInstruction.layerInstructions", "AVFoundation.AVVideoCompositionInstruction.layerInstructions", Behaviour.value("AVFoundation.AVVideoCompositionInstruction.layerInstructions", [self])) } }
@@ -1382,7 +1382,7 @@ extension AVVideoCompositionInstruction: _StubMakeable {}
 open class AVVideoCompositionLayerInstruction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVVideoCompositionLayerInstruction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVVideoCompositionLayerInstruction() } }
     open var trackID: CMPersistentTrackID { get { _stubValues.get("AVVideoCompositionLayerInstruction.trackID", "AVFoundation.AVVideoCompositionLayerInstruction.trackID", Behaviour.value("AVFoundation.AVVideoCompositionLayerInstruction.trackID", [self])) } }
 }
 extension AVVideoCompositionLayerInstruction: _StubMakeable {}
@@ -1393,12 +1393,12 @@ public struct AVVideoCodecType: Hashable, Equatable, RawRepresentable, @unchecke
 public class AVAnyAsyncProperty: CustomStringConvertible, @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { AVAnyAsyncProperty() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { AVAnyAsyncProperty() } }
     public var description: String { get { _stubValues.get("AVAnyAsyncProperty.description", "AVFoundation.AVAnyAsyncProperty.description", Behaviour.value("AVFoundation.AVAnyAsyncProperty.description", [self])) } }
 }
 extension AVAnyAsyncProperty: _StubMakeable {}
 public class AVAsyncProperty<Root, Value>: AVPartialAsyncProperty<Root> {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAsyncProperty() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { AVAsyncProperty() } }
     @frozen public enum Status {
         case notYetLoaded
         case loading
@@ -1407,7 +1407,7 @@ public class AVAsyncProperty<Root, Value>: AVPartialAsyncProperty<Root> {
     }
 }
 public class AVPartialAsyncProperty<Root>: AVAnyAsyncProperty {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AVPartialAsyncProperty() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { AVPartialAsyncProperty() } }
     override public var description: String { get { _stubValues.get("AVPartialAsyncProperty.description", "AVFoundation.AVPartialAsyncProperty.description", Behaviour.value("AVFoundation.AVPartialAsyncProperty.description", [self])) } }
 }
 extension AVLayerVideoGravity {

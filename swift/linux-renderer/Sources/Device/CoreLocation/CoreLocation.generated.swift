@@ -26,14 +26,14 @@ import FoundationNetworking
 open class CLBeaconIdentityConstraint {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLBeaconIdentityConstraint() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLBeaconIdentityConstraint() } }
     public var major: UInt16? { get { _stubValues.get("CLBeaconIdentityConstraint.major", "CoreLocation.CLBeaconIdentityConstraint.major", Behaviour.value("CoreLocation.CLBeaconIdentityConstraint.major", [self])) } }
     public var minor: UInt16? { get { _stubValues.get("CLBeaconIdentityConstraint.minor", "CoreLocation.CLBeaconIdentityConstraint.minor", Behaviour.value("CoreLocation.CLBeaconIdentityConstraint.minor", [self])) } }
 }
 extension CLBeaconIdentityConstraint: _StubMakeable {}
 open class CLBeaconRegion: CLRegion {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CLBeaconRegion() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CLBeaconRegion() } }
     public init(uuid: UUID, identifier: String) { super.init(); _stubValues.set("CLBeaconRegion.uuid", uuid as UUID); _stubValues.set("CLRegion.identifier", identifier as String); Behaviour.call("CoreLocation.CLBeaconRegion.init(uuid:identifier:)", [self, uuid, identifier]) }
     public init(proximityUUID: UUID, identifier: String) { super.init(); _stubValues.set("CLBeaconRegion.proximityUUID", proximityUUID as UUID); _stubValues.set("CLRegion.identifier", identifier as String); Behaviour.call("CoreLocation.CLBeaconRegion.init(proximityUUID:identifier:)", [self, proximityUUID, identifier]) }
     public init(uuid: UUID, major: CLBeaconMajorValue, identifier: String) { super.init(); _stubValues.set("CLBeaconRegion.uuid", uuid as UUID); _stubValues.set("CLRegion.identifier", identifier as String); Behaviour.call("CoreLocation.CLBeaconRegion.init(uuid:major:identifier:)", [self, uuid, major, identifier]) }
@@ -52,7 +52,7 @@ open class CLBeaconRegion: CLRegion {
 open class CLBeacon: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLBeacon() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLBeacon() } }
     open var timestamp: Date { get { _stubValues.get("CLBeacon.timestamp", "CoreLocation.CLBeacon.timestamp", Behaviour.value("CoreLocation.CLBeacon.timestamp", [self])) } }
     open var uuid: UUID { get { _stubValues.get("CLBeacon.uuid", "CoreLocation.CLBeacon.uuid", Behaviour.value("CoreLocation.CLBeacon.uuid", [self])) } }
     open var proximityUUID: UUID { get { _stubValues.get("CLBeacon.proximityUUID", "CoreLocation.CLBeacon.proximityUUID", Behaviour.value("CoreLocation.CLBeacon.proximityUUID", [self])) } }
@@ -65,7 +65,7 @@ open class CLBeacon: NSObject {
 extension CLBeacon: _StubMakeable {}
 open class CLCircularRegion: CLRegion {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CLCircularRegion() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CLCircularRegion() } }
     public init(center: CLLocationCoordinate2D, radius: CLLocationDistance, identifier: String) { super.init(); _stubValues.set("CLCircularRegion.center", center as CLLocationCoordinate2D); _stubValues.set("CLCircularRegion.radius", radius as CLLocationDistance); _stubValues.set("CLRegion.identifier", identifier as String); Behaviour.call("CoreLocation.CLCircularRegion.init(center:radius:identifier:)", [self, center, radius, identifier]) }
     open var center: CLLocationCoordinate2D { get { _stubValues.get("CLCircularRegion.center", "CoreLocation.CLCircularRegion.center", Behaviour.value("CoreLocation.CLCircularRegion.center", [self])) } }
     open var radius: CLLocationDistance { get { _stubValues.get("CLCircularRegion.radius", "CoreLocation.CLCircularRegion.radius", Behaviour.value("CoreLocation.CLCircularRegion.radius", [self])) } }
@@ -123,7 +123,7 @@ extension CLError: StubDefault { public static var stubDefault: CLError { CLErro
 open class CLGeocoder: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLGeocoder() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLGeocoder() } }
     open var isGeocoding: Bool { get { _stubValues.get("CLGeocoder.isGeocoding", "CoreLocation.CLGeocoder.isGeocoding", Behaviour.value("CoreLocation.CLGeocoder.isGeocoding", [self])) } }
     open func reverseGeocodeLocation(_ location: CLLocation, completionHandler: @escaping CLGeocodeCompletionHandler) { Behaviour.call("CoreLocation.CLGeocoder.reverseGeocodeLocation(_:completionHandler:)", [self, location, completionHandler]) }
     open func reverseGeocodeLocation(_ location: CLLocation) async throws -> [CLPlacemark] { Stub.answer(Behaviour.value("CoreLocation.CLGeocoder.reverseGeocodeLocation(_:)", [self, location]), "CoreLocation.CLGeocoder.reverseGeocodeLocation(_:)") }
@@ -142,7 +142,7 @@ extension CLGeocoder: _StubMakeable {}
 open class CLHeading: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLHeading() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLHeading() } }
     open var magneticHeading: CLLocationDirection { get { _stubValues.get("CLHeading.magneticHeading", "CoreLocation.CLHeading.magneticHeading", Behaviour.value("CoreLocation.CLHeading.magneticHeading", [self])) } }
     open var trueHeading: CLLocationDirection { get { _stubValues.get("CLHeading.trueHeading", "CoreLocation.CLHeading.trueHeading", Behaviour.value("CoreLocation.CLHeading.trueHeading", [self])) } }
     open var headingAccuracy: CLLocationDirection { get { _stubValues.get("CLHeading.headingAccuracy", "CoreLocation.CLHeading.headingAccuracy", Behaviour.value("CoreLocation.CLHeading.headingAccuracy", [self])) } }
@@ -162,14 +162,14 @@ extension CLLocationCoordinate2D: StubDefault { public static var stubDefault: C
 open class CLFloor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLFloor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLFloor() } }
     open var level: Int { get { _stubValues.get("CLFloor.level", "CoreLocation.CLFloor.level", Behaviour.value("CoreLocation.CLFloor.level", [self])) } }
 }
 extension CLFloor: _StubMakeable {}
 open class CLLocationSourceInformation: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLLocationSourceInformation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLLocationSourceInformation() } }
     public init(softwareSimulationState isSoftware: Bool, andExternalAccessoryState isAccessory: Bool) { super.init(); Behaviour.call("CoreLocation.CLLocationSourceInformation.init(softwareSimulationState:andExternalAccessoryState:)", [self, isSoftware, isAccessory]) }
     open var isSimulatedBySoftware: Bool { get { _stubValues.get("CLLocationSourceInformation.isSimulatedBySoftware", "CoreLocation.CLLocationSourceInformation.isSimulatedBySoftware", Behaviour.value("CoreLocation.CLLocationSourceInformation.isSimulatedBySoftware", [self])) } }
     open var isProducedByAccessory: Bool { get { _stubValues.get("CLLocationSourceInformation.isProducedByAccessory", "CoreLocation.CLLocationSourceInformation.isProducedByAccessory", Behaviour.value("CoreLocation.CLLocationSourceInformation.isProducedByAccessory", [self])) } }
@@ -178,7 +178,7 @@ extension CLLocationSourceInformation: _StubMakeable {}
 open class CLLocation: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLLocation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLLocation() } }
     public init(latitude: CLLocationDegrees, longitude: CLLocationDegrees) { super.init(); Behaviour.call("CoreLocation.CLLocation.init(latitude:longitude:)", [self, latitude, longitude]) }
     public init(coordinate: CLLocationCoordinate2D, altitude: CLLocationDistance, horizontalAccuracy hAccuracy: CLLocationAccuracy, verticalAccuracy vAccuracy: CLLocationAccuracy, timestamp: Date) { super.init(); _stubValues.set("CLLocation.coordinate", coordinate as CLLocationCoordinate2D); _stubValues.set("CLLocation.altitude", altitude as CLLocationDistance); _stubValues.set("CLLocation.horizontalAccuracy", hAccuracy as CLLocationAccuracy); _stubValues.set("CLLocation.verticalAccuracy", vAccuracy as CLLocationAccuracy); _stubValues.set("CLLocation.timestamp", timestamp as Date); Behaviour.call("CoreLocation.CLLocation.init(coordinate:altitude:horizontalAccuracy:verticalAccuracy:timestamp:)", [self, coordinate, altitude, hAccuracy, vAccuracy, timestamp]) }
     public init(coordinate: CLLocationCoordinate2D, altitude: CLLocationDistance, horizontalAccuracy hAccuracy: CLLocationAccuracy, verticalAccuracy vAccuracy: CLLocationAccuracy, course: CLLocationDirection, speed: CLLocationSpeed, timestamp: Date) { super.init(); _stubValues.set("CLLocation.coordinate", coordinate as CLLocationCoordinate2D); _stubValues.set("CLLocation.altitude", altitude as CLLocationDistance); _stubValues.set("CLLocation.horizontalAccuracy", hAccuracy as CLLocationAccuracy); _stubValues.set("CLLocation.verticalAccuracy", vAccuracy as CLLocationAccuracy); _stubValues.set("CLLocation.course", course as CLLocationDirection); _stubValues.set("CLLocation.speed", speed as CLLocationSpeed); _stubValues.set("CLLocation.timestamp", timestamp as Date); Behaviour.call("CoreLocation.CLLocation.init(coordinate:altitude:horizontalAccuracy:verticalAccuracy:course:speed:timestamp:)", [self, coordinate, altitude, hAccuracy, vAccuracy, course, speed, timestamp]) }
@@ -230,7 +230,7 @@ public enum CLActivityType: Int, @unchecked Sendable {
 open class CLLocationManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLLocationManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLLocationManager() } }
     open class func locationServicesEnabled() -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLLocationManager.locationServicesEnabled()", []), "CoreLocation.CLLocationManager.locationServicesEnabled()") }
     open class func headingAvailable() -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLLocationManager.headingAvailable()", []), "CoreLocation.CLLocationManager.headingAvailable()") }
     open class func significantLocationChangeMonitoringAvailable() -> Bool { Stub.answer(Behaviour.value("CoreLocation.CLLocationManager.significantLocationChangeMonitoringAvailable()", []), "CoreLocation.CLLocationManager.significantLocationChangeMonitoringAvailable()") }
@@ -358,7 +358,7 @@ extension CLLocationPushServiceExtension {
 open class CLPlacemark: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLPlacemark() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLPlacemark() } }
     public init(placemark: CLPlacemark) { super.init(); Behaviour.call("CoreLocation.CLPlacemark.init(placemark:)", [self, placemark]) }
     open var location: CLLocation? { get { _stubValues.get("CLPlacemark.location", "CoreLocation.CLPlacemark.location", Behaviour.value("CoreLocation.CLPlacemark.location", [self])) } }
     open var region: CLRegion? { get { _stubValues.get("CLPlacemark.region", "CoreLocation.CLPlacemark.region", Behaviour.value("CoreLocation.CLPlacemark.region", [self])) } }
@@ -393,7 +393,7 @@ public enum CLProximity: Int, @unchecked Sendable {
 open class CLRegion: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLRegion() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLRegion() } }
     open var identifier: String { get { _stubValues.get("CLRegion.identifier", "CoreLocation.CLRegion.identifier", Behaviour.value("CoreLocation.CLRegion.identifier", [self])) } }
     open var notifyOnEntry: Bool { get { _stubValues.get("CLRegion.notifyOnEntry", "CoreLocation.CLRegion.notifyOnEntry", Behaviour.value("CoreLocation.CLRegion.notifyOnEntry", [self])) } set { _stubValues.set("CLRegion.notifyOnEntry", newValue); Behaviour.call("CoreLocation.CLRegion.notifyOnEntry=", [self, newValue]) } }
     open var notifyOnExit: Bool { get { _stubValues.get("CLRegion.notifyOnExit", "CoreLocation.CLRegion.notifyOnExit", Behaviour.value("CoreLocation.CLRegion.notifyOnExit", [self])) } set { _stubValues.set("CLRegion.notifyOnExit", newValue); Behaviour.call("CoreLocation.CLRegion.notifyOnExit=", [self, newValue]) } }
@@ -402,7 +402,7 @@ extension CLRegion: _StubMakeable {}
 open class CLVisit: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CLVisit() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CLVisit() } }
     open var arrivalDate: Date { get { _stubValues.get("CLVisit.arrivalDate", "CoreLocation.CLVisit.arrivalDate", Behaviour.value("CoreLocation.CLVisit.arrivalDate", [self])) } }
     open var departureDate: Date { get { _stubValues.get("CLVisit.departureDate", "CoreLocation.CLVisit.departureDate", Behaviour.value("CoreLocation.CLVisit.departureDate", [self])) } }
     open var coordinate: CLLocationCoordinate2D { get { _stubValues.get("CLVisit.coordinate", "CoreLocation.CLVisit.coordinate", Behaviour.value("CoreLocation.CLVisit.coordinate", [self])) } }
@@ -412,7 +412,7 @@ extension CLVisit: _StubMakeable {}
 final public class CLBackgroundActivitySession: Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CLBackgroundActivitySession() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CLBackgroundActivitySession() } }
     final public func invalidate() { Behaviour.call("CoreLocation.CLBackgroundActivitySession.invalidate()", [self]) }
     public var diagnostics: CLBackgroundActivitySession.Diagnostics { get { _stubValues.get("CLBackgroundActivitySession.diagnostics", "CoreLocation.CLBackgroundActivitySession.diagnostics", Behaviour.value("CoreLocation.CLBackgroundActivitySession.diagnostics", [self])) } }
     public struct Diagnostic {
@@ -427,7 +427,7 @@ final public class CLBackgroundActivitySession: Sendable {
     final public class Diagnostics {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Diagnostics() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { Diagnostics() } }
         public typealias Element = CLBackgroundActivitySession.Diagnostic
         final public func makeAsyncIterator() -> CLBackgroundActivitySession.Diagnostics.Iterator { Stub.answer(Behaviour.value("CoreLocation.CLBackgroundActivitySession.Diagnostics.makeAsyncIterator()", [self]), "CoreLocation.CLBackgroundActivitySession.Diagnostics.makeAsyncIterator()") }
         public typealias AsyncIterator = CLBackgroundActivitySession.Diagnostics.Iterator
@@ -486,7 +486,7 @@ extension CLLocationUpdate: StubDefault { public static var stubDefault: CLLocat
 final public class CLServiceSession: Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CLServiceSession() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CLServiceSession() } }
     public init(authorization: CLServiceSession.AuthorizationRequirement) { Behaviour.call("CoreLocation.CLServiceSession.init(authorization:)", [self, authorization]) }
     public init(authorization: CLServiceSession.AuthorizationRequirement, fullAccuracyPurposeKey: String) { Behaviour.call("CoreLocation.CLServiceSession.init(authorization:fullAccuracyPurposeKey:)", [self, authorization, fullAccuracyPurposeKey]) }
     final public func invalidate() { Behaviour.call("CoreLocation.CLServiceSession.invalidate()", [self]) }
@@ -505,7 +505,7 @@ final public class CLServiceSession: Sendable {
     final public class Diagnostics {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Diagnostics() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { Diagnostics() } }
         public typealias Element = CLServiceSession.Diagnostic
         final public func makeAsyncIterator() -> CLServiceSession.Diagnostics.Iterator { Stub.answer(Behaviour.value("CoreLocation.CLServiceSession.Diagnostics.makeAsyncIterator()", [self]), "CoreLocation.CLServiceSession.Diagnostics.makeAsyncIterator()") }
         public typealias AsyncIterator = CLServiceSession.Diagnostics.Iterator

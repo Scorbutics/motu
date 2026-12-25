@@ -12,7 +12,7 @@ import FoundationNetworking
 open class GKAccessPoint: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKAccessPoint() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKAccessPoint() } }
     open class var shared: GKAccessPoint { get { Stub.statics.get("GKAccessPoint.shared", "GameKit.GKAccessPoint.shared", Behaviour.value("GameKit.GKAccessPoint.shared", [])) } }
     open var isActive: Bool { get { _stubValues.get("GKAccessPoint.isActive", "GameKit.GKAccessPoint.isActive", Behaviour.value("GameKit.GKAccessPoint.isActive", [self])) } set { _stubValues.set("GKAccessPoint.isActive", newValue); Behaviour.call("GameKit.GKAccessPoint.isActive=", [self, newValue]) } }
     open var isVisible: Bool { get { _stubValues.get("GKAccessPoint.isVisible", "GameKit.GKAccessPoint.isVisible", Behaviour.value("GameKit.GKAccessPoint.isVisible", [self])) } }
@@ -38,7 +38,7 @@ extension GKAccessPoint: _StubMakeable {}
 open class GKAchievement: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKAchievement() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKAchievement() } }
     open class func loadAchievements(completionHandler: (([GKAchievement]?, (any Error)?) -> Void)? = nil) { Behaviour.call("GameKit.GKAchievement.loadAchievements(completionHandler:)", [completionHandler]) }
     open class func loadAchievements() async throws -> [GKAchievement] { Stub.answer(Behaviour.value("GameKit.GKAchievement.loadAchievements()", []), "GameKit.GKAchievement.loadAchievements()") }
     open class func resetAchievements(completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("GameKit.GKAchievement.resetAchievements(completionHandler:)", [completionHandler]) }
@@ -67,7 +67,7 @@ extension GKAchievement: _StubMakeable {}
 open class GKAchievementDescription: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKAchievementDescription() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKAchievementDescription() } }
     open class func loadAchievementDescriptions(completionHandler: (([GKAchievementDescription]?, (any Error)?) -> Void)? = nil) { Behaviour.call("GameKit.GKAchievementDescription.loadAchievementDescriptions(completionHandler:)", [completionHandler]) }
     open class func loadAchievementDescriptions() async throws -> [GKAchievementDescription] { Stub.answer(Behaviour.value("GameKit.GKAchievementDescription.loadAchievementDescriptions()", []), "GameKit.GKAchievementDescription.loadAchievementDescriptions()") }
     open var identifier: String { get { _stubValues.get("GKAchievementDescription.identifier", "GameKit.GKAchievementDescription.identifier", Behaviour.value("GameKit.GKAchievementDescription.identifier", [self])) } }
@@ -89,7 +89,7 @@ extension GKAchievementDescription: _StubMakeable {}
 open class GKBasePlayer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKBasePlayer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKBasePlayer() } }
     open var playerID: String? { get { _stubValues.get("GKBasePlayer.playerID", "GameKit.GKBasePlayer.playerID", Behaviour.value("GameKit.GKBasePlayer.playerID", [self])) } }
     open var displayName: String? { get { _stubValues.get("GKBasePlayer.displayName", "GameKit.GKBasePlayer.displayName", Behaviour.value("GameKit.GKBasePlayer.displayName", [self])) } }
 }
@@ -103,7 +103,7 @@ public enum GKChallengeState: Int, @unchecked Sendable {
 open class GKChallenge: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKChallenge() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKChallenge() } }
     open class func loadReceivedChallenges(completionHandler: (([GKChallenge]?, (any Error)?) -> Void)? = nil) { Behaviour.call("GameKit.GKChallenge.loadReceivedChallenges(completionHandler:)", [completionHandler]) }
     open class func loadReceivedChallenges() async throws -> [GKChallenge] { Stub.answer(Behaviour.value("GameKit.GKChallenge.loadReceivedChallenges()", []), "GameKit.GKChallenge.loadReceivedChallenges()") }
     open func decline() { Behaviour.call("GameKit.GKChallenge.decline()", [self]) }
@@ -118,16 +118,16 @@ open class GKChallenge: NSObject {
 }
 extension GKChallenge: _StubMakeable {}
 open class GKScoreChallenge: GKChallenge {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKScoreChallenge() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKScoreChallenge() } }
     open var score: GKScore? { get { _stubValues.get("GKScoreChallenge.score", "GameKit.GKScoreChallenge.score", Behaviour.value("GameKit.GKScoreChallenge.score", [self])) } }
     open var leaderboardEntry: GKLeaderboard.Entry? { get { _stubValues.get("GKScoreChallenge.leaderboardEntry", "GameKit.GKScoreChallenge.leaderboardEntry", Behaviour.value("GameKit.GKScoreChallenge.leaderboardEntry", [self])) } }
 }
 open class GKAchievementChallenge: GKChallenge {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKAchievementChallenge() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKAchievementChallenge() } }
     open var achievement: GKAchievement? { get { _stubValues.get("GKAchievementChallenge.achievement", "GameKit.GKAchievementChallenge.achievement", Behaviour.value("GameKit.GKAchievementChallenge.achievement", [self])) } }
 }
 open class GKCloudPlayer: GKBasePlayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKCloudPlayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKCloudPlayer() } }
     open class func getCurrentSignedInPlayer(forContainer containerName: String?, completionHandler handler: @escaping (GKCloudPlayer?, (any Error)?) -> Void) { Behaviour.call("GameKit.GKCloudPlayer.getCurrentSignedInPlayer(forContainer:completionHandler:)", [containerName, handler]) }
     open class func currentSignedInPlayer(forContainer containerName: String?) async throws -> GKCloudPlayer { Stub.answer(Behaviour.value("GameKit.GKCloudPlayer.currentSignedInPlayer(forContainer:)", [containerName]), "GameKit.GKCloudPlayer.currentSignedInPlayer(forContainer:)") }
 }
@@ -236,7 +236,7 @@ extension GKChallengeListener {
     public func player(_ player: GKPlayer, issuedChallengeWasCompleted challenge: GKChallenge, byFriend friendPlayer: GKPlayer) { Behaviour.call("GameKit.GKChallengeListener.player(_:issuedChallengeWasCompleted:byFriend:)", [player, challenge, friendPlayer]) }
 }
 open class GKFriendRequestComposeViewController: UINavigationController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKFriendRequestComposeViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKFriendRequestComposeViewController() } }
     open class func maxNumberOfRecipients() -> Int { Stub.answer(Behaviour.value("GameKit.GKFriendRequestComposeViewController.maxNumberOfRecipients()", []), "GameKit.GKFriendRequestComposeViewController.maxNumberOfRecipients()") }
     open func setMessage(_ message: String?) { Behaviour.call("GameKit.GKFriendRequestComposeViewController.setMessage(_:)", [self, message]) }
     open func addRecipientPlayers(_ players: [GKPlayer]) { Behaviour.call("GameKit.GKFriendRequestComposeViewController.addRecipientPlayers(_:)", [self, players]) }
@@ -260,7 +260,7 @@ public enum GKGameCenterViewControllerState: Int, @unchecked Sendable {
     case localPlayerFriendsList = 5
 }
 open class GKGameCenterViewController: UINavigationController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKGameCenterViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKGameCenterViewController() } }
     open var gameCenterDelegate: (any GKGameCenterControllerDelegate)? { get { _stubValues.get("GKGameCenterViewController.gameCenterDelegate", "GameKit.GKGameCenterViewController.gameCenterDelegate", Behaviour.value("GameKit.GKGameCenterViewController.gameCenterDelegate", [self])) } set { _stubValues.set("GKGameCenterViewController.gameCenterDelegate", newValue); Behaviour.call("GameKit.GKGameCenterViewController.gameCenterDelegate=", [self, newValue]) } }
     open var viewState: GKGameCenterViewControllerState { get { _stubValues.get("GKGameCenterViewController.viewState", "GameKit.GKGameCenterViewController.viewState", Behaviour.value("GameKit.GKGameCenterViewController.viewState", [self])) } set { _stubValues.set("GKGameCenterViewController.viewState", newValue); Behaviour.call("GameKit.GKGameCenterViewController.viewState=", [self, newValue]) } }
     open var leaderboardTimeScope: GKLeaderboard.TimeScope { get { _stubValues.get("GKGameCenterViewController.leaderboardTimeScope", "GameKit.GKGameCenterViewController.leaderboardTimeScope", Behaviour.value("GameKit.GKGameCenterViewController.leaderboardTimeScope", [self])) } set { _stubValues.set("GKGameCenterViewController.leaderboardTimeScope", newValue); Behaviour.call("GameKit.GKGameCenterViewController.leaderboardTimeScope=", [self, newValue]) } }
@@ -283,7 +283,7 @@ public enum GKTransportType: Int, @unchecked Sendable {
 open class GKGameSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKGameSession() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKGameSession() } }
     open var identifier: String { get { _stubValues.get("GKGameSession.identifier", "GameKit.GKGameSession.identifier", Behaviour.value("GameKit.GKGameSession.identifier", [self])) } }
     open var title: String { get { _stubValues.get("GKGameSession.title", "GameKit.GKGameSession.title", Behaviour.value("GameKit.GKGameSession.title", [self])) } }
     open var owner: GKCloudPlayer { get { _stubValues.get("GKGameSession.owner", "GameKit.GKGameSession.owner", Behaviour.value("GameKit.GKGameSession.owner", [self])) } }
@@ -377,7 +377,7 @@ extension GKGameSessionEventListener {
 open class GKLeaderboard: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKLeaderboard() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKLeaderboard() } }
     open var title: String? { get { _stubValues.get("GKLeaderboard.title", "GameKit.GKLeaderboard.title", Behaviour.value("GameKit.GKLeaderboard.title", [self])) } }
     open var groupIdentifier: String? { get { _stubValues.get("GKLeaderboard.groupIdentifier", "GameKit.GKLeaderboard.groupIdentifier", Behaviour.value("GameKit.GKLeaderboard.groupIdentifier", [self])) } }
     open var baseLeaderboardID: String { get { _stubValues.get("GKLeaderboard.baseLeaderboardID", "GameKit.GKLeaderboard.baseLeaderboardID", Behaviour.value("GameKit.GKLeaderboard.baseLeaderboardID", [self])) } }
@@ -426,7 +426,7 @@ open class GKLeaderboard: NSObject {
     open class Entry: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Entry() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Entry() } }
         open var player: GKPlayer { get { _stubValues.get("GKLeaderboard.Entry.player", "GameKit.GKLeaderboard.Entry.player", Behaviour.value("GameKit.GKLeaderboard.Entry.player", [self])) } }
         open var rank: Int { get { _stubValues.get("GKLeaderboard.Entry.rank", "GameKit.GKLeaderboard.Entry.rank", Behaviour.value("GameKit.GKLeaderboard.Entry.rank", [self])) } }
         open var score: Int { get { _stubValues.get("GKLeaderboard.Entry.score", "GameKit.GKLeaderboard.Entry.score", Behaviour.value("GameKit.GKLeaderboard.Entry.score", [self])) } }
@@ -442,7 +442,7 @@ extension GKLeaderboard: _StubMakeable {}
 open class GKLeaderboardScore: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKLeaderboardScore() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKLeaderboardScore() } }
     open var player: GKPlayer { get { _stubValues.get("GKLeaderboardScore.player", "GameKit.GKLeaderboardScore.player", Behaviour.value("GameKit.GKLeaderboardScore.player", [self])) } set { _stubValues.set("GKLeaderboardScore.player", newValue); Behaviour.call("GameKit.GKLeaderboardScore.player=", [self, newValue]) } }
     open var value: Int { get { _stubValues.get("GKLeaderboardScore.value", "GameKit.GKLeaderboardScore.value", Behaviour.value("GameKit.GKLeaderboardScore.value", [self])) } set { _stubValues.set("GKLeaderboardScore.value", newValue); Behaviour.call("GameKit.GKLeaderboardScore.value=", [self, newValue]) } }
     open var context: Int { get { _stubValues.get("GKLeaderboardScore.context", "GameKit.GKLeaderboardScore.context", Behaviour.value("GameKit.GKLeaderboardScore.context", [self])) } set { _stubValues.set("GKLeaderboardScore.context", newValue); Behaviour.call("GameKit.GKLeaderboardScore.context=", [self, newValue]) } }
@@ -452,7 +452,7 @@ extension GKLeaderboardScore: _StubMakeable {}
 open class GKLeaderboardSet: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKLeaderboardSet() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKLeaderboardSet() } }
     open var title: String { get { _stubValues.get("GKLeaderboardSet.title", "GameKit.GKLeaderboardSet.title", Behaviour.value("GameKit.GKLeaderboardSet.title", [self])) } }
     open var groupIdentifier: String? { get { _stubValues.get("GKLeaderboardSet.groupIdentifier", "GameKit.GKLeaderboardSet.groupIdentifier", Behaviour.value("GameKit.GKLeaderboardSet.groupIdentifier", [self])) } }
     open var identifier: String? { get { _stubValues.get("GKLeaderboardSet.identifier", "GameKit.GKLeaderboardSet.identifier", Behaviour.value("GameKit.GKLeaderboardSet.identifier", [self])) } set { _stubValues.set("GKLeaderboardSet.identifier", newValue); Behaviour.call("GameKit.GKLeaderboardSet.identifier=", [self, newValue]) } }
@@ -466,7 +466,7 @@ open class GKLeaderboardSet: NSObject {
 }
 extension GKLeaderboardSet: _StubMakeable {}
 open class GKLocalPlayer: GKPlayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKLocalPlayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKLocalPlayer() } }
     open class var local: GKLocalPlayer { get { Stub.statics.get("GKLocalPlayer.local", "GameKit.GKLocalPlayer.local", Behaviour.value("GameKit.GKLocalPlayer.local", [])) } }
     open var isAuthenticated: Bool { get { _stubValues.get("GKLocalPlayer.isAuthenticated", "GameKit.GKLocalPlayer.isAuthenticated", Behaviour.value("GameKit.GKLocalPlayer.isAuthenticated", [self])) } }
     open var isUnderage: Bool { get { _stubValues.get("GKLocalPlayer.isUnderage", "GameKit.GKLocalPlayer.isUnderage", Behaviour.value("GameKit.GKLocalPlayer.isUnderage", [self])) } }
@@ -524,7 +524,7 @@ public enum GKPlayerConnectionState: Int, @unchecked Sendable {
 open class GKMatch: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKMatch() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKMatch() } }
     open var players: [GKPlayer] { get { _stubValues.get("GKMatch.players", "GameKit.GKMatch.players", Behaviour.value("GameKit.GKMatch.players", [self])) } }
     open var delegate: (any GKMatchDelegate)? { get { _stubValues.get("GKMatch.delegate", "GameKit.GKMatch.delegate", Behaviour.value("GameKit.GKMatch.delegate", [self])) } set { _stubValues.set("GKMatch.delegate", newValue); Behaviour.call("GameKit.GKMatch.delegate=", [self, newValue]) } }
     open var expectedPlayerCount: Int { get { _stubValues.get("GKMatch.expectedPlayerCount", "GameKit.GKMatch.expectedPlayerCount", Behaviour.value("GameKit.GKMatch.expectedPlayerCount", [self])) } }
@@ -584,7 +584,7 @@ public enum GKInviteRecipientResponse: Int, @unchecked Sendable {
 open class GKMatchRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKMatchRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKMatchRequest() } }
     open var minPlayers: Int { get { _stubValues.get("GKMatchRequest.minPlayers", "GameKit.GKMatchRequest.minPlayers", Behaviour.value("GameKit.GKMatchRequest.minPlayers", [self])) } set { _stubValues.set("GKMatchRequest.minPlayers", newValue); Behaviour.call("GameKit.GKMatchRequest.minPlayers=", [self, newValue]) } }
     open var maxPlayers: Int { get { _stubValues.get("GKMatchRequest.maxPlayers", "GameKit.GKMatchRequest.maxPlayers", Behaviour.value("GameKit.GKMatchRequest.maxPlayers", [self])) } set { _stubValues.set("GKMatchRequest.maxPlayers", newValue); Behaviour.call("GameKit.GKMatchRequest.maxPlayers=", [self, newValue]) } }
     open var playerGroup: Int { get { _stubValues.get("GKMatchRequest.playerGroup", "GameKit.GKMatchRequest.playerGroup", Behaviour.value("GameKit.GKMatchRequest.playerGroup", [self])) } set { _stubValues.set("GKMatchRequest.playerGroup", newValue); Behaviour.call("GameKit.GKMatchRequest.playerGroup=", [self, newValue]) } }
@@ -610,7 +610,7 @@ public enum GKMatchType: UInt, @unchecked Sendable {
 open class GKInvite: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKInvite() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKInvite() } }
     open var sender: GKPlayer { get { _stubValues.get("GKInvite.sender", "GameKit.GKInvite.sender", Behaviour.value("GameKit.GKInvite.sender", [self])) } }
     open var isHosted: Bool { get { _stubValues.get("GKInvite.isHosted", "GameKit.GKInvite.isHosted", Behaviour.value("GameKit.GKInvite.isHosted", [self])) } }
     open var playerGroup: Int { get { _stubValues.get("GKInvite.playerGroup", "GameKit.GKInvite.playerGroup", Behaviour.value("GameKit.GKInvite.playerGroup", [self])) } }
@@ -631,7 +631,7 @@ extension GKInviteEventListener {
 open class GKMatchedPlayers: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKMatchedPlayers() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKMatchedPlayers() } }
     open var properties: [String : Any]? { get { _stubValues.get("GKMatchedPlayers.properties", "GameKit.GKMatchedPlayers.properties", Behaviour.value("GameKit.GKMatchedPlayers.properties", [self])) } }
     open var players: [GKPlayer] { get { _stubValues.get("GKMatchedPlayers.players", "GameKit.GKMatchedPlayers.players", Behaviour.value("GameKit.GKMatchedPlayers.players", [self])) } }
     open var playerProperties: [GKPlayer : [String : Any]]? { get { _stubValues.get("GKMatchedPlayers.playerProperties", "GameKit.GKMatchedPlayers.playerProperties", Behaviour.value("GameKit.GKMatchedPlayers.playerProperties", [self])) } }
@@ -640,7 +640,7 @@ extension GKMatchedPlayers: _StubMakeable {}
 open class GKMatchmaker: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKMatchmaker() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKMatchmaker() } }
     open class func shared() -> GKMatchmaker { Stub.answer(Behaviour.value("GameKit.GKMatchmaker.shared()", []), "GameKit.GKMatchmaker.shared()") }
     open func match(for invite: GKInvite, completionHandler: ((GKMatch?, (any Error)?) -> Void)? = nil) { Behaviour.call("GameKit.GKMatchmaker.match(for:completionHandler:)", [self, invite, completionHandler]) }
     open func match(for invite: GKInvite) async throws -> GKMatch { Stub.answer(Behaviour.value("GameKit.GKMatchmaker.match(for:)", [self, invite]), "GameKit.GKMatchmaker.match(for:)") }
@@ -678,7 +678,7 @@ public enum GKMatchmakingMode: Int, @unchecked Sendable {
 }
 open class GKMatchmakerViewController: UINavigationController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKMatchmakerViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKMatchmakerViewController() } }
     open var matchmakerDelegate: (any GKMatchmakerViewControllerDelegate)? { get { _stubValues.get("GKMatchmakerViewController.matchmakerDelegate", "GameKit.GKMatchmakerViewController.matchmakerDelegate", Behaviour.value("GameKit.GKMatchmakerViewController.matchmakerDelegate", [self])) } set { _stubValues.set("GKMatchmakerViewController.matchmakerDelegate", newValue); Behaviour.call("GameKit.GKMatchmakerViewController.matchmakerDelegate=", [self, newValue]) } }
     open var matchRequest: GKMatchRequest { get { _stubValues.get("GKMatchmakerViewController.matchRequest", "GameKit.GKMatchmakerViewController.matchRequest", Behaviour.value("GameKit.GKMatchmakerViewController.matchRequest", [self])) } }
     open var isHosted: Bool { get { _stubValues.get("GKMatchmakerViewController.isHosted", "GameKit.GKMatchmakerViewController.isHosted", Behaviour.value("GameKit.GKMatchmakerViewController.isHosted", [self])) } set { _stubValues.set("GKMatchmakerViewController.isHosted", newValue); Behaviour.call("GameKit.GKMatchmakerViewController.isHosted=", [self, newValue]) } }
@@ -716,7 +716,7 @@ extension GKMatchmakerViewControllerDelegate {
 open class GKNotificationBanner: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKNotificationBanner() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKNotificationBanner() } }
     open class func show(withTitle title: String?, message: String?, completionHandler: (() -> Void)? = nil) { Behaviour.call("GameKit.GKNotificationBanner.show(withTitle:message:completionHandler:)", [title, message, completionHandler]) }
     open class func show(withTitle title: String?, message: String?) async { Behaviour.call("GameKit.GKNotificationBanner.show(withTitle:message:)", [title, message]) }
     open class func show(withTitle title: String?, message: String?, duration: TimeInterval, completionHandler: (() -> Void)? = nil) { Behaviour.call("GameKit.GKNotificationBanner.show(withTitle:message:duration:completionHandler:)", [title, message, duration, completionHandler]) }
@@ -724,7 +724,7 @@ open class GKNotificationBanner: NSObject {
 }
 extension GKNotificationBanner: _StubMakeable {}
 open class GKPlayer: GKBasePlayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKPlayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKPlayer() } }
     open func scopedIDsArePersistent() -> Bool { Stub.answer(Behaviour.value("GameKit.GKPlayer.scopedIDsArePersistent()", [self]), "GameKit.GKPlayer.scopedIDsArePersistent()") }
     open var gamePlayerID: String { get { _stubValues.get("GKPlayer.gamePlayerID", "GameKit.GKPlayer.gamePlayerID", Behaviour.value("GameKit.GKPlayer.gamePlayerID", [self])) } }
     open var teamPlayerID: String { get { _stubValues.get("GKPlayer.teamPlayerID", "GameKit.GKPlayer.teamPlayerID", Behaviour.value("GameKit.GKPlayer.teamPlayerID", [self])) } }
@@ -752,7 +752,7 @@ public struct GKReleaseState: OptionSet, @unchecked Sendable {
 open class GKSavedGame: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKSavedGame() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKSavedGame() } }
     open var name: String? { get { _stubValues.get("GKSavedGame.name", "GameKit.GKSavedGame.name", Behaviour.value("GameKit.GKSavedGame.name", [self])) } }
     open var deviceName: String? { get { _stubValues.get("GKSavedGame.deviceName", "GameKit.GKSavedGame.deviceName", Behaviour.value("GameKit.GKSavedGame.deviceName", [self])) } }
     open var modificationDate: Date? { get { _stubValues.get("GKSavedGame.modificationDate", "GameKit.GKSavedGame.modificationDate", Behaviour.value("GameKit.GKSavedGame.modificationDate", [self])) } }
@@ -771,7 +771,7 @@ extension GKSavedGameListener {
 open class GKScore: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKScore() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKScore() } }
     public init(leaderboardIdentifier identifier: String) { super.init(); _stubValues.set("GKScore.leaderboardIdentifier", identifier as String); Behaviour.call("GameKit.GKScore.init(leaderboardIdentifier:)", [self, identifier]) }
     public init(leaderboardIdentifier identifier: String, player: GKPlayer) { super.init(); _stubValues.set("GKScore.leaderboardIdentifier", identifier as String); _stubValues.set("GKScore.player", player as GKPlayer); Behaviour.call("GameKit.GKScore.init(leaderboardIdentifier:player:)", [self, identifier, player]) }
     open var value: Int64 { get { _stubValues.get("GKScore.value", "GameKit.GKScore.value", Behaviour.value("GameKit.GKScore.value", [self])) } set { _stubValues.set("GKScore.value", newValue); Behaviour.call("GameKit.GKScore.value=", [self, newValue]) } }
@@ -797,7 +797,7 @@ extension GKScore: _StubMakeable {}
 open class GKTurnBasedParticipant: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKTurnBasedParticipant() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKTurnBasedParticipant() } }
     open var player: GKPlayer? { get { _stubValues.get("GKTurnBasedParticipant.player", "GameKit.GKTurnBasedParticipant.player", Behaviour.value("GameKit.GKTurnBasedParticipant.player", [self])) } }
     open var lastTurnDate: Date? { get { _stubValues.get("GKTurnBasedParticipant.lastTurnDate", "GameKit.GKTurnBasedParticipant.lastTurnDate", Behaviour.value("GameKit.GKTurnBasedParticipant.lastTurnDate", [self])) } }
     open var status: GKTurnBasedParticipant.Status { get { _stubValues.get("GKTurnBasedParticipant.status", "GameKit.GKTurnBasedParticipant.status", Behaviour.value("GameKit.GKTurnBasedParticipant.status", [self])) } }
@@ -837,7 +837,7 @@ extension GKTurnBasedEventListener {
 open class GKTurnBasedMatch: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKTurnBasedMatch() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKTurnBasedMatch() } }
     open var matchID: String { get { _stubValues.get("GKTurnBasedMatch.matchID", "GameKit.GKTurnBasedMatch.matchID", Behaviour.value("GameKit.GKTurnBasedMatch.matchID", [self])) } }
     open var creationDate: Date { get { _stubValues.get("GKTurnBasedMatch.creationDate", "GameKit.GKTurnBasedMatch.creationDate", Behaviour.value("GameKit.GKTurnBasedMatch.creationDate", [self])) } }
     open var participants: [GKTurnBasedParticipant] { get { _stubValues.get("GKTurnBasedMatch.participants", "GameKit.GKTurnBasedMatch.participants", Behaviour.value("GameKit.GKTurnBasedMatch.participants", [self])) } }
@@ -919,7 +919,7 @@ public enum GKTurnBasedExchangeStatus: Int8, @unchecked Sendable {
 open class GKTurnBasedExchange: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKTurnBasedExchange() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKTurnBasedExchange() } }
     open var exchangeID: String { get { _stubValues.get("GKTurnBasedExchange.exchangeID", "GameKit.GKTurnBasedExchange.exchangeID", Behaviour.value("GameKit.GKTurnBasedExchange.exchangeID", [self])) } }
     open var sender: GKTurnBasedParticipant { get { _stubValues.get("GKTurnBasedExchange.sender", "GameKit.GKTurnBasedExchange.sender", Behaviour.value("GameKit.GKTurnBasedExchange.sender", [self])) } }
     open var recipients: [GKTurnBasedParticipant] { get { _stubValues.get("GKTurnBasedExchange.recipients", "GameKit.GKTurnBasedExchange.recipients", Behaviour.value("GameKit.GKTurnBasedExchange.recipients", [self])) } }
@@ -939,7 +939,7 @@ extension GKTurnBasedExchange: _StubMakeable {}
 open class GKTurnBasedExchangeReply: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKTurnBasedExchangeReply() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKTurnBasedExchangeReply() } }
     open var recipient: GKTurnBasedParticipant { get { _stubValues.get("GKTurnBasedExchangeReply.recipient", "GameKit.GKTurnBasedExchangeReply.recipient", Behaviour.value("GameKit.GKTurnBasedExchangeReply.recipient", [self])) } }
     open var message: String? { get { _stubValues.get("GKTurnBasedExchangeReply.message", "GameKit.GKTurnBasedExchangeReply.message", Behaviour.value("GameKit.GKTurnBasedExchangeReply.message", [self])) } }
     open var data: Data? { get { _stubValues.get("GKTurnBasedExchangeReply.data", "GameKit.GKTurnBasedExchangeReply.data", Behaviour.value("GameKit.GKTurnBasedExchangeReply.data", [self])) } }
@@ -947,7 +947,7 @@ open class GKTurnBasedExchangeReply: NSObject {
 }
 extension GKTurnBasedExchangeReply: _StubMakeable {}
 open class GKTurnBasedMatchmakerViewController: UINavigationController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { GKTurnBasedMatchmakerViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { GKTurnBasedMatchmakerViewController() } }
     open var turnBasedMatchmakerDelegate: (any GKTurnBasedMatchmakerViewControllerDelegate)? { get { _stubValues.get("GKTurnBasedMatchmakerViewController.turnBasedMatchmakerDelegate", "GameKit.GKTurnBasedMatchmakerViewController.turnBasedMatchmakerDelegate", Behaviour.value("GameKit.GKTurnBasedMatchmakerViewController.turnBasedMatchmakerDelegate", [self])) } set { _stubValues.set("GKTurnBasedMatchmakerViewController.turnBasedMatchmakerDelegate", newValue); Behaviour.call("GameKit.GKTurnBasedMatchmakerViewController.turnBasedMatchmakerDelegate=", [self, newValue]) } }
     open var showExistingMatches: Bool { get { _stubValues.get("GKTurnBasedMatchmakerViewController.showExistingMatches", "GameKit.GKTurnBasedMatchmakerViewController.showExistingMatches", Behaviour.value("GameKit.GKTurnBasedMatchmakerViewController.showExistingMatches", [self])) } set { _stubValues.set("GKTurnBasedMatchmakerViewController.showExistingMatches", newValue); Behaviour.call("GameKit.GKTurnBasedMatchmakerViewController.showExistingMatches=", [self, newValue]) } }
     open var matchmakingMode: GKMatchmakingMode { get { _stubValues.get("GKTurnBasedMatchmakerViewController.matchmakingMode", "GameKit.GKTurnBasedMatchmakerViewController.matchmakingMode", Behaviour.value("GameKit.GKTurnBasedMatchmakerViewController.matchmakingMode", [self])) } set { _stubValues.set("GKTurnBasedMatchmakerViewController.matchmakingMode", newValue); Behaviour.call("GameKit.GKTurnBasedMatchmakerViewController.matchmakingMode=", [self, newValue]) } }
@@ -967,7 +967,7 @@ extension GKTurnBasedMatchmakerViewControllerDelegate {
 open class GKVoiceChat: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GKVoiceChat() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { GKVoiceChat() } }
     open func start() { Behaviour.call("GameKit.GKVoiceChat.start()", [self]) }
     open func stop() { Behaviour.call("GameKit.GKVoiceChat.stop()", [self]) }
     open func setPlayer(_ player: GKPlayer, muted isMuted: Bool) { Behaviour.call("GameKit.GKVoiceChat.setPlayer(_:muted:)", [self, player, isMuted]) }

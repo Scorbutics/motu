@@ -362,6 +362,11 @@ final class LiveStream {
             let moved = r.offsetBy(dx: shadow.offset.first ?? 0, dy: shadow.offset.dropFirst().first ?? 0)
             r = r.union(moved.insetBy(dx: -spread, dy: -spread))
         }
+        if let projection = item.projection {
+            let corners = [(r.minX, r.minY), (r.maxX, r.minY), (r.minX, r.maxY), (r.maxX, r.maxY)].map { projection(CGPoint(x: $0.0, y: $0.1)) }
+            let x = corners.map(\.x), y = corners.map(\.y)
+            r = CGRect(x: x.min()!, y: y.min()!, width: x.max()! - x.min()!, height: y.max()! - y.min()!)
+        }
         if let blur = item.blur { r = r.insetBy(dx: -3 * blur.radius, dy: -3 * blur.radius) }
         return CGRect(x: r.minX * scale, y: r.minY * scale, width: r.width * scale, height: r.height * scale)
             .insetBy(dx: -2, dy: -2)

@@ -26,18 +26,18 @@ import FoundationNetworking
 open class AVAudioBuffer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioBuffer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioBuffer() } }
     open var format: AVAudioFormat { get { _stubValues.get("AVAudioBuffer.format", "AVFAudio.AVAudioBuffer.format", Behaviour.value("AVFAudio.AVAudioBuffer.format", [self])) } }
 }
 extension AVAudioBuffer: _StubMakeable {}
 open class AVAudioPCMBuffer: AVAudioBuffer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioPCMBuffer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioPCMBuffer() } }
     open var stride: Int { get { _stubValues.get("AVAudioPCMBuffer.stride", "AVFAudio.AVAudioPCMBuffer.stride", Behaviour.value("AVFAudio.AVAudioPCMBuffer.stride", [self])) } }
 }
 open class AVAudioFormat: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioFormat() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioFormat() } }
     public init?(settings: [String : Any]) { super.init(); _stubValues.set("AVAudioFormat.settings", settings as [String : Any]); Behaviour.call("AVFAudio.AVAudioFormat.init(settings:)", [self, settings]) }
     open func isEqual(_ object: Any) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioFormat.isEqual(_:)", [self, object]), "AVFAudio.AVAudioFormat.isEqual(_:)") }
     open var settings: [String : Any] { get { _stubValues.get("AVAudioFormat.settings", "AVFAudio.AVAudioFormat.settings", Behaviour.value("AVFAudio.AVAudioFormat.settings", [self])) } }
@@ -46,7 +46,7 @@ extension AVAudioFormat: _StubMakeable {}
 open class AVAudioPlayer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioPlayer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioPlayer() } }
     public init(contentsOf url: URL) throws { super.init(); Behaviour.call("AVFAudio.AVAudioPlayer.init(contentsOf:)", [self, url]) }
     public init(data: Data) throws { super.init(); _stubValues.set("AVAudioPlayer.data", data as Data?); Behaviour.call("AVFAudio.AVAudioPlayer.init(data:)", [self, data]) }
     open func prepareToPlay() -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioPlayer.prepareToPlay()", [self]), "AVFAudio.AVAudioPlayer.prepareToPlay()") }
@@ -84,7 +84,7 @@ extension AVAudioPlayerDelegate {
 open class AVAudioSession: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVAudioSession() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioSession() } }
     open class func sharedInstance() -> AVAudioSession { Stub.answer(Behaviour.value("AVFAudio.AVAudioSession.sharedInstance()", []), "AVFAudio.AVAudioSession.sharedInstance()") }
     open func setCategory(_ category: AVAudioSession.Category) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:)", [self, category]) }
     open func setCategory(_ category: AVAudioSession.Category, options: AVAudioSession.CategoryOptions = []) throws { Behaviour.call("AVFAudio.AVAudioSession.setCategory(_:options:)", [self, category, options]) }
@@ -223,7 +223,7 @@ public enum AVSpeechSynthesisVoiceGender: Int, @unchecked Sendable {
 open class AVSpeechSynthesisVoice: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechSynthesisVoice() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechSynthesisVoice() } }
     public init?(language languageCode: String?) { super.init(); Behaviour.call("AVFAudio.AVSpeechSynthesisVoice.init(language:)", [self, languageCode]) }
     public init?(identifier: String) { super.init(); _stubValues.set("AVSpeechSynthesisVoice.identifier", identifier as String); Behaviour.call("AVFAudio.AVSpeechSynthesisVoice.init(identifier:)", [self, identifier]) }
     open var language: String { get { _stubValues.get("AVSpeechSynthesisVoice.language", "AVFAudio.AVSpeechSynthesisVoice.language", Behaviour.value("AVFAudio.AVSpeechSynthesisVoice.language", [self])) } }
@@ -242,7 +242,7 @@ extension AVSpeechSynthesisVoice: _StubMakeable {}
 open class AVSpeechUtterance: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechUtterance() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechUtterance() } }
     public init(string: String) { super.init(); Behaviour.call("AVFAudio.AVSpeechUtterance.init(string:)", [self, string]) }
     public init(attributedString string: NSAttributedString) { super.init(); Behaviour.call("AVFAudio.AVSpeechUtterance.init(attributedString:)", [self, string]) }
     open var voice: AVSpeechSynthesisVoice? { get { _stubValues.get("AVSpeechUtterance.voice", "AVFAudio.AVSpeechUtterance.voice", Behaviour.value("AVFAudio.AVSpeechUtterance.voice", [self])) } set { _stubValues.set("AVSpeechUtterance.voice", newValue); Behaviour.call("AVFAudio.AVSpeechUtterance.voice=", [self, newValue]) } }
@@ -253,7 +253,7 @@ extension AVSpeechUtterance: _StubMakeable {}
 open class AVSpeechSynthesizer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechSynthesizer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechSynthesizer() } }
     open var delegate: (any AVSpeechSynthesizerDelegate)? { get { _stubValues.get("AVSpeechSynthesizer.delegate", "AVFAudio.AVSpeechSynthesizer.delegate", Behaviour.value("AVFAudio.AVSpeechSynthesizer.delegate", [self])) } set { _stubValues.set("AVSpeechSynthesizer.delegate", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesizer.delegate=", [self, newValue]) } }
     open var isSpeaking: Bool { get { _stubValues.get("AVSpeechSynthesizer.isSpeaking", "AVFAudio.AVSpeechSynthesizer.isSpeaking", Behaviour.value("AVFAudio.AVSpeechSynthesizer.isSpeaking", [self])) } }
     open var isPaused: Bool { get { _stubValues.get("AVSpeechSynthesizer.isPaused", "AVFAudio.AVSpeechSynthesizer.isPaused", Behaviour.value("AVFAudio.AVSpeechSynthesizer.isPaused", [self])) } }
@@ -288,7 +288,7 @@ extension AVSpeechSynthesizerDelegate {
 open class AVSpeechSynthesisMarker: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVSpeechSynthesisMarker() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVSpeechSynthesisMarker() } }
     open var mark: AVSpeechSynthesisMarker.Mark { get { _stubValues.get("AVSpeechSynthesisMarker.mark", "AVFAudio.AVSpeechSynthesisMarker.mark", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.mark", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.mark", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.mark=", [self, newValue]) } }
     open var textRange: NSRange { get { _stubValues.get("AVSpeechSynthesisMarker.textRange", "AVFAudio.AVSpeechSynthesisMarker.textRange", Behaviour.value("AVFAudio.AVSpeechSynthesisMarker.textRange", [self])) } set { _stubValues.set("AVSpeechSynthesisMarker.textRange", newValue); Behaviour.call("AVFAudio.AVSpeechSynthesisMarker.textRange=", [self, newValue]) } }
     public enum Mark: Int, @unchecked Sendable {

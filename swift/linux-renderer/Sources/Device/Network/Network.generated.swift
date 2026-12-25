@@ -24,7 +24,7 @@ import FoundationNetworking
 @_exported import MotuCoreGraphics
 
 public class NWProtocolWebSocket: NWProtocol {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolWebSocket() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { NWProtocolWebSocket() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolWebSocket.definition", "Network.NWProtocolWebSocket.definition", Behaviour.value("Network.NWProtocolWebSocket.definition", [])) } }
     public enum Version: Sendable {
         case version13
@@ -69,7 +69,7 @@ public class NWProtocolWebSocket: NWProtocol {
     }
     public class Options: NWProtocolOptions {
         public override init() { super.init() }
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Options() } }
         public var autoReplyPing: Bool { get { _stubValues.get("NWProtocolWebSocket.Options.autoReplyPing", "Network.NWProtocolWebSocket.Options.autoReplyPing", Behaviour.value("Network.NWProtocolWebSocket.Options.autoReplyPing", [self])) } set { _stubValues.set("NWProtocolWebSocket.Options.autoReplyPing", newValue); Behaviour.call("Network.NWProtocolWebSocket.Options.autoReplyPing=", [self, newValue]) } }
         public var maximumMessageSize: Int { get { _stubValues.get("NWProtocolWebSocket.Options.maximumMessageSize", "Network.NWProtocolWebSocket.Options.maximumMessageSize", Behaviour.value("Network.NWProtocolWebSocket.Options.maximumMessageSize", [self])) } set { _stubValues.set("NWProtocolWebSocket.Options.maximumMessageSize", newValue); Behaviour.call("Network.NWProtocolWebSocket.Options.maximumMessageSize=", [self, newValue]) } }
         public var skipHandshake: Bool { get { _stubValues.get("NWProtocolWebSocket.Options.skipHandshake", "Network.NWProtocolWebSocket.Options.skipHandshake", Behaviour.value("Network.NWProtocolWebSocket.Options.skipHandshake", [self])) } set { _stubValues.set("NWProtocolWebSocket.Options.skipHandshake", newValue); Behaviour.call("Network.NWProtocolWebSocket.Options.skipHandshake=", [self, newValue]) } }
@@ -80,7 +80,7 @@ public class NWProtocolWebSocket: NWProtocol {
     }
     public class Metadata: NWProtocolMetadata {
         public override init() { super.init() }
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Metadata() } }
         public var opcode: NWProtocolWebSocket.Opcode { get { _stubValues.get("NWProtocolWebSocket.Metadata.opcode", "Network.NWProtocolWebSocket.Metadata.opcode", Behaviour.value("Network.NWProtocolWebSocket.Metadata.opcode", [self])) } }
         public init(opcode: NWProtocolWebSocket.Opcode) { super.init(); _stubValues.set("NWProtocolWebSocket.Metadata.opcode", opcode as NWProtocolWebSocket.Opcode); Behaviour.call("Network.NWProtocolWebSocket.Metadata.init(opcode:)", [self, opcode]) }
         public var closeCode: NWProtocolWebSocket.CloseCode { get { _stubValues.get("NWProtocolWebSocket.Metadata.closeCode", "Network.NWProtocolWebSocket.Metadata.closeCode", Behaviour.value("Network.NWProtocolWebSocket.Metadata.closeCode", [self])) } set { _stubValues.set("NWProtocolWebSocket.Metadata.closeCode", newValue); Behaviour.call("Network.NWProtocolWebSocket.Metadata.closeCode=", [self, newValue]) } }
@@ -105,19 +105,19 @@ public class NWProtocolWebSocket: NWProtocol {
 }
 extension NWProtocolWebSocket.Response: StubDefault { public static var stubDefault: NWProtocolWebSocket.Response { NWProtocolWebSocket.Response() } }
 public class NWProtocolTLS: NWProtocol {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolTLS() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { NWProtocolTLS() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolTLS.definition", "Network.NWProtocolTLS.definition", Behaviour.value("Network.NWProtocolTLS.definition", [])) } }
     public class Options: NWProtocolOptions {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Options() } }
     }
     public class Metadata: NWProtocolMetadata {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Metadata() } }
     }
 }
 final public class NWBrowser: CustomDebugStringConvertible {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWBrowser() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWBrowser() } }
     public var debugDescription: String { get { _stubValues.get("NWBrowser.debugDescription", "Network.NWBrowser.debugDescription", Behaviour.value("Network.NWBrowser.debugDescription", [self])) } }
     public var descriptor: NWBrowser.Descriptor { get { _stubValues.get("NWBrowser.descriptor", "Network.NWBrowser.descriptor", Behaviour.value("Network.NWBrowser.descriptor", [self])) } }
     public var parameters: NWParameters { get { _stubValues.get("NWBrowser.parameters", "Network.NWBrowser.parameters", Behaviour.value("Network.NWBrowser.parameters", [self])) } }
@@ -306,10 +306,10 @@ public enum NWEndpoint: Hashable, CustomDebugStringConvertible, Sendable {
     }
 }
 public class NWProtocolQUIC: NWProtocol {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolQUIC() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { NWProtocolQUIC() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolQUIC.definition", "Network.NWProtocolQUIC.definition", Behaviour.value("Network.NWProtocolQUIC.definition", [])) } }
     public class Options: NWProtocolOptions {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Options() } }
         public convenience init(alpn: [String]) { self.init(); _stubValues.set("NWProtocolQUIC.Options.alpn", alpn as [String]); Behaviour.call("Network.NWProtocolQUIC.Options.init(alpn:)", [self, alpn]) }
         public var alpn: [String] { get { _stubValues.get("NWProtocolQUIC.Options.alpn", "Network.NWProtocolQUIC.Options.alpn", Behaviour.value("Network.NWProtocolQUIC.Options.alpn", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.alpn", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.alpn=", [self, newValue]) } }
         public var direction: NWProtocolQUIC.Options.Direction { get { _stubValues.get("NWProtocolQUIC.Options.direction", "Network.NWProtocolQUIC.Options.direction", Behaviour.value("Network.NWProtocolQUIC.Options.direction", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.direction", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.direction=", [self, newValue]) } }
@@ -340,7 +340,7 @@ public class NWProtocolQUIC: NWProtocol {
         public typealias IntegerLiteralType = UInt64
     }
     public class Metadata: NWProtocolMetadata {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Metadata() } }
         public var negotiatedALPN: String? { get { _stubValues.get("NWProtocolQUIC.Metadata.negotiatedALPN", "Network.NWProtocolQUIC.Metadata.negotiatedALPN", Behaviour.value("Network.NWProtocolQUIC.Metadata.negotiatedALPN", [self])) } }
         public var streamIdentifier: UInt64 { get { _stubValues.get("NWProtocolQUIC.Metadata.streamIdentifier", "Network.NWProtocolQUIC.Metadata.streamIdentifier", Behaviour.value("Network.NWProtocolQUIC.Metadata.streamIdentifier", [self])) } }
         public var remoteIdleTimeout: Int { get { _stubValues.get("NWProtocolQUIC.Metadata.remoteIdleTimeout", "Network.NWProtocolQUIC.Metadata.remoteIdleTimeout", Behaviour.value("Network.NWProtocolQUIC.Metadata.remoteIdleTimeout", [self])) } }
@@ -369,7 +369,7 @@ public enum NWError: Swift.Error, CustomDebugStringConvertible, Equatable {
 final public class NWListener: CustomDebugStringConvertible {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWListener() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWListener() } }
     public var debugDescription: String { get { _stubValues.get("NWListener.debugDescription", "Network.NWListener.debugDescription", Behaviour.value("Network.NWListener.debugDescription", [self])) } }
     @preconcurrency public var newConnectionHandler: (@Sendable (_ connection: NWConnection) -> Void)? { get { _stubValues.get("NWListener.newConnectionHandler", "Network.NWListener.newConnectionHandler", Behaviour.value("Network.NWListener.newConnectionHandler", [self])) } set { _stubValues.set("NWListener.newConnectionHandler", newValue); Behaviour.call("Network.NWListener.newConnectionHandler=", [self, newValue]) } }
     @preconcurrency public var newConnectionGroupHandler: (@Sendable (_ group: NWConnectionGroup) -> Void)? { get { _stubValues.get("NWListener.newConnectionGroupHandler", "Network.NWListener.newConnectionGroupHandler", Behaviour.value("Network.NWListener.newConnectionGroupHandler", [self])) } set { _stubValues.set("NWListener.newConnectionGroupHandler", newValue); Behaviour.call("Network.NWListener.newConnectionGroupHandler=", [self, newValue]) } }
@@ -507,7 +507,7 @@ extension NWPath: StubDefault { public static var stubDefault: NWPath { NWPath()
 final public class NWPathMonitor {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWPathMonitor() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWPathMonitor() } }
     public var currentPath: NWPath { get { _stubValues.get("NWPathMonitor.currentPath", "Network.NWPathMonitor.currentPath", Behaviour.value("Network.NWPathMonitor.currentPath", [self])) } set { _stubValues.set("NWPathMonitor.currentPath", newValue); Behaviour.call("Network.NWPathMonitor.currentPath=", [self, newValue]) } }
     @preconcurrency public var pathUpdateHandler: (@Sendable (_ newPath: NWPath) -> Void)? { get { _stubValues.get("NWPathMonitor.pathUpdateHandler", "Network.NWPathMonitor.pathUpdateHandler", Behaviour.value("Network.NWPathMonitor.pathUpdateHandler", [self])) } set { _stubValues.set("NWPathMonitor.pathUpdateHandler", newValue); Behaviour.call("Network.NWPathMonitor.pathUpdateHandler=", [self, newValue]) } }
     final public func start(queue: DispatchQueue) { Behaviour.call("Network.NWPathMonitor.start(queue:)", [self, queue]) }
@@ -528,7 +528,7 @@ extension NWPathMonitor: _StubMakeable {}
 final public class NWEthernetChannel: Swift.CustomDebugStringConvertible {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWEthernetChannel() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWEthernetChannel() } }
     public var debugDescription: Swift.String { get { _stubValues.get("NWEthernetChannel.debugDescription", "Network.NWEthernetChannel.debugDescription", Behaviour.value("Network.NWEthernetChannel.debugDescription", [self])) } }
     public var state: Network.NWEthernetChannel.State { get { _stubValues.get("NWEthernetChannel.state", "Network.NWEthernetChannel.state", Behaviour.value("Network.NWEthernetChannel.state", [self])) } }
     @preconcurrency public var stateUpdateHandler: (@Sendable (_ state: Network.NWEthernetChannel.State) -> Swift.Void)? { get { _stubValues.get("NWEthernetChannel.stateUpdateHandler", "Network.NWEthernetChannel.stateUpdateHandler", Behaviour.value("Network.NWEthernetChannel.stateUpdateHandler", [self])) } set { _stubValues.set("NWEthernetChannel.stateUpdateHandler", newValue); Behaviour.call("Network.NWEthernetChannel.stateUpdateHandler=", [self, newValue]) } }
@@ -565,10 +565,10 @@ final public class NWEthernetChannel: Swift.CustomDebugStringConvertible {
 extension NWEthernetChannel.EthernetAddress: StubDefault { public static var stubDefault: NWEthernetChannel.EthernetAddress { NWEthernetChannel.EthernetAddress() } }
 extension NWEthernetChannel: _StubMakeable {}
 public class NWProtocolIP: NWProtocol {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolIP() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { NWProtocolIP() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolIP.definition", "Network.NWProtocolIP.definition", Behaviour.value("Network.NWProtocolIP.definition", [])) } }
     public class Options: NWProtocolOptions {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Options() } }
         public var version: NWProtocolIP.Options.Version { get { _stubValues.get("NWProtocolIP.Options.version", "Network.NWProtocolIP.Options.version", Behaviour.value("Network.NWProtocolIP.Options.version", [self])) } set { _stubValues.set("NWProtocolIP.Options.version", newValue); Behaviour.call("Network.NWProtocolIP.Options.version=", [self, newValue]) } }
         public var hopLimit: UInt8 { get { _stubValues.get("NWProtocolIP.Options.hopLimit", "Network.NWProtocolIP.Options.hopLimit", Behaviour.value("Network.NWProtocolIP.Options.hopLimit", [self])) } set { _stubValues.set("NWProtocolIP.Options.hopLimit", newValue); Behaviour.call("Network.NWProtocolIP.Options.hopLimit=", [self, newValue]) } }
         public var useMinimumMTU: Bool { get { _stubValues.get("NWProtocolIP.Options.useMinimumMTU", "Network.NWProtocolIP.Options.useMinimumMTU", Behaviour.value("Network.NWProtocolIP.Options.useMinimumMTU", [self])) } set { _stubValues.set("NWProtocolIP.Options.useMinimumMTU", newValue); Behaviour.call("Network.NWProtocolIP.Options.useMinimumMTU=", [self, newValue]) } }
@@ -603,7 +603,7 @@ public class NWProtocolIP: NWProtocol {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolIP.ECN.hashValue", [self]), "Network.NWProtocolIP.ECN.hashValue") } }
     }
     public class Metadata: NWProtocolMetadata {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Metadata() } }
         public var ecn: NWProtocolIP.ECN { get { _stubValues.get("NWProtocolIP.Metadata.ecn", "Network.NWProtocolIP.Metadata.ecn", Behaviour.value("Network.NWProtocolIP.Metadata.ecn", [self])) } set { _stubValues.set("NWProtocolIP.Metadata.ecn", newValue); Behaviour.call("Network.NWProtocolIP.Metadata.ecn=", [self, newValue]) } }
         public var serviceClass: NWParameters.ServiceClass { get { _stubValues.get("NWProtocolIP.Metadata.serviceClass", "Network.NWProtocolIP.Metadata.serviceClass", Behaviour.value("Network.NWProtocolIP.Metadata.serviceClass", [self])) } set { _stubValues.set("NWProtocolIP.Metadata.serviceClass", newValue); Behaviour.call("Network.NWProtocolIP.Metadata.serviceClass=", [self, newValue]) } }
         public var receiveTime: UInt64 { get { _stubValues.get("NWProtocolIP.Metadata.receiveTime", "Network.NWProtocolIP.Metadata.receiveTime", Behaviour.value("Network.NWProtocolIP.Metadata.receiveTime", [self])) } }
@@ -612,7 +612,7 @@ public class NWProtocolIP: NWProtocol {
 public class NWProtocolDefinition: Equatable, CustomDebugStringConvertible, @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolDefinition() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWProtocolDefinition() } }
     public static func ==(lhs: NWProtocolDefinition, rhs: NWProtocolDefinition) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolDefinition.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public var name: String { get { _stubValues.get("NWProtocolDefinition.name", "Network.NWProtocolDefinition.name", Behaviour.value("Network.NWProtocolDefinition.name", [self])) } }
     public var debugDescription: String { get { _stubValues.get("NWProtocolDefinition.debugDescription", "Network.NWProtocolDefinition.debugDescription", Behaviour.value("Network.NWProtocolDefinition.debugDescription", [self])) } }
@@ -621,37 +621,37 @@ extension NWProtocolDefinition: _StubMakeable {}
 public class NWProtocolOptions: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolOptions() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWProtocolOptions() } }
 }
 extension NWProtocolOptions: _StubMakeable {}
 public class NWProtocolMetadata: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolMetadata() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWProtocolMetadata() } }
 }
 extension NWProtocolMetadata: _StubMakeable {}
 public class NWProtocol: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocol() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWProtocol() } }
 }
 extension NWProtocol: _StubMakeable {}
 public class NWProtocolFramer: NWProtocol {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolFramer() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { NWProtocolFramer() } }
     public class Definition: NWProtocolDefinition {
         public override init() { super.init() }
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Definition() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Definition() } }
         public init(implementation: any NWProtocolFramerImplementation.Type) { super.init(); Behaviour.call("Network.NWProtocolFramer.Definition.init(implementation:)", [self, implementation]) }
     }
     public class Options: NWProtocolOptions {
         public override init() { super.init() }
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Options() } }
         public init(definition: NWProtocolFramer.Definition) { super.init(); Behaviour.call("Network.NWProtocolFramer.Options.init(definition:)", [self, definition]) }
         public subscript(key: String) -> Any? { get { Stub.value("Network.NWProtocolFramer.Options.subscript(key:)") } }
     }
     public class Message: NWProtocolMetadata {
         public override init() { super.init() }
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Message() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Message() } }
         public init(definition: NWProtocolFramer.Definition) { super.init(); Behaviour.call("Network.NWProtocolFramer.Message.init(definition:)", [self, definition]) }
         public init(instance: NWProtocolFramer.Instance) { super.init(); Behaviour.call("Network.NWProtocolFramer.Message.init(instance:)", [self, instance]) }
         public subscript(key: String) -> Any? { get { Stub.value("Network.NWProtocolFramer.Message.subscript(key:)") } }
@@ -659,7 +659,7 @@ public class NWProtocolFramer: NWProtocol {
     final public class Instance: CustomDebugStringConvertible, Sendable {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Instance() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { Instance() } }
         public var debugDescription: String { get { _stubValues.get("NWProtocolFramer.Instance.debugDescription", "Network.NWProtocolFramer.Instance.debugDescription", Behaviour.value("Network.NWProtocolFramer.Instance.debugDescription", [self])) } }
         final public func markReady() { Behaviour.call("Network.NWProtocolFramer.Instance.markReady()", [self]) }
         final public func markFailed(error: NWError?) { Behaviour.call("Network.NWProtocolFramer.Instance.markFailed(error:)", [self, error]) }
@@ -712,21 +712,21 @@ extension NWProtocolFramerImplementation {
     public func cleanup(framer: NWProtocolFramer.Instance) { Behaviour.call("Network.NWProtocolFramerImplementation.cleanup(framer:)", [framer]) }
 }
 public class NWProtocolUDP: NWProtocol {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolUDP() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { NWProtocolUDP() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolUDP.definition", "Network.NWProtocolUDP.definition", Behaviour.value("Network.NWProtocolUDP.definition", [])) } }
     public class Options: NWProtocolOptions {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Options() } }
         public var preferNoChecksum: Bool { get { _stubValues.get("NWProtocolUDP.Options.preferNoChecksum", "Network.NWProtocolUDP.Options.preferNoChecksum", Behaviour.value("Network.NWProtocolUDP.Options.preferNoChecksum", [self])) } set { _stubValues.set("NWProtocolUDP.Options.preferNoChecksum", newValue); Behaviour.call("Network.NWProtocolUDP.Options.preferNoChecksum=", [self, newValue]) } }
     }
     public class Metadata: NWProtocolMetadata {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Metadata() } }
     }
 }
 public class NWProtocolTCP: NWProtocol {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolTCP() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { NWProtocolTCP() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolTCP.definition", "Network.NWProtocolTCP.definition", Behaviour.value("Network.NWProtocolTCP.definition", [])) } }
     public class Options: NWProtocolOptions {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Options() } }
         public var noDelay: Bool { get { _stubValues.get("NWProtocolTCP.Options.noDelay", "Network.NWProtocolTCP.Options.noDelay", Behaviour.value("Network.NWProtocolTCP.Options.noDelay", [self])) } set { _stubValues.set("NWProtocolTCP.Options.noDelay", newValue); Behaviour.call("Network.NWProtocolTCP.Options.noDelay=", [self, newValue]) } }
         public var noPush: Bool { get { _stubValues.get("NWProtocolTCP.Options.noPush", "Network.NWProtocolTCP.Options.noPush", Behaviour.value("Network.NWProtocolTCP.Options.noPush", [self])) } set { _stubValues.set("NWProtocolTCP.Options.noPush", newValue); Behaviour.call("Network.NWProtocolTCP.Options.noPush=", [self, newValue]) } }
         public var noOptions: Bool { get { _stubValues.get("NWProtocolTCP.Options.noOptions", "Network.NWProtocolTCP.Options.noOptions", Behaviour.value("Network.NWProtocolTCP.Options.noOptions", [self])) } set { _stubValues.set("NWProtocolTCP.Options.noOptions", newValue); Behaviour.call("Network.NWProtocolTCP.Options.noOptions=", [self, newValue]) } }
@@ -744,7 +744,7 @@ public class NWProtocolTCP: NWProtocol {
         public var disableECN: Bool { get { _stubValues.get("NWProtocolTCP.Options.disableECN", "Network.NWProtocolTCP.Options.disableECN", Behaviour.value("Network.NWProtocolTCP.Options.disableECN", [self])) } set { _stubValues.set("NWProtocolTCP.Options.disableECN", newValue); Behaviour.call("Network.NWProtocolTCP.Options.disableECN=", [self, newValue]) } }
     }
     public class Metadata: NWProtocolMetadata {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Metadata() } }
         public var availableReceiveBuffer: UInt32 { get { _stubValues.get("NWProtocolTCP.Metadata.availableReceiveBuffer", "Network.NWProtocolTCP.Metadata.availableReceiveBuffer", Behaviour.value("Network.NWProtocolTCP.Metadata.availableReceiveBuffer", [self])) } }
         public var availableSendBuffer: UInt32 { get { _stubValues.get("NWProtocolTCP.Metadata.availableSendBuffer", "Network.NWProtocolTCP.Metadata.availableSendBuffer", Behaviour.value("Network.NWProtocolTCP.Metadata.availableSendBuffer", [self])) } }
     }
@@ -752,7 +752,7 @@ public class NWProtocolTCP: NWProtocol {
 final public class NWConnection: CustomDebugStringConvertible {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWConnection() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWConnection() } }
     public var debugDescription: String { get { _stubValues.get("NWConnection.debugDescription", "Network.NWConnection.debugDescription", Behaviour.value("Network.NWConnection.debugDescription", [self])) } }
     public var state: NWConnection.State { get { _stubValues.get("NWConnection.state", "Network.NWConnection.state", Behaviour.value("Network.NWConnection.state", [self])) } }
     @preconcurrency public var stateUpdateHandler: (@Sendable (_ state: NWConnection.State) -> Void)? { get { _stubValues.get("NWConnection.stateUpdateHandler", "Network.NWConnection.stateUpdateHandler", Behaviour.value("Network.NWConnection.stateUpdateHandler", [self])) } set { _stubValues.set("NWConnection.stateUpdateHandler", newValue); Behaviour.call("Network.NWConnection.stateUpdateHandler=", [self, newValue]) } }
@@ -793,7 +793,7 @@ final public class NWConnection: CustomDebugStringConvertible {
     public class ContentContext: @unchecked Sendable {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ContentContext() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { ContentContext() } }
         public var identifier: String { get { _stubValues.get("NWConnection.ContentContext.identifier", "Network.NWConnection.ContentContext.identifier", Behaviour.value("Network.NWConnection.ContentContext.identifier", [self])) } }
         public var expirationMilliseconds: UInt64 { get { _stubValues.get("NWConnection.ContentContext.expirationMilliseconds", "Network.NWConnection.ContentContext.expirationMilliseconds", Behaviour.value("Network.NWConnection.ContentContext.expirationMilliseconds", [self])) } }
         public var relativePriority: Double { get { _stubValues.get("NWConnection.ContentContext.relativePriority", "Network.NWConnection.ContentContext.relativePriority", Behaviour.value("Network.NWConnection.ContentContext.relativePriority", [self])) } }
@@ -882,7 +882,7 @@ final public class NWConnection: CustomDebugStringConvertible {
     public class PendingDataTransferReport: @unchecked Sendable {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { PendingDataTransferReport() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { PendingDataTransferReport() } }
         @preconcurrency public func collect(queue: DispatchQueue, completion: @escaping @Sendable (_ report: NWConnection.DataTransferReport) -> Void) { Behaviour.call("Network.NWConnection.PendingDataTransferReport.collect(queue:completion:)", [self, queue, completion]) }
     }
 }
@@ -903,7 +903,7 @@ extension NWGroupDescriptor {
 public class NWMulticastGroup: NWGroupDescriptor, @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWMulticastGroup() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWMulticastGroup() } }
     public var members: [NWEndpoint] { get { _stubValues.get("NWMulticastGroup.members", "Network.NWMulticastGroup.members", Behaviour.value("Network.NWMulticastGroup.members", [self])) } }
     public var sourceFilter: NWEndpoint? { get { _stubValues.get("NWMulticastGroup.sourceFilter", "Network.NWMulticastGroup.sourceFilter", Behaviour.value("Network.NWMulticastGroup.sourceFilter", [self])) } }
     public var isUnicastDisabled: Bool { get { _stubValues.get("NWMulticastGroup.isUnicastDisabled", "Network.NWMulticastGroup.isUnicastDisabled", Behaviour.value("Network.NWMulticastGroup.isUnicastDisabled", [self])) } }
@@ -913,7 +913,7 @@ extension NWMulticastGroup: _StubMakeable {}
 public class NWMultiplexGroup: NWGroupDescriptor, @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWMultiplexGroup() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWMultiplexGroup() } }
     public var members: [NWEndpoint] { get { _stubValues.get("NWMultiplexGroup.members", "Network.NWMultiplexGroup.members", Behaviour.value("Network.NWMultiplexGroup.members", [self])) } }
     public init(to: NWEndpoint) { Behaviour.call("Network.NWMultiplexGroup.init(to:)", [self, to]) }
 }
@@ -921,7 +921,7 @@ extension NWMultiplexGroup: _StubMakeable {}
 final public class NWConnectionGroup: CustomDebugStringConvertible {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWConnectionGroup() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWConnectionGroup() } }
     public var debugDescription: String { get { _stubValues.get("NWConnectionGroup.debugDescription", "Network.NWConnectionGroup.debugDescription", Behaviour.value("Network.NWConnectionGroup.debugDescription", [self])) } }
     public var state: NWConnectionGroup.State { get { _stubValues.get("NWConnectionGroup.state", "Network.NWConnectionGroup.state", Behaviour.value("Network.NWConnectionGroup.state", [self])) } }
     @preconcurrency public var stateUpdateHandler: (@Sendable (_ state: NWConnectionGroup.State) -> Void)? { get { _stubValues.get("NWConnectionGroup.stateUpdateHandler", "Network.NWConnectionGroup.stateUpdateHandler", Behaviour.value("Network.NWConnectionGroup.stateUpdateHandler", [self])) } set { _stubValues.set("NWConnectionGroup.stateUpdateHandler", newValue); Behaviour.call("Network.NWConnectionGroup.stateUpdateHandler=", [self, newValue]) } }
@@ -947,7 +947,7 @@ final public class NWConnectionGroup: CustomDebugStringConvertible {
     }
     public class Message: NWConnection.ContentContext {
         public override init() { super.init() }
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Message() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { Message() } }
         public static var `default`: NWConnectionGroup.Message { get { Stub.statics.get("NWConnectionGroup.Message.`default`", "Network.NWConnectionGroup.Message.`default`", Behaviour.value("Network.NWConnectionGroup.Message.`default`", [])) } }
         public var remoteEndpoint: NWEndpoint? { get { _stubValues.get("NWConnectionGroup.Message.remoteEndpoint", "Network.NWConnectionGroup.Message.remoteEndpoint", Behaviour.value("Network.NWConnectionGroup.Message.remoteEndpoint", [self])) } }
         public var localEndpoint: NWEndpoint? { get { _stubValues.get("NWConnectionGroup.Message.localEndpoint", "Network.NWConnectionGroup.Message.localEndpoint", Behaviour.value("Network.NWConnectionGroup.Message.localEndpoint", [self])) } }
@@ -992,7 +992,7 @@ extension NWTXTRecord: StubDefault { public static var stubDefault: NWTXTRecord 
 final public class NWParameters: CustomDebugStringConvertible {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWParameters() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { NWParameters() } }
     public var debugDescription: String { get { _stubValues.get("NWParameters.debugDescription", "Network.NWParameters.debugDescription", Behaviour.value("Network.NWParameters.debugDescription", [self])) } }
     public convenience init(tls: NWProtocolTLS.Options?, tcp: NWProtocolTCP.Options = NWProtocolTCP.Options()) { self.init(); Behaviour.call("Network.NWParameters.init(tls:tcp:)", [self, tls, tcp]) }
     public convenience init(dtls: NWProtocolTLS.Options?, udp: NWProtocolUDP.Options = NWProtocolUDP.Options()) { self.init(); Behaviour.call("Network.NWParameters.init(dtls:udp:)", [self, dtls, udp]) }
@@ -1056,7 +1056,7 @@ final public class NWParameters: CustomDebugStringConvertible {
     public class ProtocolStack {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ProtocolStack() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { ProtocolStack() } }
         public var applicationProtocols: [NWProtocolOptions] { get { _stubValues.get("NWParameters.ProtocolStack.applicationProtocols", "Network.NWParameters.ProtocolStack.applicationProtocols", Behaviour.value("Network.NWParameters.ProtocolStack.applicationProtocols", [self])) } set { _stubValues.set("NWParameters.ProtocolStack.applicationProtocols", newValue); Behaviour.call("Network.NWParameters.ProtocolStack.applicationProtocols=", [self, newValue]) } }
         public var transportProtocol: NWProtocolOptions? { get { _stubValues.get("NWParameters.ProtocolStack.transportProtocol", "Network.NWParameters.ProtocolStack.transportProtocol", Behaviour.value("Network.NWParameters.ProtocolStack.transportProtocol", [self])) } set { _stubValues.set("NWParameters.ProtocolStack.transportProtocol", newValue); Behaviour.call("Network.NWParameters.ProtocolStack.transportProtocol=", [self, newValue]) } }
         public var internetProtocol: NWProtocolOptions? { get { _stubValues.get("NWParameters.ProtocolStack.internetProtocol", "Network.NWParameters.ProtocolStack.internetProtocol", Behaviour.value("Network.NWParameters.ProtocolStack.internetProtocol", [self])) } set { _stubValues.set("NWParameters.ProtocolStack.internetProtocol", newValue); Behaviour.call("Network.NWParameters.ProtocolStack.internetProtocol=", [self, newValue]) } }
@@ -1064,7 +1064,7 @@ final public class NWParameters: CustomDebugStringConvertible {
     public class PrivacyContext: CustomDebugStringConvertible, @unchecked Sendable {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { PrivacyContext() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { PrivacyContext() } }
         public var debugDescription: String { get { _stubValues.get("NWParameters.PrivacyContext.debugDescription", "Network.NWParameters.PrivacyContext.debugDescription", Behaviour.value("Network.NWParameters.PrivacyContext.debugDescription", [self])) } }
         public static var `default`: NWParameters.PrivacyContext { get { Stub.statics.get("NWParameters.PrivacyContext.`default`", "Network.NWParameters.PrivacyContext.`default`", Behaviour.value("Network.NWParameters.PrivacyContext.`default`", [])) } }
         public init(description: String) { Behaviour.call("Network.NWParameters.PrivacyContext.init(description:)", [self, description]) }

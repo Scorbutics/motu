@@ -58,7 +58,7 @@ extension UNError: StubDefault { public static var stubDefault: UNError { UNErro
 open class UNNotification: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotification() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotification() } }
     open var date: Date { get { _stubValues.get("UNNotification.date", "UserNotifications.UNNotification.date", Behaviour.value("UserNotifications.UNNotification.date", [self])) } }
     open var request: UNNotificationRequest { get { _stubValues.get("UNNotification.request", "UserNotifications.UNNotification.request", Behaviour.value("UserNotifications.UNNotification.request", [self])) } }
 }
@@ -73,7 +73,7 @@ public struct UNNotificationActionOptions: OptionSet, @unchecked Sendable {
 open class UNNotificationAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationAction() } }
     open var identifier: String { get { _stubValues.get("UNNotificationAction.identifier", "UserNotifications.UNNotificationAction.identifier", Behaviour.value("UserNotifications.UNNotificationAction.identifier", [self])) } }
     open var title: String { get { _stubValues.get("UNNotificationAction.title", "UserNotifications.UNNotificationAction.title", Behaviour.value("UserNotifications.UNNotificationAction.title", [self])) } }
     open var options: UNNotificationActionOptions { get { _stubValues.get("UNNotificationAction.options", "UserNotifications.UNNotificationAction.options", Behaviour.value("UserNotifications.UNNotificationAction.options", [self])) } }
@@ -83,7 +83,7 @@ open class UNNotificationAction: NSObject {
 }
 extension UNNotificationAction: _StubMakeable {}
 open class UNTextInputNotificationAction: UNNotificationAction {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNTextInputNotificationAction() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UNTextInputNotificationAction() } }
     public convenience init(identifier: String, title: String, options: UNNotificationActionOptions = [], textInputButtonTitle: String, textInputPlaceholder: String) { self.init(); _stubValues.set("UNNotificationAction.identifier", identifier as String); _stubValues.set("UNNotificationAction.title", title as String); _stubValues.set("UNNotificationAction.options", options as UNNotificationActionOptions); _stubValues.set("UNTextInputNotificationAction.textInputButtonTitle", textInputButtonTitle as String); _stubValues.set("UNTextInputNotificationAction.textInputPlaceholder", textInputPlaceholder as String); Behaviour.call("UserNotifications.UNTextInputNotificationAction.init(identifier:title:options:textInputButtonTitle:textInputPlaceholder:)", [self, identifier, title, options, textInputButtonTitle, textInputPlaceholder]) }
     public convenience init(identifier: String, title: String, options: UNNotificationActionOptions = [], icon: UNNotificationActionIcon?, textInputButtonTitle: String, textInputPlaceholder: String) { self.init(); _stubValues.set("UNNotificationAction.identifier", identifier as String); _stubValues.set("UNNotificationAction.title", title as String); _stubValues.set("UNNotificationAction.options", options as UNNotificationActionOptions); _stubValues.set("UNNotificationAction.icon", icon as UNNotificationActionIcon?); _stubValues.set("UNTextInputNotificationAction.textInputButtonTitle", textInputButtonTitle as String); _stubValues.set("UNTextInputNotificationAction.textInputPlaceholder", textInputPlaceholder as String); Behaviour.call("UserNotifications.UNTextInputNotificationAction.init(identifier:title:options:icon:textInputButtonTitle:textInputPlaceholder:)", [self, identifier, title, options, icon, textInputButtonTitle, textInputPlaceholder]) }
     open var textInputButtonTitle: String { get { _stubValues.get("UNTextInputNotificationAction.textInputButtonTitle", "UserNotifications.UNTextInputNotificationAction.textInputButtonTitle", Behaviour.value("UserNotifications.UNTextInputNotificationAction.textInputButtonTitle", [self])) } }
@@ -92,7 +92,7 @@ open class UNTextInputNotificationAction: UNNotificationAction {
 open class UNNotificationActionIcon: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationActionIcon() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationActionIcon() } }
     public convenience init(templateImageName: String) { self.init(); Behaviour.call("UserNotifications.UNNotificationActionIcon.init(templateImageName:)", [self, templateImageName]) }
     public convenience init(systemImageName: String) { self.init(); Behaviour.call("UserNotifications.UNNotificationActionIcon.init(systemImageName:)", [self, systemImageName]) }
 }
@@ -100,7 +100,7 @@ extension UNNotificationActionIcon: _StubMakeable {}
 open class UNNotificationAttachment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationAttachment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationAttachment() } }
     open var identifier: String { get { _stubValues.get("UNNotificationAttachment.identifier", "UserNotifications.UNNotificationAttachment.identifier", Behaviour.value("UserNotifications.UNNotificationAttachment.identifier", [self])) } }
     open var url: URL { get { _stubValues.get("UNNotificationAttachment.url", "UserNotifications.UNNotificationAttachment.url", Behaviour.value("UserNotifications.UNNotificationAttachment.url", [self])) } }
     open var type: String { get { _stubValues.get("UNNotificationAttachment.type", "UserNotifications.UNNotificationAttachment.type", Behaviour.value("UserNotifications.UNNotificationAttachment.type", [self])) } }
@@ -110,7 +110,7 @@ extension UNNotificationAttachment: _StubMakeable {}
 open class UNNotificationAttributedMessageContext: NSObject, UNNotificationContentProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationAttributedMessageContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationAttributedMessageContext() } }
 }
 extension UNNotificationAttributedMessageContext: _StubMakeable {}
 public struct UNNotificationCategoryOptions: OptionSet, @unchecked Sendable {
@@ -125,7 +125,7 @@ public struct UNNotificationCategoryOptions: OptionSet, @unchecked Sendable {
 open class UNNotificationCategory: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationCategory() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationCategory() } }
     open var identifier: String { get { _stubValues.get("UNNotificationCategory.identifier", "UserNotifications.UNNotificationCategory.identifier", Behaviour.value("UserNotifications.UNNotificationCategory.identifier", [self])) } }
     open var actions: [UNNotificationAction] { get { _stubValues.get("UNNotificationCategory.actions", "UserNotifications.UNNotificationCategory.actions", Behaviour.value("UserNotifications.UNNotificationCategory.actions", [self])) } }
     open var intentIdentifiers: [String] { get { _stubValues.get("UNNotificationCategory.intentIdentifiers", "UserNotifications.UNNotificationCategory.intentIdentifiers", Behaviour.value("UserNotifications.UNNotificationCategory.intentIdentifiers", [self])) } }
@@ -148,7 +148,7 @@ public enum UNNotificationInterruptionLevel: UInt, @unchecked Sendable {
 open class UNNotificationContent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationContent() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationContent() } }
     open var attachments: [UNNotificationAttachment] { get { _stubValues.get("UNNotificationContent.attachments", "UserNotifications.UNNotificationContent.attachments", Behaviour.value("UserNotifications.UNNotificationContent.attachments", [self])) } }
     open var badge: NSNumber? { get { _stubValues.get("UNNotificationContent.badge", "UserNotifications.UNNotificationContent.badge", Behaviour.value("UserNotifications.UNNotificationContent.badge", [self])) } }
     open var body: String { get { _stubValues.get("UNNotificationContent.body", "UserNotifications.UNNotificationContent.body", Behaviour.value("UserNotifications.UNNotificationContent.body", [self])) } }
@@ -169,7 +169,7 @@ open class UNNotificationContent: NSObject {
 }
 extension UNNotificationContent: _StubMakeable {}
 open class UNMutableNotificationContent: UNNotificationContent {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNMutableNotificationContent() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UNMutableNotificationContent() } }
     open override var attachments: [UNNotificationAttachment] { get { _stubValues.get("UNMutableNotificationContent.attachments", "UserNotifications.UNMutableNotificationContent.attachments", Behaviour.value("UserNotifications.UNMutableNotificationContent.attachments", [self])) } set { _stubValues.set("UNMutableNotificationContent.attachments", newValue); Behaviour.call("UserNotifications.UNMutableNotificationContent.attachments=", [self, newValue]) } }
     open override var badge: NSNumber? { get { _stubValues.get("UNMutableNotificationContent.badge", "UserNotifications.UNMutableNotificationContent.badge", Behaviour.value("UserNotifications.UNMutableNotificationContent.badge", [self])) } set { _stubValues.set("UNMutableNotificationContent.badge", newValue); Behaviour.call("UserNotifications.UNMutableNotificationContent.badge=", [self, newValue]) } }
     open override var body: String { get { _stubValues.get("UNMutableNotificationContent.body", "UserNotifications.UNMutableNotificationContent.body", Behaviour.value("UserNotifications.UNMutableNotificationContent.body", [self])) } set { _stubValues.set("UNMutableNotificationContent.body", newValue); Behaviour.call("UserNotifications.UNMutableNotificationContent.body=", [self, newValue]) } }
@@ -190,7 +190,7 @@ open class UNMutableNotificationContent: UNNotificationContent {
 open class UNNotificationRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationRequest() } }
     open var identifier: String { get { _stubValues.get("UNNotificationRequest.identifier", "UserNotifications.UNNotificationRequest.identifier", Behaviour.value("UserNotifications.UNNotificationRequest.identifier", [self])) } }
     open var content: UNNotificationContent { get { _stubValues.get("UNNotificationRequest.content", "UserNotifications.UNNotificationRequest.content", Behaviour.value("UserNotifications.UNNotificationRequest.content", [self])) } }
     open var trigger: UNNotificationTrigger? { get { _stubValues.get("UNNotificationRequest.trigger", "UserNotifications.UNNotificationRequest.trigger", Behaviour.value("UserNotifications.UNNotificationRequest.trigger", [self])) } }
@@ -200,19 +200,19 @@ extension UNNotificationRequest: _StubMakeable {}
 open class UNNotificationResponse: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationResponse() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationResponse() } }
     open var notification: UNNotification { get { _stubValues.get("UNNotificationResponse.notification", "UserNotifications.UNNotificationResponse.notification", Behaviour.value("UserNotifications.UNNotificationResponse.notification", [self])) } }
     open var actionIdentifier: String { get { _stubValues.get("UNNotificationResponse.actionIdentifier", "UserNotifications.UNNotificationResponse.actionIdentifier", Behaviour.value("UserNotifications.UNNotificationResponse.actionIdentifier", [self])) } }
 }
 extension UNNotificationResponse: _StubMakeable {}
 open class UNTextInputNotificationResponse: UNNotificationResponse {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNTextInputNotificationResponse() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UNTextInputNotificationResponse() } }
     open var userText: String { get { _stubValues.get("UNTextInputNotificationResponse.userText", "UserNotifications.UNTextInputNotificationResponse.userText", Behaviour.value("UserNotifications.UNTextInputNotificationResponse.userText", [self])) } }
 }
 open class UNNotificationServiceExtension: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationServiceExtension() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationServiceExtension() } }
     open func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) { Behaviour.call("UserNotifications.UNNotificationServiceExtension.didReceive(_:withContentHandler:)", [self, request, contentHandler]) }
     open func serviceExtensionTimeWillExpire() { Behaviour.call("UserNotifications.UNNotificationServiceExtension.serviceExtensionTimeWillExpire()", [self]) }
 }
@@ -242,7 +242,7 @@ public enum UNAlertStyle: Int, @unchecked Sendable {
 open class UNNotificationSettings: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationSettings() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationSettings() } }
     open var authorizationStatus: UNAuthorizationStatus { get { _stubValues.get("UNNotificationSettings.authorizationStatus", "UserNotifications.UNNotificationSettings.authorizationStatus", Behaviour.value("UserNotifications.UNNotificationSettings.authorizationStatus", [self])) } }
     open var soundSetting: UNNotificationSetting { get { _stubValues.get("UNNotificationSettings.soundSetting", "UserNotifications.UNNotificationSettings.soundSetting", Behaviour.value("UserNotifications.UNNotificationSettings.soundSetting", [self])) } }
     open var badgeSetting: UNNotificationSetting { get { _stubValues.get("UNNotificationSettings.badgeSetting", "UserNotifications.UNNotificationSettings.badgeSetting", Behaviour.value("UserNotifications.UNNotificationSettings.badgeSetting", [self])) } }
@@ -268,7 +268,7 @@ public struct UNNotificationSoundName: Hashable, Equatable, RawRepresentable, @u
 open class UNNotificationSound: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationSound() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationSound() } }
     open class var `default`: UNNotificationSound { get { Stub.statics.get("UNNotificationSound.`default`", "UserNotifications.UNNotificationSound.`default`", Behaviour.value("UserNotifications.UNNotificationSound.`default`", [])) } }
     open class var defaultRingtone: UNNotificationSound { get { Stub.statics.get("UNNotificationSound.defaultRingtone", "UserNotifications.UNNotificationSound.defaultRingtone", Behaviour.value("UserNotifications.UNNotificationSound.defaultRingtone", [])) } }
     open class var defaultCritical: UNNotificationSound { get { Stub.statics.get("UNNotificationSound.defaultCritical", "UserNotifications.UNNotificationSound.defaultCritical", Behaviour.value("UserNotifications.UNNotificationSound.defaultCritical", [])) } }
@@ -282,27 +282,27 @@ extension UNNotificationSound: _StubMakeable {}
 open class UNNotificationTrigger: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNNotificationTrigger() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNNotificationTrigger() } }
     open var repeats: Bool { get { _stubValues.get("UNNotificationTrigger.repeats", "UserNotifications.UNNotificationTrigger.repeats", Behaviour.value("UserNotifications.UNNotificationTrigger.repeats", [self])) } }
 }
 extension UNNotificationTrigger: _StubMakeable {}
 open class UNPushNotificationTrigger: UNNotificationTrigger {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNPushNotificationTrigger() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UNPushNotificationTrigger() } }
 }
 open class UNTimeIntervalNotificationTrigger: UNNotificationTrigger {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNTimeIntervalNotificationTrigger() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UNTimeIntervalNotificationTrigger() } }
     open var timeInterval: TimeInterval { get { _stubValues.get("UNTimeIntervalNotificationTrigger.timeInterval", "UserNotifications.UNTimeIntervalNotificationTrigger.timeInterval", Behaviour.value("UserNotifications.UNTimeIntervalNotificationTrigger.timeInterval", [self])) } }
     public convenience init(timeInterval: TimeInterval, repeats: Bool) { self.init(); _stubValues.set("UNTimeIntervalNotificationTrigger.timeInterval", timeInterval as TimeInterval); _stubValues.set("UNNotificationTrigger.repeats", repeats as Bool); Behaviour.call("UserNotifications.UNTimeIntervalNotificationTrigger.init(timeInterval:repeats:)", [self, timeInterval, repeats]) }
     open func nextTriggerDate() -> Date? { Stub.answer(Behaviour.value("UserNotifications.UNTimeIntervalNotificationTrigger.nextTriggerDate()", [self]), "UserNotifications.UNTimeIntervalNotificationTrigger.nextTriggerDate()") }
 }
 open class UNCalendarNotificationTrigger: UNNotificationTrigger {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNCalendarNotificationTrigger() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UNCalendarNotificationTrigger() } }
     open var dateComponents: DateComponents { get { _stubValues.get("UNCalendarNotificationTrigger.dateComponents", "UserNotifications.UNCalendarNotificationTrigger.dateComponents", Behaviour.value("UserNotifications.UNCalendarNotificationTrigger.dateComponents", [self])) } }
     public convenience init(dateMatching dateComponents: DateComponents, repeats: Bool) { self.init(); _stubValues.set("UNNotificationTrigger.repeats", repeats as Bool); Behaviour.call("UserNotifications.UNCalendarNotificationTrigger.init(dateMatching:repeats:)", [self, dateComponents, repeats]) }
     open func nextTriggerDate() -> Date? { Stub.answer(Behaviour.value("UserNotifications.UNCalendarNotificationTrigger.nextTriggerDate()", [self]), "UserNotifications.UNCalendarNotificationTrigger.nextTriggerDate()") }
 }
 open class UNLocationNotificationTrigger: UNNotificationTrigger {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UNLocationNotificationTrigger() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UNLocationNotificationTrigger() } }
 }
 public struct UNAuthorizationOptions: OptionSet, @unchecked Sendable {
     public let rawValue: UInt
@@ -320,7 +320,7 @@ public struct UNAuthorizationOptions: OptionSet, @unchecked Sendable {
 open class UNUserNotificationCenter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UNUserNotificationCenter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UNUserNotificationCenter() } }
     open var delegate: (any UNUserNotificationCenterDelegate)? { get { _stubValues.get("UNUserNotificationCenter.delegate", "UserNotifications.UNUserNotificationCenter.delegate", Behaviour.value("UserNotifications.UNUserNotificationCenter.delegate", [self])) } set { _stubValues.set("UNUserNotificationCenter.delegate", newValue); Behaviour.call("UserNotifications.UNUserNotificationCenter.delegate=", [self, newValue]) } }
     open var supportsContentExtensions: Bool { get { _stubValues.get("UNUserNotificationCenter.supportsContentExtensions", "UserNotifications.UNUserNotificationCenter.supportsContentExtensions", Behaviour.value("UserNotifications.UNUserNotificationCenter.supportsContentExtensions", [self])) } }
     open class func current() -> UNUserNotificationCenter { Stub.answer(Behaviour.value("UserNotifications.UNUserNotificationCenter.current()", []), "UserNotifications.UNUserNotificationCenter.current()") }

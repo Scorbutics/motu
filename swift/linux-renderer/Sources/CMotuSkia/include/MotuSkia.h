@@ -63,6 +63,8 @@ void motu_sk_save(motu_sk_surface *surface);
 void motu_sk_restore(motu_sk_surface *surface);
 /// Draws what follows, until the matching restore, taken by `m` (a, b, c, d, tx, ty, in points).
 void motu_sk_concat(motu_sk_surface *surface, const float m[6]);
+/// The same by a projection: the rows of `m`, for a point as a row (x, y, 1).
+void motu_sk_project(motu_sk_surface *surface, const float m[9]);
 
 /// Draws only inside `svg` (absolute M L Q C Z, points), antialiased, until the matching restore.
 /// False when the path data cannot be read (nothing is clipped then).
@@ -100,14 +102,15 @@ void motu_sk_composite(motu_sk_surface *surface, int x, int y, int width, int he
 void motu_sk_begin_shadow(motu_sk_surface *surface, const float color[4], float sigma, float dx, float dy,
                           float x, float y, float width, float height);
 void motu_sk_end_shadow(motu_sk_surface *surface);
-/// What is drawn until the matching `motu_sk_end_shadow` is drawn blurred by a Gaussian of `sigma` points.
-void motu_sk_begin_blur(motu_sk_surface *surface, float sigma);
+/// What is drawn until the matching `motu_sk_end_shadow` is drawn blurred by a Gaussian of `sigma` points;
+/// all of it in the rect (points), where one is given (a width and a height above 0).
+void motu_sk_begin_blur(motu_sk_surface *surface, float sigma, float x, float y, float width, float height);
 
 /// Draws the image file at `path` (PNG or JPEG, decoded once and kept) stretched to the rect
-/// (points), smoothly sampled, times `opacity`; when `tint` is given, as a template: its alpha in
-/// `tint`. False when the file cannot be decoded (nothing is drawn).
+/// (points), smoothly sampled or by its nearest pixels, times `opacity`; when `tint` is given, as a template: its alpha in
+/// `tint`; its colours taken by `tone`, when given (4 rows of 5: red, green, blue, alpha, one). False when the file cannot be decoded (nothing is drawn).
 bool motu_sk_draw_image_file(motu_sk_surface *surface, const char *path, float x, float y, float width,
-                             float height, const float *tint, float opacity);
+                             float height, const float *tint, const float *tone, bool smooth, float opacity);
 
 /// A font file at a weight (CSS 100…900 on its `wght` axis, when it has one); NULL if it cannot be read.
 motu_sk_typeface *motu_sk_typeface_file(const char *path, float css_weight);

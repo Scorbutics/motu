@@ -127,10 +127,15 @@ enum Behaviour {
         case "UIKit.UIActivityIndicatorView.hidesWhenStopped": return true
         case "UIKit.UIPasteboard.string":
             return Knobs.value("clipboard") as? String
+        case "UIKit.UIColor.resolvedColor(with:)":
+            guard let base = Arguments.get(arguments, 0, UIColor.self) else { return nil }
+            guard let provider = base._stubValues.stored("UIColor.dynamic") as? (UITraitCollection) -> UIColor,
+                  let traits = Arguments.get(arguments, 1, UITraitCollection.self) else { return base }
+            return provider(traits)
         case "UIKit.UIColor.withAlphaComponent(_:)":
             guard let base = Arguments.get(arguments, 0, UIColor.self), let alpha = Arguments.get(arguments, 1, CGFloat.self) else { return nil }
             let color = UIColor()
-            for key in ["UIColor.rgba", "UIColor.named", "UIColor.system"] {
+            for key in ["UIColor.rgba", "UIColor.named", "UIColor.system", "UIColor.dynamic"] {
                 if let v = base._stubValues.stored(key) { color._stubValues.set(key, v) }
             }
             color._stubValues.set("UIColor.alpha", Double(alpha))
@@ -255,6 +260,10 @@ enum Behaviour {
         case "UIKit.UIColor.init(red:green:blue:alpha:)":
             if let color = Arguments.get(arguments, 0, UIColor.self) {
                 color._stubValues.set("UIColor.rgba", (1...4).map { Double(Arguments.get(arguments, $0, CGFloat.self) ?? 0) })
+            }
+        case "UIKit.UIColor.init(dynamicProvider:)":
+            if let color = Arguments.get(arguments, 0, UIColor.self), let provider = arguments.last as? (UITraitCollection) -> UIColor {
+                color._stubValues.set("UIColor.dynamic", provider)
             }
         case "UIKit.UIColor.init(white:alpha:)":
             if let color = Arguments.get(arguments, 0, UIColor.self) {

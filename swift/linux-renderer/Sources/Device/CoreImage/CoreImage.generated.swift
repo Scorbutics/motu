@@ -26,12 +26,12 @@ import FoundationNetworking
 open class CIBarcodeDescriptor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIBarcodeDescriptor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIBarcodeDescriptor() } }
 }
 extension CIBarcodeDescriptor: _StubMakeable {}
 open class CIQRCodeDescriptor: CIBarcodeDescriptor {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIQRCodeDescriptor() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIQRCodeDescriptor() } }
     open var errorCorrectedPayload: Data { get { _stubValues.get("CIQRCodeDescriptor.errorCorrectedPayload", "CoreImage.CIQRCodeDescriptor.errorCorrectedPayload", Behaviour.value("CoreImage.CIQRCodeDescriptor.errorCorrectedPayload", [self])) } }
     open var symbolVersion: Int { get { _stubValues.get("CIQRCodeDescriptor.symbolVersion", "CoreImage.CIQRCodeDescriptor.symbolVersion", Behaviour.value("CoreImage.CIQRCodeDescriptor.symbolVersion", [self])) } }
     open var maskPattern: UInt8 { get { _stubValues.get("CIQRCodeDescriptor.maskPattern", "CoreImage.CIQRCodeDescriptor.maskPattern", Behaviour.value("CoreImage.CIQRCodeDescriptor.maskPattern", [self])) } }
@@ -46,7 +46,7 @@ open class CIQRCodeDescriptor: CIBarcodeDescriptor {
 }
 open class CIAztecCodeDescriptor: CIBarcodeDescriptor {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIAztecCodeDescriptor() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIAztecCodeDescriptor() } }
     open var errorCorrectedPayload: Data { get { _stubValues.get("CIAztecCodeDescriptor.errorCorrectedPayload", "CoreImage.CIAztecCodeDescriptor.errorCorrectedPayload", Behaviour.value("CoreImage.CIAztecCodeDescriptor.errorCorrectedPayload", [self])) } }
     open var isCompact: Bool { get { _stubValues.get("CIAztecCodeDescriptor.isCompact", "CoreImage.CIAztecCodeDescriptor.isCompact", Behaviour.value("CoreImage.CIAztecCodeDescriptor.isCompact", [self])) } }
     open var layerCount: Int { get { _stubValues.get("CIAztecCodeDescriptor.layerCount", "CoreImage.CIAztecCodeDescriptor.layerCount", Behaviour.value("CoreImage.CIAztecCodeDescriptor.layerCount", [self])) } }
@@ -55,7 +55,7 @@ open class CIAztecCodeDescriptor: CIBarcodeDescriptor {
 }
 open class CIPDF417CodeDescriptor: CIBarcodeDescriptor {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIPDF417CodeDescriptor() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIPDF417CodeDescriptor() } }
     open var errorCorrectedPayload: Data { get { _stubValues.get("CIPDF417CodeDescriptor.errorCorrectedPayload", "CoreImage.CIPDF417CodeDescriptor.errorCorrectedPayload", Behaviour.value("CoreImage.CIPDF417CodeDescriptor.errorCorrectedPayload", [self])) } }
     open var isCompact: Bool { get { _stubValues.get("CIPDF417CodeDescriptor.isCompact", "CoreImage.CIPDF417CodeDescriptor.isCompact", Behaviour.value("CoreImage.CIPDF417CodeDescriptor.isCompact", [self])) } }
     open var rowCount: Int { get { _stubValues.get("CIPDF417CodeDescriptor.rowCount", "CoreImage.CIPDF417CodeDescriptor.rowCount", Behaviour.value("CoreImage.CIPDF417CodeDescriptor.rowCount", [self])) } }
@@ -64,7 +64,7 @@ open class CIPDF417CodeDescriptor: CIBarcodeDescriptor {
 }
 open class CIDataMatrixCodeDescriptor: CIBarcodeDescriptor {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIDataMatrixCodeDescriptor() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIDataMatrixCodeDescriptor() } }
     open var errorCorrectedPayload: Data { get { _stubValues.get("CIDataMatrixCodeDescriptor.errorCorrectedPayload", "CoreImage.CIDataMatrixCodeDescriptor.errorCorrectedPayload", Behaviour.value("CoreImage.CIDataMatrixCodeDescriptor.errorCorrectedPayload", [self])) } }
     open var rowCount: Int { get { _stubValues.get("CIDataMatrixCodeDescriptor.rowCount", "CoreImage.CIDataMatrixCodeDescriptor.rowCount", Behaviour.value("CoreImage.CIDataMatrixCodeDescriptor.rowCount", [self])) } }
     open var columnCount: Int { get { _stubValues.get("CIDataMatrixCodeDescriptor.columnCount", "CoreImage.CIDataMatrixCodeDescriptor.columnCount", Behaviour.value("CoreImage.CIDataMatrixCodeDescriptor.columnCount", [self])) } }
@@ -82,7 +82,7 @@ open class CIDataMatrixCodeDescriptor: CIBarcodeDescriptor {
 open class CIColor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIColor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIColor() } }
     public convenience init(red r: CGFloat, green g: CGFloat, blue b: CGFloat) { self.init(); _stubValues.set("CIColor.red", r as CGFloat); _stubValues.set("CIColor.green", g as CGFloat); _stubValues.set("CIColor.blue", b as CGFloat); Behaviour.call("CoreImage.CIColor.init(red:green:blue:)", [self, r, g, b]) }
     public convenience init(string representation: String) { self.init(); Behaviour.call("CoreImage.CIColor.init(string:)", [self, representation]) }
     public init(cgColor c: CGColor) { super.init(); Behaviour.call("CoreImage.CIColor.init(cgColor:)", [self, c]) }
@@ -112,7 +112,7 @@ extension CIColor: _StubMakeable {}
 open class CIContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIContext() } }
     public init(cgContext cgctx: CGContext, options: [CIContextOption : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CIContext.init(cgContext:options:)", [self, cgctx, options]) }
     public init(options: [CIContextOption : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CIContext.init(options:)", [self, options]) }
     open var workingColorSpace: CGColorSpace? { get { _stubValues.get("CIContext.workingColorSpace", "CoreImage.CIContext.workingColorSpace", Behaviour.value("CoreImage.CIContext.workingColorSpace", [self])) } }
@@ -156,7 +156,7 @@ public struct CIImageRepresentationOption: Hashable, Equatable, RawRepresentable
 open class CIDetector: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIDetector() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIDetector() } }
     public init?(ofType type: String, context: CIContext?, options: [String : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CIDetector.init(ofType:context:options:)", [self, type, context, options]) }
     open func features(in image: CIImage) -> [CIFeature] { Stub.answer(Behaviour.value("CoreImage.CIDetector.features(in:)", [self, image]), "CoreImage.CIDetector.features(in:)") }
     open func features(in image: CIImage, options: [String : Any]? = nil) -> [CIFeature] { Stub.answer(Behaviour.value("CoreImage.CIDetector.features(in:options:)", [self, image, options]), "CoreImage.CIDetector.features(in:options:)") }
@@ -165,13 +165,13 @@ extension CIDetector: _StubMakeable {}
 open class CIFeature: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIFeature() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIFeature() } }
     open var type: String { get { _stubValues.get("CIFeature.type", "CoreImage.CIFeature.type", Behaviour.value("CoreImage.CIFeature.type", [self])) } }
     open var bounds: CGRect { get { _stubValues.get("CIFeature.bounds", "CoreImage.CIFeature.bounds", Behaviour.value("CoreImage.CIFeature.bounds", [self])) } }
 }
 extension CIFeature: _StubMakeable {}
 open class CIFaceFeature: CIFeature {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIFaceFeature() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIFaceFeature() } }
     open override var bounds: CGRect { get { _stubValues.get("CIFaceFeature.bounds", "CoreImage.CIFaceFeature.bounds", Behaviour.value("CoreImage.CIFaceFeature.bounds", [self])) } }
     open var hasLeftEyePosition: Bool { get { _stubValues.get("CIFaceFeature.hasLeftEyePosition", "CoreImage.CIFaceFeature.hasLeftEyePosition", Behaviour.value("CoreImage.CIFaceFeature.hasLeftEyePosition", [self])) } }
     open var leftEyePosition: CGPoint { get { _stubValues.get("CIFaceFeature.leftEyePosition", "CoreImage.CIFaceFeature.leftEyePosition", Behaviour.value("CoreImage.CIFaceFeature.leftEyePosition", [self])) } }
@@ -190,7 +190,7 @@ open class CIFaceFeature: CIFeature {
     open var rightEyeClosed: Bool { get { _stubValues.get("CIFaceFeature.rightEyeClosed", "CoreImage.CIFaceFeature.rightEyeClosed", Behaviour.value("CoreImage.CIFaceFeature.rightEyeClosed", [self])) } }
 }
 open class CIRectangleFeature: CIFeature {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIRectangleFeature() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIRectangleFeature() } }
     open override var bounds: CGRect { get { _stubValues.get("CIRectangleFeature.bounds", "CoreImage.CIRectangleFeature.bounds", Behaviour.value("CoreImage.CIRectangleFeature.bounds", [self])) } }
     open var topLeft: CGPoint { get { _stubValues.get("CIRectangleFeature.topLeft", "CoreImage.CIRectangleFeature.topLeft", Behaviour.value("CoreImage.CIRectangleFeature.topLeft", [self])) } }
     open var topRight: CGPoint { get { _stubValues.get("CIRectangleFeature.topRight", "CoreImage.CIRectangleFeature.topRight", Behaviour.value("CoreImage.CIRectangleFeature.topRight", [self])) } }
@@ -198,7 +198,7 @@ open class CIRectangleFeature: CIFeature {
     open var bottomRight: CGPoint { get { _stubValues.get("CIRectangleFeature.bottomRight", "CoreImage.CIRectangleFeature.bottomRight", Behaviour.value("CoreImage.CIRectangleFeature.bottomRight", [self])) } }
 }
 open class CIQRCodeFeature: CIFeature {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIQRCodeFeature() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIQRCodeFeature() } }
     open override var bounds: CGRect { get { _stubValues.get("CIQRCodeFeature.bounds", "CoreImage.CIQRCodeFeature.bounds", Behaviour.value("CoreImage.CIQRCodeFeature.bounds", [self])) } }
     open var topLeft: CGPoint { get { _stubValues.get("CIQRCodeFeature.topLeft", "CoreImage.CIQRCodeFeature.topLeft", Behaviour.value("CoreImage.CIQRCodeFeature.topLeft", [self])) } }
     open var topRight: CGPoint { get { _stubValues.get("CIQRCodeFeature.topRight", "CoreImage.CIQRCodeFeature.topRight", Behaviour.value("CoreImage.CIQRCodeFeature.topRight", [self])) } }
@@ -208,7 +208,7 @@ open class CIQRCodeFeature: CIFeature {
     open var symbolDescriptor: CIQRCodeDescriptor? { get { _stubValues.get("CIQRCodeFeature.symbolDescriptor", "CoreImage.CIQRCodeFeature.symbolDescriptor", Behaviour.value("CoreImage.CIQRCodeFeature.symbolDescriptor", [self])) } }
 }
 open class CITextFeature: CIFeature {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CITextFeature() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CITextFeature() } }
     open override var bounds: CGRect { get { _stubValues.get("CITextFeature.bounds", "CoreImage.CITextFeature.bounds", Behaviour.value("CoreImage.CITextFeature.bounds", [self])) } }
     open var topLeft: CGPoint { get { _stubValues.get("CITextFeature.topLeft", "CoreImage.CITextFeature.topLeft", Behaviour.value("CoreImage.CITextFeature.topLeft", [self])) } }
     open var topRight: CGPoint { get { _stubValues.get("CITextFeature.topRight", "CoreImage.CITextFeature.topRight", Behaviour.value("CoreImage.CITextFeature.topRight", [self])) } }
@@ -219,7 +219,7 @@ open class CITextFeature: CIFeature {
 open class CIFilter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIFilter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIFilter() } }
     open var outputImage: CIImage? { get { _stubValues.get("CIFilter.outputImage", "CoreImage.CIFilter.outputImage", Behaviour.value("CoreImage.CIFilter.outputImage", [self])) } }
     open var name: String { get { _stubValues.get("CIFilter.name", "CoreImage.CIFilter.name", Behaviour.value("CoreImage.CIFilter.name", [self])) } set { _stubValues.set("CIFilter.name", newValue); Behaviour.call("CoreImage.CIFilter.name=", [self, newValue]) } }
     open var inputKeys: [String] { get { _stubValues.get("CIFilter.inputKeys", "CoreImage.CIFilter.inputKeys", Behaviour.value("CoreImage.CIFilter.inputKeys", [self])) } }
@@ -255,7 +255,7 @@ extension CIFilterConstructor {
 open class CIFilterShape: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIFilterShape() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIFilterShape() } }
     public init(rect r: CGRect) { super.init(); Behaviour.call("CoreImage.CIFilterShape.init(rect:)", [self, r]) }
     open func transform(by m: CGAffineTransform, interior flag: Bool) -> CIFilterShape { Stub.answer(Behaviour.value("CoreImage.CIFilterShape.transform(by:interior:)", [self, m, flag]), "CoreImage.CIFilterShape.transform(by:interior:)") }
     open func insetBy(x dx: Int32, y dy: Int32) -> CIFilterShape { Stub.answer(Behaviour.value("CoreImage.CIFilterShape.insetBy(x:y:)", [self, dx, dy]), "CoreImage.CIFilterShape.insetBy(x:y:)") }
@@ -269,7 +269,7 @@ extension CIFilterShape: _StubMakeable {}
 open class CIImage: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIImage() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIImage() } }
     open class func empty() -> CIImage { Stub.answer(Behaviour.value("CoreImage.CIImage.empty()", []), "CoreImage.CIImage.empty()") }
     open class var black: CIImage { get { Stub.statics.get("CIImage.black", "CoreImage.CIImage.black", Behaviour.value("CoreImage.CIImage.black", [])) } }
     open class var white: CIImage { get { Stub.statics.get("CIImage.white", "CoreImage.CIImage.white", Behaviour.value("CoreImage.CIImage.white", [])) } }
@@ -344,7 +344,7 @@ public struct CIImageAutoAdjustmentOption: Hashable, Equatable, RawRepresentable
 open class CIImageAccumulator: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIImageAccumulator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIImageAccumulator() } }
     public init?(extent: CGRect, format: CIFormat) { super.init(); _stubValues.set("CIImageAccumulator.extent", extent as CGRect); _stubValues.set("CIImageAccumulator.format", format as CIFormat); Behaviour.call("CoreImage.CIImageAccumulator.init(extent:format:)", [self, extent, format]) }
     public init?(extent: CGRect, format: CIFormat, colorSpace: CGColorSpace) { super.init(); _stubValues.set("CIImageAccumulator.extent", extent as CGRect); _stubValues.set("CIImageAccumulator.format", format as CIFormat); Behaviour.call("CoreImage.CIImageAccumulator.init(extent:format:colorSpace:)", [self, extent, format, colorSpace]) }
     open var extent: CGRect { get { _stubValues.get("CIImageAccumulator.extent", "CoreImage.CIImageAccumulator.extent", Behaviour.value("CoreImage.CIImageAccumulator.extent", [self])) } }
@@ -358,7 +358,7 @@ extension CIImageAccumulator: _StubMakeable {}
 open class CIImageProcessorKernel: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIImageProcessorKernel() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIImageProcessorKernel() } }
     open class func process(with inputs: [any CIImageProcessorInput]?, arguments: [String : Any]?, output: any CIImageProcessorOutput) throws { Behaviour.call("CoreImage.CIImageProcessorKernel.process(with:arguments:output:)", [inputs, arguments, output]) }
     open class func roi(forInput input: Int32, arguments: [String : Any]?, outputRect: CGRect) -> CGRect { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorKernel.roi(forInput:arguments:outputRect:)", [input, arguments, outputRect]), "CoreImage.CIImageProcessorKernel.roi(forInput:arguments:outputRect:)") }
     open class func roiTileArray(forInput input: Int32, arguments: [String : Any]?, outputRect: CGRect) -> [CIVector] { Stub.answer(Behaviour.value("CoreImage.CIImageProcessorKernel.roiTileArray(forInput:arguments:outputRect:)", [input, arguments, outputRect]), "CoreImage.CIImageProcessorKernel.roiTileArray(forInput:arguments:outputRect:)") }
@@ -408,7 +408,7 @@ extension CIImageProcessorOutput {
 open class CIKernel: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIKernel() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIKernel() } }
     open class func makeKernels(source string: String) -> [CIKernel]? { Stub.answer(Behaviour.value("CoreImage.CIKernel.makeKernels(source:)", [string]), "CoreImage.CIKernel.makeKernels(source:)") }
     open class func kernels(withMetalString source: String) throws -> [CIKernel] { Stub.answer(Behaviour.value("CoreImage.CIKernel.kernels(withMetalString:)", [source]), "CoreImage.CIKernel.kernels(withMetalString:)") }
     public convenience init?(source string: String) { self.init(); Behaviour.call("CoreImage.CIKernel.init(source:)", [self, string]) }
@@ -421,17 +421,17 @@ open class CIKernel: NSObject {
 }
 extension CIKernel: _StubMakeable {}
 open class CIColorKernel: CIKernel {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIColorKernel() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIColorKernel() } }
     public convenience init?(source string: String) { self.init(); Behaviour.call("CoreImage.CIColorKernel.init(source:)", [self, string]) }
     open func apply(extent: CGRect, arguments args: [Any]) -> CIImage? { Stub.answer(Behaviour.value("CoreImage.CIColorKernel.apply(extent:arguments:)", [self, extent, args]), "CoreImage.CIColorKernel.apply(extent:arguments:)") }
 }
 open class CIWarpKernel: CIKernel {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIWarpKernel() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIWarpKernel() } }
     public convenience init?(source string: String) { self.init(); Behaviour.call("CoreImage.CIWarpKernel.init(source:)", [self, string]) }
     open func apply(extent: CGRect, roiCallback callback: @escaping CIKernelROICallback, image: CIImage, arguments args: [Any]) -> CIImage? { Stub.answer(Behaviour.value("CoreImage.CIWarpKernel.apply(extent:roiCallback:image:arguments:)", [self, extent, callback, image, args]), "CoreImage.CIWarpKernel.apply(extent:roiCallback:image:arguments:)") }
 }
 open class CIBlendKernel: CIColorKernel {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIBlendKernel() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIBlendKernel() } }
     public convenience init?(source string: String) { self.init(); Behaviour.call("CoreImage.CIBlendKernel.init(source:)", [self, string]) }
     open func apply(foreground: CIImage, background: CIImage) -> CIImage? { Stub.answer(Behaviour.value("CoreImage.CIBlendKernel.apply(foreground:background:)", [self, foreground, background]), "CoreImage.CIBlendKernel.apply(foreground:background:)") }
     open func apply(foreground: CIImage, background: CIImage, colorSpace: CGColorSpace) -> CIImage? { Stub.answer(Behaviour.value("CoreImage.CIBlendKernel.apply(foreground:background:colorSpace:)", [self, foreground, background, colorSpace]), "CoreImage.CIBlendKernel.apply(foreground:background:colorSpace:)") }
@@ -478,7 +478,7 @@ open class CIBlendKernel: CIColorKernel {
     open class var lighterColor: CIBlendKernel { get { Stub.statics.get("CIBlendKernel.lighterColor", "CoreImage.CIBlendKernel.lighterColor", Behaviour.value("CoreImage.CIBlendKernel.lighterColor", [])) } }
 }
 open class CIRAWFilter: CIFilter {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CIRAWFilter() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CIRAWFilter() } }
     open class var supportedCameraModels: [String] { get { Stub.statics.get("CIRAWFilter.supportedCameraModels", "CoreImage.CIRAWFilter.supportedCameraModels", Behaviour.value("CoreImage.CIRAWFilter.supportedCameraModels", [])) } }
     open var supportedDecoderVersions: [CIRAWDecoderVersion] { get { _stubValues.get("CIRAWFilter.supportedDecoderVersions", "CoreImage.CIRAWFilter.supportedDecoderVersions", Behaviour.value("CoreImage.CIRAWFilter.supportedDecoderVersions", [self])) } }
     open var nativeSize: CGSize { get { _stubValues.get("CIRAWFilter.nativeSize", "CoreImage.CIRAWFilter.nativeSize", Behaviour.value("CoreImage.CIRAWFilter.nativeSize", [self])) } }
@@ -535,7 +535,7 @@ public struct CIRAWFilterOption: Hashable, Equatable, RawRepresentable, @uncheck
 open class CIRenderDestination: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIRenderDestination() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIRenderDestination() } }
     public init(glTexture texture: UInt32, target: UInt32, width: Int, height: Int) { super.init(); _stubValues.set("CIRenderDestination.width", width as Int); _stubValues.set("CIRenderDestination.height", height as Int); Behaviour.call("CoreImage.CIRenderDestination.init(glTexture:target:width:height:)", [self, texture, target, width, height]) }
     public init(bitmapData data: UnsafeMutableRawPointer, width: Int, height: Int, bytesPerRow: Int, format: CIFormat) { super.init(); _stubValues.set("CIRenderDestination.width", width as Int); _stubValues.set("CIRenderDestination.height", height as Int); Behaviour.call("CoreImage.CIRenderDestination.init(bitmapData:width:height:bytesPerRow:format:)", [self, data, width, height, bytesPerRow, format]) }
     open var width: Int { get { _stubValues.get("CIRenderDestination.width", "CoreImage.CIRenderDestination.width", Behaviour.value("CoreImage.CIRenderDestination.width", [self])) } }
@@ -557,7 +557,7 @@ public enum CIRenderDestinationAlphaMode: UInt, @unchecked Sendable {
 open class CIRenderInfo: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIRenderInfo() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIRenderInfo() } }
     open var kernelExecutionTime: TimeInterval { get { _stubValues.get("CIRenderInfo.kernelExecutionTime", "CoreImage.CIRenderInfo.kernelExecutionTime", Behaviour.value("CoreImage.CIRenderInfo.kernelExecutionTime", [self])) } }
     open var kernelCompileTime: TimeInterval { get { _stubValues.get("CIRenderInfo.kernelCompileTime", "CoreImage.CIRenderInfo.kernelCompileTime", Behaviour.value("CoreImage.CIRenderInfo.kernelCompileTime", [self])) } }
     open var passCount: Int { get { _stubValues.get("CIRenderInfo.passCount", "CoreImage.CIRenderInfo.passCount", Behaviour.value("CoreImage.CIRenderInfo.passCount", [self])) } }
@@ -567,14 +567,14 @@ extension CIRenderInfo: _StubMakeable {}
 open class CIRenderTask: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIRenderTask() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIRenderTask() } }
     open func waitUntilCompleted() throws -> CIRenderInfo { Stub.answer(Behaviour.value("CoreImage.CIRenderTask.waitUntilCompleted()", [self]), "CoreImage.CIRenderTask.waitUntilCompleted()") }
 }
 extension CIRenderTask: _StubMakeable {}
 open class CISampler: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CISampler() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CISampler() } }
     public convenience init(image im: CIImage) { self.init(); Behaviour.call("CoreImage.CISampler.init(image:)", [self, im]) }
     public init(image im: CIImage, options dict: [AnyHashable : Any]? = nil) { super.init(); Behaviour.call("CoreImage.CISampler.init(image:options:)", [self, im, dict]) }
     open var definition: CIFilterShape { get { _stubValues.get("CISampler.definition", "CoreImage.CISampler.definition", Behaviour.value("CoreImage.CISampler.definition", [self])) } }
@@ -584,7 +584,7 @@ extension CISampler: _StubMakeable {}
 open class CIVector: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CIVector() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CIVector() } }
     public init(values: UnsafePointer<CGFloat>, count: Int) { super.init(); _stubValues.set("CIVector.count", count as Int); Behaviour.call("CoreImage.CIVector.init(values:count:)", [self, values, count]) }
     public convenience init(x: CGFloat) { self.init(); _stubValues.set("CIVector.x", x as CGFloat); Behaviour.call("CoreImage.CIVector.init(x:)", [self, x]) }
     public convenience init(x: CGFloat, y: CGFloat) { self.init(); _stubValues.set("CIVector.x", x as CGFloat); _stubValues.set("CIVector.y", y as CGFloat); Behaviour.call("CoreImage.CIVector.init(x:y:)", [self, x, y]) }

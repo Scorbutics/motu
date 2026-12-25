@@ -244,13 +244,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const uikit = JSON.parse(readFileSync(join(here, 'uikit-metrics.json'), 'utf8')).symbols;
   const symbols = {};
   const drawn = JSON.parse(readFileSync(icons, 'utf8')).icons;
+  const colors = JSON.parse(readFileSync(join(here, 'own-colors.json'), 'utf8')).colors;
+  const ownColor = Object.fromEntries(Object.entries(colors).flatMap(([color, names]) => names.map((name) => [name, color])));
   const list = listed();
   for (const [name, icon] of list) {
     const { segments, evenOdd } = drawing(icon, list, drawn), box = bounds(segments);
     // Three thousand steps across the icon are more than any screen shows.
     const digits = 10 ** Math.max(0, 3 - Math.floor(Math.log10(Math.max(box[2], box[3])))), at = (v) => Math.round(v * digits) / digits;
     const sizes = measured(name, metrics.symbols[name] ?? [], uikit[name] ?? []);
-    symbols[name] = { viewBox: box.map(at), path: segments.map(([c, ...n]) => c + n.map(at).join(' ')).join(' '), ...(evenOdd ? { evenOdd } : {}),
+    symbols[name] = { viewBox: box.map(at), path: segments.map(([c, ...n]) => c + n.map(at).join(' ')).join(' '), ...(evenOdd ? { evenOdd } : {}), ...(ownColor[name] ? { color: ownColor[name] } : {}),
       label: metrics.labels?.[name], sizes: (sizes.length ? completed(sizes) : estimate(box, 24 / unit(icon))).map(row) };
   }
   // One number that is none makes the whole file unreadable, and every symbol with it.

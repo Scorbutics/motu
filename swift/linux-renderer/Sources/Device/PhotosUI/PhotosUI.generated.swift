@@ -144,7 +144,7 @@ public enum PHLivePhotoViewPlaybackStyle: Int, @unchecked Sendable {
     case hint = 2
 }
 open class PHLivePhotoView: UIView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHLivePhotoView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHLivePhotoView() } }
     open class func livePhotoBadgeImage(options badgeOptions: PHLivePhotoBadgeOptions = []) -> UIImage { Stub.answer(Behaviour.value("PhotosUI.PHLivePhotoView.livePhotoBadgeImage(options:)", [badgeOptions]), "PhotosUI.PHLivePhotoView.livePhotoBadgeImage(options:)") }
     open var delegate: (any PHLivePhotoViewDelegate)? { get { _stubValues.get("PHLivePhotoView.delegate", "PhotosUI.PHLivePhotoView.delegate", Behaviour.value("PhotosUI.PHLivePhotoView.delegate", [self])) } set { _stubValues.set("PHLivePhotoView.delegate", newValue); Behaviour.call("PhotosUI.PHLivePhotoView.delegate=", [self, newValue]) } }
     open var livePhoto: PHLivePhoto? { get { _stubValues.get("PHLivePhotoView.livePhoto", "PhotosUI.PHLivePhotoView.livePhoto", Behaviour.value("PhotosUI.PHLivePhotoView.livePhoto", [self])) } set { _stubValues.set("PHLivePhotoView.livePhoto", newValue); Behaviour.call("PhotosUI.PHLivePhotoView.livePhoto=", [self, newValue]) } }
@@ -187,7 +187,7 @@ public struct PHPickerCapabilities: OptionSet, @unchecked Sendable {
     public static var sensitivityAnalysisIntervention: PHPickerCapabilities { PHPickerCapabilities(rawValue: 1 << 4) }
 }
 public class PHPickerViewController: UIViewController {
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { PHPickerViewController() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { PHPickerViewController() } }
     open func deselectAssets(withIdentifiers identifiers: [String]) { Behaviour.call("PhotosUI.PHPickerViewController.deselectAssets(withIdentifiers:)", [self, identifiers]) }
     open func moveAsset(withIdentifier identifier: String, afterAssetWithIdentifier afterIdentifier: String?) { Behaviour.call("PhotosUI.PHPickerViewController.moveAsset(withIdentifier:afterAssetWithIdentifier:)", [self, identifier, afterIdentifier]) }
     open func scrollToInitialPosition() { Behaviour.call("PhotosUI.PHPickerViewController.scrollToInitialPosition()", [self]) }

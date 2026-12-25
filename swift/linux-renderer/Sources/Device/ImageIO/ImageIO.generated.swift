@@ -33,19 +33,19 @@ public enum CGImageAnimationStatus: OSStatus, @unchecked Sendable {
 public class CGImageDestination {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CGImageDestination() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CGImageDestination() } }
 }
 extension CGImageDestination: _StubMakeable {}
 public class CGImageMetadata {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CGImageMetadata() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CGImageMetadata() } }
 }
 extension CGImageMetadata: _StubMakeable {}
 public class CGImageMetadataTag {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CGImageMetadataTag() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CGImageMetadataTag() } }
 }
 extension CGImageMetadataTag: _StubMakeable {}
 public enum CGImageMetadataType: Int32, @unchecked Sendable {
@@ -82,7 +82,7 @@ public enum CGImageMetadataErrors: Int32, @unchecked Sendable {
 public class CGImageSource {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CGImageSource() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CGImageSource() } }
 }
 extension CGImageSource: _StubMakeable {}
 public enum CGImageSourceStatus: Int32, @unchecked Sendable {

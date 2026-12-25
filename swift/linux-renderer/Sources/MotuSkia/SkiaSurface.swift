@@ -154,6 +154,14 @@ public final class SkiaSurface: Surface {
         motu_sk_restore(surface)
     }
 
+    public func projected(by matrix: [Double], _ draw: () -> Void) {
+        guard matrix.count == 9, measured == nil else { return draw() }
+        motu_sk_save(surface)
+        motu_sk_project(surface, matrix.map { Float($0) })
+        draw()
+        motu_sk_restore(surface)
+    }
+
     /// The path's curves flattened as MotuRaster flattens them (by bend, for this scale): the
     /// flattening is part of what was measured against the oracle, so Skia is handed the same edges.
     private func vector(_ svg: String) -> VectorPath {
@@ -246,12 +254,12 @@ public final class SkiaSurface: Surface {
 
     /// Skia decodes and draws it, inside Skia's clips; measured (`exact`), MotuRaster draws, and it draws
     /// no images.
-    public func image(file: String, x: Double, y: Double, width w: Double, height h: Double, tint: RGBA?, opacity: Double) -> Bool {
+    public func image(file: String, x: Double, y: Double, width w: Double, height h: Double, tint: RGBA?, opacity: Double, tone: [Float]?, smooth: Bool) -> Bool {
         guard measured == nil else { return false }
         guard var c = tint.map({ [Float($0.red), Float($0.green), Float($0.blue), Float($0.alpha)] }) else {
-            return motu_sk_draw_image_file(surface, file, Float(x), Float(y), Float(w), Float(h), nil, Float(opacity))
+            return motu_sk_draw_image_file(surface, file, Float(x), Float(y), Float(w), Float(h), nil, tone, smooth, Float(opacity))
         }
-        return motu_sk_draw_image_file(surface, file, Float(x), Float(y), Float(w), Float(h), &c, Float(opacity))
+        return motu_sk_draw_image_file(surface, file, Float(x), Float(y), Float(w), Float(h), &c, tone, smooth, Float(opacity))
     }
 
     public func shadow(
@@ -272,9 +280,10 @@ public final class SkiaSurface: Surface {
         motu_sk_end_shadow(surface)
     }
 
-    public func blurred(radius: Double, _ draw: (any Surface) -> Void) {
+    public func blurred(radius: Double, bounds: (x: Double, y: Double, width: Double, height: Double)?, _ draw: (any Surface) -> Void) {
         guard measured == nil, radius > 0 else { return draw(self) }
-        motu_sk_begin_blur(surface, Float(radius))
+        let b = bounds ?? (0, 0, 0, 0)
+        motu_sk_begin_blur(surface, Float(radius), Float(b.x), Float(b.y), Float(b.width), Float(b.height))
         draw(self)
         motu_sk_end_shadow(surface)
     }

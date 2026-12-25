@@ -26,7 +26,7 @@ import FoundationNetworking
 public class CMBlockBuffer {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMBlockBuffer() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMBlockBuffer() } }
     public var attachments: CMAttachmentBearerAttachments { get { _stubValues.get("CMBlockBuffer.attachments", "CoreMedia.CMBlockBuffer.attachments", Behaviour.value("CoreMedia.CMBlockBuffer.attachments", [self])) } set { _stubValues.set("CMBlockBuffer.attachments", newValue); Behaviour.call("CoreMedia.CMBlockBuffer.attachments=", [self, newValue]) } }
     public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMBlockBuffer.propagateAttachments(to:)", [self, destination]) }
     public var owner: CMBlockBuffer { get { _stubValues.get("CMBlockBuffer.owner", "CoreMedia.CMBlockBuffer.owner", Behaviour.value("CoreMedia.CMBlockBuffer.owner", [self])) } }
@@ -81,7 +81,7 @@ extension CMBlockBufferCustomBlockSource: StubDefault { public static var stubDe
 public class CMBufferQueue {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMBufferQueue() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMBufferQueue() } }
     public func enqueue(_ buffer: CMBuffer) throws { Behaviour.call("CoreMedia.CMBufferQueue.enqueue(_:)", [self, buffer]) }
     public func dequeue() -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.dequeue()", [self]), "CoreMedia.CMBufferQueue.dequeue()") }
     public func dequeueIfDataReady() -> CMBuffer? { Stub.answer(Behaviour.value("CoreMedia.CMBufferQueue.dequeueIfDataReady()", [self]), "CoreMedia.CMBufferQueue.dequeueIfDataReady()") }
@@ -185,7 +185,7 @@ extension CMBufferCallbacks: StubDefault { public static var stubDefault: CMBuff
 public class CMFormatDescription: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMFormatDescription() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMFormatDescription() } }
     public static var typeID: CFTypeID { get { Stub.statics.get("CMFormatDescription.typeID", "CoreMedia.CMFormatDescription.typeID", Behaviour.value("CoreMedia.CMFormatDescription.typeID", [])) } }
     public func equalTo(_ otherFormatDescription: CMFormatDescription, extensionKeysToIgnore: [CMFormatDescription.Extensions.Key] = [], sampleDescriptionExtensionAtomKeysToIgnore: [String] = []) -> Bool { Stub.answer(Behaviour.value("CoreMedia.CMFormatDescription.equalTo(_:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)", [self, otherFormatDescription, extensionKeysToIgnore, sampleDescriptionExtensionAtomKeysToIgnore]), "CoreMedia.CMFormatDescription.equalTo(_:extensionKeysToIgnore:sampleDescriptionExtensionAtomKeysToIgnore:)") }
     public var mediaType: CMFormatDescription.MediaType { get { _stubValues.get("CMFormatDescription.mediaType", "CoreMedia.CMFormatDescription.mediaType", Behaviour.value("CoreMedia.CMFormatDescription.mediaType", [self])) } }
@@ -698,13 +698,13 @@ public struct CMMetadataDescriptionFlavor: Hashable, Equatable, RawRepresentable
 public class CMMemoryPool: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMMemoryPool() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMMemoryPool() } }
 }
 extension CMMemoryPool: _StubMakeable {}
 public class CMSampleBuffer {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMSampleBuffer() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMSampleBuffer() } }
     public var attachments: CMAttachmentBearerAttachments { get { _stubValues.get("CMSampleBuffer.attachments", "CoreMedia.CMSampleBuffer.attachments", Behaviour.value("CoreMedia.CMSampleBuffer.attachments", [self])) } set { _stubValues.set("CMSampleBuffer.attachments", newValue); Behaviour.call("CoreMedia.CMSampleBuffer.attachments=", [self, newValue]) } }
     public func propagateAttachments<T>(to destination: T) where T : CMAttachmentBearerProtocol { Behaviour.call("CoreMedia.CMSampleBuffer.propagateAttachments(to:)", [self, destination]) }
     public static var typeID: CFTypeID { get { Stub.statics.get("CMSampleBuffer.typeID", "CoreMedia.CMSampleBuffer.typeID", Behaviour.value("CoreMedia.CMSampleBuffer.typeID", [])) } }
@@ -882,7 +882,7 @@ extension CMSampleTimingInfo: StubDefault { public static var stubDefault: CMSam
 public class CMSimpleQueue {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMSimpleQueue() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMSimpleQueue() } }
     public static var typeID: CFTypeID { get { Stub.statics.get("CMSimpleQueue.typeID", "CoreMedia.CMSimpleQueue.typeID", Behaviour.value("CoreMedia.CMSimpleQueue.typeID", [])) } }
     public func enqueue(_ element: UnsafeRawPointer) throws { Behaviour.call("CoreMedia.CMSimpleQueue.enqueue(_:)", [self, element]) }
     public func dequeue() -> UnsafeRawPointer? { Stub.answer(Behaviour.value("CoreMedia.CMSimpleQueue.dequeue()", [self]), "CoreMedia.CMSimpleQueue.dequeue()") }
@@ -904,7 +904,7 @@ extension CMSimpleQueue: _StubMakeable {}
 public class CMClock: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMClock() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMClock() } }
     public static var typeID: CFTypeID { get { Stub.statics.get("CMClock.typeID", "CoreMedia.CMClock.typeID", Behaviour.value("CoreMedia.CMClock.typeID", [])) } }
     public static var hostTimeClock: CMClock { get { Stub.statics.get("CMClock.hostTimeClock", "CoreMedia.CMClock.hostTimeClock", Behaviour.value("CoreMedia.CMClock.hostTimeClock", [])) } }
     public static func convertHostTimeToSystemUnits(_ hostTime: CMTime) -> UInt64 { Stub.answer(Behaviour.value("CoreMedia.CMClock.convertHostTimeToSystemUnits(_:)", [hostTime]), "CoreMedia.CMClock.convertHostTimeToSystemUnits(_:)") }
@@ -930,7 +930,7 @@ extension CMClock: _StubMakeable {}
 public class CMTimebase: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMTimebase() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMTimebase() } }
     public static var typeID: CFTypeID { get { Stub.statics.get("CMTimebase.typeID", "CoreMedia.CMTimebase.typeID", Behaviour.value("CoreMedia.CMTimebase.typeID", [])) } }
     public var sourceTimebase: CMTimebase? { get { _stubValues.get("CMTimebase.sourceTimebase", "CoreMedia.CMTimebase.sourceTimebase", Behaviour.value("CoreMedia.CMTimebase.sourceTimebase", [self])) } }
     public var masterTimebase: CMTimebase? { get { _stubValues.get("CMTimebase.masterTimebase", "CoreMedia.CMTimebase.masterTimebase", Behaviour.value("CoreMedia.CMTimebase.masterTimebase", [self])) } }
@@ -1119,7 +1119,7 @@ extension CMSyncProtocol {
 public class CMTag: Equatable, CustomStringConvertible, @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { CMTag() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { CMTag() } }
     public typealias RawCategory = FourCharCode
     public var rawCategory: CMTag.RawCategory { get { _stubValues.get("CMTag.rawCategory", "CoreMedia.CMTag.rawCategory", Behaviour.value("CoreMedia.CMTag.rawCategory", [self])) } }
     public var rawTagValue: CMTag.Value { get { _stubValues.get("CMTag.rawTagValue", "CoreMedia.CMTag.rawTagValue", Behaviour.value("CoreMedia.CMTag.rawTagValue", [self])) } }
@@ -1160,7 +1160,7 @@ public struct CMTaggedBuffer: CustomStringConvertible {
 extension CMTaggedBuffer: StubDefault { public static var stubDefault: CMTaggedBuffer { CMTaggedBuffer() } }
 public class CMTypedTag<TypedValue>: CMTag where TypedValue : Sendable {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { CMTypedTag() } }
+    nonisolated public override class func _stubMake() -> Any { Stub.made { CMTypedTag() } }
     public var category: CMTypedTag<TypedValue>.Category { get { _stubValues.get("CMTypedTag.category", "CoreMedia.CMTypedTag.category", Behaviour.value("CoreMedia.CMTypedTag.category", [self])) } }
     public var value: TypedValue { get { _stubValues.get("CMTypedTag.value", "CoreMedia.CMTypedTag.value", Behaviour.value("CoreMedia.CMTypedTag.value", [self])) } }
     public init(category: CMTypedTag<TypedValue>.Category, value: TypedValue) { super.init(); _stubValues.set("CMTypedTag.category", category as CMTypedTag<TypedValue>.Category); _stubValues.set("CMTypedTag.value", value as TypedValue); Behaviour.call("CoreMedia.CMTypedTag.init(category:value:)", [self, category, value]) }

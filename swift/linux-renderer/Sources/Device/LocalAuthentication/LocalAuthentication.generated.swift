@@ -42,7 +42,7 @@ public enum LAPolicy: Int, @unchecked Sendable {
 open class LAContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LAContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LAContext() } }
     open func canEvaluatePolicy(_ policy: LAPolicy, error: NSErrorPointer) -> Bool { Stub.answer(Behaviour.value("LocalAuthentication.LAContext.canEvaluatePolicy(_:error:)", [self, policy, error]), "LocalAuthentication.LAContext.canEvaluatePolicy(_:error:)") }
     open func evaluatePolicy(_ policy: LAPolicy, localizedReason: String, reply: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LAContext.evaluatePolicy(_:localizedReason:reply:)", [self, policy, localizedReason, reply]) }
     open func evaluatePolicy(_ policy: LAPolicy, localizedReason: String) async throws -> Bool { Stub.answer(Behaviour.value("LocalAuthentication.LAContext.evaluatePolicy(_:localizedReason:)", [self, policy, localizedReason]), "LocalAuthentication.LAContext.evaluatePolicy(_:localizedReason:)") }
@@ -75,7 +75,7 @@ public enum LAAccessControlOperation: Int, @unchecked Sendable {
 open class LADomainStateBiometry: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LADomainStateBiometry() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LADomainStateBiometry() } }
     open var biometryType: LABiometryType { get { _stubValues.get("LADomainStateBiometry.biometryType", "LocalAuthentication.LADomainStateBiometry.biometryType", Behaviour.value("LocalAuthentication.LADomainStateBiometry.biometryType", [self])) } }
     open var stateHash: Data? { get { _stubValues.get("LADomainStateBiometry.stateHash", "LocalAuthentication.LADomainStateBiometry.stateHash", Behaviour.value("LocalAuthentication.LADomainStateBiometry.stateHash", [self])) } }
 }
@@ -83,7 +83,7 @@ extension LADomainStateBiometry: _StubMakeable {}
 open class LADomainStateCompanion: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LADomainStateCompanion() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LADomainStateCompanion() } }
     open var stateHash: Data? { get { _stubValues.get("LADomainStateCompanion.stateHash", "LocalAuthentication.LADomainStateCompanion.stateHash", Behaviour.value("LocalAuthentication.LADomainStateCompanion.stateHash", [self])) } }
     open func stateHash(for companionType: LACompanionType) -> Data? { Stub.answer(Behaviour.value("LocalAuthentication.LADomainStateCompanion.stateHash(for:)", [self, companionType]), "LocalAuthentication.LADomainStateCompanion.stateHash(for:)") }
     public var availableCompanionTypes: Set<LACompanionType> { get { _stubValues.get("LADomainStateCompanion.availableCompanionTypes", "LocalAuthentication.LADomainStateCompanion.availableCompanionTypes", Behaviour.value("LocalAuthentication.LADomainStateCompanion.availableCompanionTypes", [self])) } }
@@ -92,7 +92,7 @@ extension LADomainStateCompanion: _StubMakeable {}
 open class LADomainState: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LADomainState() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LADomainState() } }
     open var biometry: LADomainStateBiometry { get { _stubValues.get("LADomainState.biometry", "LocalAuthentication.LADomainState.biometry", Behaviour.value("LocalAuthentication.LADomainState.biometry", [self])) } }
     open var companion: LADomainStateCompanion { get { _stubValues.get("LADomainState.companion", "LocalAuthentication.LADomainState.companion", Behaviour.value("LocalAuthentication.LADomainState.companion", [self])) } }
     open var stateHash: Data? { get { _stubValues.get("LADomainState.stateHash", "LocalAuthentication.LADomainState.stateHash", Behaviour.value("LocalAuthentication.LADomainState.stateHash", [self])) } }
@@ -101,19 +101,19 @@ extension LADomainState: _StubMakeable {}
 open class LAEnvironment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LAEnvironment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LAEnvironment() } }
     open class var currentUser: LAEnvironment { get { Stub.statics.get("LAEnvironment.currentUser", "LocalAuthentication.LAEnvironment.currentUser", Behaviour.value("LocalAuthentication.LAEnvironment.currentUser", [])) } }
     open var state: LAEnvironment.State { get { _stubValues.get("LAEnvironment.state", "LocalAuthentication.LAEnvironment.state", Behaviour.value("LocalAuthentication.LAEnvironment.state", [self])) } }
     open class Mechanism: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Mechanism() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Mechanism() } }
         open var isUsable: Bool { get { _stubValues.get("LAEnvironment.Mechanism.isUsable", "LocalAuthentication.LAEnvironment.Mechanism.isUsable", Behaviour.value("LocalAuthentication.LAEnvironment.Mechanism.isUsable", [self])) } }
         open var localizedName: String { get { _stubValues.get("LAEnvironment.Mechanism.localizedName", "LocalAuthentication.LAEnvironment.Mechanism.localizedName", Behaviour.value("LocalAuthentication.LAEnvironment.Mechanism.localizedName", [self])) } }
         open var iconSystemName: String { get { _stubValues.get("LAEnvironment.Mechanism.iconSystemName", "LocalAuthentication.LAEnvironment.Mechanism.iconSystemName", Behaviour.value("LocalAuthentication.LAEnvironment.Mechanism.iconSystemName", [self])) } }
     }
     open class MechanismBiometry: LAEnvironment.Mechanism, @unchecked Sendable {
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MechanismBiometry() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { MechanismBiometry() } }
         open var biometryType: LABiometryType { get { _stubValues.get("LAEnvironment.MechanismBiometry.biometryType", "LocalAuthentication.LAEnvironment.MechanismBiometry.biometryType", Behaviour.value("LocalAuthentication.LAEnvironment.MechanismBiometry.biometryType", [self])) } }
         open var isEnrolled: Bool { get { _stubValues.get("LAEnvironment.MechanismBiometry.isEnrolled", "LocalAuthentication.LAEnvironment.MechanismBiometry.isEnrolled", Behaviour.value("LocalAuthentication.LAEnvironment.MechanismBiometry.isEnrolled", [self])) } }
         open var isLockedOut: Bool { get { _stubValues.get("LAEnvironment.MechanismBiometry.isLockedOut", "LocalAuthentication.LAEnvironment.MechanismBiometry.isLockedOut", Behaviour.value("LocalAuthentication.LAEnvironment.MechanismBiometry.isLockedOut", [self])) } }
@@ -121,18 +121,18 @@ open class LAEnvironment: NSObject {
         open var builtInSensorInaccessible: Bool { get { _stubValues.get("LAEnvironment.MechanismBiometry.builtInSensorInaccessible", "LocalAuthentication.LAEnvironment.MechanismBiometry.builtInSensorInaccessible", Behaviour.value("LocalAuthentication.LAEnvironment.MechanismBiometry.builtInSensorInaccessible", [self])) } }
     }
     open class MechanismCompanion: LAEnvironment.Mechanism, @unchecked Sendable {
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MechanismCompanion() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { MechanismCompanion() } }
         open var type: LACompanionType { get { _stubValues.get("LAEnvironment.MechanismCompanion.type", "LocalAuthentication.LAEnvironment.MechanismCompanion.type", Behaviour.value("LocalAuthentication.LAEnvironment.MechanismCompanion.type", [self])) } }
         open var stateHash: Data? { get { _stubValues.get("LAEnvironment.MechanismCompanion.stateHash", "LocalAuthentication.LAEnvironment.MechanismCompanion.stateHash", Behaviour.value("LocalAuthentication.LAEnvironment.MechanismCompanion.stateHash", [self])) } }
     }
     open class MechanismUserPassword: LAEnvironment.Mechanism, @unchecked Sendable {
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MechanismUserPassword() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { MechanismUserPassword() } }
         open var isSet: Bool { get { _stubValues.get("LAEnvironment.MechanismUserPassword.isSet", "LocalAuthentication.LAEnvironment.MechanismUserPassword.isSet", Behaviour.value("LocalAuthentication.LAEnvironment.MechanismUserPassword.isSet", [self])) } }
     }
     open class State: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { State() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { State() } }
         open var biometry: LAEnvironment.MechanismBiometry? { get { _stubValues.get("LAEnvironment.State.biometry", "LocalAuthentication.LAEnvironment.State.biometry", Behaviour.value("LocalAuthentication.LAEnvironment.State.biometry", [self])) } }
         open var userPassword: LAEnvironment.MechanismUserPassword? { get { _stubValues.get("LAEnvironment.State.userPassword", "LocalAuthentication.LAEnvironment.State.userPassword", Behaviour.value("LocalAuthentication.LAEnvironment.State.userPassword", [self])) } }
         open var companions: [LAEnvironment.MechanismCompanion] { get { _stubValues.get("LAEnvironment.State.companions", "LocalAuthentication.LAEnvironment.State.companions", Behaviour.value("LocalAuthentication.LAEnvironment.State.companions", [self])) } }
@@ -182,21 +182,21 @@ public struct LAError: Hashable, Swift.Error {
 }
 extension LAError: StubDefault { public static var stubDefault: LAError { LAError() } }
 open class LAPersistedRight: LARight {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { LAPersistedRight() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { LAPersistedRight() } }
     open var key: LAPrivateKey { get { _stubValues.get("LAPersistedRight.key", "LocalAuthentication.LAPersistedRight.key", Behaviour.value("LocalAuthentication.LAPersistedRight.key", [self])) } }
     open var secret: LASecret { get { _stubValues.get("LAPersistedRight.secret", "LocalAuthentication.LAPersistedRight.secret", Behaviour.value("LocalAuthentication.LAPersistedRight.secret", [self])) } }
 }
 open class LAPrivateKey: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LAPrivateKey() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LAPrivateKey() } }
     open var publicKey: LAPublicKey { get { _stubValues.get("LAPrivateKey.publicKey", "LocalAuthentication.LAPrivateKey.publicKey", Behaviour.value("LocalAuthentication.LAPrivateKey.publicKey", [self])) } }
 }
 extension LAPrivateKey: _StubMakeable {}
 open class LAPublicKey: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LAPublicKey() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LAPublicKey() } }
     open func exportBytes(completion handler: @escaping @Sendable (Data?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LAPublicKey.exportBytes(completion:)", [self, handler]) }
     open var bytes: Data { get { _stubValues.get("LAPublicKey.bytes", "LocalAuthentication.LAPublicKey.bytes", Behaviour.value("LocalAuthentication.LAPublicKey.bytes", [self])) } }
 }
@@ -204,7 +204,7 @@ extension LAPublicKey: _StubMakeable {}
 open class LAAuthenticationRequirement: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LAAuthenticationRequirement() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LAAuthenticationRequirement() } }
     open class var `default`: LAAuthenticationRequirement { get { Stub.statics.get("LAAuthenticationRequirement.`default`", "LocalAuthentication.LAAuthenticationRequirement.`default`", Behaviour.value("LocalAuthentication.LAAuthenticationRequirement.`default`", [])) } }
     open class var biometry: LAAuthenticationRequirement { get { Stub.statics.get("LAAuthenticationRequirement.biometry", "LocalAuthentication.LAAuthenticationRequirement.biometry", Behaviour.value("LocalAuthentication.LAAuthenticationRequirement.biometry", [])) } }
     open class var biometryCurrentSet: LAAuthenticationRequirement { get { Stub.statics.get("LAAuthenticationRequirement.biometryCurrentSet", "LocalAuthentication.LAAuthenticationRequirement.biometryCurrentSet", Behaviour.value("LocalAuthentication.LAAuthenticationRequirement.biometryCurrentSet", [])) } }
@@ -214,7 +214,7 @@ extension LAAuthenticationRequirement: _StubMakeable {}
 open class LABiometryFallbackRequirement: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LABiometryFallbackRequirement() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LABiometryFallbackRequirement() } }
     open class var `default`: LABiometryFallbackRequirement { get { Stub.statics.get("LABiometryFallbackRequirement.`default`", "LocalAuthentication.LABiometryFallbackRequirement.`default`", Behaviour.value("LocalAuthentication.LABiometryFallbackRequirement.`default`", [])) } }
     open class var devicePasscode: LABiometryFallbackRequirement { get { Stub.statics.get("LABiometryFallbackRequirement.devicePasscode", "LocalAuthentication.LABiometryFallbackRequirement.devicePasscode", Behaviour.value("LocalAuthentication.LABiometryFallbackRequirement.devicePasscode", [])) } }
 }
@@ -222,7 +222,7 @@ extension LABiometryFallbackRequirement: _StubMakeable {}
 open class LARight: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LARight() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LARight() } }
     open var state: LARight.State { get { _stubValues.get("LARight.state", "LocalAuthentication.LARight.state", Behaviour.value("LocalAuthentication.LARight.state", [self])) } }
     open var tag: Int { get { _stubValues.get("LARight.tag", "LocalAuthentication.LARight.tag", Behaviour.value("LocalAuthentication.LARight.tag", [self])) } set { _stubValues.set("LARight.tag", newValue); Behaviour.call("LocalAuthentication.LARight.tag=", [self, newValue]) } }
     public init(requirement: LAAuthenticationRequirement) { super.init(); Behaviour.call("LocalAuthentication.LARight.init(requirement:)", [self, requirement]) }
@@ -243,7 +243,7 @@ extension LARight: _StubMakeable {}
 open class LARightStore: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LARightStore() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LARightStore() } }
     open class var shared: LARightStore { get { Stub.statics.get("LARightStore.shared", "LocalAuthentication.LARightStore.shared", Behaviour.value("LocalAuthentication.LARightStore.shared", [])) } }
     open func right(forIdentifier identifier: String, completion handler: @escaping @Sendable (LAPersistedRight?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.right(forIdentifier:completion:)", [self, identifier, handler]) }
     open func right(forIdentifier identifier: String) async throws -> LAPersistedRight { Stub.answer(Behaviour.value("LocalAuthentication.LARightStore.right(forIdentifier:)", [self, identifier]), "LocalAuthentication.LARightStore.right(forIdentifier:)") }
@@ -262,7 +262,7 @@ extension LARightStore: _StubMakeable {}
 open class LASecret: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LASecret() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LASecret() } }
     open func loadData(completion handler: @escaping @Sendable (Data?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LASecret.loadData(completion:)", [self, handler]) }
     open var rawData: Data { get { _stubValues.get("LASecret.rawData", "LocalAuthentication.LASecret.rawData", Behaviour.value("LocalAuthentication.LASecret.rawData", [self])) } }
 }

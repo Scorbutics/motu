@@ -34,7 +34,7 @@ extension CKRecordKeyValueIterator: StubDefault { public static var stubDefault:
 open class CKAsset: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKAsset() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKAsset() } }
     public init(fileURL: URL) { super.init(); _stubValues.set("CKAsset.fileURL", fileURL as URL?); Behaviour.call("CloudKit.CKAsset.init(fileURL:)", [self, fileURL]) }
     open var fileURL: URL? { get { _stubValues.get("CKAsset.fileURL", "CloudKit.CKAsset.fileURL", Behaviour.value("CloudKit.CKAsset.fileURL", [self])) } }
 }
@@ -42,7 +42,7 @@ extension CKAsset: _StubMakeable {}
 open class CKContainer: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKContainer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKContainer() } }
     public init(identifier containerIdentifier: String) { super.init(); Behaviour.call("CloudKit.CKContainer.init(identifier:)", [self, containerIdentifier]) }
     open var containerIdentifier: String? { get { _stubValues.get("CKContainer.containerIdentifier", "CloudKit.CKContainer.containerIdentifier", Behaviour.value("CloudKit.CKContainer.containerIdentifier", [self])) } }
     open func add(_ operation: CKOperation) { Behaviour.call("CloudKit.CKContainer.add(_:)", [self, operation]) }
@@ -83,7 +83,7 @@ public enum CKAccountStatus: Int, @unchecked Sendable {
 open class CKDatabase: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKDatabase() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKDatabase() } }
     open func add(_ operation: CKDatabaseOperation) { Behaviour.call("CloudKit.CKDatabase.add(_:)", [self, operation]) }
     public func records(matching query: CKQuery, inZoneWith zoneID: CKRecordZone.ID?) async throws -> [CKRecord] { Stub.answer(Behaviour.value("CloudKit.CKDatabase.records(matching:inZoneWith:)", [self, query, zoneID]), "CloudKit.CKDatabase.records(matching:inZoneWith:)") }
     @available(swift 4.2) @preconcurrency public func fetch(withSubscriptionID subscriptionID: CKSubscription.ID, completionHandler: @escaping @Sendable (CKSubscription?, (any Error)?) -> Void) { Behaviour.call("CloudKit.CKDatabase.fetch(withSubscriptionID:completionHandler:)", [self, subscriptionID, completionHandler]) }
@@ -151,7 +151,7 @@ extension CKDatabase.RecordZoneChange.Modification: StubDefault { public static 
 extension CKDatabase.RecordZoneChange.Deletion: StubDefault { public static var stubDefault: CKDatabase.RecordZoneChange.Deletion { CKDatabase.RecordZoneChange.Deletion() } }
 extension CKDatabase: _StubMakeable {}
 open class CKDatabaseOperation: CKOperation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CKDatabaseOperation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKDatabaseOperation() } }
     open var database: CKDatabase? { get { _stubValues.get("CKDatabaseOperation.database", "CloudKit.CKDatabaseOperation.database", Behaviour.value("CloudKit.CKDatabaseOperation.database", [self])) } set { _stubValues.set("CKDatabaseOperation.database", newValue); Behaviour.call("CloudKit.CKDatabaseOperation.database=", [self, newValue]) } }
 }
 public struct CKError: Hashable, Swift.Error {
@@ -236,7 +236,7 @@ public struct CKError: Hashable, Swift.Error {
 }
 extension CKError: StubDefault { public static var stubDefault: CKError { CKError() } }
 open class CKModifyRecordsOperation: CKDatabaseOperation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CKModifyRecordsOperation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKModifyRecordsOperation() } }
     open var recordsToSave: [CKRecord]? { get { _stubValues.get("CKModifyRecordsOperation.recordsToSave", "CloudKit.CKModifyRecordsOperation.recordsToSave", Behaviour.value("CloudKit.CKModifyRecordsOperation.recordsToSave", [self])) } set { _stubValues.set("CKModifyRecordsOperation.recordsToSave", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.recordsToSave=", [self, newValue]) } }
     open var recordIDsToDelete: [CKRecord.ID]? { get { _stubValues.get("CKModifyRecordsOperation.recordIDsToDelete", "CloudKit.CKModifyRecordsOperation.recordIDsToDelete", Behaviour.value("CloudKit.CKModifyRecordsOperation.recordIDsToDelete", [self])) } set { _stubValues.set("CKModifyRecordsOperation.recordIDsToDelete", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.recordIDsToDelete=", [self, newValue]) } }
     open var savePolicy: CKModifyRecordsOperation.RecordSavePolicy { get { _stubValues.get("CKModifyRecordsOperation.savePolicy", "CloudKit.CKModifyRecordsOperation.savePolicy", Behaviour.value("CloudKit.CKModifyRecordsOperation.savePolicy", [self])) } set { _stubValues.set("CKModifyRecordsOperation.savePolicy", newValue); Behaviour.call("CloudKit.CKModifyRecordsOperation.savePolicy=", [self, newValue]) } }
@@ -248,14 +248,14 @@ open class CKModifyRecordsOperation: CKDatabaseOperation {
     }
 }
 open class CKModifySubscriptionsOperation: CKDatabaseOperation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CKModifySubscriptionsOperation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKModifySubscriptionsOperation() } }
     open var subscriptionsToSave: [CKSubscription]? { get { _stubValues.get("CKModifySubscriptionsOperation.subscriptionsToSave", "CloudKit.CKModifySubscriptionsOperation.subscriptionsToSave", Behaviour.value("CloudKit.CKModifySubscriptionsOperation.subscriptionsToSave", [self])) } set { _stubValues.set("CKModifySubscriptionsOperation.subscriptionsToSave", newValue); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.subscriptionsToSave=", [self, newValue]) } }
     @available(swift 4.2) public var subscriptionIDsToDelete: [CKSubscription.ID]? { get { _stubValues.get("CKModifySubscriptionsOperation.subscriptionIDsToDelete", "CloudKit.CKModifySubscriptionsOperation.subscriptionIDsToDelete", Behaviour.value("CloudKit.CKModifySubscriptionsOperation.subscriptionIDsToDelete", [self])) } set { _stubValues.set("CKModifySubscriptionsOperation.subscriptionIDsToDelete", newValue); Behaviour.call("CloudKit.CKModifySubscriptionsOperation.subscriptionIDsToDelete=", [self, newValue]) } }
 }
 open class CKNotification: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKNotification() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKNotification() } }
     public convenience init?(fromRemoteNotificationDictionary notificationDictionary: [AnyHashable : Any]) { self.init(); Behaviour.call("CloudKit.CKNotification.init(fromRemoteNotificationDictionary:)", [self, notificationDictionary]) }
     open var notificationID: CKNotification.ID? { get { _stubValues.get("CKNotification.notificationID", "CloudKit.CKNotification.notificationID", Behaviour.value("CloudKit.CKNotification.notificationID", [self])) } }
     open var containerIdentifier: String? { get { _stubValues.get("CKNotification.containerIdentifier", "CloudKit.CKNotification.containerIdentifier", Behaviour.value("CloudKit.CKNotification.containerIdentifier", [self])) } }
@@ -270,7 +270,7 @@ open class CKNotification: NSObject, @unchecked Sendable {
     open class ID: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ID() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ID() } }
     }
     public enum NotificationType: Int, @unchecked Sendable {
         case query = 1
@@ -284,7 +284,7 @@ extension CKNotification: _StubMakeable {}
 open class CKOperation {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKOperation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKOperation() } }
     open var configuration: CKOperation.Configuration! { get { _stubValues.get("CKOperation.configuration", "CloudKit.CKOperation.configuration", Behaviour.value("CloudKit.CKOperation.configuration", [self])) } set { _stubValues.set("CKOperation.configuration", newValue); Behaviour.call("CloudKit.CKOperation.configuration=", [self, newValue]) } }
     open var group: CKOperationGroup? { get { _stubValues.get("CKOperation.group", "CloudKit.CKOperation.group", Behaviour.value("CloudKit.CKOperation.group", [self])) } set { _stubValues.set("CKOperation.group", newValue); Behaviour.call("CloudKit.CKOperation.group=", [self, newValue]) } }
     @available(swift 4.2) public var operationID: CKOperation.ID { get { _stubValues.get("CKOperation.operationID", "CloudKit.CKOperation.operationID", Behaviour.value("CloudKit.CKOperation.operationID", [self])) } }
@@ -295,7 +295,7 @@ open class CKOperation {
     open class Configuration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
         open var container: CKContainer? { get { _stubValues.get("CKOperation.Configuration.container", "CloudKit.CKOperation.Configuration.container", Behaviour.value("CloudKit.CKOperation.Configuration.container", [self])) } set { _stubValues.set("CKOperation.Configuration.container", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.container=", [self, newValue]) } }
         open var qualityOfService: QualityOfService { get { _stubValues.get("CKOperation.Configuration.qualityOfService", "CloudKit.CKOperation.Configuration.qualityOfService", Behaviour.value("CloudKit.CKOperation.Configuration.qualityOfService", [self])) } set { _stubValues.set("CKOperation.Configuration.qualityOfService", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.qualityOfService=", [self, newValue]) } }
         open var allowsCellularAccess: Bool { get { _stubValues.get("CKOperation.Configuration.allowsCellularAccess", "CloudKit.CKOperation.Configuration.allowsCellularAccess", Behaviour.value("CloudKit.CKOperation.Configuration.allowsCellularAccess", [self])) } set { _stubValues.set("CKOperation.Configuration.allowsCellularAccess", newValue); Behaviour.call("CloudKit.CKOperation.Configuration.allowsCellularAccess=", [self, newValue]) } }
@@ -308,7 +308,7 @@ extension CKOperation: _StubMakeable {}
 open class CKOperationGroup: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKOperationGroup() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKOperationGroup() } }
     required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKOperationGroup.init(coder:)", [self, aDecoder]) }
     open var defaultConfiguration: CKOperation.Configuration! { get { _stubValues.get("CKOperationGroup.defaultConfiguration", "CloudKit.CKOperationGroup.defaultConfiguration", Behaviour.value("CloudKit.CKOperationGroup.defaultConfiguration", [self])) } set { _stubValues.set("CKOperationGroup.defaultConfiguration", newValue); Behaviour.call("CloudKit.CKOperationGroup.defaultConfiguration=", [self, newValue]) } }
     open var name: String? { get { _stubValues.get("CKOperationGroup.name", "CloudKit.CKOperationGroup.name", Behaviour.value("CloudKit.CKOperationGroup.name", [self])) } set { _stubValues.set("CKOperationGroup.name", newValue); Behaviour.call("CloudKit.CKOperationGroup.name=", [self, newValue]) } }
@@ -318,7 +318,7 @@ extension CKOperationGroup: _StubMakeable {}
 open class CKQuery: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKQuery() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKQuery() } }
     required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKQuery.init(coder:)", [self, aDecoder]) }
     open var predicate: NSPredicate { get { _stubValues.get("CKQuery.predicate", "CloudKit.CKQuery.predicate", Behaviour.value("CloudKit.CKQuery.predicate", [self])) } }
     open var sortDescriptors: [NSSortDescriptor]? { get { _stubValues.get("CKQuery.sortDescriptors", "CloudKit.CKQuery.sortDescriptors", Behaviour.value("CloudKit.CKQuery.sortDescriptors", [self])) } set { _stubValues.set("CKQuery.sortDescriptors", newValue); Behaviour.call("CloudKit.CKQuery.sortDescriptors=", [self, newValue]) } }
@@ -326,7 +326,7 @@ open class CKQuery: NSObject {
 }
 extension CKQuery: _StubMakeable {}
 open class CKQueryOperation: CKDatabaseOperation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CKQueryOperation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKQueryOperation() } }
     public convenience init(query: CKQuery) { self.init(); _stubValues.set("CKQueryOperation.query", query as CKQuery?); Behaviour.call("CloudKit.CKQueryOperation.init(query:)", [self, query]) }
     public convenience init(cursor: CKQueryOperation.Cursor) { self.init(); _stubValues.set("CKQueryOperation.cursor", cursor as CKQueryOperation.Cursor?); Behaviour.call("CloudKit.CKQueryOperation.init(cursor:)", [self, cursor]) }
     open var query: CKQuery? { get { _stubValues.get("CKQueryOperation.query", "CloudKit.CKQueryOperation.query", Behaviour.value("CloudKit.CKQueryOperation.query", [self])) } set { _stubValues.set("CKQueryOperation.query", newValue); Behaviour.call("CloudKit.CKQueryOperation.query=", [self, newValue]) } }
@@ -335,7 +335,7 @@ open class CKQueryOperation: CKDatabaseOperation {
     open class Cursor: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Cursor() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Cursor() } }
     }
 }
 extension CKQueryOperation.Cursor: _StubMakeable {}
@@ -344,7 +344,7 @@ public protocol __CKRecordObjCValue: AnyObject {
 open class CKRecord: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKRecord() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKRecord() } }
     open var recordID: CKRecord.ID { get { _stubValues.get("CKRecord.recordID", "CloudKit.CKRecord.recordID", Behaviour.value("CloudKit.CKRecord.recordID", [self])) } }
     open var creatorUserRecordID: CKRecord.ID? { get { _stubValues.get("CKRecord.creatorUserRecordID", "CloudKit.CKRecord.creatorUserRecordID", Behaviour.value("CloudKit.CKRecord.creatorUserRecordID", [self])) } }
     open var creationDate: Date? { get { _stubValues.get("CKRecord.creationDate", "CloudKit.CKRecord.creationDate", Behaviour.value("CloudKit.CKRecord.creationDate", [self])) } }
@@ -371,7 +371,7 @@ open class CKRecord: NSObject {
     open class ID: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ID() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ID() } }
         public convenience init(recordName: String) { self.init(); _stubValues.set("CKRecord.ID.recordName", recordName as String); Behaviour.call("CloudKit.CKRecord.ID.init(recordName:)", [self, recordName]) }
         open var recordName: String { get { _stubValues.get("CKRecord.ID.recordName", "CloudKit.CKRecord.ID.recordName", Behaviour.value("CloudKit.CKRecord.ID.recordName", [self])) } }
         open var zoneID: CKRecordZone.ID { get { _stubValues.get("CKRecord.ID.zoneID", "CloudKit.CKRecord.ID.zoneID", Behaviour.value("CloudKit.CKRecord.ID.zoneID", [self])) } }
@@ -383,7 +383,7 @@ open class CKRecord: NSObject {
     open class Reference: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Reference() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Reference() } }
         public init(recordID: CKRecord.ID, action: CKRecord.ReferenceAction) { super.init(); _stubValues.set("CKRecord.Reference.recordID", recordID as CKRecord.ID); _stubValues.set("CKRecord.Reference.action", action as CKRecord.ReferenceAction); Behaviour.call("CloudKit.CKRecord.Reference.init(recordID:action:)", [self, recordID, action]) }
         public convenience init(record: CKRecord, action: CKRecord.ReferenceAction) { self.init(); _stubValues.set("CKRecord.Reference.action", action as CKRecord.ReferenceAction); Behaviour.call("CloudKit.CKRecord.Reference.init(record:action:)", [self, record, action]) }
         open var action: CKRecord.ReferenceAction { get { _stubValues.get("CKRecord.Reference.action", "CloudKit.CKRecord.Reference.action", Behaviour.value("CloudKit.CKRecord.Reference.action", [self])) } }
@@ -410,7 +410,7 @@ extension CKRecordKeyValueSetting {
 open class CKRecordZone: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKRecordZone() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKRecordZone() } }
     public init(zoneName: String) { super.init(); Behaviour.call("CloudKit.CKRecordZone.init(zoneName:)", [self, zoneName]) }
     open var zoneID: CKRecordZone.ID { get { _stubValues.get("CKRecordZone.zoneID", "CloudKit.CKRecordZone.zoneID", Behaviour.value("CloudKit.CKRecordZone.zoneID", [self])) } }
     open var capabilities: CKRecordZone.Capabilities { get { _stubValues.get("CKRecordZone.capabilities", "CloudKit.CKRecordZone.capabilities", Behaviour.value("CloudKit.CKRecordZone.capabilities", [self])) } }
@@ -426,7 +426,7 @@ open class CKRecordZone: NSObject {
     open class ID: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ID() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ID() } }
         open var zoneName: String { get { _stubValues.get("CKRecordZone.ID.zoneName", "CloudKit.CKRecordZone.ID.zoneName", Behaviour.value("CloudKit.CKRecordZone.ID.zoneName", [self])) } }
         open var ownerName: String { get { _stubValues.get("CKRecordZone.ID.ownerName", "CloudKit.CKRecordZone.ID.ownerName", Behaviour.value("CloudKit.CKRecordZone.ID.ownerName", [self])) } }
         public static var `default`: CKRecordZone.ID { get { Stub.statics.get("CKRecordZone.ID.`default`", "CloudKit.CKRecordZone.ID.`default`", Behaviour.value("CloudKit.CKRecordZone.ID.`default`", [])) } }
@@ -436,7 +436,7 @@ extension CKRecordZone.ID: _StubMakeable {}
 extension CKRecordZone: _StubMakeable {}
 open class CKShare: CKRecord {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CKShare() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKShare() } }
     required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKShare.init(coder:)", [self, aDecoder]) }
     open var url: URL? { get { _stubValues.get("CKShare.url", "CloudKit.CKShare.url", Behaviour.value("CloudKit.CKShare.url", [self])) } }
     open var participants: [CKShare.Participant] { get { _stubValues.get("CKShare.participants", "CloudKit.CKShare.participants", Behaviour.value("CloudKit.CKShare.participants", [self])) } }
@@ -444,7 +444,7 @@ open class CKShare: CKRecord {
     open class Metadata: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Metadata() } }
         open var containerIdentifier: String { get { _stubValues.get("CKShare.Metadata.containerIdentifier", "CloudKit.CKShare.Metadata.containerIdentifier", Behaviour.value("CloudKit.CKShare.Metadata.containerIdentifier", [self])) } }
         open var share: CKShare { get { _stubValues.get("CKShare.Metadata.share", "CloudKit.CKShare.Metadata.share", Behaviour.value("CloudKit.CKShare.Metadata.share", [self])) } }
     }
@@ -469,7 +469,7 @@ open class CKShare: CKRecord {
     open class Participant: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Participant() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Participant() } }
         open var role: CKShare.ParticipantRole { get { _stubValues.get("CKShare.Participant.role", "CloudKit.CKShare.Participant.role", Behaviour.value("CloudKit.CKShare.Participant.role", [self])) } set { _stubValues.set("CKShare.Participant.role", newValue); Behaviour.call("CloudKit.CKShare.Participant.role=", [self, newValue]) } }
         open var type: CKShare.ParticipantType { get { _stubValues.get("CKShare.Participant.type", "CloudKit.CKShare.Participant.type", Behaviour.value("CloudKit.CKShare.Participant.type", [self])) } set { _stubValues.set("CKShare.Participant.type", newValue); Behaviour.call("CloudKit.CKShare.Participant.type=", [self, newValue]) } }
         open var permission: CKShare.ParticipantPermission { get { _stubValues.get("CKShare.Participant.permission", "CloudKit.CKShare.Participant.permission", Behaviour.value("CloudKit.CKShare.Participant.permission", [self])) } set { _stubValues.set("CKShare.Participant.permission", newValue); Behaviour.call("CloudKit.CKShare.Participant.permission=", [self, newValue]) } }
@@ -480,13 +480,13 @@ extension CKShare.Participant: _StubMakeable {}
 open class CKSubscription: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CKSubscription() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CKSubscription() } }
     open var notificationInfo: CKSubscription.NotificationInfo? { get { _stubValues.get("CKSubscription.notificationInfo", "CloudKit.CKSubscription.notificationInfo", Behaviour.value("CloudKit.CKSubscription.notificationInfo", [self])) } set { _stubValues.set("CKSubscription.notificationInfo", newValue); Behaviour.call("CloudKit.CKSubscription.notificationInfo=", [self, newValue]) } }
     @available(swift 4.2) public var subscriptionID: CKSubscription.ID { get { _stubValues.get("CKSubscription.subscriptionID", "CloudKit.CKSubscription.subscriptionID", Behaviour.value("CloudKit.CKSubscription.subscriptionID", [self])) } }
     open class NotificationInfo: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NotificationInfo() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { NotificationInfo() } }
         open var alertLocalizationKey: String? { get { _stubValues.get("CKSubscription.NotificationInfo.alertLocalizationKey", "CloudKit.CKSubscription.NotificationInfo.alertLocalizationKey", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.alertLocalizationKey", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.alertLocalizationKey", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.alertLocalizationKey=", [self, newValue]) } }
         open var title: String? { get { _stubValues.get("CKSubscription.NotificationInfo.title", "CloudKit.CKSubscription.NotificationInfo.title", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.title", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.title", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.title=", [self, newValue]) } }
         open var titleLocalizationKey: String? { get { _stubValues.get("CKSubscription.NotificationInfo.titleLocalizationKey", "CloudKit.CKSubscription.NotificationInfo.titleLocalizationKey", Behaviour.value("CloudKit.CKSubscription.NotificationInfo.titleLocalizationKey", [self])) } set { _stubValues.set("CKSubscription.NotificationInfo.titleLocalizationKey", newValue); Behaviour.call("CloudKit.CKSubscription.NotificationInfo.titleLocalizationKey=", [self, newValue]) } }
@@ -505,7 +505,7 @@ extension CKSubscription.NotificationInfo: _StubMakeable {}
 extension CKSubscription: _StubMakeable {}
 open class CKQuerySubscription: CKSubscription {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CKQuerySubscription() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CKQuerySubscription() } }
     required public init(coder aDecoder: NSCoder) { super.init(); Behaviour.call("CloudKit.CKQuerySubscription.init(coder:)", [self, aDecoder]) }
     open var predicate: NSPredicate { get { _stubValues.get("CKQuerySubscription.predicate", "CloudKit.CKQuerySubscription.predicate", Behaviour.value("CloudKit.CKQuerySubscription.predicate", [self])) } }
     open var zoneID: CKRecordZone.ID? { get { _stubValues.get("CKQuerySubscription.zoneID", "CloudKit.CKQuerySubscription.zoneID", Behaviour.value("CloudKit.CKQuerySubscription.zoneID", [self])) } set { _stubValues.set("CKQuerySubscription.zoneID", newValue); Behaviour.call("CloudKit.CKQuerySubscription.zoneID=", [self, newValue]) } }

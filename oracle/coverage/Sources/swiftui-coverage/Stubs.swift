@@ -819,7 +819,7 @@ final class StubWriter {
                 let overrides = sup != nil && !(superclass(of: id).map(ownInit) ?? false)
                 emit("public \(overrides ? "override " : "")init() \(sup != nil ? "{ \(superInit(id)) }" : "{}")", depth + 1)
             }
-            emit("nonisolated \(superclass(of: id) != nil ? (hasModifier(node, "open") ? "open override class" : "public override class") : (hasModifier(node, "open") ? "open class" : "public class")) func _stubMake() -> Any { MainActor.assumeIsolated { \(name)(\(ownInit(id) ? "_stub: ()" : "")) } }", depth + 1)
+            emit("nonisolated \(superclass(of: id) != nil ? (hasModifier(node, "open") ? "open override class" : "public override class") : (hasModifier(node, "open") ? "open class" : "public class")) func _stubMake() -> Any { Stub.made { \(name)(\(ownInit(id) ? "_stub: ()" : "")) } }", depth + 1)
         }
         var skip: Set<String> = []
         if keyword == "struct", let raw = rawType(id) {

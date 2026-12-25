@@ -11,20 +11,20 @@ import FoundationNetworking
 open class CSImportExtension: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSImportExtension() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSImportExtension() } }
     open func update(_ attributes: CSSearchableItemAttributeSet, forFileAt contentURL: URL) throws { Behaviour.call("CoreSpotlight.CSImportExtension.update(_:forFileAt:)", [self, attributes, contentURL]) }
 }
 extension CSImportExtension: _StubMakeable {}
 open class CSIndexExtensionRequestHandler: NSObject, CSSearchableIndexDelegate {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSIndexExtensionRequestHandler() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSIndexExtensionRequestHandler() } }
 }
 extension CSIndexExtensionRequestHandler: _StubMakeable {}
 open class CSPerson: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSPerson() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSPerson() } }
     public init(displayName: String?, handles: [String], handleIdentifier: String) { super.init(); _stubValues.set("CSPerson.displayName", displayName as String?); _stubValues.set("CSPerson.handles", handles as [String]); _stubValues.set("CSPerson.handleIdentifier", handleIdentifier as String); Behaviour.call("CoreSpotlight.CSPerson.init(displayName:handles:handleIdentifier:)", [self, displayName, handles, handleIdentifier]) }
     open var displayName: String? { get { _stubValues.get("CSPerson.displayName", "CoreSpotlight.CSPerson.displayName", Behaviour.value("CoreSpotlight.CSPerson.displayName", [self])) } }
     open var handles: [String] { get { _stubValues.get("CSPerson.handles", "CoreSpotlight.CSPerson.handles", Behaviour.value("CoreSpotlight.CSPerson.handles", [self])) } }
@@ -51,7 +51,7 @@ extension CSSearchQueryError: StubDefault { public static var stubDefault: CSSea
 open class CSSearchQueryContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSSearchQueryContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSSearchQueryContext() } }
     open var fetchAttributes: [String] { get { _stubValues.get("CSSearchQueryContext.fetchAttributes", "CoreSpotlight.CSSearchQueryContext.fetchAttributes", Behaviour.value("CoreSpotlight.CSSearchQueryContext.fetchAttributes", [self])) } set { _stubValues.set("CSSearchQueryContext.fetchAttributes", newValue); Behaviour.call("CoreSpotlight.CSSearchQueryContext.fetchAttributes=", [self, newValue]) } }
     open var filterQueries: [String] { get { _stubValues.get("CSSearchQueryContext.filterQueries", "CoreSpotlight.CSSearchQueryContext.filterQueries", Behaviour.value("CoreSpotlight.CSSearchQueryContext.filterQueries", [self])) } set { _stubValues.set("CSSearchQueryContext.filterQueries", newValue); Behaviour.call("CoreSpotlight.CSSearchQueryContext.filterQueries=", [self, newValue]) } }
     open var keyboardLanguage: String? { get { _stubValues.get("CSSearchQueryContext.keyboardLanguage", "CoreSpotlight.CSSearchQueryContext.keyboardLanguage", Behaviour.value("CoreSpotlight.CSSearchQueryContext.keyboardLanguage", [self])) } set { _stubValues.set("CSSearchQueryContext.keyboardLanguage", newValue); Behaviour.call("CoreSpotlight.CSSearchQueryContext.keyboardLanguage=", [self, newValue]) } }
@@ -66,7 +66,7 @@ extension CSSearchQueryContext: _StubMakeable {}
 open class CSSearchQuery: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSSearchQuery() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSSearchQuery() } }
     public init(queryString: String, queryContext: CSSearchQueryContext?) { super.init(); Behaviour.call("CoreSpotlight.CSSearchQuery.init(queryString:queryContext:)", [self, queryString, queryContext]) }
     public convenience init(queryString: String, attributes: [String]?) { self.init(); Behaviour.call("CoreSpotlight.CSSearchQuery.init(queryString:attributes:)", [self, queryString, attributes]) }
     open var isCancelled: Bool { get { _stubValues.get("CSSearchQuery.isCancelled", "CoreSpotlight.CSSearchQuery.isCancelled", Behaviour.value("CoreSpotlight.CSSearchQuery.isCancelled", [self])) } }
@@ -131,7 +131,7 @@ extension CSIndexError: StubDefault { public static var stubDefault: CSIndexErro
 open class CSSearchableIndex: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSSearchableIndex() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSSearchableIndex() } }
     open var indexDelegate: (any CSSearchableIndexDelegate)? { get { _stubValues.get("CSSearchableIndex.indexDelegate", "CoreSpotlight.CSSearchableIndex.indexDelegate", Behaviour.value("CoreSpotlight.CSSearchableIndex.indexDelegate", [self])) } set { _stubValues.set("CSSearchableIndex.indexDelegate", newValue); Behaviour.call("CoreSpotlight.CSSearchableIndex.indexDelegate=", [self, newValue]) } }
     open class func isIndexingAvailable() -> Bool { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchableIndex.isIndexingAvailable()", []), "CoreSpotlight.CSSearchableIndex.isIndexingAvailable()") }
     open class func `default`() -> Self { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchableIndex.`default`()", []), "CoreSpotlight.CSSearchableIndex.`default`()") }
@@ -177,7 +177,7 @@ extension CSSearchableIndexDelegate {
 open class CSSearchableItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSSearchableItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSSearchableItem() } }
     public init(uniqueIdentifier: String?, domainIdentifier: String?, attributeSet: CSSearchableItemAttributeSet) { super.init(); _stubValues.set("CSSearchableItem.domainIdentifier", domainIdentifier as String?); _stubValues.set("CSSearchableItem.attributeSet", attributeSet as CSSearchableItemAttributeSet); Behaviour.call("CoreSpotlight.CSSearchableItem.init(uniqueIdentifier:domainIdentifier:attributeSet:)", [self, uniqueIdentifier, domainIdentifier, attributeSet]) }
     open func compare(byRank other: CSSearchableItem) -> ComparisonResult { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchableItem.compare(byRank:)", [self, other]), "CoreSpotlight.CSSearchableItem.compare(byRank:)") }
     open var uniqueIdentifier: String { get { _stubValues.get("CSSearchableItem.uniqueIdentifier", "CoreSpotlight.CSSearchableItem.uniqueIdentifier", Behaviour.value("CoreSpotlight.CSSearchableItem.uniqueIdentifier", [self])) } set { _stubValues.set("CSSearchableItem.uniqueIdentifier", newValue); Behaviour.call("CoreSpotlight.CSSearchableItem.uniqueIdentifier=", [self, newValue]) } }
@@ -197,7 +197,7 @@ extension CSSearchableItem: _StubMakeable {}
 open class CSSearchableItemAttributeSet: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSSearchableItemAttributeSet() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSSearchableItemAttributeSet() } }
     public init(itemContentType: String) { super.init(); Behaviour.call("CoreSpotlight.CSSearchableItemAttributeSet.init(itemContentType:)", [self, itemContentType]) }
     open func setValue(_ value: (any NSSecureCoding)?, forCustomKey key: CSCustomAttributeKey) { Behaviour.call("CoreSpotlight.CSSearchableItemAttributeSet.setValue(_:forCustomKey:)", [self, value, key]) }
     open func value(forCustomKey key: CSCustomAttributeKey) -> (any NSSecureCoding)? { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchableItemAttributeSet.value(forCustomKey:)", [self, key]), "CoreSpotlight.CSSearchableItemAttributeSet.value(forCustomKey:)") }
@@ -396,7 +396,7 @@ extension CSSearchableItemAttributeSet: _StubMakeable {}
 open class CSLocalizedString {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSLocalizedString() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSLocalizedString() } }
     public init(localizedStrings: [AnyHashable : Any]) { Behaviour.call("CoreSpotlight.CSLocalizedString.init(localizedStrings:)", [self, localizedStrings]) }
     open func localizedString() -> String { Stub.answer(Behaviour.value("CoreSpotlight.CSLocalizedString.localizedString()", [self]), "CoreSpotlight.CSLocalizedString.localizedString()") }
 }
@@ -404,7 +404,7 @@ extension CSLocalizedString: _StubMakeable {}
 open class CSCustomAttributeKey: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSCustomAttributeKey() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSCustomAttributeKey() } }
     public convenience init?(keyName: String) { self.init(); _stubValues.set("CSCustomAttributeKey.keyName", keyName as String); Behaviour.call("CoreSpotlight.CSCustomAttributeKey.init(keyName:)", [self, keyName]) }
     public init?(keyName: String, searchable: Bool, searchableByDefault: Bool, unique: Bool, multiValued: Bool) { super.init(); _stubValues.set("CSCustomAttributeKey.keyName", keyName as String); Behaviour.call("CoreSpotlight.CSCustomAttributeKey.init(keyName:searchable:searchableByDefault:unique:multiValued:)", [self, keyName, searchable, searchableByDefault, unique, multiValued]) }
     open var keyName: String { get { _stubValues.get("CSCustomAttributeKey.keyName", "CoreSpotlight.CSCustomAttributeKey.keyName", Behaviour.value("CoreSpotlight.CSCustomAttributeKey.keyName", [self])) } }
@@ -417,7 +417,7 @@ extension CSCustomAttributeKey: _StubMakeable {}
 open class CSSuggestion: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CSSuggestion() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CSSuggestion() } }
     open var suggestionKind: CSSuggestion.SuggestionKind { get { _stubValues.get("CSSuggestion.suggestionKind", "CoreSpotlight.CSSuggestion.suggestionKind", Behaviour.value("CoreSpotlight.CSSuggestion.suggestionKind", [self])) } }
     open func compare(byRank other: CSSuggestion) -> ComparisonResult { Stub.answer(Behaviour.value("CoreSpotlight.CSSuggestion.compare(byRank:)", [self, other]), "CoreSpotlight.CSSuggestion.compare(byRank:)") }
     open func compare(_ other: CSSuggestion) -> ComparisonResult { Stub.answer(Behaviour.value("CoreSpotlight.CSSuggestion.compare(_:)", [self, other]), "CoreSpotlight.CSSuggestion.compare(_:)") }
@@ -431,7 +431,7 @@ open class CSSuggestion: NSObject {
 extension CSSuggestion: _StubMakeable {}
 open class CSUserQueryContext: CSSearchQueryContext {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CSUserQueryContext() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CSUserQueryContext() } }
     public init(currentSuggestion: CSSuggestion?) { super.init(); Behaviour.call("CoreSpotlight.CSUserQueryContext.init(currentSuggestion:)", [self, currentSuggestion]) }
     open var enableRankedResults: Bool { get { _stubValues.get("CSUserQueryContext.enableRankedResults", "CoreSpotlight.CSUserQueryContext.enableRankedResults", Behaviour.value("CoreSpotlight.CSUserQueryContext.enableRankedResults", [self])) } set { _stubValues.set("CSUserQueryContext.enableRankedResults", newValue); Behaviour.call("CoreSpotlight.CSUserQueryContext.enableRankedResults=", [self, newValue]) } }
     open var disableSemanticSearch: Bool { get { _stubValues.get("CSUserQueryContext.disableSemanticSearch", "CoreSpotlight.CSUserQueryContext.disableSemanticSearch", Behaviour.value("CoreSpotlight.CSUserQueryContext.disableSemanticSearch", [self])) } set { _stubValues.set("CSUserQueryContext.disableSemanticSearch", newValue); Behaviour.call("CoreSpotlight.CSUserQueryContext.disableSemanticSearch=", [self, newValue]) } }
@@ -441,7 +441,7 @@ open class CSUserQueryContext: CSSearchQueryContext {
 }
 open class CSUserQuery: CSSearchQuery {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CSUserQuery() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CSUserQuery() } }
     open class func prepare() { Behaviour.call("CoreSpotlight.CSUserQuery.prepare()", []) }
     open class func prepareProtectionClasses(_ protectionClasses: [FileProtectionType]) { Behaviour.call("CoreSpotlight.CSUserQuery.prepareProtectionClasses(_:)", [protectionClasses]) }
     public init(userQueryString: String?, userQueryContext: CSUserQueryContext?) { super.init(); Behaviour.call("CoreSpotlight.CSUserQuery.init(userQueryString:userQueryContext:)", [self, userQueryString, userQueryContext]) }

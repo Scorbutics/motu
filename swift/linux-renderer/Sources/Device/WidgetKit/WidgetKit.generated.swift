@@ -74,7 +74,7 @@ extension WidgetAccentedRenderingMode: StubDefault { public static var stubDefau
 public class ControlCenter {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ControlCenter() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { ControlCenter() } }
     public static var shared: ControlCenter { get { Stub.statics.get("ControlCenter.shared", "WidgetKit.ControlCenter.shared", Behaviour.value("WidgetKit.ControlCenter.shared", [])) } }
     public func currentControls() async throws -> [ControlInfo] { Stub.answer(Behaviour.value("WidgetKit.ControlCenter.currentControls()", [self]), "WidgetKit.ControlCenter.currentControls()") }
     public func reloadControls(ofKind kind: String) { Behaviour.call("WidgetKit.ControlCenter.reloadControls(ofKind:)", [self, kind]) }
@@ -163,7 +163,7 @@ extension TimelineProvider {
 public class WidgetCenter {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { WidgetCenter() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { WidgetCenter() } }
     public static var shared: WidgetCenter { get { Stub.statics.get("WidgetCenter.shared", "WidgetKit.WidgetCenter.shared", Behaviour.value("WidgetKit.WidgetCenter.shared", [])) } }
     public func invalidateConfigurationRecommendations() { Behaviour.call("WidgetKit.WidgetCenter.invalidateConfigurationRecommendations()", [self]) }
     @preconcurrency public func getCurrentConfigurations(_ completion: @escaping @Sendable (Result<[WidgetInfo], any Error>) -> Void) { Behaviour.call("WidgetKit.WidgetCenter.getCurrentConfigurations(_:)", [self, completion]) }

@@ -31,7 +31,7 @@ extension LPError: StubDefault { public static var stubDefault: LPError { LPErro
 open class LPLinkMetadata: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LPLinkMetadata() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LPLinkMetadata() } }
     open var originalURL: URL? { get { _stubValues.get("LPLinkMetadata.originalURL", "LinkPresentation.LPLinkMetadata.originalURL", Behaviour.value("LinkPresentation.LPLinkMetadata.originalURL", [self])) } set { _stubValues.set("LPLinkMetadata.originalURL", newValue); Behaviour.call("LinkPresentation.LPLinkMetadata.originalURL=", [self, newValue]) } }
     open var url: URL? { get { _stubValues.get("LPLinkMetadata.url", "LinkPresentation.LPLinkMetadata.url", Behaviour.value("LinkPresentation.LPLinkMetadata.url", [self])) } set { _stubValues.set("LPLinkMetadata.url", newValue); Behaviour.call("LinkPresentation.LPLinkMetadata.url=", [self, newValue]) } }
     open var title: String? { get { _stubValues.get("LPLinkMetadata.title", "LinkPresentation.LPLinkMetadata.title", Behaviour.value("LinkPresentation.LPLinkMetadata.title", [self])) } set { _stubValues.set("LPLinkMetadata.title", newValue); Behaviour.call("LinkPresentation.LPLinkMetadata.title=", [self, newValue]) } }
@@ -43,7 +43,7 @@ open class LPLinkMetadata: NSObject {
 extension LPLinkMetadata: _StubMakeable {}
 open class LPLinkView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { LPLinkView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { LPLinkView() } }
     public init(url URL: URL) { super.init(); Behaviour.call("LinkPresentation.LPLinkView.init(url:)", [self, URL]) }
     public init(metadata: LPLinkMetadata) { super.init(); _stubValues.set("LPLinkView.metadata", metadata as LPLinkMetadata); Behaviour.call("LinkPresentation.LPLinkView.init(metadata:)", [self, metadata]) }
     open var metadata: LPLinkMetadata { get { _stubValues.get("LPLinkView.metadata", "LinkPresentation.LPLinkView.metadata", Behaviour.value("LinkPresentation.LPLinkView.metadata", [self])) } set { _stubValues.set("LPLinkView.metadata", newValue); Behaviour.call("LinkPresentation.LPLinkView.metadata=", [self, newValue]) } }
@@ -52,7 +52,7 @@ open class LPLinkView: UIView {
 open class LPMetadataProvider: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LPMetadataProvider() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { LPMetadataProvider() } }
     open func startFetchingMetadata(for URL: URL, completionHandler: @escaping (LPLinkMetadata?, (any Error)?) -> Void) { Behaviour.call("LinkPresentation.LPMetadataProvider.startFetchingMetadata(for:completionHandler:)", [self, URL, completionHandler]) }
     open func startFetchingMetadata(for URL: URL) async throws -> LPLinkMetadata { Stub.answer(Behaviour.value("LinkPresentation.LPMetadataProvider.startFetchingMetadata(for:)", [self, URL]), "LinkPresentation.LPMetadataProvider.startFetchingMetadata(for:)") }
     open func startFetchingMetadata(for request: URLRequest, completionHandler: @escaping (LPLinkMetadata?, (any Error)?) -> Void) { Behaviour.call("LinkPresentation.LPMetadataProvider.startFetchingMetadata(for:completionHandler:)", [self, request, completionHandler]) }

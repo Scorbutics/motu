@@ -24,7 +24,7 @@ extension TemplateInsertable {
 public class SFCustomLanguageModelData: Hashable, Codable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SFCustomLanguageModelData() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { SFCustomLanguageModelData() } }
     public var locale: Locale { get { _stubValues.get("SFCustomLanguageModelData.locale", "Speech.SFCustomLanguageModelData.locale", Behaviour.value("Speech.SFCustomLanguageModelData.locale", [self])) } }
     public var identifier: String { get { _stubValues.get("SFCustomLanguageModelData.identifier", "Speech.SFCustomLanguageModelData.identifier", Behaviour.value("Speech.SFCustomLanguageModelData.identifier", [self])) } }
     public var version: String { get { _stubValues.get("SFCustomLanguageModelData.version", "Speech.SFCustomLanguageModelData.version", Behaviour.value("Speech.SFCustomLanguageModelData.version", [self])) } }
@@ -77,7 +77,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
     public class PhraseCountGenerator: Hashable, Codable, DataInsertable {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { PhraseCountGenerator() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { PhraseCountGenerator() } }
         public typealias AsyncIterator = SFCustomLanguageModelData.PhraseCountGenerator.Iterator
         public typealias Element = SFCustomLanguageModelData.PhraseCount
         public func makeAsyncIterator() -> SFCustomLanguageModelData.PhraseCountGenerator.Iterator { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCountGenerator.makeAsyncIterator()", [self]), "Speech.SFCustomLanguageModelData.PhraseCountGenerator.makeAsyncIterator()") }
@@ -90,14 +90,14 @@ public class SFCustomLanguageModelData: Hashable, Codable {
         public class Iterator {
             public let _stubValues = StubValues()
             public init() {}
-            nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Iterator() } }
+            nonisolated public class func _stubMake() -> Any { Stub.made { Iterator() } }
             public typealias Element = SFCustomLanguageModelData.PhraseCount
             public func next() async throws -> SFCustomLanguageModelData.PhraseCount? { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCountGenerator.Iterator.next()", [self]), "Speech.SFCustomLanguageModelData.PhraseCountGenerator.Iterator.next()") }
         }
     }
     public class TemplatePhraseCountGenerator: SFCustomLanguageModelData.PhraseCountGenerator {
         public override init() { super.init() }
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { TemplatePhraseCountGenerator() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { TemplatePhraseCountGenerator() } }
         public func insert(template: String, count: Int) { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.insert(template:count:)", [self, template, count]) }
         public func define(className: String, values: [String]) { Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.define(className:values:)", [self, className, values]) }
         override public func makeAsyncIterator() -> SFCustomLanguageModelData.PhraseCountGenerator.Iterator { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.makeAsyncIterator()", [self]), "Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.makeAsyncIterator()") }
@@ -117,7 +117,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
         }
         public class Iterator: SFCustomLanguageModelData.PhraseCountGenerator.Iterator {
             public override init() { super.init() }
-            nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Iterator() } }
+            nonisolated public override class func _stubMake() -> Any { Stub.made { Iterator() } }
             public typealias Element = SFCustomLanguageModelData.PhraseCount
             public init(templates: [SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template], templateClasses: [String : [String]]) { super.init(); Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Iterator.init(templates:templateClasses:)", [self, templates, templateClasses]) }
             override public func next() async throws -> SFCustomLanguageModelData.PhraseCount? { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Iterator.next()", [self]), "Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Iterator.next()") }
@@ -173,7 +173,7 @@ extension SFSpeechError: StubDefault { public static var stubDefault: SFSpeechEr
 open class SFSpeechLanguageModel: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechLanguageModel() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFSpeechLanguageModel() } }
     open class func prepareCustomLanguageModel(for asset: URL, clientIdentifier: String, configuration: SFSpeechLanguageModel.Configuration, completion: @escaping ((any Error)?) -> Void) { Behaviour.call("Speech.SFSpeechLanguageModel.prepareCustomLanguageModel(for:clientIdentifier:configuration:completion:)", [asset, clientIdentifier, configuration, completion]) }
     open class func prepareCustomLanguageModel(for asset: URL, clientIdentifier: String, configuration: SFSpeechLanguageModel.Configuration) async throws { Behaviour.call("Speech.SFSpeechLanguageModel.prepareCustomLanguageModel(for:clientIdentifier:configuration:)", [asset, clientIdentifier, configuration]) }
     open class func prepareCustomLanguageModel(for asset: URL, clientIdentifier: String, configuration: SFSpeechLanguageModel.Configuration, ignoresCache: Bool, completion: @escaping ((any Error)?) -> Void) { Behaviour.call("Speech.SFSpeechLanguageModel.prepareCustomLanguageModel(for:clientIdentifier:configuration:ignoresCache:completion:)", [asset, clientIdentifier, configuration, ignoresCache, completion]) }
@@ -181,7 +181,7 @@ open class SFSpeechLanguageModel: NSObject {
     open class Configuration: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
         open var languageModel: URL { get { _stubValues.get("SFSpeechLanguageModel.Configuration.languageModel", "Speech.SFSpeechLanguageModel.Configuration.languageModel", Behaviour.value("Speech.SFSpeechLanguageModel.Configuration.languageModel", [self])) } }
         open var vocabulary: URL? { get { _stubValues.get("SFSpeechLanguageModel.Configuration.vocabulary", "Speech.SFSpeechLanguageModel.Configuration.vocabulary", Behaviour.value("Speech.SFSpeechLanguageModel.Configuration.vocabulary", [self])) } }
         public init(languageModel: URL) { super.init(); _stubValues.set("SFSpeechLanguageModel.Configuration.languageModel", languageModel as URL); Behaviour.call("Speech.SFSpeechLanguageModel.Configuration.init(languageModel:)", [self, languageModel]) }
@@ -193,7 +193,7 @@ extension SFSpeechLanguageModel: _StubMakeable {}
 open class SFSpeechRecognitionMetadata: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionMetadata() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFSpeechRecognitionMetadata() } }
     open var speakingRate: Double { get { _stubValues.get("SFSpeechRecognitionMetadata.speakingRate", "Speech.SFSpeechRecognitionMetadata.speakingRate", Behaviour.value("Speech.SFSpeechRecognitionMetadata.speakingRate", [self])) } }
     open var averagePauseDuration: TimeInterval { get { _stubValues.get("SFSpeechRecognitionMetadata.averagePauseDuration", "Speech.SFSpeechRecognitionMetadata.averagePauseDuration", Behaviour.value("Speech.SFSpeechRecognitionMetadata.averagePauseDuration", [self])) } }
     open var speechStartTimestamp: TimeInterval { get { _stubValues.get("SFSpeechRecognitionMetadata.speechStartTimestamp", "Speech.SFSpeechRecognitionMetadata.speechStartTimestamp", Behaviour.value("Speech.SFSpeechRecognitionMetadata.speechStartTimestamp", [self])) } }
@@ -204,7 +204,7 @@ extension SFSpeechRecognitionMetadata: _StubMakeable {}
 open class SFSpeechRecognitionRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFSpeechRecognitionRequest() } }
     open var taskHint: SFSpeechRecognitionTaskHint { get { _stubValues.get("SFSpeechRecognitionRequest.taskHint", "Speech.SFSpeechRecognitionRequest.taskHint", Behaviour.value("Speech.SFSpeechRecognitionRequest.taskHint", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.taskHint", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.taskHint=", [self, newValue]) } }
     open var shouldReportPartialResults: Bool { get { _stubValues.get("SFSpeechRecognitionRequest.shouldReportPartialResults", "Speech.SFSpeechRecognitionRequest.shouldReportPartialResults", Behaviour.value("Speech.SFSpeechRecognitionRequest.shouldReportPartialResults", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.shouldReportPartialResults", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.shouldReportPartialResults=", [self, newValue]) } }
     open var contextualStrings: [String] { get { _stubValues.get("SFSpeechRecognitionRequest.contextualStrings", "Speech.SFSpeechRecognitionRequest.contextualStrings", Behaviour.value("Speech.SFSpeechRecognitionRequest.contextualStrings", [self])) } set { _stubValues.set("SFSpeechRecognitionRequest.contextualStrings", newValue); Behaviour.call("Speech.SFSpeechRecognitionRequest.contextualStrings=", [self, newValue]) } }
@@ -216,13 +216,13 @@ open class SFSpeechRecognitionRequest: NSObject {
 extension SFSpeechRecognitionRequest: _StubMakeable {}
 open class SFSpeechURLRecognitionRequest: SFSpeechRecognitionRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechURLRecognitionRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { SFSpeechURLRecognitionRequest() } }
     public init(url URL: URL) { super.init(); _stubValues.set("SFSpeechURLRecognitionRequest.url", URL as URL); Behaviour.call("Speech.SFSpeechURLRecognitionRequest.init(url:)", [self, URL]) }
     open var url: URL { get { _stubValues.get("SFSpeechURLRecognitionRequest.url", "Speech.SFSpeechURLRecognitionRequest.url", Behaviour.value("Speech.SFSpeechURLRecognitionRequest.url", [self])) } }
 }
 open class SFSpeechAudioBufferRecognitionRequest: SFSpeechRecognitionRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechAudioBufferRecognitionRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { SFSpeechAudioBufferRecognitionRequest() } }
     open var nativeAudioFormat: AVAudioFormat { get { _stubValues.get("SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", "Speech.SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", Behaviour.value("Speech.SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", [self])) } }
     open func append(_ audioPCMBuffer: AVAudioPCMBuffer) { Behaviour.call("Speech.SFSpeechAudioBufferRecognitionRequest.append(_:)", [self, audioPCMBuffer]) }
     open func endAudio() { Behaviour.call("Speech.SFSpeechAudioBufferRecognitionRequest.endAudio()", [self]) }
@@ -230,7 +230,7 @@ open class SFSpeechAudioBufferRecognitionRequest: SFSpeechRecognitionRequest {
 open class SFSpeechRecognitionResult: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionResult() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFSpeechRecognitionResult() } }
     open var bestTranscription: SFTranscription { get { _stubValues.get("SFSpeechRecognitionResult.bestTranscription", "Speech.SFSpeechRecognitionResult.bestTranscription", Behaviour.value("Speech.SFSpeechRecognitionResult.bestTranscription", [self])) } }
     open var transcriptions: [SFTranscription] { get { _stubValues.get("SFSpeechRecognitionResult.transcriptions", "Speech.SFSpeechRecognitionResult.transcriptions", Behaviour.value("Speech.SFSpeechRecognitionResult.transcriptions", [self])) } }
     open var isFinal: Bool { get { _stubValues.get("SFSpeechRecognitionResult.isFinal", "Speech.SFSpeechRecognitionResult.isFinal", Behaviour.value("Speech.SFSpeechRecognitionResult.isFinal", [self])) } }
@@ -247,7 +247,7 @@ public enum SFSpeechRecognitionTaskState: Int, @unchecked Sendable {
 open class SFSpeechRecognitionTask: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognitionTask() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFSpeechRecognitionTask() } }
     open var state: SFSpeechRecognitionTaskState { get { _stubValues.get("SFSpeechRecognitionTask.state", "Speech.SFSpeechRecognitionTask.state", Behaviour.value("Speech.SFSpeechRecognitionTask.state", [self])) } }
     open var isFinishing: Bool { get { _stubValues.get("SFSpeechRecognitionTask.isFinishing", "Speech.SFSpeechRecognitionTask.isFinishing", Behaviour.value("Speech.SFSpeechRecognitionTask.isFinishing", [self])) } }
     open func finish() { Behaviour.call("Speech.SFSpeechRecognitionTask.finish()", [self]) }
@@ -289,7 +289,7 @@ public enum SFSpeechRecognizerAuthorizationStatus: Int, @unchecked Sendable {
 open class SFSpeechRecognizer {
     public let _stubValues = StubValues()
     public init(_stub: Void) {  }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFSpeechRecognizer(_stub: ()) } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFSpeechRecognizer(_stub: ()) } }
     open class func supportedLocales() -> Set<Locale> { Stub.answer(Behaviour.value("Speech.SFSpeechRecognizer.supportedLocales()", []), "Speech.SFSpeechRecognizer.supportedLocales()") }
     open class func authorizationStatus() -> SFSpeechRecognizerAuthorizationStatus { Stub.answer(Behaviour.value("Speech.SFSpeechRecognizer.authorizationStatus()", []), "Speech.SFSpeechRecognizer.authorizationStatus()") }
     open class func requestAuthorization(_ handler: @escaping (SFSpeechRecognizerAuthorizationStatus) -> Void) { Behaviour.call("Speech.SFSpeechRecognizer.requestAuthorization(_:)", [handler]) }
@@ -314,7 +314,7 @@ extension SFSpeechRecognizerDelegate {
 open class SFTranscription: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFTranscription() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFTranscription() } }
     open var formattedString: String { get { _stubValues.get("SFTranscription.formattedString", "Speech.SFTranscription.formattedString", Behaviour.value("Speech.SFTranscription.formattedString", [self])) } }
     open var segments: [SFTranscriptionSegment] { get { _stubValues.get("SFTranscription.segments", "Speech.SFTranscription.segments", Behaviour.value("Speech.SFTranscription.segments", [self])) } }
     open var speakingRate: Double { get { _stubValues.get("SFTranscription.speakingRate", "Speech.SFTranscription.speakingRate", Behaviour.value("Speech.SFTranscription.speakingRate", [self])) } }
@@ -324,7 +324,7 @@ extension SFTranscription: _StubMakeable {}
 open class SFTranscriptionSegment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFTranscriptionSegment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFTranscriptionSegment() } }
     open var substring: String { get { _stubValues.get("SFTranscriptionSegment.substring", "Speech.SFTranscriptionSegment.substring", Behaviour.value("Speech.SFTranscriptionSegment.substring", [self])) } }
     open var substringRange: NSRange { get { _stubValues.get("SFTranscriptionSegment.substringRange", "Speech.SFTranscriptionSegment.substringRange", Behaviour.value("Speech.SFTranscriptionSegment.substringRange", [self])) } }
     open var timestamp: TimeInterval { get { _stubValues.get("SFTranscriptionSegment.timestamp", "Speech.SFTranscriptionSegment.timestamp", Behaviour.value("Speech.SFTranscriptionSegment.timestamp", [self])) } }
@@ -337,7 +337,7 @@ extension SFTranscriptionSegment: _StubMakeable {}
 open class SFAcousticFeature: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFAcousticFeature() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFAcousticFeature() } }
     open var frameDuration: TimeInterval { get { _stubValues.get("SFAcousticFeature.frameDuration", "Speech.SFAcousticFeature.frameDuration", Behaviour.value("Speech.SFAcousticFeature.frameDuration", [self])) } }
     public var acousticFeatureValuePerFrame: [Double] { get { _stubValues.get("SFAcousticFeature.acousticFeatureValuePerFrame", "Speech.SFAcousticFeature.acousticFeatureValuePerFrame", Behaviour.value("Speech.SFAcousticFeature.acousticFeatureValuePerFrame", [self])) } }
 }
@@ -345,7 +345,7 @@ extension SFAcousticFeature: _StubMakeable {}
 open class SFVoiceAnalytics: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFVoiceAnalytics() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFVoiceAnalytics() } }
     open var jitter: SFAcousticFeature { get { _stubValues.get("SFVoiceAnalytics.jitter", "Speech.SFVoiceAnalytics.jitter", Behaviour.value("Speech.SFVoiceAnalytics.jitter", [self])) } }
     open var shimmer: SFAcousticFeature { get { _stubValues.get("SFVoiceAnalytics.shimmer", "Speech.SFVoiceAnalytics.shimmer", Behaviour.value("Speech.SFVoiceAnalytics.shimmer", [self])) } }
     open var pitch: SFAcousticFeature { get { _stubValues.get("SFVoiceAnalytics.pitch", "Speech.SFVoiceAnalytics.pitch", Behaviour.value("Speech.SFVoiceAnalytics.pitch", [self])) } }

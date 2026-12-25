@@ -50,7 +50,11 @@ export function walk(dir, visit) {
 }
 
 /** Every iOS application target of a project. */
-export function appTargets(projectDir) {
+export const appTargets = (projectDir) => targetsOf(projectDir, /product-type\.application$/);
+/** The frameworks and static libraries a project builds for its apps. */
+export const libraryTargets = (projectDir) => targetsOf(projectDir, /product-type\.(?:framework(?:\.static)?|library\.static)$/);
+
+function targetsOf(projectDir, type) {
   const { objects: O } = parsePlist(readFileSync(join(projectDir, 'project.pbxproj'), 'utf8'));
   const root = dirname(projectDir);
   const project = Object.values(O).find((o) => o.isa === 'PBXProject');
@@ -65,7 +69,7 @@ export function appTargets(projectDir) {
   place(project.mainGroup, resolve(root, project.projectDirPath || '.'));
   const settings = (list) => Object.fromEntries((O[list]?.buildConfigurations ?? []).map((c) => [O[c].name, O[c].buildSettings ?? {}]));
   const base = settings(project.buildConfigurationList);
-  return Object.values(O).filter((o) => o.isa === 'PBXNativeTarget' && o.productType === 'com.apple.product-type.application').map((t) => {
+  return Object.values(O).filter((o) => o.isa === 'PBXNativeTarget' && type.test(o.productType ?? '')).map((t) => {
     const own = settings(t.buildConfigurationList);
     const setting = (k) => { for (const c of ['Debug', ...Object.keys(own)]) { const v = own[c]?.[k] ?? base[c]?.[k]; if (v !== undefined) return v; } };
     const phase = (isa) => t.buildPhases.map((p) => O[p]).filter((p) => p?.isa === isa).flatMap((p) => p.files ?? []).map((f) => O[f]?.fileRef).filter(Boolean)
@@ -81,7 +85,7 @@ export function appTargets(projectDir) {
     }
     const present = [...new Set(files)].filter((p) => existsSync(p));
     return {
-      name: t.name, sdk: setting('SDKROOT'), platforms: setting('SUPPORTED_PLATFORMS'), swift: setting('SWIFT_VERSION'),
+      name: t.name, module: (setting('PRODUCT_MODULE_NAME') ?? t.name).replace(/\$\(\w+(?::\w+)?\)/g, t.name).replace(/\W/g, '_'), sdk: setting('SDKROOT'), platforms: setting('SUPPORTED_PLATFORMS'), swift: setting('SWIFT_VERSION'),
       bareSlashRegex: setting('SWIFT_ENABLE_BARE_SLASH_REGEX') === 'YES' || parseFloat(setting('SWIFT_VERSION')) >= 6,
       bridging: setting('SWIFT_OBJC_BRIDGING_HEADER') ?? null, conditions: setting('SWIFT_ACTIVE_COMPILATION_CONDITIONS') ?? '',
       assetExtensions: setting('ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS') === 'YES',

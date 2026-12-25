@@ -53,10 +53,12 @@ async function build(appsDir, work, apps) {
     const catalogs = [];
     for (const u of units) {
       const as = u.app ? name : linked.get(u.name), dir = join(work, 'Sources', as); mkdirSync(dir, { recursive: true });
-      const uses = new Set(['SwiftUI', 'UIKit', 'CoreData', 'Observation', 'AppleAdditions', 'Combine', 'MotuCoreGraphics']); let main = null, scene = null;
+      const uses = new Set(['SwiftUI', 'UIKit', 'CoreData', 'Observation', 'AppleAdditions', 'Combine', 'MotuCoreGraphics']); let main = null, scene = null, delegate = null;
       for (const f of u.files) {
         let text = readFileSync(f, 'utf8');
         if (u.app) {
+          // An app older than scenes: its delegate makes the window itself.
+          delegate ??= /@(?:UIApplicationMain|main)\b[^{]*?\bclass\s+(\w+)\s*:[^{]*\bUIApplicationDelegate\b/.exec(text)?.[1] ?? null;
           // The host's main is the process's: the app's own entry becomes a name.
           text = text.replace(/^\s*@(?:UIApplicationMain|NSApplicationMain)\b/gm, '');
           main ??= /@main\s+(?:struct|class|enum)\s+(\w+)[^{]*\bApp\b/.exec(text)?.[1] ?? null;
@@ -70,9 +72,9 @@ async function build(appsDir, work, apps) {
       const own = [];
       for (const m of u.imports.keys()) { if (linked.has(m)) own.push(linked.get(m)); else if (products.has(by[m] ?? m)) uses.add(by[m] ?? m); else if (missing[m]) { console.error(`${app}: ${m} is not there (${missing[m].why ?? 'nothing gives it'})`); process.exit(2); } }
       if (u.app) {
-        if (!main && !scene) { console.error(`${app}: neither an App nor a scene delegate`); process.exit(2); }
+        if (!main && !scene && !delegate) { console.error(`${app}: neither an App, nor a scene delegate, nor an app delegate`); process.exit(2); }
         // Made in the app's own module, where its types need no module's name (Weather has a type Weather).
-        writeFileSync(join(dir, 'MotuEntry.swift'), `import MotuRenderer\n\n@MainActor public let ${name}_motuEntry = ${main ? `MotuIsland(app: { ${main}() })` : `MotuIsland(sceneDelegate: { ${scene}() })`}\n`);
+        writeFileSync(join(dir, 'MotuEntry.swift'), `import MotuRenderer\n\n@MainActor public let ${name}_motuEntry = ${main ? `MotuIsland(app: { ${main}() })` : scene ? `MotuIsland(sceneDelegate: { ${scene}() })` : `MotuIsland(appDelegate: { ${delegate}() })`}\n`);
         entries.push(`    "${name}": ${name}_motuEntry,`);
       }
       const quoted = (l) => `[${[...l].map((x) => `"${x}"`).join(', ')}]`;
@@ -145,7 +147,9 @@ async function start(work, app) {
   // cases are drawn in the open font on both sides, and take none of this.) An open font of one width, where installed.
   const mono = ['Regular', 'Bold'].map((w) => `/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-${w}.ttf`).filter((f) => existsSync(f));
   const text = { OPENSWIFTUI_FONT_METRICS: process.env.OPENSWIFTUI_FONT_METRICS ?? join(repo, 'oracle/metrics/system-font.json'), ...(mono.length ? { OPENSWIFTUI_FONT_MONOSPACED: process.env.OPENSWIFTUI_FONT_MONOSPACED ?? mono.join(':') } : {}) };
-  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_CACHE_HOME: join(home, '.cache'), MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json'), ...text } });
+  // Its temporary folder is its own too (an app group's is in it here): a launch finds nothing of the last one's.
+  const tmp = join(home, 'tmp'); mkdirSync(tmp, { recursive: true });
+  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, HOME: home, TMPDIR: tmp, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_CACHE_HOME: join(home, '.cache'), MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json'), ...text } });
   let log = ''; let gone = null; child.stdout.on('data', (d) => log += d); child.stderr.on('data', (d) => log += d);
   const exited = new Promise((ok) => child.on('exit', (code, signal) => { gone = signal ?? code; ok(); }));
   const until = async (test, ms) => { const t = Date.now(); while (!test()) { if (gone !== null || Date.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 20)); } return true; };
@@ -179,6 +183,8 @@ async function shoot(work, app, out, taps) {
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
     writeFileSync(join(out, `${shot}.png`), Buffer.from(a.png, 'base64'));
     writeFileSync(join(out, `${shot}.json`), JSON.stringify(last = a.semantics.nodes, null, 1));
+    // What was drawn, item by item (MOTU_APP_INSPECT=1).
+    if (process.env.MOTU_APP_INSPECT) writeFileSync(join(out, `${shot}.items.json`), JSON.stringify(a.inspect, null, 1));
     console.log(`${shot++} ${msg.action} ${msg.text ?? ''} (${a.ms} ms: engine ${Math.round(a.timing.engine)}, draw ${Math.round(a.timing.draw)}, encode ${Math.round(a.timing.encode)}): ${readable(a.semantics.nodes)}`);
   }
   await end(0);

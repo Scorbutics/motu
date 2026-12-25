@@ -210,6 +210,10 @@ void motu_sk_concat(motu_sk_surface *s, const float m[6]) {
     canvas(s)->concat(SkMatrix::MakeAll(m[0], m[2], m[4], m[1], m[3], m[5], 0, 0, 1));
 }
 
+void motu_sk_project(motu_sk_surface *s, const float m[9]) {
+    canvas(s)->concat(SkMatrix::MakeAll(m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]));
+}
+
 bool motu_sk_clip_path(motu_sk_surface *s, const char *svg, bool even_odd) {
     auto p = path(svg, even_odd);
     if (!p) return false;
@@ -318,10 +322,11 @@ void motu_sk_begin_shadow(motu_sk_surface *s, const float color[4], float sigma,
     canvas(s)->saveLayer(width > 0 && height > 0 ? &bounds : nullptr, &layer);
 }
 
-void motu_sk_begin_blur(motu_sk_surface *s, float sigma) {
+void motu_sk_begin_blur(motu_sk_surface *s, float sigma, float x, float y, float width, float height) {
     SkPaint layer;
     layer.setImageFilter(SkImageFilters::Blur(sigma, sigma, nullptr));
-    canvas(s)->saveLayer(nullptr, &layer);
+    SkRect bounds = SkRect::MakeXYWH(x - 1, y - 1, width + 2, height + 2);
+    canvas(s)->saveLayer(width > 0 && height > 0 ? &bounds : nullptr, &layer);
 }
 
 void motu_sk_end_shadow(motu_sk_surface *s) { canvas(s)->restore(); }
@@ -496,7 +501,7 @@ sk_sp<SkImage> decoded(const char *path, float width, float height) {
 } // namespace
 
 bool motu_sk_draw_image_file(motu_sk_surface *s, const char *path, float x, float y, float width, float height,
-                             const float *tint, float opacity) {
+                             const float *tint, const float *tone, bool smooth, float opacity) {
     // The rect in device pixels, by the canvas's own transform.
     SkRect drawn = canvas(s)->getTotalMatrix().mapRect(SkRect::MakeXYWH(x, y, width, height));
     auto image = decoded(path, drawn.width(), drawn.height());
@@ -506,7 +511,8 @@ bool motu_sk_draw_image_file(motu_sk_surface *s, const char *path, float x, floa
     p.setAntiAlias(true);
     p.setAlphaf(opacity);
     if (tint) p.setColorFilter(SkColorFilters::Blend(color4(tint), nullptr, SkBlendMode::kSrcIn));
+    if (tone) p.setColorFilter(SkColorFilters::Matrix(tone));
     canvas(s)->drawImageRect(image, SkRect::MakeXYWH(x, y, width, height),
-                             SkSamplingOptions(SkFilterMode::kLinear, SkMipmapMode::kNone), &p);
+                             SkSamplingOptions(smooth ? SkFilterMode::kLinear : SkFilterMode::kNearest, SkMipmapMode::kNone), &p);
     return true;
 }

@@ -243,3 +243,18 @@ extension Stream {
         outputStream = OutputStream(toFileAtPath: "/dev/fd/\(ends[1])", append: true)
     }
 }
+
+extension Timer {
+    /// `Timer()`: Objective-C's empty initializer, which Linux's has none of. A timer in no run loop, which never fires:
+    /// what holds a variable's place until a real one is scheduled.
+    public convenience init(_ nothing: Void = ()) { self.init(timeInterval: .greatestFiniteMagnitude, repeats: false) { _ in } }
+}
+
+#if canImport(FoundationNetworking)
+extension URLCache {
+    /// Kept in a folder given by its URL, or in the app's own.
+    public convenience init(memoryCapacity: Int, diskCapacity: Int, directory: URL? = nil) {
+        self.init(memoryCapacity: memoryCapacity, diskCapacity: diskCapacity, diskPath: directory?.path)
+    }
+}
+#endif

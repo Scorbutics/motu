@@ -42,7 +42,7 @@ public struct CATransitionSubtype: Hashable, Equatable, RawRepresentable, @unche
 open class CAAnimation: NSObject, CAMediaTiming, CAAction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CAAnimation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CAAnimation() } }
     open class func defaultValue(forKey key: String) -> Any? { Stub.answer(Behaviour.value("QuartzCore.CAAnimation.defaultValue(forKey:)", [key]), "QuartzCore.CAAnimation.defaultValue(forKey:)") }
     open func shouldArchiveValue(forKey key: String) -> Bool { Stub.answer(Behaviour.value("QuartzCore.CAAnimation.shouldArchiveValue(forKey:)", [self, key]), "QuartzCore.CAAnimation.shouldArchiveValue(forKey:)") }
     open var timingFunction: CAMediaTimingFunction? { get { _stubValues.get("CAAnimation.timingFunction", "QuartzCore.CAAnimation.timingFunction", Behaviour.value("QuartzCore.CAAnimation.timingFunction", [self])) } set { _stubValues.set("CAAnimation.timingFunction", newValue); Behaviour.call("QuartzCore.CAAnimation.timingFunction=", [self, newValue]) } }
@@ -60,7 +60,7 @@ extension CAAnimationDelegate {
     public func animationDidStop(_ anim: CAAnimation, finished flag: Bool) { Behaviour.call("QuartzCore.CAAnimationDelegate.animationDidStop(_:finished:)", [anim, flag]) }
 }
 open class CAPropertyAnimation: CAAnimation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAPropertyAnimation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAPropertyAnimation() } }
     public convenience init(keyPath path: String?) { self.init(); _stubValues.set("CAPropertyAnimation.keyPath", path as String?); Behaviour.call("QuartzCore.CAPropertyAnimation.init(keyPath:)", [self, path]) }
     open var keyPath: String? { get { _stubValues.get("CAPropertyAnimation.keyPath", "QuartzCore.CAPropertyAnimation.keyPath", Behaviour.value("QuartzCore.CAPropertyAnimation.keyPath", [self])) } set { _stubValues.set("CAPropertyAnimation.keyPath", newValue); Behaviour.call("QuartzCore.CAPropertyAnimation.keyPath=", [self, newValue]) } }
     open var isAdditive: Bool { get { _stubValues.get("CAPropertyAnimation.isAdditive", "QuartzCore.CAPropertyAnimation.isAdditive", Behaviour.value("QuartzCore.CAPropertyAnimation.isAdditive", [self])) } set { _stubValues.set("CAPropertyAnimation.isAdditive", newValue); Behaviour.call("QuartzCore.CAPropertyAnimation.isAdditive=", [self, newValue]) } }
@@ -68,13 +68,13 @@ open class CAPropertyAnimation: CAAnimation {
     open var valueFunction: CAValueFunction? { get { _stubValues.get("CAPropertyAnimation.valueFunction", "QuartzCore.CAPropertyAnimation.valueFunction", Behaviour.value("QuartzCore.CAPropertyAnimation.valueFunction", [self])) } set { _stubValues.set("CAPropertyAnimation.valueFunction", newValue); Behaviour.call("QuartzCore.CAPropertyAnimation.valueFunction=", [self, newValue]) } }
 }
 open class CABasicAnimation: CAPropertyAnimation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CABasicAnimation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CABasicAnimation() } }
     open var fromValue: Any? { get { _stubValues.get("CABasicAnimation.fromValue", "QuartzCore.CABasicAnimation.fromValue", Behaviour.value("QuartzCore.CABasicAnimation.fromValue", [self])) } set { _stubValues.set("CABasicAnimation.fromValue", newValue); Behaviour.call("QuartzCore.CABasicAnimation.fromValue=", [self, newValue]) } }
     open var toValue: Any? { get { _stubValues.get("CABasicAnimation.toValue", "QuartzCore.CABasicAnimation.toValue", Behaviour.value("QuartzCore.CABasicAnimation.toValue", [self])) } set { _stubValues.set("CABasicAnimation.toValue", newValue); Behaviour.call("QuartzCore.CABasicAnimation.toValue=", [self, newValue]) } }
     open var byValue: Any? { get { _stubValues.get("CABasicAnimation.byValue", "QuartzCore.CABasicAnimation.byValue", Behaviour.value("QuartzCore.CABasicAnimation.byValue", [self])) } set { _stubValues.set("CABasicAnimation.byValue", newValue); Behaviour.call("QuartzCore.CABasicAnimation.byValue=", [self, newValue]) } }
 }
 open class CAKeyframeAnimation: CAPropertyAnimation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAKeyframeAnimation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAKeyframeAnimation() } }
     open var values: [Any]? { get { _stubValues.get("CAKeyframeAnimation.values", "QuartzCore.CAKeyframeAnimation.values", Behaviour.value("QuartzCore.CAKeyframeAnimation.values", [self])) } set { _stubValues.set("CAKeyframeAnimation.values", newValue); Behaviour.call("QuartzCore.CAKeyframeAnimation.values=", [self, newValue]) } }
     open var path: CGPath? { get { _stubValues.get("CAKeyframeAnimation.path", "QuartzCore.CAKeyframeAnimation.path", Behaviour.value("QuartzCore.CAKeyframeAnimation.path", [self])) } set { _stubValues.set("CAKeyframeAnimation.path", newValue); Behaviour.call("QuartzCore.CAKeyframeAnimation.path=", [self, newValue]) } }
     open var keyTimes: [NSNumber]? { get { _stubValues.get("CAKeyframeAnimation.keyTimes", "QuartzCore.CAKeyframeAnimation.keyTimes", Behaviour.value("QuartzCore.CAKeyframeAnimation.keyTimes", [self])) } set { _stubValues.set("CAKeyframeAnimation.keyTimes", newValue); Behaviour.call("QuartzCore.CAKeyframeAnimation.keyTimes=", [self, newValue]) } }
@@ -87,7 +87,7 @@ open class CAKeyframeAnimation: CAPropertyAnimation {
 }
 open class CASpringAnimation: CABasicAnimation {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CASpringAnimation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CASpringAnimation() } }
     open var mass: CGFloat { get { _stubValues.get("CASpringAnimation.mass", "QuartzCore.CASpringAnimation.mass", Behaviour.value("QuartzCore.CASpringAnimation.mass", [self])) } set { _stubValues.set("CASpringAnimation.mass", newValue); Behaviour.call("QuartzCore.CASpringAnimation.mass=", [self, newValue]) } }
     open var stiffness: CGFloat { get { _stubValues.get("CASpringAnimation.stiffness", "QuartzCore.CASpringAnimation.stiffness", Behaviour.value("QuartzCore.CASpringAnimation.stiffness", [self])) } set { _stubValues.set("CASpringAnimation.stiffness", newValue); Behaviour.call("QuartzCore.CASpringAnimation.stiffness=", [self, newValue]) } }
     open var damping: CGFloat { get { _stubValues.get("CASpringAnimation.damping", "QuartzCore.CASpringAnimation.damping", Behaviour.value("QuartzCore.CASpringAnimation.damping", [self])) } set { _stubValues.set("CASpringAnimation.damping", newValue); Behaviour.call("QuartzCore.CASpringAnimation.damping=", [self, newValue]) } }
@@ -99,20 +99,20 @@ open class CASpringAnimation: CABasicAnimation {
     open var bounce: CGFloat { get { _stubValues.get("CASpringAnimation.bounce", "QuartzCore.CASpringAnimation.bounce", Behaviour.value("QuartzCore.CASpringAnimation.bounce", [self])) } }
 }
 open class CATransition: CAAnimation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CATransition() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CATransition() } }
     open var type: CATransitionType { get { _stubValues.get("CATransition.type", "QuartzCore.CATransition.type", Behaviour.value("QuartzCore.CATransition.type", [self])) } set { _stubValues.set("CATransition.type", newValue); Behaviour.call("QuartzCore.CATransition.type=", [self, newValue]) } }
     open var subtype: CATransitionSubtype? { get { _stubValues.get("CATransition.subtype", "QuartzCore.CATransition.subtype", Behaviour.value("QuartzCore.CATransition.subtype", [self])) } set { _stubValues.set("CATransition.subtype", newValue); Behaviour.call("QuartzCore.CATransition.subtype=", [self, newValue]) } }
     open var startProgress: Float { get { _stubValues.get("CATransition.startProgress", "QuartzCore.CATransition.startProgress", Behaviour.value("QuartzCore.CATransition.startProgress", [self])) } set { _stubValues.set("CATransition.startProgress", newValue); Behaviour.call("QuartzCore.CATransition.startProgress=", [self, newValue]) } }
     open var endProgress: Float { get { _stubValues.get("CATransition.endProgress", "QuartzCore.CATransition.endProgress", Behaviour.value("QuartzCore.CATransition.endProgress", [self])) } set { _stubValues.set("CATransition.endProgress", newValue); Behaviour.call("QuartzCore.CATransition.endProgress=", [self, newValue]) } }
 }
 open class CAAnimationGroup: CAAnimation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAAnimationGroup() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAAnimationGroup() } }
     open var animations: [CAAnimation]? { get { _stubValues.get("CAAnimationGroup.animations", "QuartzCore.CAAnimationGroup.animations", Behaviour.value("QuartzCore.CAAnimationGroup.animations", [self])) } set { _stubValues.set("CAAnimationGroup.animations", newValue); Behaviour.call("QuartzCore.CAAnimationGroup.animations=", [self, newValue]) } }
 }
 open class CADisplayLink: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CADisplayLink() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CADisplayLink() } }
     public init(target: Any, selector sel: Selector) { super.init(); Behaviour.call("QuartzCore.CADisplayLink.init(target:selector:)", [self, target, sel]) }
     open func add(to runloop: RunLoop, forMode mode: RunLoop.Mode) { Behaviour.call("QuartzCore.CADisplayLink.add(to:forMode:)", [self, runloop, mode]) }
     open func remove(from runloop: RunLoop, forMode mode: RunLoop.Mode) { Behaviour.call("QuartzCore.CADisplayLink.remove(from:forMode:)", [self, runloop, mode]) }
@@ -127,13 +127,13 @@ open class CADisplayLink: NSObject {
 }
 extension CADisplayLink: _StubMakeable {}
 open class CAEAGLLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAEAGLLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAEAGLLayer() } }
     open var presentsWithTransaction: Bool { get { _stubValues.get("CAEAGLLayer.presentsWithTransaction", "QuartzCore.CAEAGLLayer.presentsWithTransaction", Behaviour.value("QuartzCore.CAEAGLLayer.presentsWithTransaction", [self])) } set { _stubValues.set("CAEAGLLayer.presentsWithTransaction", newValue); Behaviour.call("QuartzCore.CAEAGLLayer.presentsWithTransaction=", [self, newValue]) } }
 }
 open class CAEDRMetadata: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CAEDRMetadata() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CAEDRMetadata() } }
     open class func hdr10(displayInfo displayData: Data?, contentInfo contentData: Data?, opticalOutputScale scale: Float) -> CAEDRMetadata { Stub.answer(Behaviour.value("QuartzCore.CAEDRMetadata.hdr10(displayInfo:contentInfo:opticalOutputScale:)", [displayData, contentData, scale]), "QuartzCore.CAEDRMetadata.hdr10(displayInfo:contentInfo:opticalOutputScale:)") }
     open class func hdr10(minLuminance minNits: Float, maxLuminance maxNits: Float, opticalOutputScale scale: Float) -> CAEDRMetadata { Stub.answer(Behaviour.value("QuartzCore.CAEDRMetadata.hdr10(minLuminance:maxLuminance:opticalOutputScale:)", [minNits, maxNits, scale]), "QuartzCore.CAEDRMetadata.hdr10(minLuminance:maxLuminance:opticalOutputScale:)") }
     open class func hlg(ambientViewingEnvironment data: Data) -> CAEDRMetadata { Stub.answer(Behaviour.value("QuartzCore.CAEDRMetadata.hlg(ambientViewingEnvironment:)", [data]), "QuartzCore.CAEDRMetadata.hlg(ambientViewingEnvironment:)") }
@@ -144,7 +144,7 @@ extension CAEDRMetadata: _StubMakeable {}
 open class CAEmitterCell: NSObject, CAMediaTiming {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CAEmitterCell() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CAEmitterCell() } }
     open class func defaultValue(forKey key: String) -> Any? { Stub.answer(Behaviour.value("QuartzCore.CAEmitterCell.defaultValue(forKey:)", [key]), "QuartzCore.CAEmitterCell.defaultValue(forKey:)") }
     open func shouldArchiveValue(forKey key: String) -> Bool { Stub.answer(Behaviour.value("QuartzCore.CAEmitterCell.shouldArchiveValue(forKey:)", [self, key]), "QuartzCore.CAEmitterCell.shouldArchiveValue(forKey:)") }
     open var name: String? { get { _stubValues.get("CAEmitterCell.name", "QuartzCore.CAEmitterCell.name", Behaviour.value("QuartzCore.CAEmitterCell.name", [self])) } set { _stubValues.set("CAEmitterCell.name", newValue); Behaviour.call("QuartzCore.CAEmitterCell.name=", [self, newValue]) } }
@@ -197,7 +197,7 @@ public struct CAEmitterLayerRenderMode: Hashable, Equatable, RawRepresentable, @
     public init(rawValue: String) { self.rawValue = rawValue }
 }
 open class CAEmitterLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAEmitterLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAEmitterLayer() } }
     open var emitterCells: [CAEmitterCell]? { get { _stubValues.get("CAEmitterLayer.emitterCells", "QuartzCore.CAEmitterLayer.emitterCells", Behaviour.value("QuartzCore.CAEmitterLayer.emitterCells", [self])) } set { _stubValues.set("CAEmitterLayer.emitterCells", newValue); Behaviour.call("QuartzCore.CAEmitterLayer.emitterCells=", [self, newValue]) } }
     open var birthRate: Float { get { _stubValues.get("CAEmitterLayer.birthRate", "QuartzCore.CAEmitterLayer.birthRate", Behaviour.value("QuartzCore.CAEmitterLayer.birthRate", [self])) } set { _stubValues.set("CAEmitterLayer.birthRate", newValue); Behaviour.call("QuartzCore.CAEmitterLayer.birthRate=", [self, newValue]) } }
     open var lifetime: Float { get { _stubValues.get("CAEmitterLayer.lifetime", "QuartzCore.CAEmitterLayer.lifetime", Behaviour.value("QuartzCore.CAEmitterLayer.lifetime", [self])) } set { _stubValues.set("CAEmitterLayer.lifetime", newValue); Behaviour.call("QuartzCore.CAEmitterLayer.lifetime=", [self, newValue]) } }
@@ -226,7 +226,7 @@ public struct CAGradientLayerType: Hashable, Equatable, RawRepresentable, @unche
     public init(rawValue: String) { self.rawValue = rawValue }
 }
 open class CAGradientLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAGradientLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAGradientLayer() } }
     open var colors: [Any]? { get { _stubValues.get("CAGradientLayer.colors", "QuartzCore.CAGradientLayer.colors", Behaviour.value("QuartzCore.CAGradientLayer.colors", [self])) } set { _stubValues.set("CAGradientLayer.colors", newValue); Behaviour.call("QuartzCore.CAGradientLayer.colors=", [self, newValue]) } }
     open var locations: [NSNumber]? { get { _stubValues.get("CAGradientLayer.locations", "QuartzCore.CAGradientLayer.locations", Behaviour.value("QuartzCore.CAGradientLayer.locations", [self])) } set { _stubValues.set("CAGradientLayer.locations", newValue); Behaviour.call("QuartzCore.CAGradientLayer.locations=", [self, newValue]) } }
     open var startPoint: CGPoint { get { _stubValues.get("CAGradientLayer.startPoint", "QuartzCore.CAGradientLayer.startPoint", Behaviour.value("QuartzCore.CAGradientLayer.startPoint", [self])) } set { _stubValues.set("CAGradientLayer.startPoint", newValue); Behaviour.call("QuartzCore.CAGradientLayer.startPoint=", [self, newValue]) } }
@@ -268,7 +268,7 @@ public struct CACornerMask: OptionSet, @unchecked Sendable {
 open class CALayer: NSObject, CAMediaTiming {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CALayer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CALayer() } }
     public init(layer: Any) { super.init(); Behaviour.call("QuartzCore.CALayer.init(layer:)", [self, layer]) }
     open func presentation() -> Self? { Stub.answer(Behaviour.value("QuartzCore.CALayer.presentation()", [self]), "QuartzCore.CALayer.presentation()") }
     open func model() -> Self { Stub.answer(Behaviour.value("QuartzCore.CALayer.model()", [self]), "QuartzCore.CALayer.model()") }
@@ -425,7 +425,7 @@ public struct CAMediaTimingFunctionName: Hashable, Equatable, RawRepresentable, 
 open class CAMediaTimingFunction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CAMediaTimingFunction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CAMediaTimingFunction() } }
     public convenience init(name: CAMediaTimingFunctionName) { self.init(); Behaviour.call("QuartzCore.CAMediaTimingFunction.init(name:)", [self, name]) }
     public init(controlPoints c1x: Float, _ c1y: Float, _ c2x: Float, _ c2y: Float) { super.init(); Behaviour.call("QuartzCore.CAMediaTimingFunction.init(controlPoints:_:_:_:)", [self, c1x, c1y, c2x, c2y]) }
     open func getControlPoint(at idx: Int, values ptr: UnsafeMutablePointer<Float>) { Behaviour.call("QuartzCore.CAMediaTimingFunction.getControlPoint(at:values:)", [self, idx, ptr]) }
@@ -440,7 +440,7 @@ extension CAMetalDisplayLinkDelegate {
 open class CAMetalDisplayLink: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CAMetalDisplayLink() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CAMetalDisplayLink() } }
     public init(metalLayer layer: CAMetalLayer) { super.init(); Behaviour.call("QuartzCore.CAMetalDisplayLink.init(metalLayer:)", [self, layer]) }
     open func add(to runloop: RunLoop, forMode mode: RunLoop.Mode) { Behaviour.call("QuartzCore.CAMetalDisplayLink.add(to:forMode:)", [self, runloop, mode]) }
     open func remove(from runloop: RunLoop, forMode mode: RunLoop.Mode) { Behaviour.call("QuartzCore.CAMetalDisplayLink.remove(from:forMode:)", [self, runloop, mode]) }
@@ -452,7 +452,7 @@ open class CAMetalDisplayLink: NSObject {
     open class Update: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Update() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Update() } }
         open var drawable: any CAMetalDrawable { get { _stubValues.get("CAMetalDisplayLink.Update.drawable", "QuartzCore.CAMetalDisplayLink.Update.drawable", Behaviour.value("QuartzCore.CAMetalDisplayLink.Update.drawable", [self])) } }
         open var targetTimestamp: CFTimeInterval { get { _stubValues.get("CAMetalDisplayLink.Update.targetTimestamp", "QuartzCore.CAMetalDisplayLink.Update.targetTimestamp", Behaviour.value("QuartzCore.CAMetalDisplayLink.Update.targetTimestamp", [self])) } }
         open var targetPresentationTimestamp: CFTimeInterval { get { _stubValues.get("CAMetalDisplayLink.Update.targetPresentationTimestamp", "QuartzCore.CAMetalDisplayLink.Update.targetPresentationTimestamp", Behaviour.value("QuartzCore.CAMetalDisplayLink.Update.targetPresentationTimestamp", [self])) } }
@@ -467,7 +467,7 @@ extension CAMetalDrawable {
     public var layer: CAMetalLayer { get { Stub.answer(Behaviour.value("QuartzCore.CAMetalDrawable.layer", [self]), "QuartzCore.CAMetalDrawable.layer") } }
 }
 open class CAMetalLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAMetalLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAMetalLayer() } }
     open var framebufferOnly: Bool { get { _stubValues.get("CAMetalLayer.framebufferOnly", "QuartzCore.CAMetalLayer.framebufferOnly", Behaviour.value("QuartzCore.CAMetalLayer.framebufferOnly", [self])) } set { _stubValues.set("CAMetalLayer.framebufferOnly", newValue); Behaviour.call("QuartzCore.CAMetalLayer.framebufferOnly=", [self, newValue]) } }
     open var drawableSize: CGSize { get { _stubValues.get("CAMetalLayer.drawableSize", "QuartzCore.CAMetalLayer.drawableSize", Behaviour.value("QuartzCore.CAMetalLayer.drawableSize", [self])) } set { _stubValues.set("CAMetalLayer.drawableSize", newValue); Behaviour.call("QuartzCore.CAMetalLayer.drawableSize=", [self, newValue]) } }
     open func nextDrawable() -> (any CAMetalDrawable)? { Stub.answer(Behaviour.value("QuartzCore.CAMetalLayer.nextDrawable()", [self]), "QuartzCore.CAMetalLayer.nextDrawable()") }
@@ -482,7 +482,7 @@ open class CAMetalLayer: CALayer {
 open class CARenderer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CARenderer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CARenderer() } }
     open var layer: CALayer? { get { _stubValues.get("CARenderer.layer", "QuartzCore.CARenderer.layer", Behaviour.value("QuartzCore.CARenderer.layer", [self])) } set { _stubValues.set("CARenderer.layer", newValue); Behaviour.call("QuartzCore.CARenderer.layer=", [self, newValue]) } }
     open var bounds: CGRect { get { _stubValues.get("CARenderer.bounds", "QuartzCore.CARenderer.bounds", Behaviour.value("QuartzCore.CARenderer.bounds", [self])) } set { _stubValues.set("CARenderer.bounds", newValue); Behaviour.call("QuartzCore.CARenderer.bounds=", [self, newValue]) } }
     open func updateBounds() -> CGRect { Stub.answer(Behaviour.value("QuartzCore.CARenderer.updateBounds()", [self]), "QuartzCore.CARenderer.updateBounds()") }
@@ -493,7 +493,7 @@ open class CARenderer: NSObject {
 }
 extension CARenderer: _StubMakeable {}
 open class CAReplicatorLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAReplicatorLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAReplicatorLayer() } }
     open var instanceCount: Int { get { _stubValues.get("CAReplicatorLayer.instanceCount", "QuartzCore.CAReplicatorLayer.instanceCount", Behaviour.value("QuartzCore.CAReplicatorLayer.instanceCount", [self])) } set { _stubValues.set("CAReplicatorLayer.instanceCount", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.instanceCount=", [self, newValue]) } }
     open var preservesDepth: Bool { get { _stubValues.get("CAReplicatorLayer.preservesDepth", "QuartzCore.CAReplicatorLayer.preservesDepth", Behaviour.value("QuartzCore.CAReplicatorLayer.preservesDepth", [self])) } set { _stubValues.set("CAReplicatorLayer.preservesDepth", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.preservesDepth=", [self, newValue]) } }
     open var instanceDelay: CFTimeInterval { get { _stubValues.get("CAReplicatorLayer.instanceDelay", "QuartzCore.CAReplicatorLayer.instanceDelay", Behaviour.value("QuartzCore.CAReplicatorLayer.instanceDelay", [self])) } set { _stubValues.set("CAReplicatorLayer.instanceDelay", newValue); Behaviour.call("QuartzCore.CAReplicatorLayer.instanceDelay=", [self, newValue]) } }
@@ -509,7 +509,7 @@ public struct CAScrollLayerScrollMode: Hashable, Equatable, RawRepresentable, @u
     public init(rawValue: String) { self.rawValue = rawValue }
 }
 open class CAScrollLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAScrollLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAScrollLayer() } }
     open func scroll(to p: CGPoint) { Behaviour.call("QuartzCore.CAScrollLayer.scroll(to:)", [self, p]) }
     open func scroll(to r: CGRect) { Behaviour.call("QuartzCore.CAScrollLayer.scroll(to:)", [self, r]) }
     open var scrollMode: CAScrollLayerScrollMode { get { _stubValues.get("CAScrollLayer.scrollMode", "QuartzCore.CAScrollLayer.scrollMode", Behaviour.value("QuartzCore.CAScrollLayer.scrollMode", [self])) } set { _stubValues.set("CAScrollLayer.scrollMode", newValue); Behaviour.call("QuartzCore.CAScrollLayer.scrollMode=", [self, newValue]) } }
@@ -527,7 +527,7 @@ public struct CAShapeLayerLineCap: Hashable, Equatable, RawRepresentable, @unche
     public init(rawValue: String) { self.rawValue = rawValue }
 }
 open class CAShapeLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CAShapeLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CAShapeLayer() } }
     open var path: CGPath? { get { _stubValues.get("CAShapeLayer.path", "QuartzCore.CAShapeLayer.path", Behaviour.value("QuartzCore.CAShapeLayer.path", [self])) } set { _stubValues.set("CAShapeLayer.path", newValue); Behaviour.call("QuartzCore.CAShapeLayer.path=", [self, newValue]) } }
     open var fillColor: CGColor? { get { _stubValues.get("CAShapeLayer.fillColor", "QuartzCore.CAShapeLayer.fillColor", Behaviour.value("QuartzCore.CAShapeLayer.fillColor", [self])) } set { _stubValues.set("CAShapeLayer.fillColor", newValue); Behaviour.call("QuartzCore.CAShapeLayer.fillColor=", [self, newValue]) } }
     open var fillRule: CAShapeLayerFillRule { get { _stubValues.get("CAShapeLayer.fillRule", "QuartzCore.CAShapeLayer.fillRule", Behaviour.value("QuartzCore.CAShapeLayer.fillRule", [self])) } set { _stubValues.set("CAShapeLayer.fillRule", newValue); Behaviour.call("QuartzCore.CAShapeLayer.fillRule=", [self, newValue]) } }
@@ -550,7 +550,7 @@ public struct CATextLayerAlignmentMode: Hashable, Equatable, RawRepresentable, @
     public init(rawValue: String) { self.rawValue = rawValue }
 }
 open class CATextLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CATextLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CATextLayer() } }
     open var string: Any? { get { _stubValues.get("CATextLayer.string", "QuartzCore.CATextLayer.string", Behaviour.value("QuartzCore.CATextLayer.string", [self])) } set { _stubValues.set("CATextLayer.string", newValue); Behaviour.call("QuartzCore.CATextLayer.string=", [self, newValue]) } }
     open var font: CFTypeRef? { get { _stubValues.get("CATextLayer.font", "QuartzCore.CATextLayer.font", Behaviour.value("QuartzCore.CATextLayer.font", [self])) } set { _stubValues.set("CATextLayer.font", newValue); Behaviour.call("QuartzCore.CATextLayer.font=", [self, newValue]) } }
     open var fontSize: CGFloat { get { _stubValues.get("CATextLayer.fontSize", "QuartzCore.CATextLayer.fontSize", Behaviour.value("QuartzCore.CATextLayer.fontSize", [self])) } set { _stubValues.set("CATextLayer.fontSize", newValue); Behaviour.call("QuartzCore.CATextLayer.fontSize=", [self, newValue]) } }
@@ -561,7 +561,7 @@ open class CATextLayer: CALayer {
     open var allowsFontSubpixelQuantization: Bool { get { _stubValues.get("CATextLayer.allowsFontSubpixelQuantization", "QuartzCore.CATextLayer.allowsFontSubpixelQuantization", Behaviour.value("QuartzCore.CATextLayer.allowsFontSubpixelQuantization", [self])) } set { _stubValues.set("CATextLayer.allowsFontSubpixelQuantization", newValue); Behaviour.call("QuartzCore.CATextLayer.allowsFontSubpixelQuantization=", [self, newValue]) } }
 }
 open class CATiledLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CATiledLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CATiledLayer() } }
     open class func fadeDuration() -> CFTimeInterval { Stub.answer(Behaviour.value("QuartzCore.CATiledLayer.fadeDuration()", []), "QuartzCore.CATiledLayer.fadeDuration()") }
     open var levelsOfDetail: Int { get { _stubValues.get("CATiledLayer.levelsOfDetail", "QuartzCore.CATiledLayer.levelsOfDetail", Behaviour.value("QuartzCore.CATiledLayer.levelsOfDetail", [self])) } set { _stubValues.set("CATiledLayer.levelsOfDetail", newValue); Behaviour.call("QuartzCore.CATiledLayer.levelsOfDetail=", [self, newValue]) } }
     open var levelsOfDetailBias: Int { get { _stubValues.get("CATiledLayer.levelsOfDetailBias", "QuartzCore.CATiledLayer.levelsOfDetailBias", Behaviour.value("QuartzCore.CATiledLayer.levelsOfDetailBias", [self])) } set { _stubValues.set("CATiledLayer.levelsOfDetailBias", newValue); Behaviour.call("QuartzCore.CATiledLayer.levelsOfDetailBias=", [self, newValue]) } }
@@ -570,7 +570,7 @@ open class CATiledLayer: CALayer {
 open class CATransaction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CATransaction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CATransaction() } }
     open class func begin() { Behaviour.call("QuartzCore.CATransaction.begin()", []) }
     open class func commit() { Behaviour.call("QuartzCore.CATransaction.commit()", []) }
     open class func flush() { Behaviour.call("QuartzCore.CATransaction.flush()", []) }
@@ -610,7 +610,7 @@ public struct CATransform3D {
 }
 extension CATransform3D: StubDefault { public static var stubDefault: CATransform3D { CATransform3D() } }
 open class CATransformLayer: CALayer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CATransformLayer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CATransformLayer() } }
 }
 public struct CAValueFunctionName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String
@@ -619,7 +619,7 @@ public struct CAValueFunctionName: Hashable, Equatable, RawRepresentable, @unche
 open class CAValueFunction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CAValueFunction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CAValueFunction() } }
     public convenience init?(name: CAValueFunctionName) { self.init(); _stubValues.set("CAValueFunction.name", name as CAValueFunctionName); Behaviour.call("QuartzCore.CAValueFunction.init(name:)", [self, name]) }
     open var name: CAValueFunctionName { get { _stubValues.get("CAValueFunction.name", "QuartzCore.CAValueFunction.name", Behaviour.value("QuartzCore.CAValueFunction.name", [self])) } }
 }

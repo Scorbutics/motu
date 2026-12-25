@@ -31,6 +31,12 @@ extension UUID: StubDefault { public static var stubDefault: UUID { UUID(uuid: (
 extension Locale: StubDefault { public static var stubDefault: Locale { Locale(identifier: "en_US") } }
 
 public enum Stub {
+    /// A class's instance, made on whichever thread asks for it: many of Apple's classes belong to no actor, and an app
+    /// may ask for their shared one from a queue of its own, which `MainActor.assumeIsolated` would stop.
+    public static func made<T>(_ make: @MainActor () -> T) -> T {
+        withoutActuallyEscaping(make) { unsafeBitCast($0, to: (() -> T).self)() }
+    }
+
     /// The empty value of `T`; a symbol whose type has none stops the app, saying which.
     public static func value<T>(_ symbol: String) -> T {
         if let value: T = empty() { return value }

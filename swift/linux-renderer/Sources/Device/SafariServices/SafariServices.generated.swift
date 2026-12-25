@@ -26,7 +26,7 @@ extension SFAddToHomeScreenActivityItem {
 open class SFAddToHomeScreenInfo: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFAddToHomeScreenInfo() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFAddToHomeScreenInfo() } }
     open var websiteCookies: [HTTPCookie] { get { _stubValues.get("SFAddToHomeScreenInfo.websiteCookies", "SafariServices.SFAddToHomeScreenInfo.websiteCookies", Behaviour.value("SafariServices.SFAddToHomeScreenInfo.websiteCookies", [self])) } set { _stubValues.set("SFAddToHomeScreenInfo.websiteCookies", newValue); Behaviour.call("SafariServices.SFAddToHomeScreenInfo.websiteCookies=", [self, newValue]) } }
 }
 extension SFAddToHomeScreenInfo: _StubMakeable {}
@@ -43,7 +43,7 @@ extension SFAuthenticationError: StubDefault { public static var stubDefault: SF
 open class SFAuthenticationSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFAuthenticationSession() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFAuthenticationSession() } }
     public init(url URL: URL, callbackURLScheme: String?, completionHandler: @escaping SFAuthenticationSession.CompletionHandler) { super.init(); Behaviour.call("SafariServices.SFAuthenticationSession.init(url:callbackURLScheme:completionHandler:)", [self, URL, callbackURLScheme, completionHandler]) }
     open func start() -> Bool { Stub.answer(Behaviour.value("SafariServices.SFAuthenticationSession.start()", [self]), "SafariServices.SFAuthenticationSession.start()") }
     open func cancel() { Behaviour.call("SafariServices.SFAuthenticationSession.cancel()", [self]) }
@@ -57,7 +57,7 @@ public enum SFContentBlockerErrorCode: Int, @unchecked Sendable {
 open class SFContentBlockerManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFContentBlockerManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFContentBlockerManager() } }
     open class func reloadContentBlocker(withIdentifier identifier: String, completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("SafariServices.SFContentBlockerManager.reloadContentBlocker(withIdentifier:completionHandler:)", [identifier, completionHandler]) }
     open class func reloadContentBlocker(withIdentifier identifier: String) async throws { Behaviour.call("SafariServices.SFContentBlockerManager.reloadContentBlocker(withIdentifier:)", [identifier]) }
     open class func getStateOfContentBlocker(withIdentifier identifier: String, completionHandler: @escaping (SFContentBlockerState?, (any Error)?) -> Void) { Behaviour.call("SafariServices.SFContentBlockerManager.getStateOfContentBlocker(withIdentifier:completionHandler:)", [identifier, completionHandler]) }
@@ -67,7 +67,7 @@ extension SFContentBlockerManager: _StubMakeable {}
 open class SFContentBlockerState: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SFContentBlockerState() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SFContentBlockerState() } }
     open var isEnabled: Bool { get { _stubValues.get("SFContentBlockerState.isEnabled", "SafariServices.SFContentBlockerState.isEnabled", Behaviour.value("SafariServices.SFContentBlockerState.isEnabled", [self])) } }
 }
 extension SFContentBlockerState: _StubMakeable {}
@@ -87,7 +87,7 @@ public struct SFError: Hashable, Swift.Error {
 extension SFError: StubDefault { public static var stubDefault: SFError { SFError() } }
 open class SFSafariViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { SFSafariViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { SFSafariViewController() } }
     public init(url URL: URL, configuration: SFSafariViewController.Configuration) { super.init(); _stubValues.set("SFSafariViewController.configuration", configuration as SFSafariViewController.Configuration); Behaviour.call("SafariServices.SFSafariViewController.init(url:configuration:)", [self, URL, configuration]) }
     public init(url URL: URL, entersReaderIfAvailable: Bool) { super.init(); Behaviour.call("SafariServices.SFSafariViewController.init(url:entersReaderIfAvailable:)", [self, URL, entersReaderIfAvailable]) }
     public convenience init(url URL: URL) { self.init(); Behaviour.call("SafariServices.SFSafariViewController.init(url:)", [self, URL]) }
@@ -106,7 +106,7 @@ open class SFSafariViewController: UIViewController {
     open class ActivityButton: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ActivityButton() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ActivityButton() } }
         public init(templateImage: UIImage, extensionIdentifier: String) { super.init(); _stubValues.set("SFSafariViewController.ActivityButton.templateImage", templateImage as UIImage?); _stubValues.set("SFSafariViewController.ActivityButton.extensionIdentifier", extensionIdentifier as String?); Behaviour.call("SafariServices.SFSafariViewController.ActivityButton.init(templateImage:extensionIdentifier:)", [self, templateImage, extensionIdentifier]) }
         open var templateImage: UIImage? { get { _stubValues.get("SFSafariViewController.ActivityButton.templateImage", "SafariServices.SFSafariViewController.ActivityButton.templateImage", Behaviour.value("SafariServices.SFSafariViewController.ActivityButton.templateImage", [self])) } }
         open var extensionIdentifier: String? { get { _stubValues.get("SFSafariViewController.ActivityButton.extensionIdentifier", "SafariServices.SFSafariViewController.ActivityButton.extensionIdentifier", Behaviour.value("SafariServices.SFSafariViewController.ActivityButton.extensionIdentifier", [self])) } }
@@ -114,7 +114,7 @@ open class SFSafariViewController: UIViewController {
     open class Configuration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
         open var entersReaderIfAvailable: Bool { get { _stubValues.get("SFSafariViewController.Configuration.entersReaderIfAvailable", "SafariServices.SFSafariViewController.Configuration.entersReaderIfAvailable", Behaviour.value("SafariServices.SFSafariViewController.Configuration.entersReaderIfAvailable", [self])) } set { _stubValues.set("SFSafariViewController.Configuration.entersReaderIfAvailable", newValue); Behaviour.call("SafariServices.SFSafariViewController.Configuration.entersReaderIfAvailable=", [self, newValue]) } }
         open var barCollapsingEnabled: Bool { get { _stubValues.get("SFSafariViewController.Configuration.barCollapsingEnabled", "SafariServices.SFSafariViewController.Configuration.barCollapsingEnabled", Behaviour.value("SafariServices.SFSafariViewController.Configuration.barCollapsingEnabled", [self])) } set { _stubValues.set("SFSafariViewController.Configuration.barCollapsingEnabled", newValue); Behaviour.call("SafariServices.SFSafariViewController.Configuration.barCollapsingEnabled=", [self, newValue]) } }
         open var activityButton: SFSafariViewController.ActivityButton? { get { _stubValues.get("SFSafariViewController.Configuration.activityButton", "SafariServices.SFSafariViewController.Configuration.activityButton", Behaviour.value("SafariServices.SFSafariViewController.Configuration.activityButton", [self])) } set { _stubValues.set("SFSafariViewController.Configuration.activityButton", newValue); Behaviour.call("SafariServices.SFSafariViewController.Configuration.activityButton=", [self, newValue]) } }
@@ -122,7 +122,7 @@ open class SFSafariViewController: UIViewController {
     open class DataStore: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { DataStore() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { DataStore() } }
         open class var `default`: SFSafariViewController.DataStore { get { Stub.statics.get("SFSafariViewController.DataStore.`default`", "SafariServices.SFSafariViewController.DataStore.`default`", Behaviour.value("SafariServices.SFSafariViewController.DataStore.`default`", [])) } }
         open func clearWebsiteData(completionHandler completion: (() -> Void)? = nil) { Behaviour.call("SafariServices.SFSafariViewController.DataStore.clearWebsiteData(completionHandler:)", [self, completion]) }
         open func clearWebsiteData() async { Behaviour.call("SafariServices.SFSafariViewController.DataStore.clearWebsiteData()", [self]) }
@@ -130,7 +130,7 @@ open class SFSafariViewController: UIViewController {
     open class PrewarmingToken: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PrewarmingToken() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { PrewarmingToken() } }
         open func invalidate() { Behaviour.call("SafariServices.SFSafariViewController.PrewarmingToken.invalidate()", [self]) }
     }
 }
@@ -157,7 +157,7 @@ extension SFSafariViewControllerDelegate {
 open class SSReadingList: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SSReadingList() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SSReadingList() } }
     open class func `default`() -> SSReadingList? { Stub.answer(Behaviour.value("SafariServices.SSReadingList.`default`()", []), "SafariServices.SSReadingList.`default`()") }
     open class func supportsURL(_ URL: URL) -> Bool { Stub.answer(Behaviour.value("SafariServices.SSReadingList.supportsURL(_:)", [URL]), "SafariServices.SSReadingList.supportsURL(_:)") }
     open func addItem(with URL: URL, title: String?, previewText: String?) throws { Behaviour.call("SafariServices.SSReadingList.addItem(with:title:previewText:)", [self, URL, title, previewText]) }

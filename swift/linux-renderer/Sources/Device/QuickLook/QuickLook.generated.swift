@@ -13,7 +13,7 @@ import SwiftUI
 final public class PreviewApplication {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { PreviewApplication() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { PreviewApplication() } }
     final public class func open(urls: [Foundation.URL], selectedURL: Foundation.URL? = nil) -> QuickLook.PreviewSession { Stub.answer(Behaviour.value("QuickLook.PreviewApplication.open(urls:selectedURL:)", [urls, selectedURL]), "QuickLook.PreviewApplication.open(urls:selectedURL:)") }
     final public class func open(items: [QuickLook.PreviewItem], selectedItem: QuickLook.PreviewItem? = nil) -> QuickLook.PreviewSession { Stub.answer(Behaviour.value("QuickLook.PreviewApplication.open(items:selectedItem:)", [items, selectedItem]), "QuickLook.PreviewApplication.open(items:selectedItem:)") }
 }
@@ -43,12 +43,12 @@ extension PreviewSession: StubDefault { public static var stubDefault: PreviewSe
 open class QLFilePreviewRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { QLFilePreviewRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { QLFilePreviewRequest() } }
     open var fileURL: URL { get { _stubValues.get("QLFilePreviewRequest.fileURL", "QuickLook.QLFilePreviewRequest.fileURL", Behaviour.value("QuickLook.QLFilePreviewRequest.fileURL", [self])) } }
 }
 extension QLFilePreviewRequest: _StubMakeable {}
 open class QLPreviewController: UIViewController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { QLPreviewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { QLPreviewController() } }
     open class func canPreview(_ item: any QLPreviewItem) -> Bool { Stub.answer(Behaviour.value("QuickLook.QLPreviewController.canPreview(_:)", [item]), "QuickLook.QLPreviewController.canPreview(_:)") }
     open var dataSource: (any QLPreviewControllerDataSource)? { get { _stubValues.get("QLPreviewController.dataSource", "QuickLook.QLPreviewController.dataSource", Behaviour.value("QuickLook.QLPreviewController.dataSource", [self])) } set { _stubValues.set("QLPreviewController.dataSource", newValue); Behaviour.call("QuickLook.QLPreviewController.dataSource=", [self, newValue]) } }
     open func reloadData() { Behaviour.call("QuickLook.QLPreviewController.reloadData()", [self]) }
@@ -101,20 +101,20 @@ extension QLPreviewItem {
 open class QLPreviewProvider: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { QLPreviewProvider() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { QLPreviewProvider() } }
 }
 extension QLPreviewProvider: _StubMakeable {}
 open class QLPreviewReplyAttachment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { QLPreviewReplyAttachment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { QLPreviewReplyAttachment() } }
     open var data: Data { get { _stubValues.get("QLPreviewReplyAttachment.data", "QuickLook.QLPreviewReplyAttachment.data", Behaviour.value("QuickLook.QLPreviewReplyAttachment.data", [self])) } }
 }
 extension QLPreviewReplyAttachment: _StubMakeable {}
 open class QLPreviewReply: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { QLPreviewReply() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { QLPreviewReply() } }
     open var attachments: [String : QLPreviewReplyAttachment] { get { _stubValues.get("QLPreviewReply.attachments", "QuickLook.QLPreviewReply.attachments", Behaviour.value("QuickLook.QLPreviewReply.attachments", [self])) } set { _stubValues.set("QLPreviewReply.attachments", newValue); Behaviour.call("QuickLook.QLPreviewReply.attachments=", [self, newValue]) } }
     open var title: String { get { _stubValues.get("QLPreviewReply.title", "QuickLook.QLPreviewReply.title", Behaviour.value("QuickLook.QLPreviewReply.title", [self])) } set { _stubValues.set("QLPreviewReply.title", newValue); Behaviour.call("QuickLook.QLPreviewReply.title=", [self, newValue]) } }
     public init(fileURL: URL) { super.init(); Behaviour.call("QuickLook.QLPreviewReply.init(fileURL:)", [self, fileURL]) }
@@ -123,12 +123,12 @@ open class QLPreviewReply: NSObject {
 extension QLPreviewReply: _StubMakeable {}
 open class QLPreviewSceneActivationConfiguration: UIWindowScene.ActivationConfiguration {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { QLPreviewSceneActivationConfiguration() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { QLPreviewSceneActivationConfiguration() } }
     public init(itemsAt urls: [URL], options: QLPreviewSceneActivationConfiguration.Options?) { super.init(); Behaviour.call("QuickLook.QLPreviewSceneActivationConfiguration.init(itemsAt:options:)", [self, urls, options]) }
     open class Options: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Options() } }
         open var initialPreviewIndex: Int { get { _stubValues.get("QLPreviewSceneActivationConfiguration.Options.initialPreviewIndex", "QuickLook.QLPreviewSceneActivationConfiguration.Options.initialPreviewIndex", Behaviour.value("QuickLook.QLPreviewSceneActivationConfiguration.Options.initialPreviewIndex", [self])) } set { _stubValues.set("QLPreviewSceneActivationConfiguration.Options.initialPreviewIndex", newValue); Behaviour.call("QuickLook.QLPreviewSceneActivationConfiguration.Options.initialPreviewIndex=", [self, newValue]) } }
     }
 }

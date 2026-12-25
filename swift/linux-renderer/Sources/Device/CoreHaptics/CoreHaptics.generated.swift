@@ -33,7 +33,7 @@ extension CHHapticDeviceCapability {
 open class CHHapticEngine {
     public let _stubValues = StubValues()
     public init(_stub: Void) {  }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEngine(_stub: ()) } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CHHapticEngine(_stub: ()) } }
     open class func capabilitiesForHardware() -> any CHHapticDeviceCapability { Stub.answer(Behaviour.value("CoreHaptics.CHHapticEngine.capabilitiesForHardware()", []), "CoreHaptics.CHHapticEngine.capabilitiesForHardware()") }
     open var currentTime: TimeInterval { get { _stubValues.get("CHHapticEngine.currentTime", "CoreHaptics.CHHapticEngine.currentTime", Behaviour.value("CoreHaptics.CHHapticEngine.currentTime", [self])) } }
     open var stoppedHandler: CHHapticEngine.StoppedHandler { get { _stubValues.get("CHHapticEngine.stoppedHandler", "CoreHaptics.CHHapticEngine.stoppedHandler", Behaviour.value("CoreHaptics.CHHapticEngine.stoppedHandler", [self])) } set { _stubValues.set("CHHapticEngine.stoppedHandler", newValue); Behaviour.call("CoreHaptics.CHHapticEngine.stoppedHandler=", [self, newValue]) } }
@@ -130,7 +130,7 @@ extension CHHapticError: StubDefault { public static var stubDefault: CHHapticEr
 open class CHHapticEvent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEvent() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CHHapticEvent() } }
     open var type: CHHapticEvent.EventType { get { _stubValues.get("CHHapticEvent.type", "CoreHaptics.CHHapticEvent.type", Behaviour.value("CoreHaptics.CHHapticEvent.type", [self])) } }
     open var eventParameters: [CHHapticEventParameter] { get { _stubValues.get("CHHapticEvent.eventParameters", "CoreHaptics.CHHapticEvent.eventParameters", Behaviour.value("CoreHaptics.CHHapticEvent.eventParameters", [self])) } }
     open var relativeTime: TimeInterval { get { _stubValues.get("CHHapticEvent.relativeTime", "CoreHaptics.CHHapticEvent.relativeTime", Behaviour.value("CoreHaptics.CHHapticEvent.relativeTime", [self])) } set { _stubValues.set("CHHapticEvent.relativeTime", newValue); Behaviour.call("CoreHaptics.CHHapticEvent.relativeTime=", [self, newValue]) } }
@@ -152,7 +152,7 @@ extension CHHapticEvent: _StubMakeable {}
 open class CHHapticEventParameter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticEventParameter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CHHapticEventParameter() } }
     open var parameterID: CHHapticEvent.ParameterID { get { _stubValues.get("CHHapticEventParameter.parameterID", "CoreHaptics.CHHapticEventParameter.parameterID", Behaviour.value("CoreHaptics.CHHapticEventParameter.parameterID", [self])) } }
     open var value: Float { get { _stubValues.get("CHHapticEventParameter.value", "CoreHaptics.CHHapticEventParameter.value", Behaviour.value("CoreHaptics.CHHapticEventParameter.value", [self])) } set { _stubValues.set("CHHapticEventParameter.value", newValue); Behaviour.call("CoreHaptics.CHHapticEventParameter.value=", [self, newValue]) } }
     public init(parameterID: CHHapticEvent.ParameterID, value: Float) { super.init(); _stubValues.set("CHHapticEventParameter.parameterID", parameterID as CHHapticEvent.ParameterID); _stubValues.set("CHHapticEventParameter.value", value as Float); Behaviour.call("CoreHaptics.CHHapticEventParameter.init(parameterID:value:)", [self, parameterID, value]) }
@@ -161,7 +161,7 @@ extension CHHapticEventParameter: _StubMakeable {}
 open class CHHapticDynamicParameter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticDynamicParameter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CHHapticDynamicParameter() } }
     open var parameterID: CHHapticDynamicParameter.ID { get { _stubValues.get("CHHapticDynamicParameter.parameterID", "CoreHaptics.CHHapticDynamicParameter.parameterID", Behaviour.value("CoreHaptics.CHHapticDynamicParameter.parameterID", [self])) } }
     open var value: Float { get { _stubValues.get("CHHapticDynamicParameter.value", "CoreHaptics.CHHapticDynamicParameter.value", Behaviour.value("CoreHaptics.CHHapticDynamicParameter.value", [self])) } set { _stubValues.set("CHHapticDynamicParameter.value", newValue); Behaviour.call("CoreHaptics.CHHapticDynamicParameter.value=", [self, newValue]) } }
     open var relativeTime: TimeInterval { get { _stubValues.get("CHHapticDynamicParameter.relativeTime", "CoreHaptics.CHHapticDynamicParameter.relativeTime", Behaviour.value("CoreHaptics.CHHapticDynamicParameter.relativeTime", [self])) } set { _stubValues.set("CHHapticDynamicParameter.relativeTime", newValue); Behaviour.call("CoreHaptics.CHHapticDynamicParameter.relativeTime=", [self, newValue]) } }
@@ -175,7 +175,7 @@ extension CHHapticDynamicParameter: _StubMakeable {}
 open class CHHapticParameterCurve: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticParameterCurve() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CHHapticParameterCurve() } }
     open var parameterID: CHHapticDynamicParameter.ID { get { _stubValues.get("CHHapticParameterCurve.parameterID", "CoreHaptics.CHHapticParameterCurve.parameterID", Behaviour.value("CoreHaptics.CHHapticParameterCurve.parameterID", [self])) } }
     open var relativeTime: TimeInterval { get { _stubValues.get("CHHapticParameterCurve.relativeTime", "CoreHaptics.CHHapticParameterCurve.relativeTime", Behaviour.value("CoreHaptics.CHHapticParameterCurve.relativeTime", [self])) } set { _stubValues.set("CHHapticParameterCurve.relativeTime", newValue); Behaviour.call("CoreHaptics.CHHapticParameterCurve.relativeTime=", [self, newValue]) } }
     open var controlPoints: [CHHapticParameterCurve.ControlPoint] { get { _stubValues.get("CHHapticParameterCurve.controlPoints", "CoreHaptics.CHHapticParameterCurve.controlPoints", Behaviour.value("CoreHaptics.CHHapticParameterCurve.controlPoints", [self])) } }
@@ -183,7 +183,7 @@ open class CHHapticParameterCurve: NSObject {
     open class ControlPoint: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ControlPoint() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ControlPoint() } }
         open var relativeTime: TimeInterval { get { _stubValues.get("CHHapticParameterCurve.ControlPoint.relativeTime", "CoreHaptics.CHHapticParameterCurve.ControlPoint.relativeTime", Behaviour.value("CoreHaptics.CHHapticParameterCurve.ControlPoint.relativeTime", [self])) } set { _stubValues.set("CHHapticParameterCurve.ControlPoint.relativeTime", newValue); Behaviour.call("CoreHaptics.CHHapticParameterCurve.ControlPoint.relativeTime=", [self, newValue]) } }
         open var value: Float { get { _stubValues.get("CHHapticParameterCurve.ControlPoint.value", "CoreHaptics.CHHapticParameterCurve.ControlPoint.value", Behaviour.value("CoreHaptics.CHHapticParameterCurve.ControlPoint.value", [self])) } set { _stubValues.set("CHHapticParameterCurve.ControlPoint.value", newValue); Behaviour.call("CoreHaptics.CHHapticParameterCurve.ControlPoint.value=", [self, newValue]) } }
         public init(relativeTime time: TimeInterval, value: Float) { super.init(); _stubValues.set("CHHapticParameterCurve.ControlPoint.relativeTime", time as TimeInterval); _stubValues.set("CHHapticParameterCurve.ControlPoint.value", value as Float); Behaviour.call("CoreHaptics.CHHapticParameterCurve.ControlPoint.init(relativeTime:value:)", [self, time, value]) }
@@ -194,7 +194,7 @@ extension CHHapticParameterCurve: _StubMakeable {}
 open class CHHapticPattern: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CHHapticPattern() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CHHapticPattern() } }
     open var duration: TimeInterval { get { _stubValues.get("CHHapticPattern.duration", "CoreHaptics.CHHapticPattern.duration", Behaviour.value("CoreHaptics.CHHapticPattern.duration", [self])) } }
     public init(events: [CHHapticEvent], parameters: [CHHapticDynamicParameter]) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(events:parameters:)", [self, events, parameters]) }
     public init(events: [CHHapticEvent], parameterCurves: [CHHapticParameterCurve]) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(events:parameterCurves:)", [self, events, parameterCurves]) }

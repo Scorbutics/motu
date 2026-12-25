@@ -51,22 +51,40 @@ public struct MotuIsland {
     /// An app of the UIKit life cycle, as it starts: its scene delegate is connected to a scene, as iOS
     /// does, and the window it makes is read. That window's root must hold a SwiftUI view.
     public init(sceneDelegate: @escaping @MainActor () -> any UIWindowSceneDelegate) {
+        self.init(window: {
+            let delegate = sceneDelegate()
+            let scene = UIWindowScene()
+            delegate.scene(scene, willConnectTo: UISceneSession(), options: UIScene.ConnectionOptions())
+            connected.append(delegate)
+            return (delegate, delegate.window ?? nil, scene)
+        })
+    }
+
+    /// An app older than scenes: its delegate is told that it launched, and makes the window itself.
+    public init(appDelegate: @escaping @MainActor () -> any UIApplicationDelegate) {
+        self.init(window: {
+            let delegate = appDelegate()
+            UIApplication.shared.delegate = delegate
+            launched = delegate
+            _ = delegate.application(UIApplication.shared, willFinishLaunchingWithOptions: nil)
+            _ = delegate.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
+            delegate.applicationDidBecomeActive(UIApplication.shared)
+            return (delegate, delegate.window, UIWindowScene())
+        })
+    }
+
+    /// The window an app's delegate made: what its root hosts.
+    private init(window made: @escaping @MainActor () -> (delegate: Any, window: UIWindow?, scene: UIWindowScene)) {
         inputs = []
         outputs = []
         fillsScreen = true
         make = { _, _ in
             try MainActor.assumeIsolated {
-                let delegate = sceneDelegate()
-                let scene = UIWindowScene()
-                delegate.scene(scene, willConnectTo: UISceneSession(), options: UIScene.ConnectionOptions())
-                guard let window = delegate.window ?? nil else {
-                    throw MotuAppError(description: "\(type(of: delegate)) made no window")
-                }
-                guard let root = window.rootViewController as? any MotuViewHosting else {
+                let (delegate, window, scene) = made()
+                guard let window else { throw MotuAppError(description: "\(type(of: delegate)) made no window") }
+                guard let controller = window.rootViewController, let root = controller as? any MotuViewHosting else {
                     throw MotuAppError(description: "\(type(of: delegate))'s window's root is \(window.rootViewController.map { "\(type(of: $0))" } ?? "none"), not a UIHostingController")
                 }
-                connected.append(delegate)
-                let controller = window.rootViewController!
                 UIKitWindow.open(root: controller, scene: scene, window: window)
                 return AnyView(UIKitPresenter(controller: controller, content: root.motuHostedView))
             }
@@ -95,6 +113,8 @@ private final class AppDelegates {
 
 /// The connected scene delegates, which own their windows (the scene's `delegate`, on iOS).
 @MainActor private var connected: [any UIWindowSceneDelegate] = []
+/// The delegate of an app without scenes (UIApplication holds its own weakly).
+@MainActor private var launched: (any UIApplicationDelegate)?
 
 struct MotuAppError: Error, CustomStringConvertible {
     let description: String

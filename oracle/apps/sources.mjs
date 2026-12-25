@@ -33,6 +33,8 @@ export function linuxSource(text) {
   text = text.replace(/\boverride\s+(func\s+getObjectValue\()/g, '$1');
   // A framework's submodule (`import os.log`, `import UIKit.UIDevice`): the framework.
   text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.[\w.]+[ \t]*$/gm, '$1');
+  // Foundation's own on iOS, and the engine's here: a file that names it asks for SwiftUI too.
+  if (/\bInlinePresentationIntent\b|\binlinePresentationIntent\b/.test(text) && !/^\s*import\s+(?:SwiftUI|UIKit)\b/m.test(text)) text = text.replace(/^(\s*import\s+Foundation\b.*)$/m, '$1; import SwiftUI');
   // Progress() is NSObject's on iOS, and Linux's Progress has none (an app's own Progress is another).
   if (!/\b(?:class|struct|enum)\s+Progress\b/.test(text)) text = text.replace(/\bProgress\(\)/g, 'Progress(totalUnitCount: 0)').replace(/(:\s*Progress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)').replace(/(\bprogress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)');
   // An Objective-C class's type arguments are not there as it runs: a cast from one to another is allowed.

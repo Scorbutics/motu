@@ -176,6 +176,7 @@ arrow.uturn.right.circle circle(arrow.uturn.right)0.245,0.235,0.5,0.51
 arrow.uturn.right.circle.fill circle-fill(arrow.uturn.right)0.245,0.235,0.5,0.51
 arrow.uturn.right.square square(arrow.uturn.right)0.217,0.207,0.554,0.565
 arrow.uturn.right.square.fill square-fill(arrow.uturn.right)0.217,0.207,0.554,0.565
+arrowshape.turn.up.left reply
 arrowshape.turn.up.right bootstrap/reply
 arrowshape.turn.up.right.fill bootstrap/reply-fill
 arrowtriangle.down fluent/triangle_down_24_regular
@@ -309,6 +310,7 @@ books.vertical.fill ionicons/library-sharp
 brain material-rounded/neurology
 brain.fill material-rounded/neurology-fill
 brain.head.profile material-rounded/psychology
+briefcase.fill work-fill
 bubble.left fluent/comment_24_regular
 bubble.left.and.bubble.right fluent/chat_multiple_24_regular
 bubble.left.and.bubble.right.fill fluent/chat_multiple_24_filled
@@ -442,6 +444,7 @@ chevron.up.square.fill square-fill(chevron.up)0.217,0.315,0.565,0.326
 circle phosphor/circle
 circle.circle phosphor/radio-button
 circle.circle.fill phosphor-fill/radio-button-fill
+circle.dashed phosphor/circle-dashed
 circle.dotted phosphor/circle-dashed
 circle.fill material-rounded/fiber_manual_record-fill
 circle.grid.2x1 phosphor/dots-three-outline
@@ -844,6 +847,7 @@ iphone fluent/phone_24_regular
 iphone.circle circle(iphone)0.304,0.186,0.382,0.637
 iphone.circle.fill circle-fill(iphone)0.304,0.186,0.382,0.637
 iphone.gen3 bootstrap/phone
+iphone.radiowaves.left.and.right mobile_vibrate
 iphone.slash mobile_off
 italic material-rounded/format_italic
 key material-rounded/key_vertical
@@ -1168,6 +1172,7 @@ questionmark material-rounded/question_mark
 questionmark.app help_center
 questionmark.app.fill help_center-fill
 questionmark.bubble bootstrap/patch-question
+questionmark.bubble.fill contact_support-fill
 questionmark.circle fluent/question_circle_24_regular
 questionmark.circle.fill fluent/question_circle_24_filled
 questionmark.square square(questionmark)0.326,0.217,0.359,0.565
@@ -1204,6 +1209,7 @@ rectangle.on.rectangle.slash.fill slash(rectangle.on.rectangle.fill)
 rectangle.on.rectangle.square square(rectangle.on.rectangle.fill)0.174,0.228,0.652,0.533
 rectangle.on.rectangle.square.fill square-fill(rectangle.on.rectangle.fill)0.174,0.228,0.652,0.533
 rectangle.portrait.and.arrow.forward bootstrap/box-arrow-right
+rectangle.portrait.and.arrow.right logout
 rectangle.slash block
 rectangle.slash.fill block-fill
 rectangle.split.1x2 phosphor/square-split-vertical

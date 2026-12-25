@@ -598,6 +598,27 @@ These five are now tuned on, like the fourteen before them (563 of 579, no crash
   the ten are stopped by our tools (a project's own framework, xcodegen, the app delegate), not by anything drawn.
 - **Compiling still decides, not drawing**: what gets as far as a screen is close to iOS.
 
+### Seven of them, once fixed (2026-12-25)
+
+The six stopped by one or two causes, and ember-hackernews once xcodegen, built for Linux, had written its project (our own build still does
+not read `project.yml`). Beside the same recordings (within 1.5 points, at 402 by 874):
+
+| App | Pairs | By eye | In use |
+| --- | --- | --- | --- |
+| SwiftUICraft | 408 of 408 | alike | breaks, places and picks blocks; **4 seconds a frame** on a machine without a graphics card (30 before each blur was kept to its own area) |
+| Instagram-Clone-SwiftUI | 24 of 24 | alike | one screen |
+| Counder | 9 of 9, two screens | alike | a time picked, started, counting down |
+| SwiftUI-2048 | 2 of 3 (it deals its tiles at random) | alike | swipes merge and add tiles |
+| SeerrClient-iOS | 6 of 6 | alike, but its address placeholder is grey where iOS shows a link's blue | typing an address and connecting reaches its "Cannot Connect" page; no server was tried |
+| Milestones | 3 of 6: the other three are the date wheels, drawn in the same place and announced 75 points less tall | alike, but iOS shows the keyboard at once (a package reaches into UIKit for it) and ours does not | a milestone added with its title and date, listed, edited |
+| ember-hackernews | 86 of 91, eleven screens, live stories (72 of 75 at the last run) | alike but for icons drawn by other hands, and a menu's word that is grey where iOS tints it | onboarding to its four tabs; slow, 5 to 9 seconds for a tap once the stories are in |
+
+What was missing was general: cells across a grid's columns, date and number wheels, underlines and struck words, colour filters, tilted views
+in perspective, symbols with colours of their own, a search field asked for around a stack. One was a fault that many apps would have met:
+**a bar's items disappeared once a screen went from loading to loaded.** These seven are now tuned on too. The fourteen earlier apps
+stand at 566 of 581 pairs within 4 points, and 24 apps walked through (every one here but EasyCrypto and ember-hackernews) crash once, at
+pwnagotchi's own empty user name.
+
 ## A third ten, unseen (chosen 2026-12-25)
 
 **Written before any of them was run, on iOS or on Linux, and before the second ten's gaps are closed.** Fixed in between are the six of the
@@ -610,3 +631,10 @@ second ten that are stopped by one or two causes: Instagram-Clone-SwiftUI, Swift
 - **The first ten left**: qmreader-ios, freeband, Linkeeper, SwiftUI-Music-Player, Marconio, EchoRead, Harmony, reminders-app, ProseKeyAI, Reveil.
   SwiftUI_Tasks, DBMultiverse and MovieCatalog, the next ones, stand in, in this order, only for one that iOS's side cannot build or run.
 - **Their screens** (`screens.json`, `"unseen": 3`) were chosen from their sources. The bar is the same, and an app that does not compile fails.
+- **iOS's side cannot build Linkeeper** (an expression too long for the image's compiler) **nor Marconio** (a package of its imports AppKit), and
+  EchoRead stops there as it starts (run 51730380581): SwiftUI_Tasks, DBMultiverse and MovieCatalog are in, as said above.
+- **Reveil stops as it starts on iOS as well** (its one recorded screen is the phone's own), and no stand-in is left: **nine are scored**, said here before
+  any was run on Linux. freeband and reminders-app were recorded with a few types spelled out and a watch version raised for the image's Xcode
+  (`respells`, `settings`; runs 51745427454 and 51755791950).
+- **Another app's question lies over the first screens of DBMultiverse and MovieCatalog** ("Tasks" asks to send notifications): what is behind is read as usual, and
+  judged by eye through it.

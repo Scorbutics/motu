@@ -20,14 +20,14 @@ public enum AVCaptureEventPhase: UInt, @unchecked Sendable {
 open class AVCaptureEvent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureEvent() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureEvent() } }
     open var phase: AVCaptureEventPhase { get { _stubValues.get("AVCaptureEvent.phase", "AVKit.AVCaptureEvent.phase", Behaviour.value("AVKit.AVCaptureEvent.phase", [self])) } }
 }
 extension AVCaptureEvent: _StubMakeable {}
 @preconcurrency @MainActor open class AVCaptureEventInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVCaptureEventInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVCaptureEventInteraction() } }
     public init(handler: @escaping (AVCaptureEvent) -> Void) { super.init(); Behaviour.call("AVKit.AVCaptureEventInteraction.init(handler:)", [self, handler]) }
     public init(primary primaryHandler: @escaping (AVCaptureEvent) -> Void, secondary secondaryHandler: @escaping (AVCaptureEvent) -> Void) { super.init(); Behaviour.call("AVKit.AVCaptureEventInteraction.init(primary:secondary:)", [self, primaryHandler, secondaryHandler]) }
     open var isEnabled: Bool { get { _stubValues.get("AVCaptureEventInteraction.isEnabled", "AVKit.AVCaptureEventInteraction.isEnabled", Behaviour.value("AVKit.AVCaptureEventInteraction.isEnabled", [self])) } set { _stubValues.set("AVCaptureEventInteraction.isEnabled", newValue); Behaviour.call("AVKit.AVCaptureEventInteraction.isEnabled=", [self, newValue]) } }
@@ -48,7 +48,7 @@ extension AVKitError: StubDefault { public static var stubDefault: AVKitError { 
 open class AVInterstitialTimeRange: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVInterstitialTimeRange() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVInterstitialTimeRange() } }
     open var timeRange: CMTimeRange { get { _stubValues.get("AVInterstitialTimeRange.timeRange", "AVKit.AVInterstitialTimeRange.timeRange", Behaviour.value("AVKit.AVInterstitialTimeRange.timeRange", [self])) } }
 }
 extension AVInterstitialTimeRange: _StubMakeable {}
@@ -64,7 +64,7 @@ public struct AVVideoFrameAnalysisType: OptionSet, @unchecked Sendable {
 open class AVPictureInPictureController: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPictureInPictureController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVPictureInPictureController() } }
     open class func isPictureInPictureSupported() -> Bool { Stub.answer(Behaviour.value("AVKit.AVPictureInPictureController.isPictureInPictureSupported()", []), "AVKit.AVPictureInPictureController.isPictureInPictureSupported()") }
     open class func pictureInPictureButtonStartImage(compatibleWith traitCollection: UITraitCollection?) -> UIImage { Stub.answer(Behaviour.value("AVKit.AVPictureInPictureController.pictureInPictureButtonStartImage(compatibleWith:)", [traitCollection]), "AVKit.AVPictureInPictureController.pictureInPictureButtonStartImage(compatibleWith:)") }
     open class func pictureInPictureButtonStopImage(compatibleWith traitCollection: UITraitCollection?) -> UIImage { Stub.answer(Behaviour.value("AVKit.AVPictureInPictureController.pictureInPictureButtonStopImage(compatibleWith:)", [traitCollection]), "AVKit.AVPictureInPictureController.pictureInPictureButtonStopImage(compatibleWith:)") }
@@ -84,7 +84,7 @@ open class AVPictureInPictureController: NSObject {
     open class ContentSource: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ContentSource() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ContentSource() } }
         open var sampleBufferDisplayLayer: AVSampleBufferDisplayLayer? { get { _stubValues.get("AVPictureInPictureController.ContentSource.sampleBufferDisplayLayer", "AVKit.AVPictureInPictureController.ContentSource.sampleBufferDisplayLayer", Behaviour.value("AVKit.AVPictureInPictureController.ContentSource.sampleBufferDisplayLayer", [self])) } }
         open var sampleBufferPlaybackDelegate: (any AVPictureInPictureSampleBufferPlaybackDelegate)? { get { _stubValues.get("AVPictureInPictureController.ContentSource.sampleBufferPlaybackDelegate", "AVKit.AVPictureInPictureController.ContentSource.sampleBufferPlaybackDelegate", Behaviour.value("AVKit.AVPictureInPictureController.ContentSource.sampleBufferPlaybackDelegate", [self])) } }
         open var activeVideoCallSourceView: UIView? { get { _stubValues.get("AVPictureInPictureController.ContentSource.activeVideoCallSourceView", "AVKit.AVPictureInPictureController.ContentSource.activeVideoCallSourceView", Behaviour.value("AVKit.AVPictureInPictureController.ContentSource.activeVideoCallSourceView", [self])) } }
@@ -130,12 +130,12 @@ extension AVPictureInPictureSampleBufferPlaybackDelegate {
     public func pictureInPictureControllerShouldProhibitBackgroundAudioPlayback(_ pictureInPictureController: AVPictureInPictureController) -> Bool { Stub.answer(Behaviour.value("AVKit.AVPictureInPictureSampleBufferPlaybackDelegate.pictureInPictureControllerShouldProhibitBackgroundAudioPlayback(_:)", [pictureInPictureController]), "AVKit.AVPictureInPictureSampleBufferPlaybackDelegate.pictureInPictureControllerShouldProhibitBackgroundAudioPlayback(_:)") }
 }
 open class AVPictureInPictureVideoCallViewController: UIViewController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVPictureInPictureVideoCallViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVPictureInPictureVideoCallViewController() } }
 }
 open class AVPlaybackSpeed: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlaybackSpeed() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { AVPlaybackSpeed() } }
     open class var systemDefaultSpeeds: [AVPlaybackSpeed] { get { Stub.statics.get("AVPlaybackSpeed.systemDefaultSpeeds", "AVKit.AVPlaybackSpeed.systemDefaultSpeeds", Behaviour.value("AVKit.AVPlaybackSpeed.systemDefaultSpeeds", [])) } }
     public init(rate: Float, localizedName: String) { super.init(); _stubValues.set("AVPlaybackSpeed.rate", rate as Float); _stubValues.set("AVPlaybackSpeed.localizedName", localizedName as String); Behaviour.call("AVKit.AVPlaybackSpeed.init(rate:localizedName:)", [self, rate, localizedName]) }
     open var rate: Float { get { _stubValues.get("AVPlaybackSpeed.rate", "AVKit.AVPlaybackSpeed.rate", Behaviour.value("AVKit.AVPlaybackSpeed.rate", [self])) } }
@@ -144,7 +144,7 @@ open class AVPlaybackSpeed: NSObject {
 }
 extension AVPlaybackSpeed: _StubMakeable {}
 open class AVPlayerViewController: UIViewController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVPlayerViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVPlayerViewController() } }
     open var player: AVPlayer? { get { _stubValues.get("AVPlayerViewController.player", "AVKit.AVPlayerViewController.player", Behaviour.value("AVKit.AVPlayerViewController.player", [self])) } set { _stubValues.set("AVPlayerViewController.player", newValue); Behaviour.call("AVKit.AVPlayerViewController.player=", [self, newValue]) } }
     open var showsPlaybackControls: Bool { get { _stubValues.get("AVPlayerViewController.showsPlaybackControls", "AVKit.AVPlayerViewController.showsPlaybackControls", Behaviour.value("AVKit.AVPlayerViewController.showsPlaybackControls", [self])) } set { _stubValues.set("AVPlayerViewController.showsPlaybackControls", newValue); Behaviour.call("AVKit.AVPlayerViewController.showsPlaybackControls=", [self, newValue]) } }
     open var showsTimecodes: Bool { get { _stubValues.get("AVPlayerViewController.showsTimecodes", "AVKit.AVPlayerViewController.showsTimecodes", Behaviour.value("AVKit.AVPlayerViewController.showsTimecodes", [self])) } set { _stubValues.set("AVPlayerViewController.showsTimecodes", newValue); Behaviour.call("AVKit.AVPlayerViewController.showsTimecodes=", [self, newValue]) } }
@@ -200,7 +200,7 @@ extension AVPlayerViewControllerDelegate {
     public func playerViewController(_ playerViewController: AVPlayerViewController, didPresent interstitial: AVInterstitialTimeRange) { Behaviour.call("AVKit.AVPlayerViewControllerDelegate.playerViewController(_:didPresent:)", [playerViewController, interstitial]) }
 }
 open class AVRoutePickerView: UIView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { AVRoutePickerView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { AVRoutePickerView() } }
     open var delegate: (any AVRoutePickerViewDelegate)? { get { _stubValues.get("AVRoutePickerView.delegate", "AVKit.AVRoutePickerView.delegate", Behaviour.value("AVKit.AVRoutePickerView.delegate", [self])) } set { _stubValues.set("AVRoutePickerView.delegate", newValue); Behaviour.call("AVKit.AVRoutePickerView.delegate=", [self, newValue]) } }
     open var activeTintColor: UIColor! { get { _stubValues.get("AVRoutePickerView.activeTintColor", "AVKit.AVRoutePickerView.activeTintColor", Behaviour.value("AVKit.AVRoutePickerView.activeTintColor", [self])) } set { _stubValues.set("AVRoutePickerView.activeTintColor", newValue); Behaviour.call("AVKit.AVRoutePickerView.activeTintColor=", [self, newValue]) } }
     open var prioritizesVideoDevices: Bool { get { _stubValues.get("AVRoutePickerView.prioritizesVideoDevices", "AVKit.AVRoutePickerView.prioritizesVideoDevices", Behaviour.value("AVKit.AVRoutePickerView.prioritizesVideoDevices", [self])) } set { _stubValues.set("AVRoutePickerView.prioritizesVideoDevices", newValue); Behaviour.call("AVKit.AVRoutePickerView.prioritizesVideoDevices=", [self, newValue]) } }

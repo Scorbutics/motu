@@ -26,7 +26,7 @@ import FoundationNetworking
 open class PHAdjustmentData: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHAdjustmentData() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHAdjustmentData() } }
     public init(formatIdentifier: String, formatVersion: String, data: Data) { super.init(); _stubValues.set("PHAdjustmentData.formatIdentifier", formatIdentifier as String); _stubValues.set("PHAdjustmentData.formatVersion", formatVersion as String); _stubValues.set("PHAdjustmentData.data", data as Data); Behaviour.call("Photos.PHAdjustmentData.init(formatIdentifier:formatVersion:data:)", [self, formatIdentifier, formatVersion, data]) }
     open var formatIdentifier: String { get { _stubValues.get("PHAdjustmentData.formatIdentifier", "Photos.PHAdjustmentData.formatIdentifier", Behaviour.value("Photos.PHAdjustmentData.formatIdentifier", [self])) } }
     open var formatVersion: String { get { _stubValues.get("PHAdjustmentData.formatVersion", "Photos.PHAdjustmentData.formatVersion", Behaviour.value("Photos.PHAdjustmentData.formatVersion", [self])) } }
@@ -34,7 +34,7 @@ open class PHAdjustmentData: NSObject {
 }
 extension PHAdjustmentData: _StubMakeable {}
 open class PHAsset: PHObject, @unchecked Sendable {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHAsset() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHAsset() } }
     open var playbackStyle: PHAsset.PlaybackStyle { get { _stubValues.get("PHAsset.playbackStyle", "Photos.PHAsset.playbackStyle", Behaviour.value("Photos.PHAsset.playbackStyle", [self])) } }
     open var mediaType: PHAssetMediaType { get { _stubValues.get("PHAsset.mediaType", "Photos.PHAsset.mediaType", Behaviour.value("Photos.PHAsset.mediaType", [self])) } }
     open var mediaSubtypes: PHAssetMediaSubtype { get { _stubValues.get("PHAsset.mediaSubtypes", "Photos.PHAsset.mediaSubtypes", Behaviour.value("Photos.PHAsset.mediaSubtypes", [self])) } }
@@ -71,7 +71,7 @@ open class PHAsset: PHObject, @unchecked Sendable {
     }
 }
 open class PHAssetChangeRequest: PHChangeRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHAssetChangeRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHAssetChangeRequest() } }
     open class func creationRequestForAssetFromImage(atFileURL fileURL: URL) -> Self? { Stub.answer(Behaviour.value("Photos.PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL:)", [fileURL]), "Photos.PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL:)") }
     open class func creationRequestForAssetFromVideo(atFileURL fileURL: URL) -> Self? { Stub.answer(Behaviour.value("Photos.PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL:)", [fileURL]), "Photos.PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL:)") }
     open var placeholderForCreatedAsset: PHObjectPlaceholder? { get { _stubValues.get("PHAssetChangeRequest.placeholderForCreatedAsset", "Photos.PHAssetChangeRequest.placeholderForCreatedAsset", Behaviour.value("Photos.PHAssetChangeRequest.placeholderForCreatedAsset", [self])) } }
@@ -85,14 +85,14 @@ open class PHAssetChangeRequest: PHChangeRequest {
 open class PHContentEditingInputRequestOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHContentEditingInputRequestOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHContentEditingInputRequestOptions() } }
     open var canHandleAdjustmentData: (PHAdjustmentData) -> Bool { get { _stubValues.get("PHContentEditingInputRequestOptions.canHandleAdjustmentData", "Photos.PHContentEditingInputRequestOptions.canHandleAdjustmentData", Behaviour.value("Photos.PHContentEditingInputRequestOptions.canHandleAdjustmentData", [self])) } set { _stubValues.set("PHContentEditingInputRequestOptions.canHandleAdjustmentData", newValue); Behaviour.call("Photos.PHContentEditingInputRequestOptions.canHandleAdjustmentData=", [self, newValue]) } }
     open var isNetworkAccessAllowed: Bool { get { _stubValues.get("PHContentEditingInputRequestOptions.isNetworkAccessAllowed", "Photos.PHContentEditingInputRequestOptions.isNetworkAccessAllowed", Behaviour.value("Photos.PHContentEditingInputRequestOptions.isNetworkAccessAllowed", [self])) } set { _stubValues.set("PHContentEditingInputRequestOptions.isNetworkAccessAllowed", newValue); Behaviour.call("Photos.PHContentEditingInputRequestOptions.isNetworkAccessAllowed=", [self, newValue]) } }
     open var progressHandler: ((Double, UnsafeMutablePointer<ObjCBool>) -> Void)? { get { _stubValues.get("PHContentEditingInputRequestOptions.progressHandler", "Photos.PHContentEditingInputRequestOptions.progressHandler", Behaviour.value("Photos.PHContentEditingInputRequestOptions.progressHandler", [self])) } set { _stubValues.set("PHContentEditingInputRequestOptions.progressHandler", newValue); Behaviour.call("Photos.PHContentEditingInputRequestOptions.progressHandler=", [self, newValue]) } }
 }
 extension PHContentEditingInputRequestOptions: _StubMakeable {}
 open class PHAssetCollectionChangeRequest: PHChangeRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHAssetCollectionChangeRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHAssetCollectionChangeRequest() } }
     open class func creationRequestForAssetCollection(withTitle title: String) -> Self { Stub.answer(Behaviour.value("Photos.PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle:)", [title]), "Photos.PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle:)") }
     open var placeholderForCreatedAssetCollection: PHObjectPlaceholder { get { _stubValues.get("PHAssetCollectionChangeRequest.placeholderForCreatedAssetCollection", "Photos.PHAssetCollectionChangeRequest.placeholderForCreatedAssetCollection", Behaviour.value("Photos.PHAssetCollectionChangeRequest.placeholderForCreatedAssetCollection", [self])) } }
     public convenience init?(for assetCollection: PHAssetCollection) { self.init(); Behaviour.call("Photos.PHAssetCollectionChangeRequest.init(for:)", [self, assetCollection]) }
@@ -104,14 +104,14 @@ open class PHAssetCollectionChangeRequest: PHChangeRequest {
 open class PHAssetResourceCreationOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHAssetResourceCreationOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHAssetResourceCreationOptions() } }
     open var originalFilename: String? { get { _stubValues.get("PHAssetResourceCreationOptions.originalFilename", "Photos.PHAssetResourceCreationOptions.originalFilename", Behaviour.value("Photos.PHAssetResourceCreationOptions.originalFilename", [self])) } set { _stubValues.set("PHAssetResourceCreationOptions.originalFilename", newValue); Behaviour.call("Photos.PHAssetResourceCreationOptions.originalFilename=", [self, newValue]) } }
     open var uniformTypeIdentifier: String? { get { _stubValues.get("PHAssetResourceCreationOptions.uniformTypeIdentifier", "Photos.PHAssetResourceCreationOptions.uniformTypeIdentifier", Behaviour.value("Photos.PHAssetResourceCreationOptions.uniformTypeIdentifier", [self])) } set { _stubValues.set("PHAssetResourceCreationOptions.uniformTypeIdentifier", newValue); Behaviour.call("Photos.PHAssetResourceCreationOptions.uniformTypeIdentifier=", [self, newValue]) } }
     open var shouldMoveFile: Bool { get { _stubValues.get("PHAssetResourceCreationOptions.shouldMoveFile", "Photos.PHAssetResourceCreationOptions.shouldMoveFile", Behaviour.value("Photos.PHAssetResourceCreationOptions.shouldMoveFile", [self])) } set { _stubValues.set("PHAssetResourceCreationOptions.shouldMoveFile", newValue); Behaviour.call("Photos.PHAssetResourceCreationOptions.shouldMoveFile=", [self, newValue]) } }
 }
 extension PHAssetResourceCreationOptions: _StubMakeable {}
 open class PHAssetCreationRequest: PHAssetChangeRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHAssetCreationRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHAssetCreationRequest() } }
     open class func forAsset() -> Self { Stub.answer(Behaviour.value("Photos.PHAssetCreationRequest.forAsset()", []), "Photos.PHAssetCreationRequest.forAsset()") }
     open class func supportsAssetResourceTypes(_ types: [NSNumber]) -> Bool { Stub.answer(Behaviour.value("Photos.PHAssetCreationRequest.supportsAssetResourceTypes(_:)", [types]), "Photos.PHAssetCreationRequest.supportsAssetResourceTypes(_:)") }
     open func addResource(with type: PHAssetResourceType, fileURL: URL, options: PHAssetResourceCreationOptions?) { Behaviour.call("Photos.PHAssetCreationRequest.addResource(with:fileURL:options:)", [self, type, fileURL, options]) }
@@ -120,7 +120,7 @@ open class PHAssetCreationRequest: PHAssetChangeRequest {
 open class PHAssetResource: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHAssetResource() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHAssetResource() } }
     open var type: PHAssetResourceType { get { _stubValues.get("PHAssetResource.type", "Photos.PHAssetResource.type", Behaviour.value("Photos.PHAssetResource.type", [self])) } }
     open var assetLocalIdentifier: String { get { _stubValues.get("PHAssetResource.assetLocalIdentifier", "Photos.PHAssetResource.assetLocalIdentifier", Behaviour.value("Photos.PHAssetResource.assetLocalIdentifier", [self])) } }
     open var uniformTypeIdentifier: String { get { _stubValues.get("PHAssetResource.uniformTypeIdentifier", "Photos.PHAssetResource.uniformTypeIdentifier", Behaviour.value("Photos.PHAssetResource.uniformTypeIdentifier", [self])) } }
@@ -134,7 +134,7 @@ extension PHAssetResource: _StubMakeable {}
 open class PHAssetResourceRequestOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHAssetResourceRequestOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHAssetResourceRequestOptions() } }
     open var isNetworkAccessAllowed: Bool { get { _stubValues.get("PHAssetResourceRequestOptions.isNetworkAccessAllowed", "Photos.PHAssetResourceRequestOptions.isNetworkAccessAllowed", Behaviour.value("Photos.PHAssetResourceRequestOptions.isNetworkAccessAllowed", [self])) } set { _stubValues.set("PHAssetResourceRequestOptions.isNetworkAccessAllowed", newValue); Behaviour.call("Photos.PHAssetResourceRequestOptions.isNetworkAccessAllowed=", [self, newValue]) } }
     open var progressHandler: PHAssetResourceProgressHandler? { get { _stubValues.get("PHAssetResourceRequestOptions.progressHandler", "Photos.PHAssetResourceRequestOptions.progressHandler", Behaviour.value("Photos.PHAssetResourceRequestOptions.progressHandler", [self])) } set { _stubValues.set("PHAssetResourceRequestOptions.progressHandler", newValue); Behaviour.call("Photos.PHAssetResourceRequestOptions.progressHandler=", [self, newValue]) } }
 }
@@ -142,7 +142,7 @@ extension PHAssetResourceRequestOptions: _StubMakeable {}
 open class PHAssetResourceManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHAssetResourceManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHAssetResourceManager() } }
     open class func `default`() -> PHAssetResourceManager { Stub.answer(Behaviour.value("Photos.PHAssetResourceManager.`default`()", []), "Photos.PHAssetResourceManager.`default`()") }
     open func requestData(for resource: PHAssetResource, options: PHAssetResourceRequestOptions?, dataReceivedHandler handler: @escaping (Data) -> Void, completionHandler: @escaping ((any Error)?) -> Void) -> PHAssetResourceDataRequestID { Stub.answer(Behaviour.value("Photos.PHAssetResourceManager.requestData(for:options:dataReceivedHandler:completionHandler:)", [self, resource, options, handler, completionHandler]), "Photos.PHAssetResourceManager.requestData(for:options:dataReceivedHandler:completionHandler:)") }
     open func writeData(for resource: PHAssetResource, toFile fileURL: URL, options: PHAssetResourceRequestOptions?, completionHandler: @escaping ((any Error)?) -> Void) { Behaviour.call("Photos.PHAssetResourceManager.writeData(for:toFile:options:completionHandler:)", [self, resource, fileURL, options, completionHandler]) }
@@ -153,7 +153,7 @@ extension PHAssetResourceManager: _StubMakeable {}
 open class PHChange: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHChange() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHChange() } }
     public func changeDetails<T>(for object: T) -> PHObjectChangeDetails<T>? where T : PHObject { Stub.answer(Behaviour.value("Photos.PHChange.changeDetails(for:)", [self, object]), "Photos.PHChange.changeDetails(for:)") }
     public func changeDetails<T>(for fetchResult: PHFetchResult<T>) -> PHFetchResultChangeDetails<T>? where T : PHObject { Stub.answer(Behaviour.value("Photos.PHChange.changeDetails(for:)", [self, fetchResult]), "Photos.PHChange.changeDetails(for:)") }
 }
@@ -161,7 +161,7 @@ extension PHChange: _StubMakeable {}
 open class PHObjectChangeDetails<ObjectType>: NSObject, @unchecked Sendable where ObjectType : PHObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHObjectChangeDetails() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHObjectChangeDetails() } }
     open var objectBeforeChanges: ObjectType { get { _stubValues.get("PHObjectChangeDetails.objectBeforeChanges", "Photos.PHObjectChangeDetails.objectBeforeChanges", Behaviour.value("Photos.PHObjectChangeDetails.objectBeforeChanges", [self])) } }
     open var objectAfterChanges: ObjectType? { get { _stubValues.get("PHObjectChangeDetails.objectAfterChanges", "Photos.PHObjectChangeDetails.objectAfterChanges", Behaviour.value("Photos.PHObjectChangeDetails.objectAfterChanges", [self])) } }
     open var assetContentChanged: Bool { get { _stubValues.get("PHObjectChangeDetails.assetContentChanged", "Photos.PHObjectChangeDetails.assetContentChanged", Behaviour.value("Photos.PHObjectChangeDetails.assetContentChanged", [self])) } }
@@ -171,7 +171,7 @@ extension PHObjectChangeDetails: _StubMakeable {}
 open class PHFetchResultChangeDetails<ObjectType>: NSObject, @unchecked Sendable where ObjectType : PHObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHFetchResultChangeDetails() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHFetchResultChangeDetails() } }
     open var fetchResultBeforeChanges: PHFetchResult<ObjectType> { get { _stubValues.get("PHFetchResultChangeDetails.fetchResultBeforeChanges", "Photos.PHFetchResultChangeDetails.fetchResultBeforeChanges", Behaviour.value("Photos.PHFetchResultChangeDetails.fetchResultBeforeChanges", [self])) } }
     open var fetchResultAfterChanges: PHFetchResult<ObjectType> { get { _stubValues.get("PHFetchResultChangeDetails.fetchResultAfterChanges", "Photos.PHFetchResultChangeDetails.fetchResultAfterChanges", Behaviour.value("Photos.PHFetchResultChangeDetails.fetchResultAfterChanges", [self])) } }
     open var hasIncrementalChanges: Bool { get { _stubValues.get("PHFetchResultChangeDetails.hasIncrementalChanges", "Photos.PHFetchResultChangeDetails.hasIncrementalChanges", Behaviour.value("Photos.PHFetchResultChangeDetails.hasIncrementalChanges", [self])) } }
@@ -189,19 +189,19 @@ extension PHFetchResultChangeDetails: _StubMakeable {}
 open class PHChangeRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHChangeRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHChangeRequest() } }
 }
 extension PHChangeRequest: _StubMakeable {}
 open class PHCloudIdentifier: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHCloudIdentifier() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHCloudIdentifier() } }
     open var stringValue: String { get { _stubValues.get("PHCloudIdentifier.stringValue", "Photos.PHCloudIdentifier.stringValue", Behaviour.value("Photos.PHCloudIdentifier.stringValue", [self])) } }
     public init(stringValue: String) { super.init(); _stubValues.set("PHCloudIdentifier.stringValue", stringValue as String); Behaviour.call("Photos.PHCloudIdentifier.init(stringValue:)", [self, stringValue]) }
 }
 extension PHCloudIdentifier: _StubMakeable {}
 open class PHCollection: PHObject, @unchecked Sendable {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHCollection() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHCollection() } }
     open var canContainAssets: Bool { get { _stubValues.get("PHCollection.canContainAssets", "Photos.PHCollection.canContainAssets", Behaviour.value("Photos.PHCollection.canContainAssets", [self])) } }
     open var canContainCollections: Bool { get { _stubValues.get("PHCollection.canContainCollections", "Photos.PHCollection.canContainCollections", Behaviour.value("Photos.PHCollection.canContainCollections", [self])) } }
     open var localizedTitle: String? { get { _stubValues.get("PHCollection.localizedTitle", "Photos.PHCollection.localizedTitle", Behaviour.value("Photos.PHCollection.localizedTitle", [self])) } }
@@ -210,7 +210,7 @@ open class PHCollection: PHObject, @unchecked Sendable {
     open class func fetchTopLevelUserCollections(with options: PHFetchOptions?) -> PHFetchResult<PHCollection> { Stub.answer(Behaviour.value("Photos.PHCollection.fetchTopLevelUserCollections(with:)", [options]), "Photos.PHCollection.fetchTopLevelUserCollections(with:)") }
 }
 open class PHAssetCollection: PHCollection, @unchecked Sendable {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHAssetCollection() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHAssetCollection() } }
     open var assetCollectionType: PHAssetCollectionType { get { _stubValues.get("PHAssetCollection.assetCollectionType", "Photos.PHAssetCollection.assetCollectionType", Behaviour.value("Photos.PHAssetCollection.assetCollectionType", [self])) } }
     open var assetCollectionSubtype: PHAssetCollectionSubtype { get { _stubValues.get("PHAssetCollection.assetCollectionSubtype", "Photos.PHAssetCollection.assetCollectionSubtype", Behaviour.value("Photos.PHAssetCollection.assetCollectionSubtype", [self])) } }
     open var estimatedAssetCount: Int { get { _stubValues.get("PHAssetCollection.estimatedAssetCount", "Photos.PHAssetCollection.estimatedAssetCount", Behaviour.value("Photos.PHAssetCollection.estimatedAssetCount", [self])) } }
@@ -227,7 +227,7 @@ open class PHAssetCollection: PHCollection, @unchecked Sendable {
     open class func transientAssetCollection(withAssetFetchResult fetchResult: PHFetchResult<PHAsset>, title: String?) -> PHAssetCollection { Stub.answer(Behaviour.value("Photos.PHAssetCollection.transientAssetCollection(withAssetFetchResult:title:)", [fetchResult, title]), "Photos.PHAssetCollection.transientAssetCollection(withAssetFetchResult:title:)") }
 }
 open class PHCollectionList: PHCollection, @unchecked Sendable {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHCollectionList() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHCollectionList() } }
     open var collectionListType: PHCollectionListType { get { _stubValues.get("PHCollectionList.collectionListType", "Photos.PHCollectionList.collectionListType", Behaviour.value("Photos.PHCollectionList.collectionListType", [self])) } }
     open var collectionListSubtype: PHCollectionListSubtype { get { _stubValues.get("PHCollectionList.collectionListSubtype", "Photos.PHCollectionList.collectionListSubtype", Behaviour.value("Photos.PHCollectionList.collectionListSubtype", [self])) } }
     open var startDate: Date? { get { _stubValues.get("PHCollectionList.startDate", "Photos.PHCollectionList.startDate", Behaviour.value("Photos.PHCollectionList.startDate", [self])) } }
@@ -242,7 +242,7 @@ open class PHCollectionList: PHCollection, @unchecked Sendable {
     open class func transientCollectionList(withCollectionsFetchResult fetchResult: PHFetchResult<PHCollection>, title: String?) -> PHCollectionList { Stub.answer(Behaviour.value("Photos.PHCollectionList.transientCollectionList(withCollectionsFetchResult:title:)", [fetchResult, title]), "Photos.PHCollectionList.transientCollectionList(withCollectionsFetchResult:title:)") }
 }
 open class PHCollectionListChangeRequest: PHChangeRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHCollectionListChangeRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHCollectionListChangeRequest() } }
     open class func creationRequestForCollectionList(withTitle title: String) -> Self { Stub.answer(Behaviour.value("Photos.PHCollectionListChangeRequest.creationRequestForCollectionList(withTitle:)", [title]), "Photos.PHCollectionListChangeRequest.creationRequestForCollectionList(withTitle:)") }
     open var placeholderForCreatedCollectionList: PHObjectPlaceholder { get { _stubValues.get("PHCollectionListChangeRequest.placeholderForCreatedCollectionList", "Photos.PHCollectionListChangeRequest.placeholderForCreatedCollectionList", Behaviour.value("Photos.PHCollectionListChangeRequest.placeholderForCreatedCollectionList", [self])) } }
     public convenience init?(for collectionList: PHCollectionList) { self.init(); Behaviour.call("Photos.PHCollectionListChangeRequest.init(for:)", [self, collectionList]) }
@@ -255,7 +255,7 @@ open class PHCollectionListChangeRequest: PHChangeRequest {
 open class PHContentEditingInput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHContentEditingInput() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHContentEditingInput() } }
     open var mediaType: PHAssetMediaType { get { _stubValues.get("PHContentEditingInput.mediaType", "Photos.PHContentEditingInput.mediaType", Behaviour.value("Photos.PHContentEditingInput.mediaType", [self])) } }
     open var mediaSubtypes: PHAssetMediaSubtype { get { _stubValues.get("PHContentEditingInput.mediaSubtypes", "Photos.PHContentEditingInput.mediaSubtypes", Behaviour.value("Photos.PHContentEditingInput.mediaSubtypes", [self])) } }
     open var creationDate: Date? { get { _stubValues.get("PHContentEditingInput.creationDate", "Photos.PHContentEditingInput.creationDate", Behaviour.value("Photos.PHContentEditingInput.creationDate", [self])) } }
@@ -270,7 +270,7 @@ extension PHContentEditingInput: _StubMakeable {}
 open class PHContentEditingOutput: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHContentEditingOutput() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHContentEditingOutput() } }
     public init(contentEditingInput: PHContentEditingInput) { super.init(); Behaviour.call("Photos.PHContentEditingOutput.init(contentEditingInput:)", [self, contentEditingInput]) }
     open var adjustmentData: PHAdjustmentData? { get { _stubValues.get("PHContentEditingOutput.adjustmentData", "Photos.PHContentEditingOutput.adjustmentData", Behaviour.value("Photos.PHContentEditingOutput.adjustmentData", [self])) } set { _stubValues.set("PHContentEditingOutput.adjustmentData", newValue); Behaviour.call("Photos.PHContentEditingOutput.adjustmentData=", [self, newValue]) } }
     open var renderedContentURL: URL { get { _stubValues.get("PHContentEditingOutput.renderedContentURL", "Photos.PHContentEditingOutput.renderedContentURL", Behaviour.value("Photos.PHContentEditingOutput.renderedContentURL", [self])) } }
@@ -329,7 +329,7 @@ extension PHPhotosError: StubDefault { public static var stubDefault: PHPhotosEr
 open class PHFetchOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHFetchOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHFetchOptions() } }
     open var predicate: NSPredicate? { get { _stubValues.get("PHFetchOptions.predicate", "Photos.PHFetchOptions.predicate", Behaviour.value("Photos.PHFetchOptions.predicate", [self])) } set { _stubValues.set("PHFetchOptions.predicate", newValue); Behaviour.call("Photos.PHFetchOptions.predicate=", [self, newValue]) } }
     open var sortDescriptors: [NSSortDescriptor]? { get { _stubValues.get("PHFetchOptions.sortDescriptors", "Photos.PHFetchOptions.sortDescriptors", Behaviour.value("Photos.PHFetchOptions.sortDescriptors", [self])) } set { _stubValues.set("PHFetchOptions.sortDescriptors", newValue); Behaviour.call("Photos.PHFetchOptions.sortDescriptors=", [self, newValue]) } }
     open var includeHiddenAssets: Bool { get { _stubValues.get("PHFetchOptions.includeHiddenAssets", "Photos.PHFetchOptions.includeHiddenAssets", Behaviour.value("Photos.PHFetchOptions.includeHiddenAssets", [self])) } set { _stubValues.set("PHFetchOptions.includeHiddenAssets", newValue); Behaviour.call("Photos.PHFetchOptions.includeHiddenAssets=", [self, newValue]) } }
@@ -342,7 +342,7 @@ extension PHFetchOptions: _StubMakeable {}
 open class PHFetchResult<ObjectType>: NSObject, @unchecked Sendable where ObjectType : AnyObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHFetchResult() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHFetchResult() } }
     open var count: Int { get { _stubValues.get("PHFetchResult.count", "Photos.PHFetchResult.count", Behaviour.value("Photos.PHFetchResult.count", [self])) } }
     open func object(at index: Int) -> ObjectType { Stub.answer(Behaviour.value("Photos.PHFetchResult.object(at:)", [self, index]), "Photos.PHFetchResult.object(at:)") }
     open subscript(idx: Int) -> ObjectType { get { Stub.value("Photos.PHFetchResult.subscript(idx:)") } }
@@ -376,7 +376,7 @@ public enum PHImageRequestOptionsResizeMode: Int, @unchecked Sendable {
 open class PHImageRequestOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHImageRequestOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHImageRequestOptions() } }
     open var version: PHImageRequestOptionsVersion { get { _stubValues.get("PHImageRequestOptions.version", "Photos.PHImageRequestOptions.version", Behaviour.value("Photos.PHImageRequestOptions.version", [self])) } set { _stubValues.set("PHImageRequestOptions.version", newValue); Behaviour.call("Photos.PHImageRequestOptions.version=", [self, newValue]) } }
     open var deliveryMode: PHImageRequestOptionsDeliveryMode { get { _stubValues.get("PHImageRequestOptions.deliveryMode", "Photos.PHImageRequestOptions.deliveryMode", Behaviour.value("Photos.PHImageRequestOptions.deliveryMode", [self])) } set { _stubValues.set("PHImageRequestOptions.deliveryMode", newValue); Behaviour.call("Photos.PHImageRequestOptions.deliveryMode=", [self, newValue]) } }
     open var resizeMode: PHImageRequestOptionsResizeMode { get { _stubValues.get("PHImageRequestOptions.resizeMode", "Photos.PHImageRequestOptions.resizeMode", Behaviour.value("Photos.PHImageRequestOptions.resizeMode", [self])) } set { _stubValues.set("PHImageRequestOptions.resizeMode", newValue); Behaviour.call("Photos.PHImageRequestOptions.resizeMode=", [self, newValue]) } }
@@ -390,7 +390,7 @@ extension PHImageRequestOptions: _StubMakeable {}
 open class PHLivePhotoRequestOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHLivePhotoRequestOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHLivePhotoRequestOptions() } }
     open var version: PHImageRequestOptionsVersion { get { _stubValues.get("PHLivePhotoRequestOptions.version", "Photos.PHLivePhotoRequestOptions.version", Behaviour.value("Photos.PHLivePhotoRequestOptions.version", [self])) } set { _stubValues.set("PHLivePhotoRequestOptions.version", newValue); Behaviour.call("Photos.PHLivePhotoRequestOptions.version=", [self, newValue]) } }
     open var deliveryMode: PHImageRequestOptionsDeliveryMode { get { _stubValues.get("PHLivePhotoRequestOptions.deliveryMode", "Photos.PHLivePhotoRequestOptions.deliveryMode", Behaviour.value("Photos.PHLivePhotoRequestOptions.deliveryMode", [self])) } set { _stubValues.set("PHLivePhotoRequestOptions.deliveryMode", newValue); Behaviour.call("Photos.PHLivePhotoRequestOptions.deliveryMode=", [self, newValue]) } }
     open var isNetworkAccessAllowed: Bool { get { _stubValues.get("PHLivePhotoRequestOptions.isNetworkAccessAllowed", "Photos.PHLivePhotoRequestOptions.isNetworkAccessAllowed", Behaviour.value("Photos.PHLivePhotoRequestOptions.isNetworkAccessAllowed", [self])) } set { _stubValues.set("PHLivePhotoRequestOptions.isNetworkAccessAllowed", newValue); Behaviour.call("Photos.PHLivePhotoRequestOptions.isNetworkAccessAllowed=", [self, newValue]) } }
@@ -410,7 +410,7 @@ public enum PHVideoRequestOptionsDeliveryMode: Int, @unchecked Sendable {
 open class PHVideoRequestOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHVideoRequestOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHVideoRequestOptions() } }
     open var isNetworkAccessAllowed: Bool { get { _stubValues.get("PHVideoRequestOptions.isNetworkAccessAllowed", "Photos.PHVideoRequestOptions.isNetworkAccessAllowed", Behaviour.value("Photos.PHVideoRequestOptions.isNetworkAccessAllowed", [self])) } set { _stubValues.set("PHVideoRequestOptions.isNetworkAccessAllowed", newValue); Behaviour.call("Photos.PHVideoRequestOptions.isNetworkAccessAllowed=", [self, newValue]) } }
     open var version: PHVideoRequestOptionsVersion { get { _stubValues.get("PHVideoRequestOptions.version", "Photos.PHVideoRequestOptions.version", Behaviour.value("Photos.PHVideoRequestOptions.version", [self])) } set { _stubValues.set("PHVideoRequestOptions.version", newValue); Behaviour.call("Photos.PHVideoRequestOptions.version=", [self, newValue]) } }
     open var deliveryMode: PHVideoRequestOptionsDeliveryMode { get { _stubValues.get("PHVideoRequestOptions.deliveryMode", "Photos.PHVideoRequestOptions.deliveryMode", Behaviour.value("Photos.PHVideoRequestOptions.deliveryMode", [self])) } set { _stubValues.set("PHVideoRequestOptions.deliveryMode", newValue); Behaviour.call("Photos.PHVideoRequestOptions.deliveryMode=", [self, newValue]) } }
@@ -420,14 +420,14 @@ extension PHVideoRequestOptions: _StubMakeable {}
 open class PHImageManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHImageManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHImageManager() } }
     open class func `default`() -> PHImageManager { Stub.answer(Behaviour.value("Photos.PHImageManager.`default`()", []), "Photos.PHImageManager.`default`()") }
     open func cancelImageRequest(_ requestID: PHImageRequestID) { Behaviour.call("Photos.PHImageManager.cancelImageRequest(_:)", [self, requestID]) }
     open func requestLivePhoto(for asset: PHAsset, targetSize: CGSize, contentMode: PHImageContentMode, options: PHLivePhotoRequestOptions?, resultHandler: @escaping (PHLivePhoto?, [AnyHashable : Any]?) -> Void) -> PHImageRequestID { Stub.answer(Behaviour.value("Photos.PHImageManager.requestLivePhoto(for:targetSize:contentMode:options:resultHandler:)", [self, asset, targetSize, contentMode, options, resultHandler]), "Photos.PHImageManager.requestLivePhoto(for:targetSize:contentMode:options:resultHandler:)") }
 }
 extension PHImageManager: _StubMakeable {}
 open class PHCachingImageManager: PHImageManager {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHCachingImageManager() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHCachingImageManager() } }
     open var allowsCachingHighQualityImages: Bool { get { _stubValues.get("PHCachingImageManager.allowsCachingHighQualityImages", "Photos.PHCachingImageManager.allowsCachingHighQualityImages", Behaviour.value("Photos.PHCachingImageManager.allowsCachingHighQualityImages", [self])) } set { _stubValues.set("PHCachingImageManager.allowsCachingHighQualityImages", newValue); Behaviour.call("Photos.PHCachingImageManager.allowsCachingHighQualityImages=", [self, newValue]) } }
     open func startCachingImages(for assets: [PHAsset], targetSize: CGSize, contentMode: PHImageContentMode, options: PHImageRequestOptions?) { Behaviour.call("Photos.PHCachingImageManager.startCachingImages(for:targetSize:contentMode:options:)", [self, assets, targetSize, contentMode, options]) }
     open func stopCachingImages(for assets: [PHAsset], targetSize: CGSize, contentMode: PHImageContentMode, options: PHImageRequestOptions?) { Behaviour.call("Photos.PHCachingImageManager.stopCachingImages(for:targetSize:contentMode:options:)", [self, assets, targetSize, contentMode, options]) }
@@ -436,7 +436,7 @@ open class PHCachingImageManager: PHImageManager {
 open class PHLivePhoto: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHLivePhoto() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHLivePhoto() } }
     open var size: CGSize { get { _stubValues.get("PHLivePhoto.size", "Photos.PHLivePhoto.size", Behaviour.value("Photos.PHLivePhoto.size", [self])) } }
     open class func cancelRequest(withRequestID requestID: PHLivePhotoRequestID) { Behaviour.call("Photos.PHLivePhoto.cancelRequest(withRequestID:)", [requestID]) }
 }
@@ -448,7 +448,7 @@ public struct PHLivePhotoEditingOption: Hashable, Equatable, RawRepresentable, @
 open class PHLivePhotoEditingContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHLivePhotoEditingContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHLivePhotoEditingContext() } }
     public init?(livePhotoEditingInput livePhotoInput: PHContentEditingInput) { super.init(); Behaviour.call("Photos.PHLivePhotoEditingContext.init(livePhotoEditingInput:)", [self, livePhotoInput]) }
     open var audioVolume: Float { get { _stubValues.get("PHLivePhotoEditingContext.audioVolume", "Photos.PHLivePhotoEditingContext.audioVolume", Behaviour.value("Photos.PHLivePhotoEditingContext.audioVolume", [self])) } set { _stubValues.set("PHLivePhotoEditingContext.audioVolume", newValue); Behaviour.call("Photos.PHLivePhotoEditingContext.audioVolume=", [self, newValue]) } }
     open func prepareLivePhotoForPlayback(withTargetSize targetSize: CGSize, options: [String : Any]? = nil, completionHandler handler: @escaping (PHLivePhoto?, (any Error)?) -> Void) { Behaviour.call("Photos.PHLivePhotoEditingContext.prepareLivePhotoForPlayback(withTargetSize:options:completionHandler:)", [self, targetSize, options, handler]) }
@@ -477,17 +477,17 @@ public enum PHLivePhotoEditingErrorCode: Int, @unchecked Sendable {
 open class PHObject: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHObject() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHObject() } }
     open var localIdentifier: String { get { _stubValues.get("PHObject.localIdentifier", "Photos.PHObject.localIdentifier", Behaviour.value("Photos.PHObject.localIdentifier", [self])) } }
 }
 extension PHObject: _StubMakeable {}
 open class PHObjectPlaceholder: PHObject, @unchecked Sendable {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PHObjectPlaceholder() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PHObjectPlaceholder() } }
 }
 open class PHPersistentChange: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHPersistentChange() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHPersistentChange() } }
     open var changeToken: PHPersistentChangeToken { get { _stubValues.get("PHPersistentChange.changeToken", "Photos.PHPersistentChange.changeToken", Behaviour.value("Photos.PHPersistentChange.changeToken", [self])) } }
     open func changeDetails(for objectType: PHObjectType) throws -> PHPersistentObjectChangeDetails { Stub.answer(Behaviour.value("Photos.PHPersistentChange.changeDetails(for:)", [self, objectType]), "Photos.PHPersistentChange.changeDetails(for:)") }
 }
@@ -495,12 +495,12 @@ extension PHPersistentChange: _StubMakeable {}
 open class PHPersistentChangeFetchResult: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHPersistentChangeFetchResult() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHPersistentChangeFetchResult() } }
     public func makeIterator() -> PHPersistentChangeFetchResult.Iterator { Stub.answer(Behaviour.value("Photos.PHPersistentChangeFetchResult.makeIterator()", [self]), "Photos.PHPersistentChangeFetchResult.makeIterator()") }
     final public class Iterator: IteratorProtocol {
         public let _stubValues = StubValues()
         public init() {}
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Iterator() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { Iterator() } }
         public typealias Element = PHPersistentChange
         public init(fetchResult: PHPersistentChangeFetchResult) { Behaviour.call("Photos.PHPersistentChangeFetchResult.Iterator.init(fetchResult:)", [self, fetchResult]) }
         final public func next() -> PHPersistentChangeFetchResult.Iterator.Element? { Stub.answer(Behaviour.value("Photos.PHPersistentChangeFetchResult.Iterator.next()", [self]), "Photos.PHPersistentChangeFetchResult.Iterator.next()") }
@@ -511,13 +511,13 @@ extension PHPersistentChangeFetchResult: _StubMakeable {}
 open class PHPersistentChangeToken: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHPersistentChangeToken() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHPersistentChangeToken() } }
 }
 extension PHPersistentChangeToken: _StubMakeable {}
 open class PHPersistentObjectChangeDetails: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHPersistentObjectChangeDetails() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHPersistentObjectChangeDetails() } }
     open var objectType: PHObjectType { get { _stubValues.get("PHPersistentObjectChangeDetails.objectType", "Photos.PHPersistentObjectChangeDetails.objectType", Behaviour.value("Photos.PHPersistentObjectChangeDetails.objectType", [self])) } }
     open var insertedLocalIdentifiers: Set<String> { get { _stubValues.get("PHPersistentObjectChangeDetails.insertedLocalIdentifiers", "Photos.PHPersistentObjectChangeDetails.insertedLocalIdentifiers", Behaviour.value("Photos.PHPersistentObjectChangeDetails.insertedLocalIdentifiers", [self])) } }
     open var updatedLocalIdentifiers: Set<String> { get { _stubValues.get("PHPersistentObjectChangeDetails.updatedLocalIdentifiers", "Photos.PHPersistentObjectChangeDetails.updatedLocalIdentifiers", Behaviour.value("Photos.PHPersistentObjectChangeDetails.updatedLocalIdentifiers", [self])) } }
@@ -550,7 +550,7 @@ extension PHPhotoLibraryAvailabilityObserver {
 open class PHPhotoLibrary: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PHPhotoLibrary() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PHPhotoLibrary() } }
     open class func shared() -> PHPhotoLibrary { Stub.answer(Behaviour.value("Photos.PHPhotoLibrary.shared()", []), "Photos.PHPhotoLibrary.shared()") }
     open class func authorizationStatus(for accessLevel: PHAccessLevel) -> PHAuthorizationStatus { Stub.answer(Behaviour.value("Photos.PHPhotoLibrary.authorizationStatus(for:)", [accessLevel]), "Photos.PHPhotoLibrary.authorizationStatus(for:)") }
     open class func requestAuthorization(for accessLevel: PHAccessLevel, handler: @escaping (PHAuthorizationStatus) -> Void) { Behaviour.call("Photos.PHPhotoLibrary.requestAuthorization(for:handler:)", [accessLevel, handler]) }

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { intentClasses } from './intents.mjs';
 import { packageModules } from './packages.mjs';
 import { moduleSources, importsOf, linuxSource } from './sources.mjs';
-import { appTargets, walk } from './xcode.mjs';
+import { appTargets, libraryTargets, walk } from './xcode.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // The frameworks motu stubs: an app's own library of the same name (the Charts pod) is what it imports.
@@ -90,6 +90,10 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
       const files = [], resources = []; walk(join(src, m.name), (f, d) => { if (d) { if (f.endsWith('.xcassets')) { resources.push(f); return false; } return !f.endsWith('.docc'); } (f.endsWith('.swift') ? files : resources).push(f); });
       if (files.length) { const u = { name: m.name, files: copy(files, join(work, m.name)), resources }; generated(u); units.push(u); }
     } });
+  // The frameworks its project builds beside it, each a module.
+  for (const l of projects.flatMap(libraryTargets)) if (l.swiftFiles.length && l.module !== identifier(target.name) && !units.some((u) => u.name === l.module)) {
+    const u = { name: l.module, files: copy(l.swiftFiles, join(work, l.module)), resources: l.resources }; generated(u); units.push(u);
+  }
   const main = { name: identifier(target.name), files: copy(target.swiftFiles, join(work, identifier(target.name))), resources: target.resources, app: true };
   units.push(main);
   for (const m of target.models) { const name = `${basename(m, '.xcdatamodeld')}~CoreData.swift`, out = join(work, main.name, name); try { execFileSync(codegen, [m, out], { stdio: 'ignore' }); if (existsSync(out)) main.files.push(out); } catch { rewriting.modelFailed = (rewriting.modelFailed ?? 0) + 1; } }

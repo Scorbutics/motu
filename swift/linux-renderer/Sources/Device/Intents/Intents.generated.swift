@@ -28,13 +28,13 @@ import FoundationNetworking
 open class INExtension: NSObject, INIntentHandlerProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INExtension() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INExtension() } }
 }
 extension INExtension: _StubMakeable {}
 open class INImage: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INImage() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INImage() } }
     public convenience init(named name: String) { self.init(); Behaviour.call("Intents.INImage.init(named:)", [self, name]) }
     public convenience init(imageData: Data) { self.init(); Behaviour.call("Intents.INImage.init(imageData:)", [self, imageData]) }
     public convenience init?(url URL: URL) { self.init(); Behaviour.call("Intents.INImage.init(url:)", [self, URL]) }
@@ -44,7 +44,7 @@ extension INImage: _StubMakeable {}
 open class INIntent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INIntent() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INIntent() } }
     open var identifier: String? { get { _stubValues.get("INIntent.identifier", "Intents.INIntent.identifier", Behaviour.value("Intents.INIntent.identifier", [self])) } }
     open var suggestedInvocationPhrase: String? { get { _stubValues.get("INIntent.suggestedInvocationPhrase", "Intents.INIntent.suggestedInvocationPhrase", Behaviour.value("Intents.INIntent.suggestedInvocationPhrase", [self])) } set { _stubValues.set("INIntent.suggestedInvocationPhrase", newValue); Behaviour.call("Intents.INIntent.suggestedInvocationPhrase=", [self, newValue]) } }
 }
@@ -58,7 +58,7 @@ extension INIntentHandlerProviding {
 open class INIntentResponse: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INIntentResponse() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INIntentResponse() } }
     open var userActivity: NSUserActivity? { get { _stubValues.get("INIntentResponse.userActivity", "Intents.INIntentResponse.userActivity", Behaviour.value("Intents.INIntentResponse.userActivity", [self])) } set { _stubValues.set("INIntentResponse.userActivity", newValue); Behaviour.call("Intents.INIntentResponse.userActivity=", [self, newValue]) } }
 }
 extension INIntentResponse: _StubMakeable {}
@@ -70,7 +70,7 @@ public enum INInteractionDirection: Int, @unchecked Sendable {
 open class INInteraction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INInteraction() } }
     public init(intent: INIntent, response: INIntentResponse?) { super.init(); _stubValues.set("INInteraction.intent", intent as INIntent); Behaviour.call("Intents.INInteraction.init(intent:response:)", [self, intent, response]) }
     open func donate(completion: (((any Error)?) -> Void)? = nil) { Behaviour.call("Intents.INInteraction.donate(completion:)", [self, completion]) }
     open func donate() async throws { Behaviour.call("Intents.INInteraction.donate()", [self]) }
@@ -90,7 +90,7 @@ extension INInteraction: _StubMakeable {}
 open class INObjectCollection<ObjectType>: NSObject where ObjectType : AnyObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INObjectCollection() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INObjectCollection() } }
     open var sections: [INObjectSection<ObjectType>] { get { _stubValues.get("INObjectCollection.sections", "Intents.INObjectCollection.sections", Behaviour.value("Intents.INObjectCollection.sections", [self])) } }
     open var allItems: [ObjectType] { get { _stubValues.get("INObjectCollection.allItems", "Intents.INObjectCollection.allItems", Behaviour.value("Intents.INObjectCollection.allItems", [self])) } }
     public init(sections: [INObjectSection<ObjectType>]) { super.init(); _stubValues.set("INObjectCollection.sections", sections as [INObjectSection<ObjectType>]); Behaviour.call("Intents.INObjectCollection.init(sections:)", [self, sections]) }
@@ -100,7 +100,7 @@ extension INObjectCollection: _StubMakeable {}
 open class INObjectSection<ObjectType>: NSObject where ObjectType : AnyObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INObjectSection() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INObjectSection() } }
     open var title: String? { get { _stubValues.get("INObjectSection.title", "Intents.INObjectSection.title", Behaviour.value("Intents.INObjectSection.title", [self])) } }
     open var items: [ObjectType] { get { _stubValues.get("INObjectSection.items", "Intents.INObjectSection.items", Behaviour.value("Intents.INObjectSection.items", [self])) } }
     public init(title: String?, items: [ObjectType]) { super.init(); _stubValues.set("INObjectSection.title", title as String?); _stubValues.set("INObjectSection.items", items as [ObjectType]); Behaviour.call("Intents.INObjectSection.init(title:items:)", [self, title, items]) }
@@ -109,7 +109,7 @@ extension INObjectSection: _StubMakeable {}
 open class INParameter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INParameter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INParameter() } }
     public convenience init(for aClass: AnyClass, keyPath: String) { self.init(); Behaviour.call("Intents.INParameter.init(for:keyPath:)", [self, aClass, keyPath]) }
     open func isEqual(to parameter: INParameter) -> Bool { Stub.answer(Behaviour.value("Intents.INParameter.isEqual(to:)", [self, parameter]), "Intents.INParameter.isEqual(to:)") }
 }
@@ -117,7 +117,7 @@ extension INParameter: _StubMakeable {}
 open class INPerson: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INPerson() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INPerson() } }
     open var displayName: String { get { _stubValues.get("INPerson.displayName", "Intents.INPerson.displayName", Behaviour.value("Intents.INPerson.displayName", [self])) } }
     open var image: INImage? { get { _stubValues.get("INPerson.image", "Intents.INPerson.image", Behaviour.value("Intents.INPerson.image", [self])) } }
     open var relationship: INPersonRelationship? { get { _stubValues.get("INPerson.relationship", "Intents.INPerson.relationship", Behaviour.value("Intents.INPerson.relationship", [self])) } }
@@ -133,7 +133,7 @@ public enum INPersonHandleType: Int, @unchecked Sendable {
 open class INPersonHandle: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INPersonHandle() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INPersonHandle() } }
     open var value: String? { get { _stubValues.get("INPersonHandle.value", "Intents.INPersonHandle.value", Behaviour.value("Intents.INPersonHandle.value", [self])) } }
     open var type: INPersonHandleType { get { _stubValues.get("INPersonHandle.type", "Intents.INPersonHandle.type", Behaviour.value("Intents.INPersonHandle.type", [self])) } }
     open var label: INPersonHandleLabel? { get { _stubValues.get("INPersonHandle.label", "Intents.INPersonHandle.label", Behaviour.value("Intents.INPersonHandle.label", [self])) } }
@@ -154,11 +154,11 @@ public struct INPersonRelationship: Hashable, Equatable, RawRepresentable, @unch
 open class INSendMessageAttachment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { INSendMessageAttachment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { INSendMessageAttachment() } }
 }
 extension INSendMessageAttachment: _StubMakeable {}
 open class INSendMessageIntent: INIntent {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { INSendMessageIntent() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { INSendMessageIntent() } }
     open var recipients: [INPerson]? { get { _stubValues.get("INSendMessageIntent.recipients", "Intents.INSendMessageIntent.recipients", Behaviour.value("Intents.INSendMessageIntent.recipients", [self])) } }
     open var content: String? { get { _stubValues.get("INSendMessageIntent.content", "Intents.INSendMessageIntent.content", Behaviour.value("Intents.INSendMessageIntent.content", [self])) } }
     open var serviceName: String? { get { _stubValues.get("INSendMessageIntent.serviceName", "Intents.INSendMessageIntent.serviceName", Behaviour.value("Intents.INSendMessageIntent.serviceName", [self])) } }

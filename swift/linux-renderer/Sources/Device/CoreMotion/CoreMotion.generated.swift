@@ -9,7 +9,7 @@ import FoundationNetworking
 #endif
 
 open class CMAbsoluteAltitudeData: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMAbsoluteAltitudeData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMAbsoluteAltitudeData() } }
     open var altitude: Double { get { _stubValues.get("CMAbsoluteAltitudeData.altitude", "CoreMotion.CMAbsoluteAltitudeData.altitude", Behaviour.value("CoreMotion.CMAbsoluteAltitudeData.altitude", [self])) } }
     open var accuracy: Double { get { _stubValues.get("CMAbsoluteAltitudeData.accuracy", "CoreMotion.CMAbsoluteAltitudeData.accuracy", Behaviour.value("CoreMotion.CMAbsoluteAltitudeData.accuracy", [self])) } }
     open var precision: Double { get { _stubValues.get("CMAbsoluteAltitudeData.precision", "CoreMotion.CMAbsoluteAltitudeData.precision", Behaviour.value("CoreMotion.CMAbsoluteAltitudeData.precision", [self])) } }
@@ -23,13 +23,13 @@ public struct CMAcceleration {
 }
 extension CMAcceleration: StubDefault { public static var stubDefault: CMAcceleration { CMAcceleration() } }
 open class CMAccelerometerData: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMAccelerometerData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMAccelerometerData() } }
     open var acceleration: CMAcceleration { get { _stubValues.get("CMAccelerometerData.acceleration", "CoreMotion.CMAccelerometerData.acceleration", Behaviour.value("CoreMotion.CMAccelerometerData.acceleration", [self])) } }
 }
 open class CMAltimeter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMAltimeter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMAltimeter() } }
     open class func isRelativeAltitudeAvailable() -> Bool { Stub.answer(Behaviour.value("CoreMotion.CMAltimeter.isRelativeAltitudeAvailable()", []), "CoreMotion.CMAltimeter.isRelativeAltitudeAvailable()") }
     open class func authorizationStatus() -> CMAuthorizationStatus { Stub.answer(Behaviour.value("CoreMotion.CMAltimeter.authorizationStatus()", []), "CoreMotion.CMAltimeter.authorizationStatus()") }
     open func startRelativeAltitudeUpdates(to queue: OperationQueue, withHandler handler: @escaping CMAltitudeHandler) { Behaviour.call("CoreMotion.CMAltimeter.startRelativeAltitudeUpdates(to:withHandler:)", [self, queue, handler]) }
@@ -40,12 +40,12 @@ open class CMAltimeter: NSObject {
 }
 extension CMAltimeter: _StubMakeable {}
 open class CMAltitudeData: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMAltitudeData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMAltitudeData() } }
     open var relativeAltitude: NSNumber { get { _stubValues.get("CMAltitudeData.relativeAltitude", "CoreMotion.CMAltitudeData.relativeAltitude", Behaviour.value("CoreMotion.CMAltitudeData.relativeAltitude", [self])) } }
     open var pressure: NSNumber { get { _stubValues.get("CMAltitudeData.pressure", "CoreMotion.CMAltitudeData.pressure", Behaviour.value("CoreMotion.CMAltitudeData.pressure", [self])) } }
 }
 open class CMAmbientPressureData: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMAmbientPressureData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMAmbientPressureData() } }
     open var pressure: Measurement<UnitPressure> { get { _stubValues.get("CMAmbientPressureData.pressure", "CoreMotion.CMAmbientPressureData.pressure", Behaviour.value("CoreMotion.CMAmbientPressureData.pressure", [self])) } }
     open var temperature: Measurement<UnitTemperature> { get { _stubValues.get("CMAmbientPressureData.temperature", "CoreMotion.CMAmbientPressureData.temperature", Behaviour.value("CoreMotion.CMAmbientPressureData.temperature", [self])) } }
 }
@@ -83,7 +83,7 @@ public struct CMAttitudeReferenceFrame: OptionSet, @unchecked Sendable {
 open class CMAttitude: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMAttitude() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMAttitude() } }
     open var roll: Double { get { _stubValues.get("CMAttitude.roll", "CoreMotion.CMAttitude.roll", Behaviour.value("CoreMotion.CMAttitude.roll", [self])) } }
     open var pitch: Double { get { _stubValues.get("CMAttitude.pitch", "CoreMotion.CMAttitude.pitch", Behaviour.value("CoreMotion.CMAttitude.pitch", [self])) } }
     open var yaw: Double { get { _stubValues.get("CMAttitude.yaw", "CoreMotion.CMAttitude.yaw", Behaviour.value("CoreMotion.CMAttitude.yaw", [self])) } }
@@ -101,7 +101,7 @@ public enum CMAuthorizationStatus: Int, @unchecked Sendable {
 open class CMBatchedSensorManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMBatchedSensorManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMBatchedSensorManager() } }
     open class var authorizationStatus: CMAuthorizationStatus { get { Stub.statics.get("CMBatchedSensorManager.authorizationStatus", "CoreMotion.CMBatchedSensorManager.authorizationStatus", Behaviour.value("CoreMotion.CMBatchedSensorManager.authorizationStatus", [])) } }
     open class var isAccelerometerSupported: Bool { get { Stub.statics.get("CMBatchedSensorManager.isAccelerometerSupported", "CoreMotion.CMBatchedSensorManager.isAccelerometerSupported", Behaviour.value("CoreMotion.CMBatchedSensorManager.isAccelerometerSupported", [])) } }
     open var isAccelerometerActive: Bool { get { _stubValues.get("CMBatchedSensorManager.isAccelerometerActive", "CoreMotion.CMBatchedSensorManager.isAccelerometerActive", Behaviour.value("CoreMotion.CMBatchedSensorManager.isAccelerometerActive", [self])) } }
@@ -159,7 +159,7 @@ public struct CMCalibratedMagneticField {
 }
 extension CMCalibratedMagneticField: StubDefault { public static var stubDefault: CMCalibratedMagneticField { CMCalibratedMagneticField() } }
 open class CMDeviceMotion: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMDeviceMotion() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMDeviceMotion() } }
     open var attitude: CMAttitude { get { _stubValues.get("CMDeviceMotion.attitude", "CoreMotion.CMDeviceMotion.attitude", Behaviour.value("CoreMotion.CMDeviceMotion.attitude", [self])) } }
     open var rotationRate: CMRotationRate { get { _stubValues.get("CMDeviceMotion.rotationRate", "CoreMotion.CMDeviceMotion.rotationRate", Behaviour.value("CoreMotion.CMDeviceMotion.rotationRate", [self])) } }
     open var gravity: CMAcceleration { get { _stubValues.get("CMDeviceMotion.gravity", "CoreMotion.CMDeviceMotion.gravity", Behaviour.value("CoreMotion.CMDeviceMotion.gravity", [self])) } }
@@ -187,13 +187,13 @@ public struct CMRotationRate {
 }
 extension CMRotationRate: StubDefault { public static var stubDefault: CMRotationRate { CMRotationRate() } }
 open class CMGyroData: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMGyroData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMGyroData() } }
     open var rotationRate: CMRotationRate { get { _stubValues.get("CMGyroData.rotationRate", "CoreMotion.CMGyroData.rotationRate", Behaviour.value("CoreMotion.CMGyroData.rotationRate", [self])) } }
 }
 open class CMHeadphoneActivityManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMHeadphoneActivityManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMHeadphoneActivityManager() } }
     open class func authorizationStatus() -> CMAuthorizationStatus { Stub.answer(Behaviour.value("CoreMotion.CMHeadphoneActivityManager.authorizationStatus()", []), "CoreMotion.CMHeadphoneActivityManager.authorizationStatus()") }
     open var isActivityAvailable: Bool { get { _stubValues.get("CMHeadphoneActivityManager.isActivityAvailable", "CoreMotion.CMHeadphoneActivityManager.isActivityAvailable", Behaviour.value("CoreMotion.CMHeadphoneActivityManager.isActivityAvailable", [self])) } }
     open var isActivityActive: Bool { get { _stubValues.get("CMHeadphoneActivityManager.isActivityActive", "CoreMotion.CMHeadphoneActivityManager.isActivityActive", Behaviour.value("CoreMotion.CMHeadphoneActivityManager.isActivityActive", [self])) } }
@@ -212,7 +212,7 @@ extension CMHeadphoneActivityManager: _StubMakeable {}
 open class CMHeadphoneMotionManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMHeadphoneMotionManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMHeadphoneMotionManager() } }
     open class func authorizationStatus() -> CMAuthorizationStatus { Stub.answer(Behaviour.value("CoreMotion.CMHeadphoneMotionManager.authorizationStatus()", []), "CoreMotion.CMHeadphoneMotionManager.authorizationStatus()") }
     open var delegate: (any CMHeadphoneMotionManagerDelegate)? { get { _stubValues.get("CMHeadphoneMotionManager.delegate", "CoreMotion.CMHeadphoneMotionManager.delegate", Behaviour.value("CoreMotion.CMHeadphoneMotionManager.delegate", [self])) } set { _stubValues.set("CMHeadphoneMotionManager.delegate", newValue); Behaviour.call("CoreMotion.CMHeadphoneMotionManager.delegate=", [self, newValue]) } }
     open var isConnectionStatusActive: Bool { get { _stubValues.get("CMHeadphoneMotionManager.isConnectionStatusActive", "CoreMotion.CMHeadphoneMotionManager.isConnectionStatusActive", Behaviour.value("CoreMotion.CMHeadphoneMotionManager.isConnectionStatusActive", [self])) } }
@@ -241,7 +241,7 @@ public enum CMHighFrequencyHeartRateDataConfidence: Int, @unchecked Sendable {
     case highest = 3
 }
 open class CMHighFrequencyHeartRateData: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMHighFrequencyHeartRateData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMHighFrequencyHeartRateData() } }
     open var heartRate: Double { get { _stubValues.get("CMHighFrequencyHeartRateData.heartRate", "CoreMotion.CMHighFrequencyHeartRateData.heartRate", Behaviour.value("CoreMotion.CMHighFrequencyHeartRateData.heartRate", [self])) } }
     open var confidence: CMHighFrequencyHeartRateDataConfidence { get { _stubValues.get("CMHighFrequencyHeartRateData.confidence", "CoreMotion.CMHighFrequencyHeartRateData.confidence", Behaviour.value("CoreMotion.CMHighFrequencyHeartRateData.confidence", [self])) } }
     open var date: Date? { get { _stubValues.get("CMHighFrequencyHeartRateData.date", "CoreMotion.CMHighFrequencyHeartRateData.date", Behaviour.value("CoreMotion.CMHighFrequencyHeartRateData.date", [self])) } }
@@ -249,7 +249,7 @@ open class CMHighFrequencyHeartRateData: CMLogItem {
 open class CMLogItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMLogItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMLogItem() } }
     open var timestamp: TimeInterval { get { _stubValues.get("CMLogItem.timestamp", "CoreMotion.CMLogItem.timestamp", Behaviour.value("CoreMotion.CMLogItem.timestamp", [self])) } }
 }
 extension CMLogItem: _StubMakeable {}
@@ -262,7 +262,7 @@ public struct CMMagneticField {
 }
 extension CMMagneticField: StubDefault { public static var stubDefault: CMMagneticField { CMMagneticField() } }
 open class CMMagnetometerData: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMMagnetometerData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMMagnetometerData() } }
     open var magneticField: CMMagneticField { get { _stubValues.get("CMMagnetometerData.magneticField", "CoreMotion.CMMagnetometerData.magneticField", Behaviour.value("CoreMotion.CMMagnetometerData.magneticField", [self])) } }
 }
 public enum CMMotionActivityConfidence: Int, @unchecked Sendable {
@@ -271,7 +271,7 @@ public enum CMMotionActivityConfidence: Int, @unchecked Sendable {
     case high = 2
 }
 open class CMMotionActivity: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMMotionActivity() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMMotionActivity() } }
     open var confidence: CMMotionActivityConfidence { get { _stubValues.get("CMMotionActivity.confidence", "CoreMotion.CMMotionActivity.confidence", Behaviour.value("CoreMotion.CMMotionActivity.confidence", [self])) } }
     open var startDate: Date { get { _stubValues.get("CMMotionActivity.startDate", "CoreMotion.CMMotionActivity.startDate", Behaviour.value("CoreMotion.CMMotionActivity.startDate", [self])) } }
     open var unknown: Bool { get { _stubValues.get("CMMotionActivity.unknown", "CoreMotion.CMMotionActivity.unknown", Behaviour.value("CoreMotion.CMMotionActivity.unknown", [self])) } }
@@ -284,7 +284,7 @@ open class CMMotionActivity: CMLogItem {
 open class CMMotionActivityManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMMotionActivityManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMMotionActivityManager() } }
     open class func isActivityAvailable() -> Bool { Stub.answer(Behaviour.value("CoreMotion.CMMotionActivityManager.isActivityAvailable()", []), "CoreMotion.CMMotionActivityManager.isActivityAvailable()") }
     open class func authorizationStatus() -> CMAuthorizationStatus { Stub.answer(Behaviour.value("CoreMotion.CMMotionActivityManager.authorizationStatus()", []), "CoreMotion.CMMotionActivityManager.authorizationStatus()") }
     open func queryActivityStarting(from start: Date, to end: Date, to queue: OperationQueue, withHandler handler: @escaping CMMotionActivityQueryHandler) { Behaviour.call("CoreMotion.CMMotionActivityManager.queryActivityStarting(from:to:to:withHandler:)", [self, start, end, queue, handler]) }
@@ -295,7 +295,7 @@ extension CMMotionActivityManager: _StubMakeable {}
 open class CMMotionManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMMotionManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMMotionManager() } }
     open var accelerometerUpdateInterval: TimeInterval { get { _stubValues.get("CMMotionManager.accelerometerUpdateInterval", "CoreMotion.CMMotionManager.accelerometerUpdateInterval", Behaviour.value("CoreMotion.CMMotionManager.accelerometerUpdateInterval", [self])) } set { _stubValues.set("CMMotionManager.accelerometerUpdateInterval", newValue); Behaviour.call("CoreMotion.CMMotionManager.accelerometerUpdateInterval=", [self, newValue]) } }
     open var isAccelerometerAvailable: Bool { get { _stubValues.get("CMMotionManager.isAccelerometerAvailable", "CoreMotion.CMMotionManager.isAccelerometerAvailable", Behaviour.value("CoreMotion.CMMotionManager.isAccelerometerAvailable", [self])) } }
     open var isAccelerometerActive: Bool { get { _stubValues.get("CMMotionManager.isAccelerometerActive", "CoreMotion.CMMotionManager.isAccelerometerActive", Behaviour.value("CoreMotion.CMMotionManager.isAccelerometerActive", [self])) } }
@@ -334,7 +334,7 @@ extension CMMotionManager: _StubMakeable {}
 open class CMDyskineticSymptomResult: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMDyskineticSymptomResult() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMDyskineticSymptomResult() } }
     open var startDate: Date { get { _stubValues.get("CMDyskineticSymptomResult.startDate", "CoreMotion.CMDyskineticSymptomResult.startDate", Behaviour.value("CoreMotion.CMDyskineticSymptomResult.startDate", [self])) } }
     open var endDate: Date { get { _stubValues.get("CMDyskineticSymptomResult.endDate", "CoreMotion.CMDyskineticSymptomResult.endDate", Behaviour.value("CoreMotion.CMDyskineticSymptomResult.endDate", [self])) } }
     open var percentUnlikely: Float { get { _stubValues.get("CMDyskineticSymptomResult.percentUnlikely", "CoreMotion.CMDyskineticSymptomResult.percentUnlikely", Behaviour.value("CoreMotion.CMDyskineticSymptomResult.percentUnlikely", [self])) } }
@@ -344,7 +344,7 @@ extension CMDyskineticSymptomResult: _StubMakeable {}
 open class CMTremorResult: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMTremorResult() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMTremorResult() } }
     open var startDate: Date { get { _stubValues.get("CMTremorResult.startDate", "CoreMotion.CMTremorResult.startDate", Behaviour.value("CoreMotion.CMTremorResult.startDate", [self])) } }
     open var endDate: Date { get { _stubValues.get("CMTremorResult.endDate", "CoreMotion.CMTremorResult.endDate", Behaviour.value("CoreMotion.CMTremorResult.endDate", [self])) } }
     open var percentUnknown: Float { get { _stubValues.get("CMTremorResult.percentUnknown", "CoreMotion.CMTremorResult.percentUnknown", Behaviour.value("CoreMotion.CMTremorResult.percentUnknown", [self])) } }
@@ -363,7 +363,7 @@ public enum CMOdometerOriginDevice: Int, @unchecked Sendable {
 open class CMOdometerData: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMOdometerData() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMOdometerData() } }
     open var startDate: Date { get { _stubValues.get("CMOdometerData.startDate", "CoreMotion.CMOdometerData.startDate", Behaviour.value("CoreMotion.CMOdometerData.startDate", [self])) } }
     open var endDate: Date { get { _stubValues.get("CMOdometerData.endDate", "CoreMotion.CMOdometerData.endDate", Behaviour.value("CoreMotion.CMOdometerData.endDate", [self])) } }
     open var gpsDate: Date { get { _stubValues.get("CMOdometerData.gpsDate", "CoreMotion.CMOdometerData.gpsDate", Behaviour.value("CoreMotion.CMOdometerData.gpsDate", [self])) } }
@@ -375,7 +375,7 @@ extension CMOdometerData: _StubMakeable {}
 open class CMPedometerData: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMPedometerData() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMPedometerData() } }
     open var startDate: Date { get { _stubValues.get("CMPedometerData.startDate", "CoreMotion.CMPedometerData.startDate", Behaviour.value("CoreMotion.CMPedometerData.startDate", [self])) } }
     open var endDate: Date { get { _stubValues.get("CMPedometerData.endDate", "CoreMotion.CMPedometerData.endDate", Behaviour.value("CoreMotion.CMPedometerData.endDate", [self])) } }
     open var numberOfSteps: NSNumber { get { _stubValues.get("CMPedometerData.numberOfSteps", "CoreMotion.CMPedometerData.numberOfSteps", Behaviour.value("CoreMotion.CMPedometerData.numberOfSteps", [self])) } }
@@ -394,7 +394,7 @@ public enum CMPedometerEventType: Int, @unchecked Sendable {
 open class CMPedometerEvent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMPedometerEvent() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMPedometerEvent() } }
     open var date: Date { get { _stubValues.get("CMPedometerEvent.date", "CoreMotion.CMPedometerEvent.date", Behaviour.value("CoreMotion.CMPedometerEvent.date", [self])) } }
     open var type: CMPedometerEventType { get { _stubValues.get("CMPedometerEvent.type", "CoreMotion.CMPedometerEvent.type", Behaviour.value("CoreMotion.CMPedometerEvent.type", [self])) } }
 }
@@ -402,7 +402,7 @@ extension CMPedometerEvent: _StubMakeable {}
 open class CMPedometer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMPedometer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMPedometer() } }
     open class func isStepCountingAvailable() -> Bool { Stub.answer(Behaviour.value("CoreMotion.CMPedometer.isStepCountingAvailable()", []), "CoreMotion.CMPedometer.isStepCountingAvailable()") }
     open class func isDistanceAvailable() -> Bool { Stub.answer(Behaviour.value("CoreMotion.CMPedometer.isDistanceAvailable()", []), "CoreMotion.CMPedometer.isDistanceAvailable()") }
     open class func isFloorCountingAvailable() -> Bool { Stub.answer(Behaviour.value("CoreMotion.CMPedometer.isFloorCountingAvailable()", []), "CoreMotion.CMPedometer.isFloorCountingAvailable()") }
@@ -418,33 +418,33 @@ open class CMPedometer: NSObject {
 }
 extension CMPedometer: _StubMakeable {}
 open class CMRecordedAccelerometerData: CMAccelerometerData {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMRecordedAccelerometerData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMRecordedAccelerometerData() } }
     open var identifier: UInt64 { get { _stubValues.get("CMRecordedAccelerometerData.identifier", "CoreMotion.CMRecordedAccelerometerData.identifier", Behaviour.value("CoreMotion.CMRecordedAccelerometerData.identifier", [self])) } }
     open var startDate: Date { get { _stubValues.get("CMRecordedAccelerometerData.startDate", "CoreMotion.CMRecordedAccelerometerData.startDate", Behaviour.value("CoreMotion.CMRecordedAccelerometerData.startDate", [self])) } }
 }
 open class CMRecordedPressureData: CMAmbientPressureData {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMRecordedPressureData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMRecordedPressureData() } }
     open var identifier: UInt64 { get { _stubValues.get("CMRecordedPressureData.identifier", "CoreMotion.CMRecordedPressureData.identifier", Behaviour.value("CoreMotion.CMRecordedPressureData.identifier", [self])) } }
     open var startDate: Date { get { _stubValues.get("CMRecordedPressureData.startDate", "CoreMotion.CMRecordedPressureData.startDate", Behaviour.value("CoreMotion.CMRecordedPressureData.startDate", [self])) } }
 }
 open class CMRotationRateData: CMLogItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMRotationRateData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMRotationRateData() } }
     open var rotationRate: CMRotationRate { get { _stubValues.get("CMRotationRateData.rotationRate", "CoreMotion.CMRotationRateData.rotationRate", Behaviour.value("CoreMotion.CMRotationRateData.rotationRate", [self])) } }
 }
 open class CMRecordedRotationRateData: CMRotationRateData {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { CMRecordedRotationRateData() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { CMRecordedRotationRateData() } }
     open var startDate: Date { get { _stubValues.get("CMRecordedRotationRateData.startDate", "CoreMotion.CMRecordedRotationRateData.startDate", Behaviour.value("CoreMotion.CMRecordedRotationRateData.startDate", [self])) } }
 }
 open class CMSensorDataList: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMSensorDataList() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMSensorDataList() } }
 }
 extension CMSensorDataList: _StubMakeable {}
 open class CMSensorRecorder: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMSensorRecorder() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMSensorRecorder() } }
     open class func isAccelerometerRecordingAvailable() -> Bool { Stub.answer(Behaviour.value("CoreMotion.CMSensorRecorder.isAccelerometerRecordingAvailable()", []), "CoreMotion.CMSensorRecorder.isAccelerometerRecordingAvailable()") }
     open class func authorizationStatus() -> CMAuthorizationStatus { Stub.answer(Behaviour.value("CoreMotion.CMSensorRecorder.authorizationStatus()", []), "CoreMotion.CMSensorRecorder.authorizationStatus()") }
     open class func isAuthorizedForRecording() -> Bool { Stub.answer(Behaviour.value("CoreMotion.CMSensorRecorder.isAuthorizedForRecording()", []), "CoreMotion.CMSensorRecorder.isAuthorizedForRecording()") }
@@ -455,7 +455,7 @@ extension CMSensorRecorder: _StubMakeable {}
 open class CMStepCounter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMStepCounter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMStepCounter() } }
     open class func isStepCountingAvailable() -> Bool { Stub.answer(Behaviour.value("CoreMotion.CMStepCounter.isStepCountingAvailable()", []), "CoreMotion.CMStepCounter.isStepCountingAvailable()") }
     open func queryStepCountStarting(from start: Date, to end: Date, to queue: OperationQueue, withHandler handler: @escaping CMStepQueryHandler) { Behaviour.call("CoreMotion.CMStepCounter.queryStepCountStarting(from:to:to:withHandler:)", [self, start, end, queue, handler]) }
     open func startStepCountingUpdates(to queue: OperationQueue, updateOn stepCounts: Int, withHandler handler: @escaping CMStepUpdateHandler) { Behaviour.call("CoreMotion.CMStepCounter.startStepCountingUpdates(to:updateOn:withHandler:)", [self, queue, stepCounts, handler]) }
@@ -465,7 +465,7 @@ extension CMStepCounter: _StubMakeable {}
 open class CMWaterSubmersionEvent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMWaterSubmersionEvent() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMWaterSubmersionEvent() } }
     open var date: Date { get { _stubValues.get("CMWaterSubmersionEvent.date", "CoreMotion.CMWaterSubmersionEvent.date", Behaviour.value("CoreMotion.CMWaterSubmersionEvent.date", [self])) } }
     open var state: CMWaterSubmersionEvent.State { get { _stubValues.get("CMWaterSubmersionEvent.state", "CoreMotion.CMWaterSubmersionEvent.state", Behaviour.value("CoreMotion.CMWaterSubmersionEvent.state", [self])) } }
     public enum State: Int, @unchecked Sendable {
@@ -478,7 +478,7 @@ extension CMWaterSubmersionEvent: _StubMakeable {}
 open class CMWaterSubmersionMeasurement: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMWaterSubmersionMeasurement() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMWaterSubmersionMeasurement() } }
     open var date: Date { get { _stubValues.get("CMWaterSubmersionMeasurement.date", "CoreMotion.CMWaterSubmersionMeasurement.date", Behaviour.value("CoreMotion.CMWaterSubmersionMeasurement.date", [self])) } }
     open var depth: Measurement<UnitLength>? { get { _stubValues.get("CMWaterSubmersionMeasurement.depth", "CoreMotion.CMWaterSubmersionMeasurement.depth", Behaviour.value("CoreMotion.CMWaterSubmersionMeasurement.depth", [self])) } }
     open var pressure: Measurement<UnitPressure>? { get { _stubValues.get("CMWaterSubmersionMeasurement.pressure", "CoreMotion.CMWaterSubmersionMeasurement.pressure", Behaviour.value("CoreMotion.CMWaterSubmersionMeasurement.pressure", [self])) } }
@@ -498,7 +498,7 @@ extension CMWaterSubmersionMeasurement: _StubMakeable {}
 open class CMWaterTemperature: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMWaterTemperature() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMWaterTemperature() } }
     open var date: Date { get { _stubValues.get("CMWaterTemperature.date", "CoreMotion.CMWaterTemperature.date", Behaviour.value("CoreMotion.CMWaterTemperature.date", [self])) } }
     open var temperature: Measurement<UnitTemperature> { get { _stubValues.get("CMWaterTemperature.temperature", "CoreMotion.CMWaterTemperature.temperature", Behaviour.value("CoreMotion.CMWaterTemperature.temperature", [self])) } }
     open var temperatureUncertainty: Measurement<UnitTemperature> { get { _stubValues.get("CMWaterTemperature.temperatureUncertainty", "CoreMotion.CMWaterTemperature.temperatureUncertainty", Behaviour.value("CoreMotion.CMWaterTemperature.temperatureUncertainty", [self])) } }
@@ -519,7 +519,7 @@ extension CMWaterSubmersionManagerDelegate {
 open class CMWaterSubmersionManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CMWaterSubmersionManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { CMWaterSubmersionManager() } }
     open var delegate: (any CMWaterSubmersionManagerDelegate)? { get { _stubValues.get("CMWaterSubmersionManager.delegate", "CoreMotion.CMWaterSubmersionManager.delegate", Behaviour.value("CoreMotion.CMWaterSubmersionManager.delegate", [self])) } set { _stubValues.set("CMWaterSubmersionManager.delegate", newValue); Behaviour.call("CoreMotion.CMWaterSubmersionManager.delegate=", [self, newValue]) } }
     open class var waterSubmersionAvailable: Bool { get { Stub.statics.get("CMWaterSubmersionManager.waterSubmersionAvailable", "CoreMotion.CMWaterSubmersionManager.waterSubmersionAvailable", Behaviour.value("CoreMotion.CMWaterSubmersionManager.waterSubmersionAvailable", [])) } }
     open class var authorizationStatus: CMAuthorizationStatus { get { Stub.statics.get("CMWaterSubmersionManager.authorizationStatus", "CoreMotion.CMWaterSubmersionManager.authorizationStatus", Behaviour.value("CoreMotion.CMWaterSubmersionManager.authorizationStatus", [])) } }

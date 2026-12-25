@@ -38,6 +38,8 @@ public struct OSLogType: RawRepresentable, Equatable, Sendable {
 }
 
 open class OSLog: NSObject, @unchecked Sendable {
+    /// No instrument is attached here: an app that asks measures nothing.
+    public var signpostsEnabled: Bool { false }
     public struct Category: Sendable { let name: String; public static let pointsOfInterest = Category(name: "PointsOfInterest"), dynamicTracing = Category(name: "DynamicTracing"), dynamicStackTracing = Category(name: "DynamicStackTracing") }
     let subsystem: String, category: String
     public init(subsystem: String, category: String) { self.subsystem = subsystem; self.category = category }

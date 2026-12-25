@@ -347,7 +347,13 @@ enum UIKitColors {
             return Color(.sRGB, red: rgba[0], green: rgba[1], blue: rgba[2], opacity: alpha ?? rgba[3])
         }
         var color: Color
-        if let name = values.stored("UIColor.named") as? String {
+        if let provider = values.stored("UIColor.dynamic") as? (UITraitCollection) -> UIColor {
+            // Asked now for both, as UIKit asks each time it draws.
+            color = Color(
+                _light: self.color(of: provider(UITraitCollection(userInterfaceStyle: .light))),
+                dark: self.color(of: provider(UITraitCollection(userInterfaceStyle: .dark)))
+            )
+        } else if let name = values.stored("UIColor.named") as? String {
             color = Color(name, bundle: nil)
         } else if let name = values.stored("UIColor.system") as? String {
             if let c = fixed[name] { color = Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: c[3]) }

@@ -58,7 +58,7 @@ extension FeaturePrintObservation: StubDefault { public static var stubDefault: 
 final public class DetectHumanBodyPose3DRequest {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { DetectHumanBodyPose3DRequest() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { DetectHumanBodyPose3DRequest() } }
     public typealias Result = [HumanBodyPose3DObservation]
     public init(_ revision: DetectHumanBodyPose3DRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.DetectHumanBodyPose3DRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
     public var supportedJointNames: [HumanBodyPose3DObservation.JointName] { get { _stubValues.get("DetectHumanBodyPose3DRequest.supportedJointNames", "Vision.DetectHumanBodyPose3DRequest.supportedJointNames", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.supportedJointNames", [self])) } }
@@ -114,7 +114,7 @@ extension DetectDocumentSegmentationRequest: StubDefault { public static var stu
 final public class ImageRequestHandler: @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ImageRequestHandler() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { ImageRequestHandler() } }
     public convenience init(_ imageURL: URL, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, imageURL, orientation]) }
     public convenience init(_ image: CGImage, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, image, orientation]) }
     public convenience init(_ image: CIImage, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, image, orientation]) }
@@ -340,7 +340,7 @@ public enum VisionResult: Sendable {
 final public class DetectTrajectoriesRequest {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { DetectTrajectoriesRequest() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { DetectTrajectoriesRequest() } }
     public typealias Result = [TrajectoryObservation]
     public init(trajectoryLength: Int, _ revision: DetectTrajectoriesRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { _stubValues.set("DetectTrajectoriesRequest.trajectoryLength", trajectoryLength as Int); Behaviour.call("Vision.DetectTrajectoriesRequest.init(trajectoryLength:_:frameAnalysisSpacing:)", [self, trajectoryLength, revision, frameAnalysisSpacing]) }
     public var targetFrameTime: CMTime { get { _stubValues.get("DetectTrajectoriesRequest.targetFrameTime", "Vision.DetectTrajectoriesRequest.targetFrameTime", Behaviour.value("Vision.DetectTrajectoriesRequest.targetFrameTime", [self])) } set { _stubValues.set("DetectTrajectoriesRequest.targetFrameTime", newValue); Behaviour.call("Vision.DetectTrajectoriesRequest.targetFrameTime=", [self, newValue]) } }
@@ -370,14 +370,14 @@ public protocol TargetedRequest: VisionRequest {
 final public class TargetedImageRequestHandler: Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TargetedImageRequestHandler() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { TargetedImageRequestHandler() } }
     public convenience init(sourceURL: URL, targetURL: URL, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.TargetedImageRequestHandler.init(sourceURL:targetURL:orientation:)", [self, sourceURL, targetURL, orientation]) }
 }
 extension TargetedImageRequestHandler: _StubMakeable {}
 final public class TrackObjectRequest {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackObjectRequest() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { TrackObjectRequest() } }
     public typealias Result = DetectedObjectObservation?
     public init(detectedObject: any BoundingBoxProviding & VisionObservation, _ revision: TrackObjectRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackObjectRequest.init(detectedObject:_:frameAnalysisSpacing:)", [self, detectedObject, revision, frameAnalysisSpacing]) }
     public var inputObservation: any BoundingBoxProviding & VisionObservation { get { _stubValues.get("TrackObjectRequest.inputObservation", "Vision.TrackObjectRequest.inputObservation", Behaviour.value("Vision.TrackObjectRequest.inputObservation", [self])) } }
@@ -462,7 +462,7 @@ extension DetectFaceCaptureQualityRequest: StubDefault { public static var stubD
 final public class TrackOpticalFlowRequest {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackOpticalFlowRequest() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { TrackOpticalFlowRequest() } }
     public typealias Result = OpticalFlowObservation?
     public init(_ revision: TrackOpticalFlowRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackOpticalFlowRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
     public var computationAccuracy: TrackOpticalFlowRequest.ComputationAccuracy { get { _stubValues.get("TrackOpticalFlowRequest.computationAccuracy", "Vision.TrackOpticalFlowRequest.computationAccuracy", Behaviour.value("Vision.TrackOpticalFlowRequest.computationAccuracy", [self])) } set { _stubValues.set("TrackOpticalFlowRequest.computationAccuracy", newValue); Behaviour.call("Vision.TrackOpticalFlowRequest.computationAccuracy=", [self, newValue]) } }
@@ -527,7 +527,7 @@ extension DetectedObjectObservation: StubDefault { public static var stubDefault
 final public class VideoProcessor: Sendable {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { VideoProcessor() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { VideoProcessor() } }
     public init(_ videoURL: URL) { Behaviour.call("Vision.VideoProcessor.init(_:)", [self, videoURL]) }
     final public func removeRequest(_ request: any VisionRequest) async -> Bool { Stub.answer(Behaviour.value("Vision.VideoProcessor.removeRequest(_:)", [self, request]), "Vision.VideoProcessor.removeRequest(_:)") }
     final public func cancel() async { Behaviour.call("Vision.VideoProcessor.cancel()", [self]) }
@@ -664,7 +664,7 @@ extension TextObservation: StubDefault { public static var stubDefault: TextObse
 final public class TrackRectangleRequest {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackRectangleRequest() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { TrackRectangleRequest() } }
     public typealias Result = RectangleObservation?
     public init(detectedRectangle: any QuadrilateralProviding & VisionObservation, _ revision: TrackRectangleRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackRectangleRequest.init(detectedRectangle:_:frameAnalysisSpacing:)", [self, detectedRectangle, revision, frameAnalysisSpacing]) }
     public var inputObservation: any QuadrilateralProviding & VisionObservation { get { _stubValues.get("TrackRectangleRequest.inputObservation", "Vision.TrackRectangleRequest.inputObservation", Behaviour.value("Vision.TrackRectangleRequest.inputObservation", [self])) } }
@@ -736,7 +736,7 @@ extension RecognizedObjectObservation: StubDefault { public static var stubDefau
 final public class GeneratePersonSegmentationRequest {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { GeneratePersonSegmentationRequest() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { GeneratePersonSegmentationRequest() } }
     public typealias Result = PixelBufferObservation
     public init(_ revision: GeneratePersonSegmentationRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.GeneratePersonSegmentationRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
     public var qualityLevel: GeneratePersonSegmentationRequest.QualityLevel { get { _stubValues.get("GeneratePersonSegmentationRequest.qualityLevel", "Vision.GeneratePersonSegmentationRequest.qualityLevel", Behaviour.value("Vision.GeneratePersonSegmentationRequest.qualityLevel", [self])) } set { _stubValues.set("GeneratePersonSegmentationRequest.qualityLevel", newValue); Behaviour.call("Vision.GeneratePersonSegmentationRequest.qualityLevel=", [self, newValue]) } }
@@ -1487,7 +1487,7 @@ extension DetectBarcodesRequest: StubDefault { public static var stubDefault: De
 final public class TrackTranslationalImageRegistrationRequest {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackTranslationalImageRegistrationRequest() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { TrackTranslationalImageRegistrationRequest() } }
     public typealias Result = ImageTranslationAlignmentObservation
     public init(_ revision: TrackTranslationalImageRegistrationRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackTranslationalImageRegistrationRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
     public var regionOfInterest: NormalizedRect { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.regionOfInterest", "Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest", [self])) } set { _stubValues.set("TrackTranslationalImageRegistrationRequest.regionOfInterest", newValue); Behaviour.call("Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest=", [self, newValue]) } }
@@ -1573,7 +1573,7 @@ extension HumanHandPoseObservation: StubDefault { public static var stubDefault:
 final public class TrackHomographicImageRegistrationRequest {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackHomographicImageRegistrationRequest() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { TrackHomographicImageRegistrationRequest() } }
     public typealias Result = ImageHomographicAlignmentObservation
     public init(_ revision: TrackHomographicImageRegistrationRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackHomographicImageRegistrationRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
     public var regionOfInterest: NormalizedRect { get { _stubValues.get("TrackHomographicImageRegistrationRequest.regionOfInterest", "Vision.TrackHomographicImageRegistrationRequest.regionOfInterest", Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.regionOfInterest", [self])) } set { _stubValues.set("TrackHomographicImageRegistrationRequest.regionOfInterest", newValue); Behaviour.call("Vision.TrackHomographicImageRegistrationRequest.regionOfInterest=", [self, newValue]) } }
@@ -1880,11 +1880,11 @@ public struct HorizonObservation: VisionObservation {
 }
 extension HorizonObservation: StubDefault { public static var stubDefault: HorizonObservation { HorizonObservation() } }
 open class VNCalculateImageAestheticsScoresRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNCalculateImageAestheticsScoresRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNCalculateImageAestheticsScoresRequest() } }
     open var results: [VNImageAestheticsScoresObservation]? { get { _stubValues.get("VNCalculateImageAestheticsScoresRequest.results", "Vision.VNCalculateImageAestheticsScoresRequest.results", Behaviour.value("Vision.VNCalculateImageAestheticsScoresRequest.results", [self])) } }
 }
 open class VNClassifyImageRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNClassifyImageRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNClassifyImageRequest() } }
     open class func knownClassifications(forRevision requestRevision: Int) throws -> [VNClassificationObservation] { Stub.answer(Behaviour.value("Vision.VNClassifyImageRequest.knownClassifications(forRevision:)", [requestRevision]), "Vision.VNClassifyImageRequest.knownClassifications(forRevision:)") }
     open func supportedIdentifiers() throws -> [String] { Stub.answer(Behaviour.value("Vision.VNClassifyImageRequest.supportedIdentifiers()", [self]), "Vision.VNClassifyImageRequest.supportedIdentifiers()") }
     open var results: [VNClassificationObservation]? { get { _stubValues.get("VNClassifyImageRequest.results", "Vision.VNClassifyImageRequest.results", Behaviour.value("Vision.VNClassifyImageRequest.results", [self])) } }
@@ -1892,13 +1892,13 @@ open class VNClassifyImageRequest: VNImageBasedRequest {
 open class VNCoreMLModel: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNCoreMLModel() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNCoreMLModel() } }
     open var inputImageFeatureName: String { get { _stubValues.get("VNCoreMLModel.inputImageFeatureName", "Vision.VNCoreMLModel.inputImageFeatureName", Behaviour.value("Vision.VNCoreMLModel.inputImageFeatureName", [self])) } set { _stubValues.set("VNCoreMLModel.inputImageFeatureName", newValue); Behaviour.call("Vision.VNCoreMLModel.inputImageFeatureName=", [self, newValue]) } }
 }
 extension VNCoreMLModel: _StubMakeable {}
 open class VNCoreMLRequest: VNImageBasedRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNCoreMLRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNCoreMLRequest() } }
     open var model: VNCoreMLModel { get { _stubValues.get("VNCoreMLRequest.model", "Vision.VNCoreMLRequest.model", Behaviour.value("Vision.VNCoreMLRequest.model", [self])) } }
     open var imageCropAndScaleOption: VNImageCropAndScaleOption { get { _stubValues.get("VNCoreMLRequest.imageCropAndScaleOption", "Vision.VNCoreMLRequest.imageCropAndScaleOption", Behaviour.value("Vision.VNCoreMLRequest.imageCropAndScaleOption", [self])) } set { _stubValues.set("VNCoreMLRequest.imageCropAndScaleOption", newValue); Behaviour.call("Vision.VNCoreMLRequest.imageCropAndScaleOption=", [self, newValue]) } }
     public convenience init(model: VNCoreMLModel) { self.init(); _stubValues.set("VNCoreMLRequest.model", model as VNCoreMLModel); Behaviour.call("Vision.VNCoreMLRequest.init(model:)", [self, model]) }
@@ -1906,18 +1906,18 @@ open class VNCoreMLRequest: VNImageBasedRequest {
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
 }
 open class VNDetectAnimalBodyPoseRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectAnimalBodyPoseRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectAnimalBodyPoseRequest() } }
     open var results: [VNAnimalBodyPoseObservation]? { get { _stubValues.get("VNDetectAnimalBodyPoseRequest.results", "Vision.VNDetectAnimalBodyPoseRequest.results", Behaviour.value("Vision.VNDetectAnimalBodyPoseRequest.results", [self])) } }
     public var supportedJointNames: [VNAnimalBodyPoseObservation.JointName] { get { _stubValues.get("VNDetectAnimalBodyPoseRequest.supportedJointNames", "Vision.VNDetectAnimalBodyPoseRequest.supportedJointNames", Behaviour.value("Vision.VNDetectAnimalBodyPoseRequest.supportedJointNames", [self])) } }
     public var supportedJointsGroupNames: [VNAnimalBodyPoseObservation.JointsGroupName] { get { _stubValues.get("VNDetectAnimalBodyPoseRequest.supportedJointsGroupNames", "Vision.VNDetectAnimalBodyPoseRequest.supportedJointsGroupNames", Behaviour.value("Vision.VNDetectAnimalBodyPoseRequest.supportedJointsGroupNames", [self])) } }
 }
 open class VNDetectBarcodesRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectBarcodesRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectBarcodesRequest() } }
     open var coalesceCompositeSymbologies: Bool { get { _stubValues.get("VNDetectBarcodesRequest.coalesceCompositeSymbologies", "Vision.VNDetectBarcodesRequest.coalesceCompositeSymbologies", Behaviour.value("Vision.VNDetectBarcodesRequest.coalesceCompositeSymbologies", [self])) } set { _stubValues.set("VNDetectBarcodesRequest.coalesceCompositeSymbologies", newValue); Behaviour.call("Vision.VNDetectBarcodesRequest.coalesceCompositeSymbologies=", [self, newValue]) } }
     open var results: [VNBarcodeObservation]? { get { _stubValues.get("VNDetectBarcodesRequest.results", "Vision.VNDetectBarcodesRequest.results", Behaviour.value("Vision.VNDetectBarcodesRequest.results", [self])) } }
 }
 open class VNDetectContoursRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectContoursRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectContoursRequest() } }
     open var contrastAdjustment: Float { get { _stubValues.get("VNDetectContoursRequest.contrastAdjustment", "Vision.VNDetectContoursRequest.contrastAdjustment", Behaviour.value("Vision.VNDetectContoursRequest.contrastAdjustment", [self])) } set { _stubValues.set("VNDetectContoursRequest.contrastAdjustment", newValue); Behaviour.call("Vision.VNDetectContoursRequest.contrastAdjustment=", [self, newValue]) } }
     open var contrastPivot: NSNumber? { get { _stubValues.get("VNDetectContoursRequest.contrastPivot", "Vision.VNDetectContoursRequest.contrastPivot", Behaviour.value("Vision.VNDetectContoursRequest.contrastPivot", [self])) } set { _stubValues.set("VNDetectContoursRequest.contrastPivot", newValue); Behaviour.call("Vision.VNDetectContoursRequest.contrastPivot=", [self, newValue]) } }
     open var detectsDarkOnLight: Bool { get { _stubValues.get("VNDetectContoursRequest.detectsDarkOnLight", "Vision.VNDetectContoursRequest.detectsDarkOnLight", Behaviour.value("Vision.VNDetectContoursRequest.detectsDarkOnLight", [self])) } set { _stubValues.set("VNDetectContoursRequest.detectsDarkOnLight", newValue); Behaviour.call("Vision.VNDetectContoursRequest.detectsDarkOnLight=", [self, newValue]) } }
@@ -1926,11 +1926,11 @@ open class VNDetectContoursRequest: VNImageBasedRequest {
     open var results: [VNContoursObservation]? { get { _stubValues.get("VNDetectContoursRequest.results", "Vision.VNDetectContoursRequest.results", Behaviour.value("Vision.VNDetectContoursRequest.results", [self])) } }
 }
 open class VNDetectDocumentSegmentationRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectDocumentSegmentationRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectDocumentSegmentationRequest() } }
     open var results: [VNRectangleObservation]? { get { _stubValues.get("VNDetectDocumentSegmentationRequest.results", "Vision.VNDetectDocumentSegmentationRequest.results", Behaviour.value("Vision.VNDetectDocumentSegmentationRequest.results", [self])) } }
 }
 open class VNDetectFaceCaptureQualityRequest: VNImageBasedRequest, VNFaceObservationAccepting {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectFaceCaptureQualityRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectFaceCaptureQualityRequest() } }
     open var results: [VNFaceObservation]? { get { _stubValues.get("VNDetectFaceCaptureQualityRequest.results", "Vision.VNDetectFaceCaptureQualityRequest.results", Behaviour.value("Vision.VNDetectFaceCaptureQualityRequest.results", [self])) } }
 }
 public enum VNRequestFaceLandmarksConstellation: UInt, @unchecked Sendable {
@@ -1939,22 +1939,22 @@ public enum VNRequestFaceLandmarksConstellation: UInt, @unchecked Sendable {
     case constellation76Points = 2
 }
 open class VNDetectFaceLandmarksRequest: VNImageBasedRequest, VNFaceObservationAccepting {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectFaceLandmarksRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectFaceLandmarksRequest() } }
     open class func revision(_ requestRevision: Int, supportsConstellation constellation: VNRequestFaceLandmarksConstellation) -> Bool { Stub.answer(Behaviour.value("Vision.VNDetectFaceLandmarksRequest.revision(_:supportsConstellation:)", [requestRevision, constellation]), "Vision.VNDetectFaceLandmarksRequest.revision(_:supportsConstellation:)") }
     open var constellation: VNRequestFaceLandmarksConstellation { get { _stubValues.get("VNDetectFaceLandmarksRequest.constellation", "Vision.VNDetectFaceLandmarksRequest.constellation", Behaviour.value("Vision.VNDetectFaceLandmarksRequest.constellation", [self])) } set { _stubValues.set("VNDetectFaceLandmarksRequest.constellation", newValue); Behaviour.call("Vision.VNDetectFaceLandmarksRequest.constellation=", [self, newValue]) } }
     open var results: [VNFaceObservation]? { get { _stubValues.get("VNDetectFaceLandmarksRequest.results", "Vision.VNDetectFaceLandmarksRequest.results", Behaviour.value("Vision.VNDetectFaceLandmarksRequest.results", [self])) } }
 }
 open class VNDetectFaceRectanglesRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectFaceRectanglesRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectFaceRectanglesRequest() } }
     open var results: [VNFaceObservation]? { get { _stubValues.get("VNDetectFaceRectanglesRequest.results", "Vision.VNDetectFaceRectanglesRequest.results", Behaviour.value("Vision.VNDetectFaceRectanglesRequest.results", [self])) } }
 }
 open class VNDetectHorizonRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHorizonRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectHorizonRequest() } }
     open var results: [VNHorizonObservation]? { get { _stubValues.get("VNDetectHorizonRequest.results", "Vision.VNDetectHorizonRequest.results", Behaviour.value("Vision.VNDetectHorizonRequest.results", [self])) } }
 }
 open class VNDetectHumanBodyPose3DRequest: VNStatefulRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHumanBodyPose3DRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectHumanBodyPose3DRequest() } }
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNDetectHumanBodyPose3DRequest.init(completionHandler:)", [self, completionHandler]) }
     open var results: [VNHumanBodyPose3DObservation]? { get { _stubValues.get("VNDetectHumanBodyPose3DRequest.results", "Vision.VNDetectHumanBodyPose3DRequest.results", Behaviour.value("Vision.VNDetectHumanBodyPose3DRequest.results", [self])) } }
     public var supportedJointNames: [VNHumanBodyPose3DObservation.JointName] { get { _stubValues.get("VNDetectHumanBodyPose3DRequest.supportedJointNames", "Vision.VNDetectHumanBodyPose3DRequest.supportedJointNames", Behaviour.value("Vision.VNDetectHumanBodyPose3DRequest.supportedJointNames", [self])) } }
@@ -1962,7 +1962,7 @@ open class VNDetectHumanBodyPose3DRequest: VNStatefulRequest {
     public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
 }
 open class VNHumanBodyPoseObservation: VNRecognizedPointsObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanBodyPoseObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNHumanBodyPoseObservation() } }
     open var availableJointNames: [VNHumanBodyPoseObservation.JointName] { get { _stubValues.get("VNHumanBodyPoseObservation.availableJointNames", "Vision.VNHumanBodyPoseObservation.availableJointNames", Behaviour.value("Vision.VNHumanBodyPoseObservation.availableJointNames", [self])) } }
     open var availableJointsGroupNames: [VNHumanBodyPoseObservation.JointsGroupName] { get { _stubValues.get("VNHumanBodyPoseObservation.availableJointsGroupNames", "Vision.VNHumanBodyPoseObservation.availableJointsGroupNames", Behaviour.value("Vision.VNHumanBodyPoseObservation.availableJointsGroupNames", [self])) } }
     open func recognizedPoint(_ jointName: VNHumanBodyPoseObservation.JointName) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNHumanBodyPoseObservation.recognizedPoint(_:)", [self, jointName]), "Vision.VNHumanBodyPoseObservation.recognizedPoint(_:)") }
@@ -1977,7 +1977,7 @@ open class VNHumanBodyPoseObservation: VNRecognizedPointsObservation {
     }
 }
 open class VNDetectHumanBodyPoseRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHumanBodyPoseRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectHumanBodyPoseRequest() } }
     open class func supportedJointNames(forRevision revision: Int) throws -> [VNHumanBodyPoseObservation.JointName] { Stub.answer(Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.supportedJointNames(forRevision:)", [revision]), "Vision.VNDetectHumanBodyPoseRequest.supportedJointNames(forRevision:)") }
     open class func supportedJointsGroupNames(forRevision revision: Int) throws -> [VNHumanBodyPoseObservation.JointsGroupName] { Stub.answer(Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.supportedJointsGroupNames(forRevision:)", [revision]), "Vision.VNDetectHumanBodyPoseRequest.supportedJointsGroupNames(forRevision:)") }
     open var results: [VNHumanBodyPoseObservation]? { get { _stubValues.get("VNDetectHumanBodyPoseRequest.results", "Vision.VNDetectHumanBodyPoseRequest.results", Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.results", [self])) } }
@@ -1985,7 +1985,7 @@ open class VNDetectHumanBodyPoseRequest: VNImageBasedRequest {
     public var supportedJointsGroupNames: [VNHumanBodyPoseObservation.JointsGroupName] { get { _stubValues.get("VNDetectHumanBodyPoseRequest.supportedJointsGroupNames", "Vision.VNDetectHumanBodyPoseRequest.supportedJointsGroupNames", Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.supportedJointsGroupNames", [self])) } }
 }
 open class VNHumanHandPoseObservation: VNRecognizedPointsObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanHandPoseObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNHumanHandPoseObservation() } }
     open var availableJointNames: [VNHumanHandPoseObservation.JointName] { get { _stubValues.get("VNHumanHandPoseObservation.availableJointNames", "Vision.VNHumanHandPoseObservation.availableJointNames", Behaviour.value("Vision.VNHumanHandPoseObservation.availableJointNames", [self])) } }
     open var availableJointsGroupNames: [VNHumanHandPoseObservation.JointsGroupName] { get { _stubValues.get("VNHumanHandPoseObservation.availableJointsGroupNames", "Vision.VNHumanHandPoseObservation.availableJointsGroupNames", Behaviour.value("Vision.VNHumanHandPoseObservation.availableJointsGroupNames", [self])) } }
     open func recognizedPoint(_ jointName: VNHumanHandPoseObservation.JointName) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNHumanHandPoseObservation.recognizedPoint(_:)", [self, jointName]), "Vision.VNHumanHandPoseObservation.recognizedPoint(_:)") }
@@ -2001,7 +2001,7 @@ open class VNHumanHandPoseObservation: VNRecognizedPointsObservation {
     }
 }
 open class VNDetectHumanHandPoseRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHumanHandPoseRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectHumanHandPoseRequest() } }
     open class func supportedJointNames(forRevision revision: Int) throws -> [VNHumanHandPoseObservation.JointName] { Stub.answer(Behaviour.value("Vision.VNDetectHumanHandPoseRequest.supportedJointNames(forRevision:)", [revision]), "Vision.VNDetectHumanHandPoseRequest.supportedJointNames(forRevision:)") }
     open class func supportedJointsGroupNames(forRevision revision: Int) throws -> [VNHumanHandPoseObservation.JointsGroupName] { Stub.answer(Behaviour.value("Vision.VNDetectHumanHandPoseRequest.supportedJointsGroupNames(forRevision:)", [revision]), "Vision.VNDetectHumanHandPoseRequest.supportedJointsGroupNames(forRevision:)") }
     open var maximumHandCount: Int { get { _stubValues.get("VNDetectHumanHandPoseRequest.maximumHandCount", "Vision.VNDetectHumanHandPoseRequest.maximumHandCount", Behaviour.value("Vision.VNDetectHumanHandPoseRequest.maximumHandCount", [self])) } set { _stubValues.set("VNDetectHumanHandPoseRequest.maximumHandCount", newValue); Behaviour.call("Vision.VNDetectHumanHandPoseRequest.maximumHandCount=", [self, newValue]) } }
@@ -2010,12 +2010,12 @@ open class VNDetectHumanHandPoseRequest: VNImageBasedRequest {
     public var supportedJointsGroupNames: [VNHumanHandPoseObservation.JointsGroupName] { get { _stubValues.get("VNDetectHumanHandPoseRequest.supportedJointsGroupNames", "Vision.VNDetectHumanHandPoseRequest.supportedJointsGroupNames", Behaviour.value("Vision.VNDetectHumanHandPoseRequest.supportedJointsGroupNames", [self])) } }
 }
 open class VNDetectHumanRectanglesRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHumanRectanglesRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectHumanRectanglesRequest() } }
     open var upperBodyOnly: Bool { get { _stubValues.get("VNDetectHumanRectanglesRequest.upperBodyOnly", "Vision.VNDetectHumanRectanglesRequest.upperBodyOnly", Behaviour.value("Vision.VNDetectHumanRectanglesRequest.upperBodyOnly", [self])) } set { _stubValues.set("VNDetectHumanRectanglesRequest.upperBodyOnly", newValue); Behaviour.call("Vision.VNDetectHumanRectanglesRequest.upperBodyOnly=", [self, newValue]) } }
     open var results: [VNHumanObservation]? { get { _stubValues.get("VNDetectHumanRectanglesRequest.results", "Vision.VNDetectHumanRectanglesRequest.results", Behaviour.value("Vision.VNDetectHumanRectanglesRequest.results", [self])) } }
 }
 open class VNDetectRectanglesRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectRectanglesRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectRectanglesRequest() } }
     open var minimumAspectRatio: VNAspectRatio { get { _stubValues.get("VNDetectRectanglesRequest.minimumAspectRatio", "Vision.VNDetectRectanglesRequest.minimumAspectRatio", Behaviour.value("Vision.VNDetectRectanglesRequest.minimumAspectRatio", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.minimumAspectRatio", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.minimumAspectRatio=", [self, newValue]) } }
     open var maximumAspectRatio: VNAspectRatio { get { _stubValues.get("VNDetectRectanglesRequest.maximumAspectRatio", "Vision.VNDetectRectanglesRequest.maximumAspectRatio", Behaviour.value("Vision.VNDetectRectanglesRequest.maximumAspectRatio", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.maximumAspectRatio", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.maximumAspectRatio=", [self, newValue]) } }
     open var quadratureTolerance: VNDegrees { get { _stubValues.get("VNDetectRectanglesRequest.quadratureTolerance", "Vision.VNDetectRectanglesRequest.quadratureTolerance", Behaviour.value("Vision.VNDetectRectanglesRequest.quadratureTolerance", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.quadratureTolerance", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.quadratureTolerance=", [self, newValue]) } }
@@ -2025,13 +2025,13 @@ open class VNDetectRectanglesRequest: VNImageBasedRequest {
     open var results: [VNRectangleObservation]? { get { _stubValues.get("VNDetectRectanglesRequest.results", "Vision.VNDetectRectanglesRequest.results", Behaviour.value("Vision.VNDetectRectanglesRequest.results", [self])) } }
 }
 open class VNDetectTextRectanglesRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectTextRectanglesRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectTextRectanglesRequest() } }
     open var reportCharacterBoxes: Bool { get { _stubValues.get("VNDetectTextRectanglesRequest.reportCharacterBoxes", "Vision.VNDetectTextRectanglesRequest.reportCharacterBoxes", Behaviour.value("Vision.VNDetectTextRectanglesRequest.reportCharacterBoxes", [self])) } set { _stubValues.set("VNDetectTextRectanglesRequest.reportCharacterBoxes", newValue); Behaviour.call("Vision.VNDetectTextRectanglesRequest.reportCharacterBoxes=", [self, newValue]) } }
     open var results: [VNTextObservation]? { get { _stubValues.get("VNDetectTextRectanglesRequest.results", "Vision.VNDetectTextRectanglesRequest.results", Behaviour.value("Vision.VNDetectTextRectanglesRequest.results", [self])) } }
 }
 open class VNDetectTrajectoriesRequest: VNStatefulRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectTrajectoriesRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectTrajectoriesRequest() } }
     public init(frameAnalysisSpacing: CMTime, trajectoryLength: Int, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNStatefulRequest.frameAnalysisSpacing", frameAnalysisSpacing as CMTime); _stubValues.set("VNDetectTrajectoriesRequest.trajectoryLength", trajectoryLength as Int); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNDetectTrajectoriesRequest.init(frameAnalysisSpacing:trajectoryLength:completionHandler:)", [self, frameAnalysisSpacing, trajectoryLength, completionHandler]) }
     open var trajectoryLength: Int { get { _stubValues.get("VNDetectTrajectoriesRequest.trajectoryLength", "Vision.VNDetectTrajectoriesRequest.trajectoryLength", Behaviour.value("Vision.VNDetectTrajectoriesRequest.trajectoryLength", [self])) } }
     open var objectMinimumNormalizedRadius: Float { get { _stubValues.get("VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius", "Vision.VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius", Behaviour.value("Vision.VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius", [self])) } set { _stubValues.set("VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius", newValue); Behaviour.call("Vision.VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius=", [self, newValue]) } }
@@ -2044,11 +2044,11 @@ open class VNDetectTrajectoriesRequest: VNStatefulRequest {
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
 }
 open class VNDetectedPoint: VNPoint {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectedPoint() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectedPoint() } }
     open var confidence: VNConfidence { get { _stubValues.get("VNDetectedPoint.confidence", "Vision.VNDetectedPoint.confidence", Behaviour.value("Vision.VNDetectedPoint.confidence", [self])) } }
 }
 open class VNRecognizedPoint: VNDetectedPoint {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedPoint() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRecognizedPoint() } }
     open var identifier: VNRecognizedPointKey { get { _stubValues.get("VNRecognizedPoint.identifier", "Vision.VNRecognizedPoint.identifier", Behaviour.value("Vision.VNRecognizedPoint.identifier", [self])) } }
 }
 public enum VNErrorCode: Int, @unchecked Sendable {
@@ -2080,12 +2080,12 @@ public enum VNErrorCode: Int, @unchecked Sendable {
 open class VNFaceLandmarkRegion: NSObject, VNRequestRevisionProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceLandmarkRegion() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNFaceLandmarkRegion() } }
     open var pointCount: Int { get { _stubValues.get("VNFaceLandmarkRegion.pointCount", "Vision.VNFaceLandmarkRegion.pointCount", Behaviour.value("Vision.VNFaceLandmarkRegion.pointCount", [self])) } }
 }
 extension VNFaceLandmarkRegion: _StubMakeable {}
 open class VNFaceLandmarkRegion2D: VNFaceLandmarkRegion {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceLandmarkRegion2D() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNFaceLandmarkRegion2D() } }
     open var pointsClassification: VNPointsClassification { get { _stubValues.get("VNFaceLandmarkRegion2D.pointsClassification", "Vision.VNFaceLandmarkRegion2D.pointsClassification", Behaviour.value("Vision.VNFaceLandmarkRegion2D.pointsClassification", [self])) } }
     public var normalizedPoints: [CGPoint] { get { _stubValues.get("VNFaceLandmarkRegion2D.normalizedPoints", "Vision.VNFaceLandmarkRegion2D.normalizedPoints", Behaviour.value("Vision.VNFaceLandmarkRegion2D.normalizedPoints", [self])) } }
     public func pointsInImage(imageSize: CGSize) -> [CGPoint] { Stub.answer(Behaviour.value("Vision.VNFaceLandmarkRegion2D.pointsInImage(imageSize:)", [self, imageSize]), "Vision.VNFaceLandmarkRegion2D.pointsInImage(imageSize:)") }
@@ -2094,12 +2094,12 @@ open class VNFaceLandmarkRegion2D: VNFaceLandmarkRegion {
 open class VNFaceLandmarks: NSObject, VNRequestRevisionProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceLandmarks() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNFaceLandmarks() } }
     open var confidence: VNConfidence { get { _stubValues.get("VNFaceLandmarks.confidence", "Vision.VNFaceLandmarks.confidence", Behaviour.value("Vision.VNFaceLandmarks.confidence", [self])) } }
 }
 extension VNFaceLandmarks: _StubMakeable {}
 open class VNFaceLandmarks2D: VNFaceLandmarks {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceLandmarks2D() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNFaceLandmarks2D() } }
     open var allPoints: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.allPoints", "Vision.VNFaceLandmarks2D.allPoints", Behaviour.value("Vision.VNFaceLandmarks2D.allPoints", [self])) } }
     open var faceContour: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.faceContour", "Vision.VNFaceLandmarks2D.faceContour", Behaviour.value("Vision.VNFaceLandmarks2D.faceContour", [self])) } }
     open var leftEye: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.leftEye", "Vision.VNFaceLandmarks2D.leftEye", Behaviour.value("Vision.VNFaceLandmarks2D.leftEye", [self])) } }
@@ -2121,24 +2121,24 @@ extension VNFaceObservationAccepting {
     public var inputFaceObservations: [VNFaceObservation]? { get { Stub.answer(Behaviour.value("Vision.VNFaceObservationAccepting.inputFaceObservations", [self]), "Vision.VNFaceObservationAccepting.inputFaceObservations") } set { Behaviour.call("Vision.VNFaceObservationAccepting.inputFaceObservations=", [self, newValue]) } }
 }
 open class VNGenerateAttentionBasedSaliencyImageRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateAttentionBasedSaliencyImageRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNGenerateAttentionBasedSaliencyImageRequest() } }
     open var results: [VNSaliencyImageObservation]? { get { _stubValues.get("VNGenerateAttentionBasedSaliencyImageRequest.results", "Vision.VNGenerateAttentionBasedSaliencyImageRequest.results", Behaviour.value("Vision.VNGenerateAttentionBasedSaliencyImageRequest.results", [self])) } }
 }
 open class VNGenerateForegroundInstanceMaskRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateForegroundInstanceMaskRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNGenerateForegroundInstanceMaskRequest() } }
     open var results: [VNInstanceMaskObservation]? { get { _stubValues.get("VNGenerateForegroundInstanceMaskRequest.results", "Vision.VNGenerateForegroundInstanceMaskRequest.results", Behaviour.value("Vision.VNGenerateForegroundInstanceMaskRequest.results", [self])) } }
 }
 open class VNGenerateImageFeaturePrintRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateImageFeaturePrintRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNGenerateImageFeaturePrintRequest() } }
     open var imageCropAndScaleOption: VNImageCropAndScaleOption { get { _stubValues.get("VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption", "Vision.VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption", Behaviour.value("Vision.VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption", [self])) } set { _stubValues.set("VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption", newValue); Behaviour.call("Vision.VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption=", [self, newValue]) } }
     open var results: [VNFeaturePrintObservation]? { get { _stubValues.get("VNGenerateImageFeaturePrintRequest.results", "Vision.VNGenerateImageFeaturePrintRequest.results", Behaviour.value("Vision.VNGenerateImageFeaturePrintRequest.results", [self])) } }
 }
 open class VNGenerateObjectnessBasedSaliencyImageRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateObjectnessBasedSaliencyImageRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNGenerateObjectnessBasedSaliencyImageRequest() } }
     open var results: [VNSaliencyImageObservation]? { get { _stubValues.get("VNGenerateObjectnessBasedSaliencyImageRequest.results", "Vision.VNGenerateObjectnessBasedSaliencyImageRequest.results", Behaviour.value("Vision.VNGenerateObjectnessBasedSaliencyImageRequest.results", [self])) } }
 }
 open class VNGenerateOpticalFlowRequest: VNTargetedImageRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateOpticalFlowRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNGenerateOpticalFlowRequest() } }
     open var computationAccuracy: VNGenerateOpticalFlowRequest.ComputationAccuracy { get { _stubValues.get("VNGenerateOpticalFlowRequest.computationAccuracy", "Vision.VNGenerateOpticalFlowRequest.computationAccuracy", Behaviour.value("Vision.VNGenerateOpticalFlowRequest.computationAccuracy", [self])) } set { _stubValues.set("VNGenerateOpticalFlowRequest.computationAccuracy", newValue); Behaviour.call("Vision.VNGenerateOpticalFlowRequest.computationAccuracy=", [self, newValue]) } }
     open var outputPixelFormat: OSType { get { _stubValues.get("VNGenerateOpticalFlowRequest.outputPixelFormat", "Vision.VNGenerateOpticalFlowRequest.outputPixelFormat", Behaviour.value("Vision.VNGenerateOpticalFlowRequest.outputPixelFormat", [self])) } set { _stubValues.set("VNGenerateOpticalFlowRequest.outputPixelFormat", newValue); Behaviour.call("Vision.VNGenerateOpticalFlowRequest.outputPixelFormat=", [self, newValue]) } }
     open var keepNetworkOutput: Bool { get { _stubValues.get("VNGenerateOpticalFlowRequest.keepNetworkOutput", "Vision.VNGenerateOpticalFlowRequest.keepNetworkOutput", Behaviour.value("Vision.VNGenerateOpticalFlowRequest.keepNetworkOutput", [self])) } set { _stubValues.set("VNGenerateOpticalFlowRequest.keepNetworkOutput", newValue); Behaviour.call("Vision.VNGenerateOpticalFlowRequest.keepNetworkOutput=", [self, newValue]) } }
@@ -2151,12 +2151,12 @@ open class VNGenerateOpticalFlowRequest: VNTargetedImageRequest {
     }
 }
 open class VNGeneratePersonInstanceMaskRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGeneratePersonInstanceMaskRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNGeneratePersonInstanceMaskRequest() } }
     open var results: [VNInstanceMaskObservation]? { get { _stubValues.get("VNGeneratePersonInstanceMaskRequest.results", "Vision.VNGeneratePersonInstanceMaskRequest.results", Behaviour.value("Vision.VNGeneratePersonInstanceMaskRequest.results", [self])) } }
 }
 open class VNGeneratePersonSegmentationRequest: VNStatefulRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGeneratePersonSegmentationRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNGeneratePersonSegmentationRequest() } }
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNGeneratePersonSegmentationRequest.init(completionHandler:)", [self, completionHandler]) }
     open var qualityLevel: VNGeneratePersonSegmentationRequest.QualityLevel { get { _stubValues.get("VNGeneratePersonSegmentationRequest.qualityLevel", "Vision.VNGeneratePersonSegmentationRequest.qualityLevel", Behaviour.value("Vision.VNGeneratePersonSegmentationRequest.qualityLevel", [self])) } set { _stubValues.set("VNGeneratePersonSegmentationRequest.qualityLevel", newValue); Behaviour.call("Vision.VNGeneratePersonSegmentationRequest.qualityLevel=", [self, newValue]) } }
     open func supportedOutputPixelFormats() throws -> [NSNumber] { Stub.answer(Behaviour.value("Vision.VNGeneratePersonSegmentationRequest.supportedOutputPixelFormats()", [self]), "Vision.VNGeneratePersonSegmentationRequest.supportedOutputPixelFormats()") }
@@ -2172,7 +2172,7 @@ open class VNGeneratePersonSegmentationRequest: VNStatefulRequest {
 open class VNPoint: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNPoint() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNPoint() } }
     open class var zero: VNPoint { get { Stub.statics.get("VNPoint.zero", "Vision.VNPoint.zero", Behaviour.value("Vision.VNPoint.zero", [])) } }
     open class func apply(_ vector: VNVector, to point: VNPoint) -> VNPoint { Stub.answer(Behaviour.value("Vision.VNPoint.apply(_:to:)", [vector, point]), "Vision.VNPoint.apply(_:to:)") }
     open class func distance(_ point1: VNPoint, _ point2: VNPoint) -> Double { Stub.answer(Behaviour.value("Vision.VNPoint.distance(_:_:)", [point1, point2]), "Vision.VNPoint.distance(_:_:)") }
@@ -2187,13 +2187,13 @@ extension VNPoint: _StubMakeable {}
 open class VNPoint3D: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNPoint3D() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNPoint3D() } }
 }
 extension VNPoint3D: _StubMakeable {}
 open class VNVector: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNVector() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNVector() } }
     open class var zero: VNVector { get { Stub.statics.get("VNVector.zero", "Vision.VNVector.zero", Behaviour.value("Vision.VNVector.zero", [])) } }
     open class func unitVector(for vector: VNVector) -> VNVector { Stub.answer(Behaviour.value("Vision.VNVector.unitVector(for:)", [vector]), "Vision.VNVector.unitVector(for:)") }
     public init(byMultiplying vector: VNVector, byScalar scalar: Double) { super.init(); Behaviour.call("Vision.VNVector.init(byMultiplying:byScalar:)", [self, vector, scalar]) }
@@ -2214,7 +2214,7 @@ extension VNVector: _StubMakeable {}
 open class VNCircle: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNCircle() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNCircle() } }
     open class var zero: VNCircle { get { Stub.statics.get("VNCircle.zero", "Vision.VNCircle.zero", Behaviour.value("Vision.VNCircle.zero", [])) } }
     public init(center: VNPoint, radius: Double) { super.init(); _stubValues.set("VNCircle.center", center as VNPoint); _stubValues.set("VNCircle.radius", radius as Double); Behaviour.call("Vision.VNCircle.init(center:radius:)", [self, center, radius]) }
     public convenience init(center: VNPoint, diameter: Double) { self.init(); _stubValues.set("VNCircle.center", center as VNPoint); _stubValues.set("VNCircle.diameter", diameter as Double); Behaviour.call("Vision.VNCircle.init(center:diameter:)", [self, center, diameter]) }
@@ -2228,7 +2228,7 @@ extension VNCircle: _StubMakeable {}
 open class VNContour: NSObject, VNRequestRevisionProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNContour() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNContour() } }
     open var indexPath: IndexPath { get { _stubValues.get("VNContour.indexPath", "Vision.VNContour.indexPath", Behaviour.value("Vision.VNContour.indexPath", [self])) } }
     open var childContourCount: Int { get { _stubValues.get("VNContour.childContourCount", "Vision.VNContour.childContourCount", Behaviour.value("Vision.VNContour.childContourCount", [self])) } }
     open var childContours: [VNContour] { get { _stubValues.get("VNContour.childContours", "Vision.VNContour.childContours", Behaviour.value("Vision.VNContour.childContours", [self])) } }
@@ -2242,7 +2242,7 @@ extension VNContour: _StubMakeable {}
 open class VNGeometryUtils: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNGeometryUtils() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNGeometryUtils() } }
     open class func boundingCircle(for contour: VNContour) throws -> VNCircle { Stub.answer(Behaviour.value("Vision.VNGeometryUtils.boundingCircle(for:)", [contour]), "Vision.VNGeometryUtils.boundingCircle(for:)") }
     open class func boundingCircle(for points: [VNPoint]) throws -> VNCircle { Stub.answer(Behaviour.value("Vision.VNGeometryUtils.boundingCircle(for:)", [points]), "Vision.VNGeometryUtils.boundingCircle(for:)") }
     open class func calculateArea(_ area: UnsafeMutablePointer<Double>, for contour: VNContour, orientedArea: Bool) throws { Behaviour.call("Vision.VNGeometryUtils.calculateArea(_:for:orientedArea:)", [area, contour, orientedArea]) }
@@ -2250,38 +2250,38 @@ open class VNGeometryUtils: NSObject {
 }
 extension VNGeometryUtils: _StubMakeable {}
 open class VNHumanBodyRecognizedPoint3D: VNRecognizedPoint3D {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanBodyRecognizedPoint3D() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNHumanBodyRecognizedPoint3D() } }
     open var parentJoint: VNHumanBodyPose3DObservation.JointName { get { _stubValues.get("VNHumanBodyRecognizedPoint3D.parentJoint", "Vision.VNHumanBodyRecognizedPoint3D.parentJoint", Behaviour.value("Vision.VNHumanBodyRecognizedPoint3D.parentJoint", [self])) } }
 }
 open class VNImageRegistrationRequest: VNTargetedImageRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageRegistrationRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNImageRegistrationRequest() } }
 }
 open class VNTranslationalImageRegistrationRequest: VNImageRegistrationRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTranslationalImageRegistrationRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTranslationalImageRegistrationRequest() } }
     open var results: [VNImageTranslationAlignmentObservation]? { get { _stubValues.get("VNTranslationalImageRegistrationRequest.results", "Vision.VNTranslationalImageRegistrationRequest.results", Behaviour.value("Vision.VNTranslationalImageRegistrationRequest.results", [self])) } }
 }
 open class VNHomographicImageRegistrationRequest: VNImageRegistrationRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHomographicImageRegistrationRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNHomographicImageRegistrationRequest() } }
     open var results: [VNImageHomographicAlignmentObservation]? { get { _stubValues.get("VNHomographicImageRegistrationRequest.results", "Vision.VNHomographicImageRegistrationRequest.results", Behaviour.value("Vision.VNHomographicImageRegistrationRequest.results", [self])) } }
 }
 open class VNObservation: NSObject, VNRequestRevisionProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNObservation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNObservation() } }
     open var uuid: UUID { get { _stubValues.get("VNObservation.uuid", "Vision.VNObservation.uuid", Behaviour.value("Vision.VNObservation.uuid", [self])) } }
     open var confidence: VNConfidence { get { _stubValues.get("VNObservation.confidence", "Vision.VNObservation.confidence", Behaviour.value("Vision.VNObservation.confidence", [self])) } }
     open var timeRange: CMTimeRange { get { _stubValues.get("VNObservation.timeRange", "Vision.VNObservation.timeRange", Behaviour.value("Vision.VNObservation.timeRange", [self])) } }
 }
 extension VNObservation: _StubMakeable {}
 open class VNDetectedObjectObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectedObjectObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNDetectedObjectObservation() } }
     public convenience init(boundingBox: CGRect) { self.init(); _stubValues.set("VNDetectedObjectObservation.boundingBox", boundingBox as CGRect); Behaviour.call("Vision.VNDetectedObjectObservation.init(boundingBox:)", [self, boundingBox]) }
     public convenience init(requestRevision: Int, boundingBox: CGRect) { self.init(); _stubValues.set("VNDetectedObjectObservation.boundingBox", boundingBox as CGRect); Behaviour.call("Vision.VNDetectedObjectObservation.init(requestRevision:boundingBox:)", [self, requestRevision, boundingBox]) }
     open var boundingBox: CGRect { get { _stubValues.get("VNDetectedObjectObservation.boundingBox", "Vision.VNDetectedObjectObservation.boundingBox", Behaviour.value("Vision.VNDetectedObjectObservation.boundingBox", [self])) } }
     open var globalSegmentationMask: VNPixelBufferObservation? { get { _stubValues.get("VNDetectedObjectObservation.globalSegmentationMask", "Vision.VNDetectedObjectObservation.globalSegmentationMask", Behaviour.value("Vision.VNDetectedObjectObservation.globalSegmentationMask", [self])) } }
 }
 open class VNFaceObservation: VNDetectedObjectObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNFaceObservation() } }
     public convenience init(requestRevision: Int, boundingBox: CGRect, roll: NSNumber?, yaw: NSNumber?) { self.init(); _stubValues.set("VNDetectedObjectObservation.boundingBox", boundingBox as CGRect); _stubValues.set("VNFaceObservation.roll", roll as NSNumber?); _stubValues.set("VNFaceObservation.yaw", yaw as NSNumber?); Behaviour.call("Vision.VNFaceObservation.init(requestRevision:boundingBox:roll:yaw:)", [self, requestRevision, boundingBox, roll, yaw]) }
     public convenience init(requestRevision: Int, boundingBox: CGRect, roll: NSNumber?, yaw: NSNumber?, pitch: NSNumber?) { self.init(); _stubValues.set("VNDetectedObjectObservation.boundingBox", boundingBox as CGRect); _stubValues.set("VNFaceObservation.roll", roll as NSNumber?); _stubValues.set("VNFaceObservation.yaw", yaw as NSNumber?); _stubValues.set("VNFaceObservation.pitch", pitch as NSNumber?); Behaviour.call("Vision.VNFaceObservation.init(requestRevision:boundingBox:roll:yaw:pitch:)", [self, requestRevision, boundingBox, roll, yaw, pitch]) }
     open var landmarks: VNFaceLandmarks2D? { get { _stubValues.get("VNFaceObservation.landmarks", "Vision.VNFaceObservation.landmarks", Behaviour.value("Vision.VNFaceObservation.landmarks", [self])) } }
@@ -2291,26 +2291,26 @@ open class VNFaceObservation: VNDetectedObjectObservation {
     public var faceCaptureQuality: Float? { get { _stubValues.get("VNFaceObservation.faceCaptureQuality", "Vision.VNFaceObservation.faceCaptureQuality", Behaviour.value("Vision.VNFaceObservation.faceCaptureQuality", [self])) } }
 }
 open class VNClassificationObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNClassificationObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNClassificationObservation() } }
     open var identifier: String { get { _stubValues.get("VNClassificationObservation.identifier", "Vision.VNClassificationObservation.identifier", Behaviour.value("Vision.VNClassificationObservation.identifier", [self])) } }
     open var hasPrecisionRecallCurve: Bool { get { _stubValues.get("VNClassificationObservation.hasPrecisionRecallCurve", "Vision.VNClassificationObservation.hasPrecisionRecallCurve", Behaviour.value("Vision.VNClassificationObservation.hasPrecisionRecallCurve", [self])) } }
     open func hasMinimumRecall(_ minimumRecall: Float, forPrecision precision: Float) -> Bool { Stub.answer(Behaviour.value("Vision.VNClassificationObservation.hasMinimumRecall(_:forPrecision:)", [self, minimumRecall, precision]), "Vision.VNClassificationObservation.hasMinimumRecall(_:forPrecision:)") }
     open func hasMinimumPrecision(_ minimumPrecision: Float, forRecall recall: Float) -> Bool { Stub.answer(Behaviour.value("Vision.VNClassificationObservation.hasMinimumPrecision(_:forRecall:)", [self, minimumPrecision, recall]), "Vision.VNClassificationObservation.hasMinimumPrecision(_:forRecall:)") }
 }
 open class VNRecognizedObjectObservation: VNDetectedObjectObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedObjectObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRecognizedObjectObservation() } }
     open var labels: [VNClassificationObservation] { get { _stubValues.get("VNRecognizedObjectObservation.labels", "Vision.VNRecognizedObjectObservation.labels", Behaviour.value("Vision.VNRecognizedObjectObservation.labels", [self])) } }
 }
 open class VNCoreMLFeatureValueObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNCoreMLFeatureValueObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNCoreMLFeatureValueObservation() } }
     open var featureName: String { get { _stubValues.get("VNCoreMLFeatureValueObservation.featureName", "Vision.VNCoreMLFeatureValueObservation.featureName", Behaviour.value("Vision.VNCoreMLFeatureValueObservation.featureName", [self])) } }
 }
 open class VNPixelBufferObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNPixelBufferObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNPixelBufferObservation() } }
     open var featureName: String? { get { _stubValues.get("VNPixelBufferObservation.featureName", "Vision.VNPixelBufferObservation.featureName", Behaviour.value("Vision.VNPixelBufferObservation.featureName", [self])) } }
 }
 open class VNRectangleObservation: VNDetectedObjectObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRectangleObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRectangleObservation() } }
     public convenience init(requestRevision: Int, topLeft: CGPoint, bottomLeft: CGPoint, bottomRight: CGPoint, topRight: CGPoint) { self.init(); _stubValues.set("VNRectangleObservation.topLeft", topLeft as CGPoint); _stubValues.set("VNRectangleObservation.bottomLeft", bottomLeft as CGPoint); _stubValues.set("VNRectangleObservation.bottomRight", bottomRight as CGPoint); _stubValues.set("VNRectangleObservation.topRight", topRight as CGPoint); Behaviour.call("Vision.VNRectangleObservation.init(requestRevision:topLeft:bottomLeft:bottomRight:topRight:)", [self, requestRevision, topLeft, bottomLeft, bottomRight, topRight]) }
     public convenience init(requestRevision: Int, topLeft: CGPoint, topRight: CGPoint, bottomRight: CGPoint, bottomLeft: CGPoint) { self.init(); _stubValues.set("VNRectangleObservation.topLeft", topLeft as CGPoint); _stubValues.set("VNRectangleObservation.topRight", topRight as CGPoint); _stubValues.set("VNRectangleObservation.bottomRight", bottomRight as CGPoint); _stubValues.set("VNRectangleObservation.bottomLeft", bottomLeft as CGPoint); Behaviour.call("Vision.VNRectangleObservation.init(requestRevision:topLeft:topRight:bottomRight:bottomLeft:)", [self, requestRevision, topLeft, topRight, bottomRight, bottomLeft]) }
     open var topLeft: CGPoint { get { _stubValues.get("VNRectangleObservation.topLeft", "Vision.VNRectangleObservation.topLeft", Behaviour.value("Vision.VNRectangleObservation.topLeft", [self])) } }
@@ -2319,30 +2319,30 @@ open class VNRectangleObservation: VNDetectedObjectObservation {
     open var bottomRight: CGPoint { get { _stubValues.get("VNRectangleObservation.bottomRight", "Vision.VNRectangleObservation.bottomRight", Behaviour.value("Vision.VNRectangleObservation.bottomRight", [self])) } }
 }
 open class VNTrajectoryObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrajectoryObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTrajectoryObservation() } }
     open var detectedPoints: [VNPoint] { get { _stubValues.get("VNTrajectoryObservation.detectedPoints", "Vision.VNTrajectoryObservation.detectedPoints", Behaviour.value("Vision.VNTrajectoryObservation.detectedPoints", [self])) } }
     open var projectedPoints: [VNPoint] { get { _stubValues.get("VNTrajectoryObservation.projectedPoints", "Vision.VNTrajectoryObservation.projectedPoints", Behaviour.value("Vision.VNTrajectoryObservation.projectedPoints", [self])) } }
     open var movingAverageRadius: CGFloat { get { _stubValues.get("VNTrajectoryObservation.movingAverageRadius", "Vision.VNTrajectoryObservation.movingAverageRadius", Behaviour.value("Vision.VNTrajectoryObservation.movingAverageRadius", [self])) } }
 }
 open class VNTextObservation: VNRectangleObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTextObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTextObservation() } }
     open var characterBoxes: [VNRectangleObservation]? { get { _stubValues.get("VNTextObservation.characterBoxes", "Vision.VNTextObservation.characterBoxes", Behaviour.value("Vision.VNTextObservation.characterBoxes", [self])) } }
 }
 open class VNRecognizedText: NSObject, VNRequestRevisionProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedText() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNRecognizedText() } }
     open var string: String { get { _stubValues.get("VNRecognizedText.string", "Vision.VNRecognizedText.string", Behaviour.value("Vision.VNRecognizedText.string", [self])) } }
     open var confidence: VNConfidence { get { _stubValues.get("VNRecognizedText.confidence", "Vision.VNRecognizedText.confidence", Behaviour.value("Vision.VNRecognizedText.confidence", [self])) } }
     public func boundingBox(for range: Range<String.Index>) throws -> VNRectangleObservation? { Stub.answer(Behaviour.value("Vision.VNRecognizedText.boundingBox(for:)", [self, range]), "Vision.VNRecognizedText.boundingBox(for:)") }
 }
 extension VNRecognizedText: _StubMakeable {}
 open class VNRecognizedTextObservation: VNRectangleObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedTextObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRecognizedTextObservation() } }
     open func topCandidates(_ maxCandidateCount: Int) -> [VNRecognizedText] { Stub.answer(Behaviour.value("Vision.VNRecognizedTextObservation.topCandidates(_:)", [self, maxCandidateCount]), "Vision.VNRecognizedTextObservation.topCandidates(_:)") }
 }
 open class VNBarcodeObservation: VNRectangleObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNBarcodeObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNBarcodeObservation() } }
     open var barcodeDescriptor: CIBarcodeDescriptor? { get { _stubValues.get("VNBarcodeObservation.barcodeDescriptor", "Vision.VNBarcodeObservation.barcodeDescriptor", Behaviour.value("Vision.VNBarcodeObservation.barcodeDescriptor", [self])) } }
     open var payloadStringValue: String? { get { _stubValues.get("VNBarcodeObservation.payloadStringValue", "Vision.VNBarcodeObservation.payloadStringValue", Behaviour.value("Vision.VNBarcodeObservation.payloadStringValue", [self])) } }
     open var payloadData: Data? { get { _stubValues.get("VNBarcodeObservation.payloadData", "Vision.VNBarcodeObservation.payloadData", Behaviour.value("Vision.VNBarcodeObservation.payloadData", [self])) } }
@@ -2353,34 +2353,34 @@ open class VNBarcodeObservation: VNRectangleObservation {
     open var supplementalPayloadData: Data? { get { _stubValues.get("VNBarcodeObservation.supplementalPayloadData", "Vision.VNBarcodeObservation.supplementalPayloadData", Behaviour.value("Vision.VNBarcodeObservation.supplementalPayloadData", [self])) } }
 }
 open class VNHorizonObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHorizonObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNHorizonObservation() } }
     open var transform: CGAffineTransform { get { _stubValues.get("VNHorizonObservation.transform", "Vision.VNHorizonObservation.transform", Behaviour.value("Vision.VNHorizonObservation.transform", [self])) } }
     open var angle: CGFloat { get { _stubValues.get("VNHorizonObservation.angle", "Vision.VNHorizonObservation.angle", Behaviour.value("Vision.VNHorizonObservation.angle", [self])) } }
     open func transform(forImageWidth width: Int, height: Int) -> CGAffineTransform { Stub.answer(Behaviour.value("Vision.VNHorizonObservation.transform(forImageWidth:height:)", [self, width, height]), "Vision.VNHorizonObservation.transform(forImageWidth:height:)") }
 }
 open class VNImageAlignmentObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageAlignmentObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNImageAlignmentObservation() } }
 }
 open class VNImageTranslationAlignmentObservation: VNImageAlignmentObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageTranslationAlignmentObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNImageTranslationAlignmentObservation() } }
     open var alignmentTransform: CGAffineTransform { get { _stubValues.get("VNImageTranslationAlignmentObservation.alignmentTransform", "Vision.VNImageTranslationAlignmentObservation.alignmentTransform", Behaviour.value("Vision.VNImageTranslationAlignmentObservation.alignmentTransform", [self])) } }
 }
 open class VNImageHomographicAlignmentObservation: VNImageAlignmentObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageHomographicAlignmentObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNImageHomographicAlignmentObservation() } }
 }
 open class VNSaliencyImageObservation: VNPixelBufferObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNSaliencyImageObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNSaliencyImageObservation() } }
     open var salientObjects: [VNRectangleObservation]? { get { _stubValues.get("VNSaliencyImageObservation.salientObjects", "Vision.VNSaliencyImageObservation.salientObjects", Behaviour.value("Vision.VNSaliencyImageObservation.salientObjects", [self])) } }
 }
 open class VNFeaturePrintObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNFeaturePrintObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNFeaturePrintObservation() } }
     open var elementType: VNElementType { get { _stubValues.get("VNFeaturePrintObservation.elementType", "Vision.VNFeaturePrintObservation.elementType", Behaviour.value("Vision.VNFeaturePrintObservation.elementType", [self])) } }
     open var elementCount: Int { get { _stubValues.get("VNFeaturePrintObservation.elementCount", "Vision.VNFeaturePrintObservation.elementCount", Behaviour.value("Vision.VNFeaturePrintObservation.elementCount", [self])) } }
     open var data: Data { get { _stubValues.get("VNFeaturePrintObservation.data", "Vision.VNFeaturePrintObservation.data", Behaviour.value("Vision.VNFeaturePrintObservation.data", [self])) } }
     open func computeDistance(_ outDistance: UnsafeMutablePointer<Float>, to featurePrint: VNFeaturePrintObservation) throws { Behaviour.call("Vision.VNFeaturePrintObservation.computeDistance(_:to:)", [self, outDistance, featurePrint]) }
 }
 open class VNContoursObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNContoursObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNContoursObservation() } }
     open var contourCount: Int { get { _stubValues.get("VNContoursObservation.contourCount", "Vision.VNContoursObservation.contourCount", Behaviour.value("Vision.VNContoursObservation.contourCount", [self])) } }
     open func contour(at contourIndex: Int) throws -> VNContour { Stub.answer(Behaviour.value("Vision.VNContoursObservation.contour(at:)", [self, contourIndex]), "Vision.VNContoursObservation.contour(at:)") }
     open var topLevelContourCount: Int { get { _stubValues.get("VNContoursObservation.topLevelContourCount", "Vision.VNContoursObservation.topLevelContourCount", Behaviour.value("Vision.VNContoursObservation.topLevelContourCount", [self])) } }
@@ -2389,22 +2389,22 @@ open class VNContoursObservation: VNObservation {
     open var normalizedPath: CGPath { get { _stubValues.get("VNContoursObservation.normalizedPath", "Vision.VNContoursObservation.normalizedPath", Behaviour.value("Vision.VNContoursObservation.normalizedPath", [self])) } }
 }
 open class VNRecognizedPointsObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedPointsObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRecognizedPointsObservation() } }
     open var availableKeys: [VNRecognizedPointKey] { get { _stubValues.get("VNRecognizedPointsObservation.availableKeys", "Vision.VNRecognizedPointsObservation.availableKeys", Behaviour.value("Vision.VNRecognizedPointsObservation.availableKeys", [self])) } }
     open var availableGroupKeys: [VNRecognizedPointGroupKey] { get { _stubValues.get("VNRecognizedPointsObservation.availableGroupKeys", "Vision.VNRecognizedPointsObservation.availableGroupKeys", Behaviour.value("Vision.VNRecognizedPointsObservation.availableGroupKeys", [self])) } }
     open func recognizedPoint(forKey pointKey: VNRecognizedPointKey) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNRecognizedPointsObservation.recognizedPoint(forKey:)", [self, pointKey]), "Vision.VNRecognizedPointsObservation.recognizedPoint(forKey:)") }
     open func recognizedPoints(forGroupKey groupKey: VNRecognizedPointGroupKey) throws -> [VNRecognizedPointKey : VNRecognizedPoint] { Stub.answer(Behaviour.value("Vision.VNRecognizedPointsObservation.recognizedPoints(forGroupKey:)", [self, groupKey]), "Vision.VNRecognizedPointsObservation.recognizedPoints(forGroupKey:)") }
 }
 open class VNHumanObservation: VNDetectedObjectObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNHumanObservation() } }
     open var upperBodyOnly: Bool { get { _stubValues.get("VNHumanObservation.upperBodyOnly", "Vision.VNHumanObservation.upperBodyOnly", Behaviour.value("Vision.VNHumanObservation.upperBodyOnly", [self])) } }
 }
 open class VNInstanceMaskObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNInstanceMaskObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNInstanceMaskObservation() } }
     open var allInstances: IndexSet { get { _stubValues.get("VNInstanceMaskObservation.allInstances", "Vision.VNInstanceMaskObservation.allInstances", Behaviour.value("Vision.VNInstanceMaskObservation.allInstances", [self])) } }
 }
 open class VNAnimalBodyPoseObservation: VNRecognizedPointsObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNAnimalBodyPoseObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNAnimalBodyPoseObservation() } }
     open var availableJointNames: [VNAnimalBodyPoseObservation.JointName] { get { _stubValues.get("VNAnimalBodyPoseObservation.availableJointNames", "Vision.VNAnimalBodyPoseObservation.availableJointNames", Behaviour.value("Vision.VNAnimalBodyPoseObservation.availableJointNames", [self])) } }
     open var availableJointGroupNames: [VNAnimalBodyPoseObservation.JointsGroupName] { get { _stubValues.get("VNAnimalBodyPoseObservation.availableJointGroupNames", "Vision.VNAnimalBodyPoseObservation.availableJointGroupNames", Behaviour.value("Vision.VNAnimalBodyPoseObservation.availableJointGroupNames", [self])) } }
     open func recognizedPoint(_ jointName: VNAnimalBodyPoseObservation.JointName) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNAnimalBodyPoseObservation.recognizedPoint(_:)", [self, jointName]), "Vision.VNAnimalBodyPoseObservation.recognizedPoint(_:)") }
@@ -2419,14 +2419,14 @@ open class VNAnimalBodyPoseObservation: VNRecognizedPointsObservation {
     }
 }
 open class VNRecognizedPoints3DObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedPoints3DObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRecognizedPoints3DObservation() } }
     open var availableKeys: [VNRecognizedPointKey] { get { _stubValues.get("VNRecognizedPoints3DObservation.availableKeys", "Vision.VNRecognizedPoints3DObservation.availableKeys", Behaviour.value("Vision.VNRecognizedPoints3DObservation.availableKeys", [self])) } }
     open var availableGroupKeys: [VNRecognizedPointGroupKey] { get { _stubValues.get("VNRecognizedPoints3DObservation.availableGroupKeys", "Vision.VNRecognizedPoints3DObservation.availableGroupKeys", Behaviour.value("Vision.VNRecognizedPoints3DObservation.availableGroupKeys", [self])) } }
     open func recognizedPoint(forKey pointKey: VNRecognizedPointKey) throws -> VNRecognizedPoint3D { Stub.answer(Behaviour.value("Vision.VNRecognizedPoints3DObservation.recognizedPoint(forKey:)", [self, pointKey]), "Vision.VNRecognizedPoints3DObservation.recognizedPoint(forKey:)") }
     open func recognizedPoints(forGroupKey groupKey: VNRecognizedPointGroupKey) throws -> [VNRecognizedPointKey : VNRecognizedPoint3D] { Stub.answer(Behaviour.value("Vision.VNRecognizedPoints3DObservation.recognizedPoints(forGroupKey:)", [self, groupKey]), "Vision.VNRecognizedPoints3DObservation.recognizedPoints(forGroupKey:)") }
 }
 open class VNHumanBodyPose3DObservation: VNRecognizedPoints3DObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanBodyPose3DObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNHumanBodyPose3DObservation() } }
     open var heightEstimation: VNHumanBodyPose3DObservation.HeightEstimation { get { _stubValues.get("VNHumanBodyPose3DObservation.heightEstimation", "Vision.VNHumanBodyPose3DObservation.heightEstimation", Behaviour.value("Vision.VNHumanBodyPose3DObservation.heightEstimation", [self])) } }
     open var availableJointsGroupNames: [VNHumanBodyPose3DObservation.JointsGroupName] { get { _stubValues.get("VNHumanBodyPose3DObservation.availableJointsGroupNames", "Vision.VNHumanBodyPose3DObservation.availableJointsGroupNames", Behaviour.value("Vision.VNHumanBodyPose3DObservation.availableJointsGroupNames", [self])) } }
     open var availableJointNames: [VNHumanBodyPose3DObservation.JointName] { get { _stubValues.get("VNHumanBodyPose3DObservation.availableJointNames", "Vision.VNHumanBodyPose3DObservation.availableJointNames", Behaviour.value("Vision.VNHumanBodyPose3DObservation.availableJointNames", [self])) } }
@@ -2449,7 +2449,7 @@ open class VNHumanBodyPose3DObservation: VNRecognizedPoints3DObservation {
     }
 }
 open class VNImageAestheticsScoresObservation: VNObservation {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageAestheticsScoresObservation() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNImageAestheticsScoresObservation() } }
     open var isUtility: Bool { get { _stubValues.get("VNImageAestheticsScoresObservation.isUtility", "Vision.VNImageAestheticsScoresObservation.isUtility", Behaviour.value("Vision.VNImageAestheticsScoresObservation.isUtility", [self])) } }
     open var overallScore: Float { get { _stubValues.get("VNImageAestheticsScoresObservation.overallScore", "Vision.VNImageAestheticsScoresObservation.overallScore", Behaviour.value("Vision.VNImageAestheticsScoresObservation.overallScore", [self])) } }
 }
@@ -2458,7 +2458,7 @@ public struct VNAnimalIdentifier: Hashable, Equatable, RawRepresentable, @unchec
     public init(rawValue: String) { self.rawValue = rawValue }
 }
 open class VNRecognizeAnimalsRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizeAnimalsRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRecognizeAnimalsRequest() } }
     open class func knownAnimalIdentifiers(forRevision requestRevision: Int) throws -> [VNAnimalIdentifier] { Stub.answer(Behaviour.value("Vision.VNRecognizeAnimalsRequest.knownAnimalIdentifiers(forRevision:)", [requestRevision]), "Vision.VNRecognizeAnimalsRequest.knownAnimalIdentifiers(forRevision:)") }
     open func supportedIdentifiers() throws -> [VNAnimalIdentifier] { Stub.answer(Behaviour.value("Vision.VNRecognizeAnimalsRequest.supportedIdentifiers()", [self]), "Vision.VNRecognizeAnimalsRequest.supportedIdentifiers()") }
     open var results: [VNRecognizedObjectObservation]? { get { _stubValues.get("VNRecognizeAnimalsRequest.results", "Vision.VNRecognizeAnimalsRequest.results", Behaviour.value("Vision.VNRecognizeAnimalsRequest.results", [self])) } }
@@ -2468,7 +2468,7 @@ public enum VNRequestTextRecognitionLevel: Int, @unchecked Sendable {
     case fast = 1
 }
 open class VNRecognizeTextRequest: VNImageBasedRequest, VNRequestProgressProviding {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizeTextRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRecognizeTextRequest() } }
     open class func supportedRecognitionLanguages(for recognitionLevel: VNRequestTextRecognitionLevel, revision requestRevision: Int) throws -> [String] { Stub.answer(Behaviour.value("Vision.VNRecognizeTextRequest.supportedRecognitionLanguages(for:revision:)", [recognitionLevel, requestRevision]), "Vision.VNRecognizeTextRequest.supportedRecognitionLanguages(for:revision:)") }
     open func supportedRecognitionLanguages() throws -> [String] { Stub.answer(Behaviour.value("Vision.VNRecognizeTextRequest.supportedRecognitionLanguages()", [self]), "Vision.VNRecognizeTextRequest.supportedRecognitionLanguages()") }
     open var recognitionLanguages: [String] { get { _stubValues.get("VNRecognizeTextRequest.recognitionLanguages", "Vision.VNRecognizeTextRequest.recognitionLanguages", Behaviour.value("Vision.VNRecognizeTextRequest.recognitionLanguages", [self])) } set { _stubValues.set("VNRecognizeTextRequest.recognitionLanguages", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.recognitionLanguages=", [self, newValue]) } }
@@ -2480,13 +2480,13 @@ open class VNRecognizeTextRequest: VNImageBasedRequest, VNRequestProgressProvidi
     open var results: [VNRecognizedTextObservation]? { get { _stubValues.get("VNRecognizeTextRequest.results", "Vision.VNRecognizeTextRequest.results", Behaviour.value("Vision.VNRecognizeTextRequest.results", [self])) } }
 }
 open class VNRecognizedPoint3D: VNPoint3D {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedPoint3D() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNRecognizedPoint3D() } }
     open var identifier: VNRecognizedPointKey { get { _stubValues.get("VNRecognizedPoint3D.identifier", "Vision.VNRecognizedPoint3D.identifier", Behaviour.value("Vision.VNRecognizedPoint3D.identifier", [self])) } }
 }
 open class VNRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNRequest() } }
     public init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNRequest.init(completionHandler:)", [self, completionHandler]) }
     open var preferBackgroundProcessing: Bool { get { _stubValues.get("VNRequest.preferBackgroundProcessing", "Vision.VNRequest.preferBackgroundProcessing", Behaviour.value("Vision.VNRequest.preferBackgroundProcessing", [self])) } set { _stubValues.set("VNRequest.preferBackgroundProcessing", newValue); Behaviour.call("Vision.VNRequest.preferBackgroundProcessing=", [self, newValue]) } }
     open var usesCPUOnly: Bool { get { _stubValues.get("VNRequest.usesCPUOnly", "Vision.VNRequest.usesCPUOnly", Behaviour.value("Vision.VNRequest.usesCPUOnly", [self])) } set { _stubValues.set("VNRequest.usesCPUOnly", newValue); Behaviour.call("Vision.VNRequest.usesCPUOnly=", [self, newValue]) } }
@@ -2499,7 +2499,7 @@ open class VNRequest: NSObject {
 }
 extension VNRequest: _StubMakeable {}
 open class VNImageBasedRequest: VNRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageBasedRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNImageBasedRequest() } }
     open var regionOfInterest: CGRect { get { _stubValues.get("VNImageBasedRequest.regionOfInterest", "Vision.VNImageBasedRequest.regionOfInterest", Behaviour.value("Vision.VNImageBasedRequest.regionOfInterest", [self])) } set { _stubValues.set("VNImageBasedRequest.regionOfInterest", newValue); Behaviour.call("Vision.VNImageBasedRequest.regionOfInterest=", [self, newValue]) } }
 }
 public protocol VNRequestProgressProviding: AnyObject {
@@ -2517,7 +2517,7 @@ public struct VNImageOption: Hashable, Equatable, RawRepresentable, @unchecked S
 open class VNImageRequestHandler: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageRequestHandler() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNImageRequestHandler() } }
     public init(cgImage image: CGImage, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cgImage:options:)", [self, image, options]) }
     public init(cgImage image: CGImage, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cgImage:orientation:options:)", [self, image, orientation, options]) }
     public init(ciImage image: CIImage, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(ciImage:options:)", [self, image, options]) }
@@ -2535,7 +2535,7 @@ extension VNImageRequestHandler: _StubMakeable {}
 open class VNSequenceRequestHandler: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNSequenceRequestHandler() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNSequenceRequestHandler() } }
     open func perform(_ requests: [VNRequest], onImageURL imageURL: URL) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageURL:)", [self, requests, imageURL]) }
     open func perform(_ requests: [VNRequest], onImageURL imageURL: URL, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageURL:orientation:)", [self, requests, imageURL, orientation]) }
     open func perform(_ requests: [VNRequest], onImageData imageData: Data) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageData:)", [self, requests, imageData]) }
@@ -2550,7 +2550,7 @@ extension VNRequestRevisionProviding {
 }
 open class VNStatefulRequest: VNImageBasedRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNStatefulRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNStatefulRequest() } }
     public init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNStatefulRequest.frameAnalysisSpacing", frameAnalysisSpacing as CMTime); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNStatefulRequest.init(frameAnalysisSpacing:completionHandler:)", [self, frameAnalysisSpacing, completionHandler]) }
     open var minimumLatencyFrameCount: Int { get { _stubValues.get("VNStatefulRequest.minimumLatencyFrameCount", "Vision.VNStatefulRequest.minimumLatencyFrameCount", Behaviour.value("Vision.VNStatefulRequest.minimumLatencyFrameCount", [self])) } }
     open var frameAnalysisSpacing: CMTime { get { _stubValues.get("VNStatefulRequest.frameAnalysisSpacing", "Vision.VNStatefulRequest.frameAnalysisSpacing", Behaviour.value("Vision.VNStatefulRequest.frameAnalysisSpacing", [self])) } }
@@ -2558,7 +2558,7 @@ open class VNStatefulRequest: VNImageBasedRequest {
 }
 open class VNTargetedImageRequest: VNImageBasedRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTargetedImageRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTargetedImageRequest() } }
     public init(targetedCGImage cgImage: CGImage, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCGImage:options:completionHandler:)", [self, cgImage, options, completionHandler]) }
     public init(targetedCGImage cgImage: CGImage, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCGImage:orientation:options:completionHandler:)", [self, cgImage, orientation, options, completionHandler]) }
     public init(targetedCIImage ciImage: CIImage, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCIImage:options:completionHandler:)", [self, ciImage, options, completionHandler]) }
@@ -2573,21 +2573,21 @@ open class VNTargetedImageRequest: VNImageBasedRequest {
 }
 open class VNTrackHomographicImageRegistrationRequest: VNStatefulRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackHomographicImageRegistrationRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTrackHomographicImageRegistrationRequest() } }
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackHomographicImageRegistrationRequest.init(completionHandler:)", [self, completionHandler]) }
     open var results: [VNImageHomographicAlignmentObservation]? { get { _stubValues.get("VNTrackHomographicImageRegistrationRequest.results", "Vision.VNTrackHomographicImageRegistrationRequest.results", Behaviour.value("Vision.VNTrackHomographicImageRegistrationRequest.results", [self])) } }
     public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
 }
 open class VNTrackObjectRequest: VNTrackingRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackObjectRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTrackObjectRequest() } }
     public init(detectedObjectObservation observation: VNDetectedObjectObservation) { super.init(); Behaviour.call("Vision.VNTrackObjectRequest.init(detectedObjectObservation:)", [self, observation]) }
     public init(detectedObjectObservation observation: VNDetectedObjectObservation, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackObjectRequest.init(detectedObjectObservation:completionHandler:)", [self, observation, completionHandler]) }
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
 }
 open class VNTrackOpticalFlowRequest: VNStatefulRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackOpticalFlowRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTrackOpticalFlowRequest() } }
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackOpticalFlowRequest.init(completionHandler:)", [self, completionHandler]) }
     open var computationAccuracy: VNTrackOpticalFlowRequest.ComputationAccuracy { get { _stubValues.get("VNTrackOpticalFlowRequest.computationAccuracy", "Vision.VNTrackOpticalFlowRequest.computationAccuracy", Behaviour.value("Vision.VNTrackOpticalFlowRequest.computationAccuracy", [self])) } set { _stubValues.set("VNTrackOpticalFlowRequest.computationAccuracy", newValue); Behaviour.call("Vision.VNTrackOpticalFlowRequest.computationAccuracy=", [self, newValue]) } }
     open var outputPixelFormat: OSType { get { _stubValues.get("VNTrackOpticalFlowRequest.outputPixelFormat", "Vision.VNTrackOpticalFlowRequest.outputPixelFormat", Behaviour.value("Vision.VNTrackOpticalFlowRequest.outputPixelFormat", [self])) } set { _stubValues.set("VNTrackOpticalFlowRequest.outputPixelFormat", newValue); Behaviour.call("Vision.VNTrackOpticalFlowRequest.outputPixelFormat=", [self, newValue]) } }
@@ -2603,14 +2603,14 @@ open class VNTrackOpticalFlowRequest: VNStatefulRequest {
 }
 open class VNTrackRectangleRequest: VNTrackingRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackRectangleRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTrackRectangleRequest() } }
     public convenience init(rectangleObservation observation: VNRectangleObservation) { self.init(); Behaviour.call("Vision.VNTrackRectangleRequest.init(rectangleObservation:)", [self, observation]) }
     public init(rectangleObservation observation: VNRectangleObservation, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackRectangleRequest.init(rectangleObservation:completionHandler:)", [self, observation, completionHandler]) }
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
 }
 open class VNTrackTranslationalImageRegistrationRequest: VNStatefulRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackTranslationalImageRegistrationRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTrackTranslationalImageRegistrationRequest() } }
     public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackTranslationalImageRegistrationRequest.init(completionHandler:)", [self, completionHandler]) }
     open var results: [VNImageTranslationAlignmentObservation]? { get { _stubValues.get("VNTrackTranslationalImageRegistrationRequest.results", "Vision.VNTrackTranslationalImageRegistrationRequest.results", Behaviour.value("Vision.VNTrackTranslationalImageRegistrationRequest.results", [self])) } }
     public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
@@ -2620,7 +2620,7 @@ public enum VNRequestTrackingLevel: UInt, @unchecked Sendable {
     case fast = 1
 }
 open class VNTrackingRequest: VNImageBasedRequest {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackingRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { VNTrackingRequest() } }
     open func supportedNumber(ofTrackersAndReturnError error: NSErrorPointer) -> Int { Stub.answer(Behaviour.value("Vision.VNTrackingRequest.supportedNumber(ofTrackersAndReturnError:)", [self, error]), "Vision.VNTrackingRequest.supportedNumber(ofTrackersAndReturnError:)") }
     open var inputObservation: VNDetectedObjectObservation { get { _stubValues.get("VNTrackingRequest.inputObservation", "Vision.VNTrackingRequest.inputObservation", Behaviour.value("Vision.VNTrackingRequest.inputObservation", [self])) } set { _stubValues.set("VNTrackingRequest.inputObservation", newValue); Behaviour.call("Vision.VNTrackingRequest.inputObservation=", [self, newValue]) } }
     open var trackingLevel: VNRequestTrackingLevel { get { _stubValues.get("VNTrackingRequest.trackingLevel", "Vision.VNTrackingRequest.trackingLevel", Behaviour.value("Vision.VNTrackingRequest.trackingLevel", [self])) } set { _stubValues.set("VNTrackingRequest.trackingLevel", newValue); Behaviour.call("Vision.VNTrackingRequest.trackingLevel=", [self, newValue]) } }
@@ -2674,7 +2674,7 @@ public struct VNRecognizedPointGroupKey: Hashable, Equatable, RawRepresentable, 
 open class VNVideoProcessor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNVideoProcessor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { VNVideoProcessor() } }
     public init(url videoURL: URL) { super.init(); Behaviour.call("Vision.VNVideoProcessor.init(url:)", [self, videoURL]) }
     open func addRequest(_ request: VNRequest, processingOptions: VNVideoProcessor.RequestProcessingOptions) throws { Behaviour.call("Vision.VNVideoProcessor.addRequest(_:processingOptions:)", [self, request, processingOptions]) }
     open func add(_ request: VNRequest, withProcessingOptions processingOptions: [VNVideoProcessingOption : Any] = [:]) throws { Behaviour.call("Vision.VNVideoProcessor.add(_:withProcessingOptions:)", [self, request, processingOptions]) }
@@ -2685,24 +2685,24 @@ open class VNVideoProcessor: NSObject {
     open class Cadence: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Cadence() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Cadence() } }
     }
     open class FrameRateCadence: VNVideoProcessor.Cadence {
         public override init() { super.init() }
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { FrameRateCadence() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { FrameRateCadence() } }
         public init(_ frameRate: Int) { super.init(); _stubValues.set("VNVideoProcessor.FrameRateCadence.frameRate", frameRate as Int); Behaviour.call("Vision.VNVideoProcessor.FrameRateCadence.init(_:)", [self, frameRate]) }
         open var frameRate: Int { get { _stubValues.get("VNVideoProcessor.FrameRateCadence.frameRate", "Vision.VNVideoProcessor.FrameRateCadence.frameRate", Behaviour.value("Vision.VNVideoProcessor.FrameRateCadence.frameRate", [self])) } }
     }
     open class TimeIntervalCadence: VNVideoProcessor.Cadence {
         public override init() { super.init() }
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { TimeIntervalCadence() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { TimeIntervalCadence() } }
         public init(_ timeInterval: CFTimeInterval) { super.init(); _stubValues.set("VNVideoProcessor.TimeIntervalCadence.timeInterval", timeInterval as CFTimeInterval); Behaviour.call("Vision.VNVideoProcessor.TimeIntervalCadence.init(_:)", [self, timeInterval]) }
         open var timeInterval: CFTimeInterval { get { _stubValues.get("VNVideoProcessor.TimeIntervalCadence.timeInterval", "Vision.VNVideoProcessor.TimeIntervalCadence.timeInterval", Behaviour.value("Vision.VNVideoProcessor.TimeIntervalCadence.timeInterval", [self])) } }
     }
     open class RequestProcessingOptions: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { RequestProcessingOptions() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { RequestProcessingOptions() } }
         open var cadence: VNVideoProcessor.Cadence? { get { _stubValues.get("VNVideoProcessor.RequestProcessingOptions.cadence", "Vision.VNVideoProcessor.RequestProcessingOptions.cadence", Behaviour.value("Vision.VNVideoProcessor.RequestProcessingOptions.cadence", [self])) } set { _stubValues.set("VNVideoProcessor.RequestProcessingOptions.cadence", newValue); Behaviour.call("Vision.VNVideoProcessor.RequestProcessingOptions.cadence=", [self, newValue]) } }
     }
 }

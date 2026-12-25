@@ -27,13 +27,13 @@ import FoundationNetworking
 open class PDFAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFAction() } }
     open var type: String { get { _stubValues.get("PDFAction.type", "PDFKit.PDFAction.type", Behaviour.value("PDFKit.PDFAction.type", [self])) } }
 }
 extension PDFAction: _StubMakeable {}
 open class PDFActionGoTo: PDFAction {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PDFActionGoTo() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PDFActionGoTo() } }
     public init(destination: PDFDestination) { super.init(); _stubValues.set("PDFActionGoTo.destination", destination as PDFDestination); Behaviour.call("PDFKit.PDFActionGoTo.init(destination:)", [self, destination]) }
     open var destination: PDFDestination { get { _stubValues.get("PDFActionGoTo.destination", "PDFKit.PDFActionGoTo.destination", Behaviour.value("PDFKit.PDFActionGoTo.destination", [self])) } set { _stubValues.set("PDFActionGoTo.destination", newValue); Behaviour.call("PDFKit.PDFActionGoTo.destination=", [self, newValue]) } }
 }
@@ -53,26 +53,26 @@ public enum PDFActionNamedName: Int, @unchecked Sendable {
 }
 open class PDFActionNamed: PDFAction {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PDFActionNamed() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PDFActionNamed() } }
     public init(name: PDFActionNamedName) { super.init(); _stubValues.set("PDFActionNamed.name", name as PDFActionNamedName); Behaviour.call("PDFKit.PDFActionNamed.init(name:)", [self, name]) }
     open var name: PDFActionNamedName { get { _stubValues.get("PDFActionNamed.name", "PDFKit.PDFActionNamed.name", Behaviour.value("PDFKit.PDFActionNamed.name", [self])) } set { _stubValues.set("PDFActionNamed.name", newValue); Behaviour.call("PDFKit.PDFActionNamed.name=", [self, newValue]) } }
 }
 open class PDFActionRemoteGoTo: PDFAction {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PDFActionRemoteGoTo() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PDFActionRemoteGoTo() } }
     public init(pageIndex: Int, at point: CGPoint, fileURL url: URL) { super.init(); _stubValues.set("PDFActionRemoteGoTo.pageIndex", pageIndex as Int); Behaviour.call("PDFKit.PDFActionRemoteGoTo.init(pageIndex:at:fileURL:)", [self, pageIndex, point, url]) }
     open var pageIndex: Int { get { _stubValues.get("PDFActionRemoteGoTo.pageIndex", "PDFKit.PDFActionRemoteGoTo.pageIndex", Behaviour.value("PDFKit.PDFActionRemoteGoTo.pageIndex", [self])) } set { _stubValues.set("PDFActionRemoteGoTo.pageIndex", newValue); Behaviour.call("PDFKit.PDFActionRemoteGoTo.pageIndex=", [self, newValue]) } }
     open var point: CGPoint { get { _stubValues.get("PDFActionRemoteGoTo.point", "PDFKit.PDFActionRemoteGoTo.point", Behaviour.value("PDFKit.PDFActionRemoteGoTo.point", [self])) } set { _stubValues.set("PDFActionRemoteGoTo.point", newValue); Behaviour.call("PDFKit.PDFActionRemoteGoTo.point=", [self, newValue]) } }
     open var url: URL { get { _stubValues.get("PDFActionRemoteGoTo.url", "PDFKit.PDFActionRemoteGoTo.url", Behaviour.value("PDFKit.PDFActionRemoteGoTo.url", [self])) } set { _stubValues.set("PDFActionRemoteGoTo.url", newValue); Behaviour.call("PDFKit.PDFActionRemoteGoTo.url=", [self, newValue]) } }
 }
 open class PDFActionResetForm: PDFAction {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PDFActionResetForm() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PDFActionResetForm() } }
     open var fields: [String]? { get { _stubValues.get("PDFActionResetForm.fields", "PDFKit.PDFActionResetForm.fields", Behaviour.value("PDFKit.PDFActionResetForm.fields", [self])) } set { _stubValues.set("PDFActionResetForm.fields", newValue); Behaviour.call("PDFKit.PDFActionResetForm.fields=", [self, newValue]) } }
     open var fieldsIncludedAreCleared: Bool { get { _stubValues.get("PDFActionResetForm.fieldsIncludedAreCleared", "PDFKit.PDFActionResetForm.fieldsIncludedAreCleared", Behaviour.value("PDFKit.PDFActionResetForm.fieldsIncludedAreCleared", [self])) } set { _stubValues.set("PDFActionResetForm.fieldsIncludedAreCleared", newValue); Behaviour.call("PDFKit.PDFActionResetForm.fieldsIncludedAreCleared=", [self, newValue]) } }
 }
 open class PDFActionURL: PDFAction {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PDFActionURL() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PDFActionURL() } }
     public init(url: URL) { super.init(); _stubValues.set("PDFActionURL.url", url as URL?); Behaviour.call("PDFKit.PDFActionURL.init(url:)", [self, url]) }
     open var url: URL? { get { _stubValues.get("PDFActionURL.url", "PDFKit.PDFActionURL.url", Behaviour.value("PDFKit.PDFActionURL.url", [self])) } set { _stubValues.set("PDFActionURL.url", newValue); Behaviour.call("PDFKit.PDFActionURL.url=", [self, newValue]) } }
 }
@@ -87,7 +87,7 @@ public struct PDFAnnotationKey: Hashable, Equatable, RawRepresentable, @unchecke
 open class PDFAnnotation: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFAnnotation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFAnnotation() } }
     public init(bounds: CGRect, forType annotationType: PDFAnnotationSubtype, withProperties properties: [AnyHashable : Any]?) { super.init(); _stubValues.set("PDFAnnotation.bounds", bounds as CGRect); Behaviour.call("PDFKit.PDFAnnotation.init(bounds:forType:withProperties:)", [self, bounds, annotationType, properties]) }
     open var page: PDFPage? { get { _stubValues.get("PDFAnnotation.page", "PDFKit.PDFAnnotation.page", Behaviour.value("PDFKit.PDFAnnotation.page", [self])) } set { _stubValues.set("PDFAnnotation.page", newValue); Behaviour.call("PDFKit.PDFAnnotation.page=", [self, newValue]) } }
     open var type: String? { get { _stubValues.get("PDFAnnotation.type", "PDFKit.PDFAnnotation.type", Behaviour.value("PDFKit.PDFAnnotation.type", [self])) } set { _stubValues.set("PDFAnnotation.type", newValue); Behaviour.call("PDFKit.PDFAnnotation.type=", [self, newValue]) } }
@@ -209,7 +209,7 @@ public struct PDFAppearanceCharacteristicsKey: Hashable, Equatable, RawRepresent
 open class PDFAppearanceCharacteristics: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFAppearanceCharacteristics() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFAppearanceCharacteristics() } }
     open var controlType: PDFWidgetControlType { get { _stubValues.get("PDFAppearanceCharacteristics.controlType", "PDFKit.PDFAppearanceCharacteristics.controlType", Behaviour.value("PDFKit.PDFAppearanceCharacteristics.controlType", [self])) } set { _stubValues.set("PDFAppearanceCharacteristics.controlType", newValue); Behaviour.call("PDFKit.PDFAppearanceCharacteristics.controlType=", [self, newValue]) } }
     open var backgroundColor: UIColor? { get { _stubValues.get("PDFAppearanceCharacteristics.backgroundColor", "PDFKit.PDFAppearanceCharacteristics.backgroundColor", Behaviour.value("PDFKit.PDFAppearanceCharacteristics.backgroundColor", [self])) } set { _stubValues.set("PDFAppearanceCharacteristics.backgroundColor", newValue); Behaviour.call("PDFKit.PDFAppearanceCharacteristics.backgroundColor=", [self, newValue]) } }
     open var borderColor: UIColor? { get { _stubValues.get("PDFAppearanceCharacteristics.borderColor", "PDFKit.PDFAppearanceCharacteristics.borderColor", Behaviour.value("PDFKit.PDFAppearanceCharacteristics.borderColor", [self])) } set { _stubValues.set("PDFAppearanceCharacteristics.borderColor", newValue); Behaviour.call("PDFKit.PDFAppearanceCharacteristics.borderColor=", [self, newValue]) } }
@@ -234,7 +234,7 @@ public struct PDFBorderKey: Hashable, Equatable, RawRepresentable, @unchecked Se
 open class PDFBorder: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFBorder() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFBorder() } }
     open var style: PDFBorderStyle { get { _stubValues.get("PDFBorder.style", "PDFKit.PDFBorder.style", Behaviour.value("PDFKit.PDFBorder.style", [self])) } set { _stubValues.set("PDFBorder.style", newValue); Behaviour.call("PDFKit.PDFBorder.style=", [self, newValue]) } }
     open var lineWidth: CGFloat { get { _stubValues.get("PDFBorder.lineWidth", "PDFKit.PDFBorder.lineWidth", Behaviour.value("PDFKit.PDFBorder.lineWidth", [self])) } set { _stubValues.set("PDFBorder.lineWidth", newValue); Behaviour.call("PDFKit.PDFBorder.lineWidth=", [self, newValue]) } }
     open var dashPattern: [Any]? { get { _stubValues.get("PDFBorder.dashPattern", "PDFKit.PDFBorder.dashPattern", Behaviour.value("PDFKit.PDFBorder.dashPattern", [self])) } set { _stubValues.set("PDFBorder.dashPattern", newValue); Behaviour.call("PDFKit.PDFBorder.dashPattern=", [self, newValue]) } }
@@ -245,7 +245,7 @@ extension PDFBorder: _StubMakeable {}
 open class PDFDestination: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFDestination() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFDestination() } }
     public init(page: PDFPage, at point: CGPoint) { super.init(); _stubValues.set("PDFDestination.page", page as PDFPage?); Behaviour.call("PDFKit.PDFDestination.init(page:at:)", [self, page, point]) }
     open var page: PDFPage? { get { _stubValues.get("PDFDestination.page", "PDFKit.PDFDestination.page", Behaviour.value("PDFKit.PDFDestination.page", [self])) } }
     open var point: CGPoint { get { _stubValues.get("PDFDestination.point", "PDFKit.PDFDestination.point", Behaviour.value("PDFKit.PDFDestination.point", [self])) } }
@@ -279,7 +279,7 @@ public enum PDFAccessPermissions: UInt, @unchecked Sendable {
 open class PDFDocument: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFDocument() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFDocument() } }
     public init?(url: URL) { super.init(); Behaviour.call("PDFKit.PDFDocument.init(url:)", [self, url]) }
     public init?(data: Data) { super.init(); Behaviour.call("PDFKit.PDFDocument.init(data:)", [self, data]) }
     open var documentURL: URL? { get { _stubValues.get("PDFDocument.documentURL", "PDFKit.PDFDocument.documentURL", Behaviour.value("PDFKit.PDFDocument.documentURL", [self])) } }
@@ -352,7 +352,7 @@ extension PDFDocumentDelegate {
 open class PDFOutline: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFOutline() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFOutline() } }
     open var document: PDFDocument? { get { _stubValues.get("PDFOutline.document", "PDFKit.PDFOutline.document", Behaviour.value("PDFKit.PDFOutline.document", [self])) } }
     open var parent: PDFOutline? { get { _stubValues.get("PDFOutline.parent", "PDFKit.PDFOutline.parent", Behaviour.value("PDFKit.PDFOutline.parent", [self])) } }
     open var numberOfChildren: Int { get { _stubValues.get("PDFOutline.numberOfChildren", "PDFKit.PDFOutline.numberOfChildren", Behaviour.value("PDFKit.PDFOutline.numberOfChildren", [self])) } }
@@ -390,7 +390,7 @@ public enum PDFDisplayBox: Int, @unchecked Sendable {
 open class PDFPage: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFPage() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFPage() } }
     public init?(image: UIImage, options: [PDFPage.ImageInitializationOption : Any] = [:]) { super.init(); Behaviour.call("PDFKit.PDFPage.init(image:options:)", [self, image, options]) }
     public convenience init?(image: UIImage) { self.init(); Behaviour.call("PDFKit.PDFPage.init(image:)", [self, image]) }
     open var document: PDFDocument? { get { _stubValues.get("PDFPage.document", "PDFKit.PDFPage.document", Behaviour.value("PDFKit.PDFPage.document", [self])) } }
@@ -442,7 +442,7 @@ public enum PDFSelectionGranularity: UInt, @unchecked Sendable {
 open class PDFSelection: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { PDFSelection() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { PDFSelection() } }
     public init(document: PDFDocument) { super.init(); Behaviour.call("PDFKit.PDFSelection.init(document:)", [self, document]) }
     open var pages: [PDFPage] { get { _stubValues.get("PDFSelection.pages", "PDFKit.PDFSelection.pages", Behaviour.value("PDFKit.PDFSelection.pages", [self])) } }
     open var color: UIColor? { get { _stubValues.get("PDFSelection.color", "PDFKit.PDFSelection.color", Behaviour.value("PDFKit.PDFSelection.color", [self])) } set { _stubValues.set("PDFSelection.color", newValue); Behaviour.call("PDFKit.PDFSelection.color=", [self, newValue]) } }
@@ -466,7 +466,7 @@ public enum PDFThumbnailLayoutMode: Int, @unchecked Sendable {
     case horizontal = 1
 }
 open class PDFThumbnailView: UIView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PDFThumbnailView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PDFThumbnailView() } }
     open var pdfView: PDFView? { get { _stubValues.get("PDFThumbnailView.pdfView", "PDFKit.PDFThumbnailView.pdfView", Behaviour.value("PDFKit.PDFThumbnailView.pdfView", [self])) } set { _stubValues.set("PDFThumbnailView.pdfView", newValue); Behaviour.call("PDFKit.PDFThumbnailView.pdfView=", [self, newValue]) } }
     open override var backgroundColor: UIColor? { get { _stubValues.get("PDFThumbnailView.backgroundColor", "PDFKit.PDFThumbnailView.backgroundColor", Behaviour.value("PDFKit.PDFThumbnailView.backgroundColor", [self])) } set { _stubValues.set("PDFThumbnailView.backgroundColor", newValue); Behaviour.call("PDFKit.PDFThumbnailView.backgroundColor=", [self, newValue]) } }
     open var selectedPages: [PDFPage]? { get { _stubValues.get("PDFThumbnailView.selectedPages", "PDFKit.PDFThumbnailView.selectedPages", Behaviour.value("PDFKit.PDFThumbnailView.selectedPages", [self])) } }
@@ -490,7 +490,7 @@ public enum PDFInterpolationQuality: Int, @unchecked Sendable {
     case high = 2
 }
 open class PDFView: UIView, UIGestureRecognizerDelegate {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { PDFView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { PDFView() } }
     open var document: PDFDocument? { get { _stubValues.get("PDFView.document", "PDFKit.PDFView.document", Behaviour.value("PDFKit.PDFView.document", [self])) } set { _stubValues.set("PDFView.document", newValue); Behaviour.call("PDFKit.PDFView.document=", [self, newValue]) } }
     open var canGoToFirstPage: Bool { get { _stubValues.get("PDFView.canGoToFirstPage", "PDFKit.PDFView.canGoToFirstPage", Behaviour.value("PDFKit.PDFView.canGoToFirstPage", [self])) } }
     open func goToFirstPage(_ sender: Any?) { Behaviour.call("PDFKit.PDFView.goToFirstPage(_:)", [self, sender]) }

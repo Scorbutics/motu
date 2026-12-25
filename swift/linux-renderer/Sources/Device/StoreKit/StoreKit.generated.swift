@@ -583,7 +583,7 @@ public enum StoreKitError: Swift.Error {
 open class SKDownload: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKDownload() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKDownload() } }
     open var state: SKDownloadState { get { _stubValues.get("SKDownload.state", "StoreKit.SKDownload.state", Behaviour.value("StoreKit.SKDownload.state", [self])) } }
     open var contentLength: Int64 { get { _stubValues.get("SKDownload.contentLength", "StoreKit.SKDownload.contentLength", Behaviour.value("StoreKit.SKDownload.contentLength", [self])) } }
     open var expectedContentLength: Int64 { get { _stubValues.get("SKDownload.expectedContentLength", "StoreKit.SKDownload.expectedContentLength", Behaviour.value("StoreKit.SKDownload.expectedContentLength", [self])) } }
@@ -641,7 +641,7 @@ extension SKOverlayDelegate {
 public class SKOverlay: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { SKOverlay() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { SKOverlay() } }
     public init(configuration: SKOverlay.Configuration) { super.init(); _stubValues.set("SKOverlay.configuration", configuration as SKOverlay.Configuration); Behaviour.call("StoreKit.SKOverlay.init(configuration:)", [self, configuration]) }
     @preconcurrency @MainActor open func present(in scene: UIWindowScene) { Behaviour.call("StoreKit.SKOverlay.present(in:)", [self, scene]) }
     @preconcurrency @MainActor open class func dismiss(in scene: UIWindowScene) { Behaviour.call("StoreKit.SKOverlay.dismiss(in:)", [scene]) }
@@ -650,26 +650,26 @@ public class SKOverlay: NSObject {
     open class Configuration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
     }
     public enum Position: Int, @unchecked Sendable {
         case bottom = 0
         case bottomRaised = 1
     }
     public class AppConfiguration: SKOverlay.Configuration {
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AppConfiguration() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { AppConfiguration() } }
         open var position: SKOverlay.Position { get { _stubValues.get("SKOverlay.AppConfiguration.position", "StoreKit.SKOverlay.AppConfiguration.position", Behaviour.value("StoreKit.SKOverlay.AppConfiguration.position", [self])) } set { _stubValues.set("SKOverlay.AppConfiguration.position", newValue); Behaviour.call("StoreKit.SKOverlay.AppConfiguration.position=", [self, newValue]) } }
     }
     public class AppClipConfiguration: SKOverlay.Configuration {
         public override init() { super.init() }
-        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { AppClipConfiguration() } }
+        nonisolated public override class func _stubMake() -> Any { Stub.made { AppClipConfiguration() } }
         public init(position: SKOverlay.Position) { super.init(); _stubValues.set("SKOverlay.AppClipConfiguration.position", position as SKOverlay.Position); Behaviour.call("StoreKit.SKOverlay.AppClipConfiguration.init(position:)", [self, position]) }
         open var position: SKOverlay.Position { get { _stubValues.get("SKOverlay.AppClipConfiguration.position", "StoreKit.SKOverlay.AppClipConfiguration.position", Behaviour.value("StoreKit.SKOverlay.AppClipConfiguration.position", [self])) } set { _stubValues.set("SKOverlay.AppClipConfiguration.position", newValue); Behaviour.call("StoreKit.SKOverlay.AppClipConfiguration.position=", [self, newValue]) } }
     }
     public class TransitionContext: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TransitionContext() } }
+        nonisolated public class func _stubMake() -> Any { Stub.made { TransitionContext() } }
         open var startFrame: CGRect { get { _stubValues.get("SKOverlay.TransitionContext.startFrame", "StoreKit.SKOverlay.TransitionContext.startFrame", Behaviour.value("StoreKit.SKOverlay.TransitionContext.startFrame", [self])) } }
         open var endFrame: CGRect { get { _stubValues.get("SKOverlay.TransitionContext.endFrame", "StoreKit.SKOverlay.TransitionContext.endFrame", Behaviour.value("StoreKit.SKOverlay.TransitionContext.endFrame", [self])) } }
     }
@@ -680,7 +680,7 @@ extension SKOverlay: _StubMakeable {}
 open class SKPayment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKPayment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKPayment() } }
     public convenience init(product: SKProduct) { self.init(); Behaviour.call("StoreKit.SKPayment.init(product:)", [self, product]) }
     open var requestData: Data? { get { _stubValues.get("SKPayment.requestData", "StoreKit.SKPayment.requestData", Behaviour.value("StoreKit.SKPayment.requestData", [self])) } }
     open var quantity: Int { get { _stubValues.get("SKPayment.quantity", "StoreKit.SKPayment.quantity", Behaviour.value("StoreKit.SKPayment.quantity", [self])) } }
@@ -689,7 +689,7 @@ extension SKPayment: _StubMakeable {}
 open class SKPaymentQueue: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKPaymentQueue() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKPaymentQueue() } }
     open var delegate: (any SKPaymentQueueDelegate)? { get { _stubValues.get("SKPaymentQueue.delegate", "StoreKit.SKPaymentQueue.delegate", Behaviour.value("StoreKit.SKPaymentQueue.delegate", [self])) } set { _stubValues.set("SKPaymentQueue.delegate", newValue); Behaviour.call("StoreKit.SKPaymentQueue.delegate=", [self, newValue]) } }
     open var storefront: SKStorefront? { get { _stubValues.get("SKPaymentQueue.storefront", "StoreKit.SKPaymentQueue.storefront", Behaviour.value("StoreKit.SKPaymentQueue.storefront", [self])) } }
     open class func canMakePayments() -> Bool { Stub.answer(Behaviour.value("StoreKit.SKPaymentQueue.canMakePayments()", []), "StoreKit.SKPaymentQueue.canMakePayments()") }
@@ -744,7 +744,7 @@ public enum SKPaymentTransactionState: Int, @unchecked Sendable {
 open class SKPaymentTransaction: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKPaymentTransaction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKPaymentTransaction() } }
     open var error: (any Error)? { get { _stubValues.get("SKPaymentTransaction.error", "StoreKit.SKPaymentTransaction.error", Behaviour.value("StoreKit.SKPaymentTransaction.error", [self])) } }
     open var original: SKPaymentTransaction? { get { _stubValues.get("SKPaymentTransaction.original", "StoreKit.SKPaymentTransaction.original", Behaviour.value("StoreKit.SKPaymentTransaction.original", [self])) } }
     open var payment: SKPayment { get { _stubValues.get("SKPaymentTransaction.payment", "StoreKit.SKPaymentTransaction.payment", Behaviour.value("StoreKit.SKPaymentTransaction.payment", [self])) } }
@@ -756,7 +756,7 @@ extension SKPaymentTransaction: _StubMakeable {}
 open class SKProduct: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKProduct() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKProduct() } }
     open var localizedDescription: String { get { _stubValues.get("SKProduct.localizedDescription", "StoreKit.SKProduct.localizedDescription", Behaviour.value("StoreKit.SKProduct.localizedDescription", [self])) } }
     open var localizedTitle: String { get { _stubValues.get("SKProduct.localizedTitle", "StoreKit.SKProduct.localizedTitle", Behaviour.value("StoreKit.SKProduct.localizedTitle", [self])) } }
     open var price: NSDecimalNumber { get { _stubValues.get("SKProduct.price", "StoreKit.SKProduct.price", Behaviour.value("StoreKit.SKProduct.price", [self])) } }
@@ -773,7 +773,7 @@ extension SKProduct: _StubMakeable {}
 open class SKProductDiscount: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKProductDiscount() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKProductDiscount() } }
     open var price: NSDecimalNumber { get { _stubValues.get("SKProductDiscount.price", "StoreKit.SKProductDiscount.price", Behaviour.value("StoreKit.SKProductDiscount.price", [self])) } }
     open var priceLocale: Locale { get { _stubValues.get("SKProductDiscount.priceLocale", "StoreKit.SKProductDiscount.priceLocale", Behaviour.value("StoreKit.SKProductDiscount.priceLocale", [self])) } }
     open var identifier: String? { get { _stubValues.get("SKProductDiscount.identifier", "StoreKit.SKProductDiscount.identifier", Behaviour.value("StoreKit.SKProductDiscount.identifier", [self])) } }
@@ -798,20 +798,20 @@ extension SKProductsRequestDelegate {
 }
 open class SKProductsRequest: SKRequest {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { SKProductsRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { SKProductsRequest() } }
     public init(productIdentifiers: Set<String>) { super.init(); Behaviour.call("StoreKit.SKProductsRequest.init(productIdentifiers:)", [self, productIdentifiers]) }
 }
 open class SKProductsResponse: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKProductsResponse() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKProductsResponse() } }
     open var products: [SKProduct] { get { _stubValues.get("SKProductsResponse.products", "StoreKit.SKProductsResponse.products", Behaviour.value("StoreKit.SKProductsResponse.products", [self])) } }
 }
 extension SKProductsResponse: _StubMakeable {}
 open class SKRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKRequest() } }
     open var delegate: (any SKRequestDelegate)? { get { _stubValues.get("SKRequest.delegate", "StoreKit.SKRequest.delegate", Behaviour.value("StoreKit.SKRequest.delegate", [self])) } set { _stubValues.set("SKRequest.delegate", newValue); Behaviour.call("StoreKit.SKRequest.delegate=", [self, newValue]) } }
     open func cancel() { Behaviour.call("StoreKit.SKRequest.cancel()", [self]) }
     open func start() { Behaviour.call("StoreKit.SKRequest.start()", [self]) }
@@ -828,7 +828,7 @@ extension SKRequestDelegate {
 open class SKStoreReviewController: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKStoreReviewController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKStoreReviewController() } }
     open class func requestReview() { Behaviour.call("StoreKit.SKStoreReviewController.requestReview()", []) }
     @preconcurrency @MainActor open class func requestReview(in windowScene: UIWindowScene) { Behaviour.call("StoreKit.SKStoreReviewController.requestReview(in:)", [windowScene]) }
 }
@@ -836,7 +836,7 @@ extension SKStoreReviewController: _StubMakeable {}
 open class SKStorefront: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SKStorefront() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { SKStorefront() } }
     open var countryCode: String { get { _stubValues.get("SKStorefront.countryCode", "StoreKit.SKStorefront.countryCode", Behaviour.value("StoreKit.SKStorefront.countryCode", [self])) } }
     open var identifier: String { get { _stubValues.get("SKStorefront.identifier", "StoreKit.SKStorefront.identifier", Behaviour.value("StoreKit.SKStorefront.identifier", [self])) } }
 }

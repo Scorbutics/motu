@@ -599,7 +599,7 @@ extension UISymbolEffectCompletionContext: StubDefault { public static var stubD
 @MainActor @preconcurrency open class UIIndirectScribbleInteraction<Delegate>: NSObject, UIInteraction where Delegate : UIIndirectScribbleInteractionDelegate {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIIndirectScribbleInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIIndirectScribbleInteraction() } }
     @MainActor @preconcurrency public var view: UIView? { get { _stubValues.get("UIIndirectScribbleInteraction.view", "UIKit.UIIndirectScribbleInteraction.view", Behaviour.value("UIKit.UIIndirectScribbleInteraction.view", [self])) } }
     @MainActor @preconcurrency public var delegate: Delegate? { get { _stubValues.get("UIIndirectScribbleInteraction.delegate", "UIKit.UIIndirectScribbleInteraction.delegate", Behaviour.value("UIKit.UIIndirectScribbleInteraction.delegate", [self])) } }
     @MainActor @preconcurrency public func willMove(to view: UIView?) { Behaviour.call("UIKit.UIIndirectScribbleInteraction.willMove(to:)", [self, view]) }
@@ -1034,7 +1034,7 @@ public protocol UIWindowScenePlacement: Hashable {
 @MainActor @preconcurrency open class UICollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>: NSObject, UICollectionViewDataSource where SectionIdentifierType : Hashable, SectionIdentifierType : Sendable, ItemIdentifierType : Hashable, ItemIdentifierType : Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewDiffableDataSource() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionViewDiffableDataSource() } }
     public typealias CellProvider = (_ collectionView: UICollectionView, _ indexPath: IndexPath, _ itemIdentifier: ItemIdentifierType) -> UICollectionViewCell?
     public typealias SupplementaryViewProvider = (_ collectionView: UICollectionView, _ elementKind: String, _ indexPath: IndexPath) -> UICollectionReusableView?
     @MainActor @preconcurrency public var supplementaryViewProvider: UICollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.SupplementaryViewProvider? { get { _stubValues.get("UICollectionViewDiffableDataSource.supplementaryViewProvider", "UIKit.UICollectionViewDiffableDataSource.supplementaryViewProvider", Behaviour.value("UIKit.UICollectionViewDiffableDataSource.supplementaryViewProvider", [self])) } set { _stubValues.set("UICollectionViewDiffableDataSource.supplementaryViewProvider", newValue); Behaviour.call("UIKit.UICollectionViewDiffableDataSource.supplementaryViewProvider=", [self, newValue]) } }
@@ -1081,7 +1081,7 @@ extension UICollectionViewDiffableDataSource: _StubMakeable {}
 @MainActor @preconcurrency open class UITableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>: NSObject, UITableViewDataSource where SectionIdentifierType : Hashable, SectionIdentifierType : Sendable, ItemIdentifierType : Hashable, ItemIdentifierType : Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewDiffableDataSource() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITableViewDiffableDataSource() } }
     public typealias CellProvider = (_ tableView: UITableView, _ indexPath: IndexPath, _ itemIdentifier: ItemIdentifierType) -> UITableViewCell?
     @MainActor @preconcurrency public init(tableView: UITableView, cellProvider: @escaping UITableViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType>.CellProvider) { super.init(); Behaviour.call("UIKit.UITableViewDiffableDataSource.init(tableView:cellProvider:)", [self, tableView, cellProvider]) }
     @MainActor @preconcurrency open func apply(_ snapshot: NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>, animatingDifferences: Bool = true, completion: (() -> Void)? = nil) { Behaviour.call("UIKit.UITableViewDiffableDataSource.apply(_:animatingDifferences:completion:)", [self, snapshot, animatingDifferences, completion]) }
@@ -1212,7 +1212,7 @@ extension UIBackgroundConfiguration: StubDefault { public static var stubDefault
 open class NSAdaptiveImageGlyph: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSAdaptiveImageGlyph() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSAdaptiveImageGlyph() } }
     public init(imageContent: Data) { super.init(); _stubValues.set("NSAdaptiveImageGlyph.imageContent", imageContent as Data); Behaviour.call("UIKit.NSAdaptiveImageGlyph.init(imageContent:)", [self, imageContent]) }
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSAdaptiveImageGlyph.init(coder:)", [self, coder]) }
     open var imageContent: Data { get { _stubValues.get("NSAdaptiveImageGlyph.imageContent", "UIKit.NSAdaptiveImageGlyph.imageContent", Behaviour.value("UIKit.NSAdaptiveImageGlyph.imageContent", [self])) } }
@@ -1247,7 +1247,7 @@ public enum NSTextWritingDirection: Int, @unchecked Sendable {
 open class NSDataAsset: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSDataAsset() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSDataAsset() } }
     public convenience init?(name: NSDataAssetName) { self.init(); _stubValues.set("NSDataAsset.name", name as NSDataAssetName); Behaviour.call("UIKit.NSDataAsset.init(name:)", [self, name]) }
     public init?(name: NSDataAssetName, bundle: Bundle) { super.init(); _stubValues.set("NSDataAsset.name", name as NSDataAssetName); Behaviour.call("UIKit.NSDataAsset.init(name:bundle:)", [self, name, bundle]) }
     open var name: NSDataAssetName { get { _stubValues.get("NSDataAsset.name", "UIKit.NSDataAsset.name", Behaviour.value("UIKit.NSDataAsset.name", [self])) } }
@@ -1258,7 +1258,7 @@ extension NSDataAsset: _StubMakeable {}
 open class NSDiffableDataSourceSectionSnapshotReference: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSDiffableDataSourceSectionSnapshotReference() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSDiffableDataSourceSectionSnapshotReference() } }
     open func appendItems(_ items: [Any]) { Behaviour.call("UIKit.NSDiffableDataSourceSectionSnapshotReference.appendItems(_:)", [self, items]) }
     open func appendItems(_ items: [Any], intoParentItem parentItem: Any?) { Behaviour.call("UIKit.NSDiffableDataSourceSectionSnapshotReference.appendItems(_:intoParentItem:)", [self, items, parentItem]) }
     open func insertItems(_ items: [Any], beforeItem beforeIdentifier: Any) { Behaviour.call("UIKit.NSDiffableDataSourceSectionSnapshotReference.insertItems(_:beforeItem:)", [self, items, beforeIdentifier]) }
@@ -1310,7 +1310,7 @@ extension UIItemProviderReadingAugmentationDesignating {
 @preconcurrency @MainActor open class NSLayoutAnchor<AnchorType>: NSObject where AnchorType : AnyObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSLayoutAnchor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSLayoutAnchor() } }
     open func constraint(equalTo anchor: NSLayoutAnchor<AnchorType>) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutAnchor.constraint(equalTo:)", [self, anchor]), "UIKit.NSLayoutAnchor.constraint(equalTo:)") }
     open func constraint(greaterThanOrEqualTo anchor: NSLayoutAnchor<AnchorType>) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutAnchor.constraint(greaterThanOrEqualTo:)", [self, anchor]), "UIKit.NSLayoutAnchor.constraint(greaterThanOrEqualTo:)") }
     open func constraint(lessThanOrEqualTo anchor: NSLayoutAnchor<AnchorType>) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutAnchor.constraint(lessThanOrEqualTo:)", [self, anchor]), "UIKit.NSLayoutAnchor.constraint(lessThanOrEqualTo:)") }
@@ -1320,21 +1320,21 @@ extension UIItemProviderReadingAugmentationDesignating {
 }
 extension NSLayoutAnchor: _StubMakeable {}
 @preconcurrency @MainActor open class NSLayoutXAxisAnchor: NSLayoutAnchor<NSLayoutXAxisAnchor> {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSLayoutXAxisAnchor() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSLayoutXAxisAnchor() } }
     open func anchorWithOffset(to otherAnchor: NSLayoutXAxisAnchor) -> NSLayoutDimension { Stub.answer(Behaviour.value("UIKit.NSLayoutXAxisAnchor.anchorWithOffset(to:)", [self, otherAnchor]), "UIKit.NSLayoutXAxisAnchor.anchorWithOffset(to:)") }
     open func constraint(equalToSystemSpacingAfter anchor: NSLayoutXAxisAnchor, multiplier: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutXAxisAnchor.constraint(equalToSystemSpacingAfter:multiplier:)", [self, anchor, multiplier]), "UIKit.NSLayoutXAxisAnchor.constraint(equalToSystemSpacingAfter:multiplier:)") }
     open func constraint(greaterThanOrEqualToSystemSpacingAfter anchor: NSLayoutXAxisAnchor, multiplier: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutXAxisAnchor.constraint(greaterThanOrEqualToSystemSpacingAfter:multiplier:)", [self, anchor, multiplier]), "UIKit.NSLayoutXAxisAnchor.constraint(greaterThanOrEqualToSystemSpacingAfter:multiplier:)") }
     open func constraint(lessThanOrEqualToSystemSpacingAfter anchor: NSLayoutXAxisAnchor, multiplier: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutXAxisAnchor.constraint(lessThanOrEqualToSystemSpacingAfter:multiplier:)", [self, anchor, multiplier]), "UIKit.NSLayoutXAxisAnchor.constraint(lessThanOrEqualToSystemSpacingAfter:multiplier:)") }
 }
 @preconcurrency @MainActor open class NSLayoutYAxisAnchor: NSLayoutAnchor<NSLayoutYAxisAnchor> {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSLayoutYAxisAnchor() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSLayoutYAxisAnchor() } }
     open func anchorWithOffset(to otherAnchor: NSLayoutYAxisAnchor) -> NSLayoutDimension { Stub.answer(Behaviour.value("UIKit.NSLayoutYAxisAnchor.anchorWithOffset(to:)", [self, otherAnchor]), "UIKit.NSLayoutYAxisAnchor.anchorWithOffset(to:)") }
     open func constraint(equalToSystemSpacingBelow anchor: NSLayoutYAxisAnchor, multiplier: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutYAxisAnchor.constraint(equalToSystemSpacingBelow:multiplier:)", [self, anchor, multiplier]), "UIKit.NSLayoutYAxisAnchor.constraint(equalToSystemSpacingBelow:multiplier:)") }
     open func constraint(greaterThanOrEqualToSystemSpacingBelow anchor: NSLayoutYAxisAnchor, multiplier: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutYAxisAnchor.constraint(greaterThanOrEqualToSystemSpacingBelow:multiplier:)", [self, anchor, multiplier]), "UIKit.NSLayoutYAxisAnchor.constraint(greaterThanOrEqualToSystemSpacingBelow:multiplier:)") }
     open func constraint(lessThanOrEqualToSystemSpacingBelow anchor: NSLayoutYAxisAnchor, multiplier: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutYAxisAnchor.constraint(lessThanOrEqualToSystemSpacingBelow:multiplier:)", [self, anchor, multiplier]), "UIKit.NSLayoutYAxisAnchor.constraint(lessThanOrEqualToSystemSpacingBelow:multiplier:)") }
 }
 @preconcurrency @MainActor open class NSLayoutDimension: NSLayoutAnchor<NSLayoutDimension> {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSLayoutDimension() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSLayoutDimension() } }
     open func constraint(equalToConstant c: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutDimension.constraint(equalToConstant:)", [self, c]), "UIKit.NSLayoutDimension.constraint(equalToConstant:)") }
     open func constraint(greaterThanOrEqualToConstant c: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutDimension.constraint(greaterThanOrEqualToConstant:)", [self, c]), "UIKit.NSLayoutDimension.constraint(greaterThanOrEqualToConstant:)") }
     open func constraint(lessThanOrEqualToConstant c: CGFloat) -> NSLayoutConstraint { Stub.answer(Behaviour.value("UIKit.NSLayoutDimension.constraint(lessThanOrEqualToConstant:)", [self, c]), "UIKit.NSLayoutDimension.constraint(lessThanOrEqualToConstant:)") }
@@ -1353,7 +1353,7 @@ public struct UILayoutPriority: Hashable, Equatable, RawRepresentable, @unchecke
 @preconcurrency @MainActor open class NSLayoutConstraint: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSLayoutConstraint() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSLayoutConstraint() } }
     open class func constraints(withVisualFormat format: String, options opts: NSLayoutConstraint.FormatOptions = [], metrics: [String : Any]?, views: [String : Any]) -> [NSLayoutConstraint] { Stub.answer(Behaviour.value("UIKit.NSLayoutConstraint.constraints(withVisualFormat:options:metrics:views:)", [format, opts, metrics, views]), "UIKit.NSLayoutConstraint.constraints(withVisualFormat:options:metrics:views:)") }
     public convenience init(item view1: Any, attribute attr1: NSLayoutConstraint.Attribute, relatedBy relation: NSLayoutConstraint.Relation, toItem view2: Any?, attribute attr2: NSLayoutConstraint.Attribute, multiplier: CGFloat, constant c: CGFloat) { self.init(); _stubValues.set("NSLayoutConstraint.multiplier", multiplier as CGFloat); _stubValues.set("NSLayoutConstraint.constant", c as CGFloat); Behaviour.call("UIKit.NSLayoutConstraint.init(item:attribute:relatedBy:toItem:attribute:multiplier:constant:)", [self, view1, attr1, relation, view2, attr2, multiplier, c]) }
     open var priority: UILayoutPriority { get { _stubValues.get("NSLayoutConstraint.priority", "UIKit.NSLayoutConstraint.priority", Behaviour.value("UIKit.NSLayoutConstraint.priority", [self])) } set { _stubValues.set("NSLayoutConstraint.priority", newValue); Behaviour.call("UIKit.NSLayoutConstraint.priority=", [self, newValue]) } }
@@ -1447,7 +1447,7 @@ extension NSTextLayoutOrientationProvider {
 open class NSLayoutManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSLayoutManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSLayoutManager() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSLayoutManager.init(coder:)", [self, coder]) }
     open var textStorage: NSTextStorage? { get { _stubValues.get("NSLayoutManager.textStorage", "UIKit.NSLayoutManager.textStorage", Behaviour.value("UIKit.NSLayoutManager.textStorage", [self])) } set { _stubValues.set("NSLayoutManager.textStorage", newValue); Behaviour.call("UIKit.NSLayoutManager.textStorage=", [self, newValue]) } }
     open var textContainers: [NSTextContainer] { get { _stubValues.get("NSLayoutManager.textContainers", "UIKit.NSLayoutManager.textContainers", Behaviour.value("UIKit.NSLayoutManager.textContainers", [self])) } }
@@ -1597,7 +1597,7 @@ public enum NSLineBreakMode: Int, @unchecked Sendable {
 open class NSTextTab: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextTab() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextTab() } }
     open class func columnTerminators(for aLocale: Locale?) -> CharacterSet { Stub.answer(Behaviour.value("UIKit.NSTextTab.columnTerminators(for:)", [aLocale]), "UIKit.NSTextTab.columnTerminators(for:)") }
     open var location: CGFloat { get { _stubValues.get("NSTextTab.location", "UIKit.NSTextTab.location", Behaviour.value("UIKit.NSTextTab.location", [self])) } }
     open var options: [NSTextTab.OptionKey : Any] { get { _stubValues.get("NSTextTab.options", "UIKit.NSTextTab.options", Behaviour.value("UIKit.NSTextTab.options", [self])) } }
@@ -1611,7 +1611,7 @@ extension NSTextTab: _StubMakeable {}
 open class NSParagraphStyle: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSParagraphStyle() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSParagraphStyle() } }
     open class var `default`: NSParagraphStyle { get { Stub.statics.get("NSParagraphStyle.`default`", "UIKit.NSParagraphStyle.`default`", Behaviour.value("UIKit.NSParagraphStyle.`default`", [])) } }
     open class func defaultWritingDirection(forLanguage languageName: String?) -> NSWritingDirection { Stub.answer(Behaviour.value("UIKit.NSParagraphStyle.defaultWritingDirection(forLanguage:)", [languageName]), "UIKit.NSParagraphStyle.defaultWritingDirection(forLanguage:)") }
     open var lineSpacing: CGFloat { get { _stubValues.get("NSParagraphStyle.lineSpacing", "UIKit.NSParagraphStyle.lineSpacing", Behaviour.value("UIKit.NSParagraphStyle.lineSpacing", [self])) } }
@@ -1643,7 +1643,7 @@ open class NSParagraphStyle: NSObject {
 }
 extension NSParagraphStyle: _StubMakeable {}
 open class NSMutableParagraphStyle: NSParagraphStyle {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSMutableParagraphStyle() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSMutableParagraphStyle() } }
     open override var lineSpacing: CGFloat { get { _stubValues.get("NSMutableParagraphStyle.lineSpacing", "UIKit.NSMutableParagraphStyle.lineSpacing", Behaviour.value("UIKit.NSMutableParagraphStyle.lineSpacing", [self])) } set { _stubValues.set("NSMutableParagraphStyle.lineSpacing", newValue); Behaviour.call("UIKit.NSMutableParagraphStyle.lineSpacing=", [self, newValue]) } }
     open override var paragraphSpacing: CGFloat { get { _stubValues.get("NSMutableParagraphStyle.paragraphSpacing", "UIKit.NSMutableParagraphStyle.paragraphSpacing", Behaviour.value("UIKit.NSMutableParagraphStyle.paragraphSpacing", [self])) } set { _stubValues.set("NSMutableParagraphStyle.paragraphSpacing", newValue); Behaviour.call("UIKit.NSMutableParagraphStyle.paragraphSpacing=", [self, newValue]) } }
     open override var firstLineHeadIndent: CGFloat { get { _stubValues.get("NSMutableParagraphStyle.firstLineHeadIndent", "UIKit.NSMutableParagraphStyle.firstLineHeadIndent", Behaviour.value("UIKit.NSMutableParagraphStyle.firstLineHeadIndent", [self])) } set { _stubValues.set("NSMutableParagraphStyle.firstLineHeadIndent", newValue); Behaviour.call("UIKit.NSMutableParagraphStyle.firstLineHeadIndent=", [self, newValue]) } }
@@ -1669,7 +1669,7 @@ open class NSMutableParagraphStyle: NSParagraphStyle {
 open class NSShadow: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSShadow() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSShadow() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSShadow.init(coder:)", [self, coder]) }
     open var shadowOffset: CGSize { get { _stubValues.get("NSShadow.shadowOffset", "UIKit.NSShadow.shadowOffset", Behaviour.value("UIKit.NSShadow.shadowOffset", [self])) } set { _stubValues.set("NSShadow.shadowOffset", newValue); Behaviour.call("UIKit.NSShadow.shadowOffset=", [self, newValue]) } }
     open var shadowBlurRadius: CGFloat { get { _stubValues.get("NSShadow.shadowBlurRadius", "UIKit.NSShadow.shadowBlurRadius", Behaviour.value("UIKit.NSShadow.shadowBlurRadius", [self])) } set { _stubValues.set("NSShadow.shadowBlurRadius", newValue); Behaviour.call("UIKit.NSShadow.shadowBlurRadius=", [self, newValue]) } }
@@ -1679,7 +1679,7 @@ extension NSShadow: _StubMakeable {}
 open class NSStringDrawingContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSStringDrawingContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSStringDrawingContext() } }
     open var minimumScaleFactor: CGFloat { get { _stubValues.get("NSStringDrawingContext.minimumScaleFactor", "UIKit.NSStringDrawingContext.minimumScaleFactor", Behaviour.value("UIKit.NSStringDrawingContext.minimumScaleFactor", [self])) } set { _stubValues.set("NSStringDrawingContext.minimumScaleFactor", newValue); Behaviour.call("UIKit.NSStringDrawingContext.minimumScaleFactor=", [self, newValue]) } }
     open var actualScaleFactor: CGFloat { get { _stubValues.get("NSStringDrawingContext.actualScaleFactor", "UIKit.NSStringDrawingContext.actualScaleFactor", Behaviour.value("UIKit.NSStringDrawingContext.actualScaleFactor", [self])) } }
     open var totalBounds: CGRect { get { _stubValues.get("NSStringDrawingContext.totalBounds", "UIKit.NSStringDrawingContext.totalBounds", Behaviour.value("UIKit.NSStringDrawingContext.totalBounds", [self])) } }
@@ -1718,7 +1718,7 @@ extension NSTextAttachmentLayout {
 open class NSTextAttachment: NSObject, NSTextAttachmentLayout {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextAttachment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextAttachment() } }
     public init(data contentData: Data?, ofType uti: String?) { super.init(); Behaviour.call("UIKit.NSTextAttachment.init(data:ofType:)", [self, contentData, uti]) }
     open var contents: Data? { get { _stubValues.get("NSTextAttachment.contents", "UIKit.NSTextAttachment.contents", Behaviour.value("UIKit.NSTextAttachment.contents", [self])) } set { _stubValues.set("NSTextAttachment.contents", newValue); Behaviour.call("UIKit.NSTextAttachment.contents=", [self, newValue]) } }
     open var fileType: String? { get { _stubValues.get("NSTextAttachment.fileType", "UIKit.NSTextAttachment.fileType", Behaviour.value("UIKit.NSTextAttachment.fileType", [self])) } set { _stubValues.set("NSTextAttachment.fileType", newValue); Behaviour.call("UIKit.NSTextAttachment.fileType=", [self, newValue]) } }
@@ -1736,7 +1736,7 @@ extension NSTextAttachment: _StubMakeable {}
 open class NSTextAttachmentViewProvider: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextAttachmentViewProvider() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextAttachmentViewProvider() } }
     public init(textAttachment: NSTextAttachment, parentView: UIView?, textLayoutManager: NSTextLayoutManager?, location: any NSTextLocation) { super.init(); _stubValues.set("NSTextAttachmentViewProvider.textAttachment", textAttachment as NSTextAttachment?); _stubValues.set("NSTextAttachmentViewProvider.textLayoutManager", textLayoutManager as NSTextLayoutManager?); _stubValues.set("NSTextAttachmentViewProvider.location", location as any NSTextLocation); Behaviour.call("UIKit.NSTextAttachmentViewProvider.init(textAttachment:parentView:textLayoutManager:location:)", [self, textAttachment, parentView, textLayoutManager, location]) }
     open var textAttachment: NSTextAttachment? { get { _stubValues.get("NSTextAttachmentViewProvider.textAttachment", "UIKit.NSTextAttachmentViewProvider.textAttachment", Behaviour.value("UIKit.NSTextAttachmentViewProvider.textAttachment", [self])) } }
     open var textLayoutManager: NSTextLayoutManager? { get { _stubValues.get("NSTextAttachmentViewProvider.textLayoutManager", "UIKit.NSTextAttachmentViewProvider.textLayoutManager", Behaviour.value("UIKit.NSTextAttachmentViewProvider.textLayoutManager", [self])) } }
@@ -1758,7 +1758,7 @@ extension NSTextAttachmentContainer {
 open class NSTextContainer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextContainer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextContainer() } }
     public init(size: CGSize) { super.init(); _stubValues.set("NSTextContainer.size", size as CGSize); Behaviour.call("UIKit.NSTextContainer.init(size:)", [self, size]) }
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSTextContainer.init(coder:)", [self, coder]) }
     open var textLayoutManager: NSTextLayoutManager? { get { _stubValues.get("NSTextContainer.textLayoutManager", "UIKit.NSTextContainer.textLayoutManager", Behaviour.value("UIKit.NSTextContainer.textLayoutManager", [self])) } }
@@ -1798,7 +1798,7 @@ extension NSTextElementProvider {
 open class NSTextContentManager: NSObject, NSTextElementProvider {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextContentManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextContentManager() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSTextContentManager.init(coder:)", [self, coder]) }
     open var delegate: (any NSTextContentManagerDelegate)? { get { _stubValues.get("NSTextContentManager.delegate", "UIKit.NSTextContentManager.delegate", Behaviour.value("UIKit.NSTextContentManager.delegate", [self])) } set { _stubValues.set("NSTextContentManager.delegate", newValue); Behaviour.call("UIKit.NSTextContentManager.delegate=", [self, newValue]) } }
     open var textLayoutManagers: [NSTextLayoutManager] { get { _stubValues.get("NSTextContentManager.textLayoutManagers", "UIKit.NSTextContentManager.textLayoutManagers", Behaviour.value("UIKit.NSTextContentManager.textLayoutManagers", [self])) } }
@@ -1835,7 +1835,7 @@ extension NSTextContentStorageDelegate {
     public func textContentStorage(_ textContentStorage: NSTextContentStorage, textParagraphWith range: NSRange) -> NSTextParagraph? { Stub.answer(Behaviour.value("UIKit.NSTextContentStorageDelegate.textContentStorage(_:textParagraphWith:)", [textContentStorage, range]), "UIKit.NSTextContentStorageDelegate.textContentStorage(_:textParagraphWith:)") }
 }
 open class NSTextContentStorage: NSTextContentManager, NSTextStorageObserving {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextContentStorage() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSTextContentStorage() } }
     open var attributedString: NSAttributedString? { get { _stubValues.get("NSTextContentStorage.attributedString", "UIKit.NSTextContentStorage.attributedString", Behaviour.value("UIKit.NSTextContentStorage.attributedString", [self])) } set { _stubValues.set("NSTextContentStorage.attributedString", newValue); Behaviour.call("UIKit.NSTextContentStorage.attributedString=", [self, newValue]) } }
     open func attributedString(for textElement: NSTextElement) -> NSAttributedString? { Stub.answer(Behaviour.value("UIKit.NSTextContentStorage.attributedString(for:)", [self, textElement]), "UIKit.NSTextContentStorage.attributedString(for:)") }
     open func textElement(for attributedString: NSAttributedString) -> NSTextElement? { Stub.answer(Behaviour.value("UIKit.NSTextContentStorage.textElement(for:)", [self, attributedString]), "UIKit.NSTextContentStorage.textElement(for:)") }
@@ -1846,7 +1846,7 @@ open class NSTextContentStorage: NSTextContentManager, NSTextStorageObserving {
 open class NSTextElement: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextElement() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextElement() } }
     public init(textContentManager: NSTextContentManager?) { super.init(); _stubValues.set("NSTextElement.textContentManager", textContentManager as NSTextContentManager?); Behaviour.call("UIKit.NSTextElement.init(textContentManager:)", [self, textContentManager]) }
     open var textContentManager: NSTextContentManager? { get { _stubValues.get("NSTextElement.textContentManager", "UIKit.NSTextElement.textContentManager", Behaviour.value("UIKit.NSTextElement.textContentManager", [self])) } set { _stubValues.set("NSTextElement.textContentManager", newValue); Behaviour.call("UIKit.NSTextElement.textContentManager=", [self, newValue]) } }
     open var elementRange: NSTextRange? { get { _stubValues.get("NSTextElement.elementRange", "UIKit.NSTextElement.elementRange", Behaviour.value("UIKit.NSTextElement.elementRange", [self])) } set { _stubValues.set("NSTextElement.elementRange", newValue); Behaviour.call("UIKit.NSTextElement.elementRange=", [self, newValue]) } }
@@ -1857,7 +1857,7 @@ open class NSTextElement: NSObject {
 extension NSTextElement: _StubMakeable {}
 open class NSTextParagraph: NSTextElement {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextParagraph() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSTextParagraph() } }
     public init(attributedString: NSAttributedString?) { super.init(); Behaviour.call("UIKit.NSTextParagraph.init(attributedString:)", [self, attributedString]) }
     open var attributedString: NSAttributedString { get { _stubValues.get("NSTextParagraph.attributedString", "UIKit.NSTextParagraph.attributedString", Behaviour.value("UIKit.NSTextParagraph.attributedString", [self])) } }
     open var paragraphContentRange: NSTextRange? { get { _stubValues.get("NSTextParagraph.paragraphContentRange", "UIKit.NSTextParagraph.paragraphContentRange", Behaviour.value("UIKit.NSTextParagraph.paragraphContentRange", [self])) } }
@@ -1867,7 +1867,7 @@ open class NSTextParagraph: NSTextElement {
 open class NSTextLayoutFragment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextLayoutFragment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextLayoutFragment() } }
     public init(textElement: NSTextElement, range rangeInElement: NSTextRange?) { super.init(); _stubValues.set("NSTextLayoutFragment.textElement", textElement as NSTextElement?); Behaviour.call("UIKit.NSTextLayoutFragment.init(textElement:range:)", [self, textElement, rangeInElement]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSTextLayoutFragment.init(coder:)", [self, coder]) }
     open var textLayoutManager: NSTextLayoutManager? { get { _stubValues.get("NSTextLayoutFragment.textLayoutManager", "UIKit.NSTextLayoutFragment.textLayoutManager", Behaviour.value("UIKit.NSTextLayoutFragment.textLayoutManager", [self])) } }
@@ -1907,7 +1907,7 @@ extension NSTextLayoutFragment: _StubMakeable {}
 open class NSTextLayoutManager: NSObject, NSTextSelectionDataSource {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextLayoutManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextLayoutManager() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSTextLayoutManager.init(coder:)", [self, coder]) }
     open var delegate: (any NSTextLayoutManagerDelegate)? { get { _stubValues.get("NSTextLayoutManager.delegate", "UIKit.NSTextLayoutManager.delegate", Behaviour.value("UIKit.NSTextLayoutManager.delegate", [self])) } set { _stubValues.set("NSTextLayoutManager.delegate", newValue); Behaviour.call("UIKit.NSTextLayoutManager.delegate=", [self, newValue]) } }
     open var usesFontLeading: Bool { get { _stubValues.get("NSTextLayoutManager.usesFontLeading", "UIKit.NSTextLayoutManager.usesFontLeading", Behaviour.value("UIKit.NSTextLayoutManager.usesFontLeading", [self])) } set { _stubValues.set("NSTextLayoutManager.usesFontLeading", newValue); Behaviour.call("UIKit.NSTextLayoutManager.usesFontLeading=", [self, newValue]) } }
@@ -1967,7 +1967,7 @@ extension NSTextLayoutManagerDelegate {
 open class NSTextLineFragment: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextLineFragment() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextLineFragment() } }
     public init(attributedString: NSAttributedString, range: NSRange) { super.init(); _stubValues.set("NSTextLineFragment.attributedString", attributedString as NSAttributedString); Behaviour.call("UIKit.NSTextLineFragment.init(attributedString:range:)", [self, attributedString, range]) }
     required public init?(coder aDecoder: NSCoder) { super.init(); Behaviour.call("UIKit.NSTextLineFragment.init(coder:)", [self, aDecoder]) }
     public convenience init(string: String, attributes: [NSAttributedString.Key : Any] = [:], range: NSRange) { self.init(); Behaviour.call("UIKit.NSTextLineFragment.init(string:attributes:range:)", [self, string, attributes, range]) }
@@ -1984,7 +1984,7 @@ extension NSTextLineFragment: _StubMakeable {}
 open class NSTextList: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextList() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextList() } }
     public init(markerFormat: NSTextList.MarkerFormat, options: NSTextList.Options = [], startingItemNumber: Int) { super.init(); _stubValues.set("NSTextList.markerFormat", markerFormat as NSTextList.MarkerFormat); _stubValues.set("NSTextList.startingItemNumber", startingItemNumber as Int); Behaviour.call("UIKit.NSTextList.init(markerFormat:options:startingItemNumber:)", [self, markerFormat, options, startingItemNumber]) }
     public convenience init(markerFormat: NSTextList.MarkerFormat, options: Int) { self.init(); _stubValues.set("NSTextList.markerFormat", markerFormat as NSTextList.MarkerFormat); Behaviour.call("UIKit.NSTextList.init(markerFormat:options:)", [self, markerFormat, options]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSTextList.init(coder:)", [self, coder]) }
@@ -2007,7 +2007,7 @@ open class NSTextList: NSObject {
 extension NSTextList: _StubMakeable {}
 open class NSTextListElement: NSTextParagraph {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextListElement() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSTextListElement() } }
     public init(parent: NSTextListElement?, textList: NSTextList, contents: NSAttributedString?, markerAttributes: [NSAttributedString.Key : Any]? = nil, children: [NSTextListElement]?) { super.init(); _stubValues.set("NSTextListElement.parent", parent as NSTextListElement?); _stubValues.set("NSTextListElement.textList", textList as NSTextList); _stubValues.set("NSTextListElement.contents", contents as NSAttributedString?); _stubValues.set("NSTextListElement.markerAttributes", markerAttributes as [NSAttributedString.Key : Any]?); Behaviour.call("UIKit.NSTextListElement.init(parent:textList:contents:markerAttributes:children:)", [self, parent, textList, contents, markerAttributes, children]) }
     public convenience init(contents: NSAttributedString, markerAttributes: [NSAttributedString.Key : Any]? = nil, textList: NSTextList, children: [NSTextListElement]?) { self.init(); _stubValues.set("NSTextListElement.contents", contents as NSAttributedString?); _stubValues.set("NSTextListElement.markerAttributes", markerAttributes as [NSAttributedString.Key : Any]?); _stubValues.set("NSTextListElement.textList", textList as NSTextList); Behaviour.call("UIKit.NSTextListElement.init(contents:markerAttributes:textList:children:)", [self, contents, markerAttributes, textList, children]) }
     public convenience init?(children: [NSTextListElement], textList: NSTextList, nestingLevel: Int) { self.init(); _stubValues.set("NSTextListElement.textList", textList as NSTextList); Behaviour.call("UIKit.NSTextListElement.init(children:textList:nestingLevel:)", [self, children, textList, nestingLevel]) }
@@ -2028,7 +2028,7 @@ extension NSTextLocation {
 open class NSTextRange: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextRange() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextRange() } }
     public init?(location: any NSTextLocation, end endLocation: (any NSTextLocation)?) { super.init(); _stubValues.set("NSTextRange.location", location as any NSTextLocation); Behaviour.call("UIKit.NSTextRange.init(location:end:)", [self, location, endLocation]) }
     public convenience init(location: any NSTextLocation) { self.init(); _stubValues.set("NSTextRange.location", location as any NSTextLocation); Behaviour.call("UIKit.NSTextRange.init(location:)", [self, location]) }
     open var isEmpty: Bool { get { _stubValues.get("NSTextRange.isEmpty", "UIKit.NSTextRange.isEmpty", Behaviour.value("UIKit.NSTextRange.isEmpty", [self])) } }
@@ -2045,7 +2045,7 @@ extension NSTextRange: _StubMakeable {}
 open class NSTextSelection: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextSelection() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextSelection() } }
     public init(_ textRanges: [NSTextRange], affinity: NSTextSelection.Affinity, granularity: NSTextSelection.Granularity) { super.init(); _stubValues.set("NSTextSelection.textRanges", textRanges as [NSTextRange]); _stubValues.set("NSTextSelection.affinity", affinity as NSTextSelection.Affinity); _stubValues.set("NSTextSelection.granularity", granularity as NSTextSelection.Granularity); Behaviour.call("UIKit.NSTextSelection.init(_:affinity:granularity:)", [self, textRanges, affinity, granularity]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.NSTextSelection.init(coder:)", [self, coder]) }
     public convenience init(range: NSTextRange, affinity: NSTextSelection.Affinity, granularity: NSTextSelection.Granularity) { self.init(); _stubValues.set("NSTextSelection.affinity", affinity as NSTextSelection.Affinity); _stubValues.set("NSTextSelection.granularity", granularity as NSTextSelection.Granularity); Behaviour.call("UIKit.NSTextSelection.init(range:affinity:granularity:)", [self, range, affinity, granularity]) }
@@ -2075,7 +2075,7 @@ extension NSTextSelection: _StubMakeable {}
 open class NSTextSelectionNavigation: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextSelectionNavigation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextSelectionNavigation() } }
     public init(dataSource: any NSTextSelectionDataSource) { super.init(); Behaviour.call("UIKit.NSTextSelectionNavigation.init(dataSource:)", [self, dataSource]) }
     open var textSelectionDataSource: (any NSTextSelectionDataSource)? { get { _stubValues.get("NSTextSelectionNavigation.textSelectionDataSource", "UIKit.NSTextSelectionNavigation.textSelectionDataSource", Behaviour.value("UIKit.NSTextSelectionNavigation.textSelectionDataSource", [self])) } }
     open var allowsNonContiguousRanges: Bool { get { _stubValues.get("NSTextSelectionNavigation.allowsNonContiguousRanges", "UIKit.NSTextSelectionNavigation.allowsNonContiguousRanges", Behaviour.value("UIKit.NSTextSelectionNavigation.allowsNonContiguousRanges", [self])) } set { _stubValues.set("NSTextSelectionNavigation.allowsNonContiguousRanges", newValue); Behaviour.call("UIKit.NSTextSelectionNavigation.allowsNonContiguousRanges=", [self, newValue]) } }
@@ -2148,7 +2148,7 @@ extension NSTextSelectionDataSource {
 open class NSTextStorage {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextStorage() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextStorage() } }
     open var layoutManagers: [NSLayoutManager] { get { _stubValues.get("NSTextStorage.layoutManagers", "UIKit.NSTextStorage.layoutManagers", Behaviour.value("UIKit.NSTextStorage.layoutManagers", [self])) } }
     open func addLayoutManager(_ aLayoutManager: NSLayoutManager) { Behaviour.call("UIKit.NSTextStorage.addLayoutManager(_:)", [self, aLayoutManager]) }
     open func removeLayoutManager(_ aLayoutManager: NSLayoutManager) { Behaviour.call("UIKit.NSTextStorage.removeLayoutManager(_:)", [self, aLayoutManager]) }
@@ -2205,7 +2205,7 @@ extension NSTextViewportLayoutControllerDelegate {
 open class NSTextViewportLayoutController: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSTextViewportLayoutController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSTextViewportLayoutController() } }
     public init(textLayoutManager: NSTextLayoutManager) { super.init(); _stubValues.set("NSTextViewportLayoutController.textLayoutManager", textLayoutManager as NSTextLayoutManager?); Behaviour.call("UIKit.NSTextViewportLayoutController.init(textLayoutManager:)", [self, textLayoutManager]) }
     open var delegate: (any NSTextViewportLayoutControllerDelegate)? { get { _stubValues.get("NSTextViewportLayoutController.delegate", "UIKit.NSTextViewportLayoutController.delegate", Behaviour.value("UIKit.NSTextViewportLayoutController.delegate", [self])) } set { _stubValues.set("NSTextViewportLayoutController.delegate", newValue); Behaviour.call("UIKit.NSTextViewportLayoutController.delegate=", [self, newValue]) } }
     open var textLayoutManager: NSTextLayoutManager? { get { _stubValues.get("NSTextViewportLayoutController.textLayoutManager", "UIKit.NSTextViewportLayoutController.textLayoutManager", Behaviour.value("UIKit.NSTextViewportLayoutController.textLayoutManager", [self])) } }
@@ -2374,7 +2374,7 @@ extension UIAccessibilityContentSizeCategoryImageAdjusting {
 @preconcurrency @MainActor open class UIAccessibilityCustomAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIAccessibilityCustomAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIAccessibilityCustomAction() } }
     public init(name: String, target: Any?, selector: Selector) { super.init(); _stubValues.set("UIAccessibilityCustomAction.name", name as String); _stubValues.set("UIAccessibilityCustomAction.selector", selector as Selector); Behaviour.call("UIKit.UIAccessibilityCustomAction.init(name:target:selector:)", [self, name, target, selector]) }
     public init(attributedName: NSAttributedString, target: Any?, selector: Selector) { super.init(); _stubValues.set("UIAccessibilityCustomAction.attributedName", attributedName as NSAttributedString); _stubValues.set("UIAccessibilityCustomAction.selector", selector as Selector); Behaviour.call("UIKit.UIAccessibilityCustomAction.init(attributedName:target:selector:)", [self, attributedName, target, selector]) }
     public init(name: String, image: UIImage?, target: Any?, selector: Selector) { super.init(); _stubValues.set("UIAccessibilityCustomAction.name", name as String); _stubValues.set("UIAccessibilityCustomAction.image", image as UIImage?); _stubValues.set("UIAccessibilityCustomAction.selector", selector as Selector); Behaviour.call("UIKit.UIAccessibilityCustomAction.init(name:image:target:selector:)", [self, name, image, target, selector]) }
@@ -2396,7 +2396,7 @@ extension UIAccessibilityCustomAction: _StubMakeable {}
 @preconcurrency @MainActor open class UIAccessibilityCustomRotorSearchPredicate: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIAccessibilityCustomRotorSearchPredicate() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIAccessibilityCustomRotorSearchPredicate() } }
     open var currentItem: UIAccessibilityCustomRotorItemResult { get { _stubValues.get("UIAccessibilityCustomRotorSearchPredicate.currentItem", "UIKit.UIAccessibilityCustomRotorSearchPredicate.currentItem", Behaviour.value("UIKit.UIAccessibilityCustomRotorSearchPredicate.currentItem", [self])) } set { _stubValues.set("UIAccessibilityCustomRotorSearchPredicate.currentItem", newValue); Behaviour.call("UIKit.UIAccessibilityCustomRotorSearchPredicate.currentItem=", [self, newValue]) } }
     open var searchDirection: UIAccessibilityCustomRotor.Direction { get { _stubValues.get("UIAccessibilityCustomRotorSearchPredicate.searchDirection", "UIKit.UIAccessibilityCustomRotorSearchPredicate.searchDirection", Behaviour.value("UIKit.UIAccessibilityCustomRotorSearchPredicate.searchDirection", [self])) } set { _stubValues.set("UIAccessibilityCustomRotorSearchPredicate.searchDirection", newValue); Behaviour.call("UIKit.UIAccessibilityCustomRotorSearchPredicate.searchDirection=", [self, newValue]) } }
 }
@@ -2404,7 +2404,7 @@ extension UIAccessibilityCustomRotorSearchPredicate: _StubMakeable {}
 @preconcurrency @MainActor open class UIAccessibilityCustomRotor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIAccessibilityCustomRotor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIAccessibilityCustomRotor() } }
     public init(name: String, itemSearch itemSearchBlock: @escaping UIAccessibilityCustomRotor.Search) { super.init(); _stubValues.set("UIAccessibilityCustomRotor.name", name as String); Behaviour.call("UIKit.UIAccessibilityCustomRotor.init(name:itemSearch:)", [self, name, itemSearchBlock]) }
     public init(attributedName: NSAttributedString, itemSearch itemSearchBlock: @escaping UIAccessibilityCustomRotor.Search) { super.init(); _stubValues.set("UIAccessibilityCustomRotor.attributedName", attributedName as NSAttributedString); Behaviour.call("UIKit.UIAccessibilityCustomRotor.init(attributedName:itemSearch:)", [self, attributedName, itemSearchBlock]) }
     public init(systemType type: UIAccessibilityCustomRotor.SystemRotorType, itemSearch itemSearchBlock: @escaping UIAccessibilityCustomRotor.Search) { super.init(); Behaviour.call("UIKit.UIAccessibilityCustomRotor.init(systemType:itemSearch:)", [self, type, itemSearchBlock]) }
@@ -2442,7 +2442,7 @@ extension UIAccessibilityCustomRotor: _StubMakeable {}
 @preconcurrency @MainActor open class UIAccessibilityCustomRotorItemResult: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIAccessibilityCustomRotorItemResult() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIAccessibilityCustomRotorItemResult() } }
     public init(targetElement: any NSObjectProtocol, targetRange: UITextRange?) { super.init(); _stubValues.set("UIAccessibilityCustomRotorItemResult.targetRange", targetRange as UITextRange?); Behaviour.call("UIKit.UIAccessibilityCustomRotorItemResult.init(targetElement:targetRange:)", [self, targetElement, targetRange]) }
     open var targetElement: (any NSObjectProtocol)? { get { _stubValues.get("UIAccessibilityCustomRotorItemResult.targetElement", "UIKit.UIAccessibilityCustomRotorItemResult.targetElement", Behaviour.value("UIKit.UIAccessibilityCustomRotorItemResult.targetElement", [self])) } set { _stubValues.set("UIAccessibilityCustomRotorItemResult.targetElement", newValue); Behaviour.call("UIKit.UIAccessibilityCustomRotorItemResult.targetElement=", [self, newValue]) } }
     open var targetRange: UITextRange? { get { _stubValues.get("UIAccessibilityCustomRotorItemResult.targetRange", "UIKit.UIAccessibilityCustomRotorItemResult.targetRange", Behaviour.value("UIKit.UIAccessibilityCustomRotorItemResult.targetRange", [self])) } set { _stubValues.set("UIAccessibilityCustomRotorItemResult.targetRange", newValue); Behaviour.call("UIKit.UIAccessibilityCustomRotorItemResult.targetRange=", [self, newValue]) } }
@@ -2450,7 +2450,7 @@ extension UIAccessibilityCustomRotor: _StubMakeable {}
 extension UIAccessibilityCustomRotorItemResult: _StubMakeable {}
 @preconcurrency @MainActor open class UIAccessibilityElement: UIResponder, UIAccessibilityIdentification {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAccessibilityElement() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIAccessibilityElement() } }
     public init(accessibilityContainer container: Any) { super.init(); Behaviour.call("UIKit.UIAccessibilityElement.init(accessibilityContainer:)", [self, container]) }
     open var accessibilityContainer: AnyObject? { get { _stubValues.get("UIAccessibilityElement.accessibilityContainer", "UIKit.UIAccessibilityElement.accessibilityContainer", Behaviour.value("UIKit.UIAccessibilityElement.accessibilityContainer", [self])) } set { _stubValues.set("UIAccessibilityElement.accessibilityContainer", newValue); Behaviour.call("UIKit.UIAccessibilityElement.accessibilityContainer=", [self, newValue]) } }
     open var accessibilityFrameInContainerSpace: CGRect { get { _stubValues.get("UIAccessibilityElement.accessibilityFrameInContainerSpace", "UIKit.UIAccessibilityElement.accessibilityFrameInContainerSpace", Behaviour.value("UIKit.UIAccessibilityElement.accessibilityFrameInContainerSpace", [self])) } set { _stubValues.set("UIAccessibilityElement.accessibilityFrameInContainerSpace", newValue); Behaviour.call("UIKit.UIAccessibilityElement.accessibilityFrameInContainerSpace=", [self, newValue]) } }
@@ -2464,7 +2464,7 @@ extension UIAccessibilityIdentification {
 @preconcurrency @MainActor open class UIAccessibilityLocationDescriptor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIAccessibilityLocationDescriptor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIAccessibilityLocationDescriptor() } }
     public convenience init(name: String, view: UIView) { self.init(); _stubValues.set("UIAccessibilityLocationDescriptor.name", name as String); _stubValues.set("UIAccessibilityLocationDescriptor.view", view as UIView?); Behaviour.call("UIKit.UIAccessibilityLocationDescriptor.init(name:view:)", [self, name, view]) }
     public convenience init(name: String, point: CGPoint, in view: UIView) { self.init(); _stubValues.set("UIAccessibilityLocationDescriptor.name", name as String); _stubValues.set("UIAccessibilityLocationDescriptor.point", point as CGPoint); Behaviour.call("UIKit.UIAccessibilityLocationDescriptor.init(name:point:in:)", [self, name, point, view]) }
     public init(attributedName: NSAttributedString, point: CGPoint, in view: UIView) { super.init(); _stubValues.set("UIAccessibilityLocationDescriptor.attributedName", attributedName as NSAttributedString); _stubValues.set("UIAccessibilityLocationDescriptor.point", point as CGPoint); Behaviour.call("UIKit.UIAccessibilityLocationDescriptor.init(attributedName:point:in:)", [self, attributedName, point, view]) }
@@ -2475,7 +2475,7 @@ extension UIAccessibilityIdentification {
 }
 extension UIAccessibilityLocationDescriptor: _StubMakeable {}
 @preconcurrency @MainActor open class UIAction: UIMenuElement, UIMenuLeaf {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAction() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIAction() } }
     open override var title: String { get { _stubValues.get("UIAction.title", "UIKit.UIAction.title", Behaviour.value("UIKit.UIAction.title", [self])) } set { _stubValues.set("UIAction.title", newValue); Behaviour.call("UIKit.UIAction.title=", [self, newValue]) } }
     open override var image: UIImage? { get { _stubValues.get("UIAction.image", "UIKit.UIAction.image", Behaviour.value("UIKit.UIAction.image", [self])) } set { _stubValues.set("UIAction.image", newValue); Behaviour.call("UIKit.UIAction.image=", [self, newValue]) } }
     open var discoverabilityTitle: String? { get { _stubValues.get("UIAction.discoverabilityTitle", "UIKit.UIAction.discoverabilityTitle", Behaviour.value("UIKit.UIAction.discoverabilityTitle", [self])) } set { _stubValues.set("UIAction.discoverabilityTitle", newValue); Behaviour.call("UIKit.UIAction.discoverabilityTitle=", [self, newValue]) } }
@@ -2498,7 +2498,7 @@ public enum UIActionSheetStyle: Int, @unchecked Sendable {
 }
 @preconcurrency @MainActor open class UIActionSheet: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIActionSheet() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIActionSheet() } }
     public init(title: String?, delegate: (any UIActionSheetDelegate)?, cancelButtonTitle: String?, destructiveButtonTitle: String?) { super.init(); _stubValues.set("UIActionSheet.delegate", delegate as (any UIActionSheetDelegate)?); Behaviour.call("UIKit.UIActionSheet.init(title:delegate:cancelButtonTitle:destructiveButtonTitle:)", [self, title, delegate, cancelButtonTitle, destructiveButtonTitle]) }
     open var delegate: (any UIActionSheetDelegate)? { get { _stubValues.get("UIActionSheet.delegate", "UIKit.UIActionSheet.delegate", Behaviour.value("UIKit.UIActionSheet.delegate", [self])) } set { _stubValues.set("UIActionSheet.delegate", newValue); Behaviour.call("UIKit.UIActionSheet.delegate=", [self, newValue]) } }
     open var title: String { get { _stubValues.get("UIActionSheet.title", "UIKit.UIActionSheet.title", Behaviour.value("UIKit.UIActionSheet.title", [self])) } set { _stubValues.set("UIActionSheet.title", newValue); Behaviour.call("UIKit.UIActionSheet.title=", [self, newValue]) } }
@@ -2538,7 +2538,7 @@ extension UIActionSheetDelegate {
 open class UIActivity: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivity() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIActivity() } }
     open class var activityCategory: UIActivity.Category { get { Stub.statics.get("UIActivity.activityCategory", "UIKit.UIActivity.activityCategory", Behaviour.value("UIKit.UIActivity.activityCategory", [])) } }
     open var activityType: UIActivity.ActivityType? { get { _stubValues.get("UIActivity.activityType", "UIKit.UIActivity.activityType", Behaviour.value("UIKit.UIActivity.activityType", [self])) } }
     open var activityTitle: String? { get { _stubValues.get("UIActivity.activityTitle", "UIKit.UIActivity.activityTitle", Behaviour.value("UIKit.UIActivity.activityTitle", [self])) } }
@@ -2565,7 +2565,7 @@ public enum UIActivityCollaborationMode: Int, @unchecked Sendable {
 }
 @preconcurrency @MainActor open class UIActivityIndicatorView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivityIndicatorView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIActivityIndicatorView() } }
     public init(style: UIActivityIndicatorView.Style) { super.init(); _stubValues.set("UIActivityIndicatorView.style", style as UIActivityIndicatorView.Style); Behaviour.call("UIKit.UIActivityIndicatorView.init(style:)", [self, style]) }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIActivityIndicatorView.init(frame:)", [self, frame]) }
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIActivityIndicatorView.init(coder:)", [self, coder]) }
@@ -2600,7 +2600,7 @@ extension UIActivityItemSource {
 open class UIActivityItemProvider: UIActivityItemSource {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivityItemProvider() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIActivityItemProvider() } }
     public init(placeholderItem: Any) { _stubValues.set("UIActivityItemProvider.placeholderItem", placeholderItem as Any?); Behaviour.call("UIKit.UIActivityItemProvider.init(placeholderItem:)", [self, placeholderItem]) }
     open var placeholderItem: Any? { get { _stubValues.get("UIActivityItemProvider.placeholderItem", "UIKit.UIActivityItemProvider.placeholderItem", Behaviour.value("UIKit.UIActivityItemProvider.placeholderItem", [self])) } }
     open var activityType: UIActivity.ActivityType? { get { _stubValues.get("UIActivityItemProvider.activityType", "UIKit.UIActivityItemProvider.activityType", Behaviour.value("UIKit.UIActivityItemProvider.activityType", [self])) } }
@@ -2610,7 +2610,7 @@ extension UIActivityItemProvider: _StubMakeable {}
 @preconcurrency @MainActor open class UIActivityItemsConfiguration: NSObject, UIActivityItemsConfigurationReading {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivityItemsConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIActivityItemsConfiguration() } }
     open var localObject: Any? { get { _stubValues.get("UIActivityItemsConfiguration.localObject", "UIKit.UIActivityItemsConfiguration.localObject", Behaviour.value("UIKit.UIActivityItemsConfiguration.localObject", [self])) } set { _stubValues.set("UIActivityItemsConfiguration.localObject", newValue); Behaviour.call("UIKit.UIActivityItemsConfiguration.localObject=", [self, newValue]) } }
     open var supportedInteractions: [UIActivityItemsConfigurationInteraction] { get { _stubValues.get("UIActivityItemsConfiguration.supportedInteractions", "UIKit.UIActivityItemsConfiguration.supportedInteractions", Behaviour.value("UIKit.UIActivityItemsConfiguration.supportedInteractions", [self])) } set { _stubValues.set("UIActivityItemsConfiguration.supportedInteractions", newValue); Behaviour.call("UIKit.UIActivityItemsConfiguration.supportedInteractions=", [self, newValue]) } }
     open var metadataProvider: ((UIActivityItemsConfigurationMetadataKey) -> Any?)? { get { _stubValues.get("UIActivityItemsConfiguration.metadataProvider", "UIKit.UIActivityItemsConfiguration.metadataProvider", Behaviour.value("UIKit.UIActivityItemsConfiguration.metadataProvider", [self])) } set { _stubValues.set("UIActivityItemsConfiguration.metadataProvider", newValue); Behaviour.call("UIKit.UIActivityItemsConfiguration.metadataProvider=", [self, newValue]) } }
@@ -2665,7 +2665,7 @@ public struct UIActivitySectionTypes: OptionSet, @unchecked Sendable {
 }
 open class UIActivityViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIActivityViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIActivityViewController() } }
     public init(activityItems: [Any], applicationActivities: [UIActivity]?) { super.init(); Behaviour.call("UIKit.UIActivityViewController.init(activityItems:applicationActivities:)", [self, activityItems, applicationActivities]) }
     open var completionHandler: UIActivityViewController.CompletionHandler? { get { _stubValues.get("UIActivityViewController.completionHandler", "UIKit.UIActivityViewController.completionHandler", Behaviour.value("UIKit.UIActivityViewController.completionHandler", [self])) } set { _stubValues.set("UIActivityViewController.completionHandler", newValue); Behaviour.call("UIKit.UIActivityViewController.completionHandler=", [self, newValue]) } }
     open var completionWithItemsHandler: UIActivityViewController.CompletionWithItemsHandler? { get { _stubValues.get("UIActivityViewController.completionWithItemsHandler", "UIKit.UIActivityViewController.completionWithItemsHandler", Behaviour.value("UIKit.UIActivityViewController.completionWithItemsHandler", [self])) } set { _stubValues.set("UIActivityViewController.completionWithItemsHandler", newValue); Behaviour.call("UIKit.UIActivityViewController.completionWithItemsHandler=", [self, newValue]) } }
@@ -2677,7 +2677,7 @@ open class UIActivityViewController: UIViewController {
     open class CollaborationModeRestriction: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CollaborationModeRestriction() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { CollaborationModeRestriction() } }
         open var disabledMode: UIActivityCollaborationMode { get { _stubValues.get("UIActivityViewController.CollaborationModeRestriction.disabledMode", "UIKit.UIActivityViewController.CollaborationModeRestriction.disabledMode", Behaviour.value("UIKit.UIActivityViewController.CollaborationModeRestriction.disabledMode", [self])) } }
         open var alertTitle: String? { get { _stubValues.get("UIActivityViewController.CollaborationModeRestriction.alertTitle", "UIKit.UIActivityViewController.CollaborationModeRestriction.alertTitle", Behaviour.value("UIKit.UIActivityViewController.CollaborationModeRestriction.alertTitle", [self])) } }
         open var alertMessage: String? { get { _stubValues.get("UIActivityViewController.CollaborationModeRestriction.alertMessage", "UIKit.UIActivityViewController.CollaborationModeRestriction.alertMessage", Behaviour.value("UIKit.UIActivityViewController.CollaborationModeRestriction.alertMessage", [self])) } }
@@ -2699,7 +2699,7 @@ public enum UIAlertControllerSeverity: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIAlertAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIAlertAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIAlertAction() } }
     public convenience init(title: String?, style: UIAlertAction.Style, handler: ((UIAlertAction) -> Void)? = nil) { self.init(); _stubValues.set("UIAlertAction.title", title as String?); _stubValues.set("UIAlertAction.style", style as UIAlertAction.Style); Behaviour.call("UIKit.UIAlertAction.init(title:style:handler:)", [self, title, style, handler]) }
     open var title: String? { get { _stubValues.get("UIAlertAction.title", "UIKit.UIAlertAction.title", Behaviour.value("UIKit.UIAlertAction.title", [self])) } }
     open var style: UIAlertAction.Style { get { _stubValues.get("UIAlertAction.style", "UIKit.UIAlertAction.style", Behaviour.value("UIKit.UIAlertAction.style", [self])) } }
@@ -2712,7 +2712,7 @@ public enum UIAlertControllerSeverity: Int, @unchecked Sendable {
 }
 extension UIAlertAction: _StubMakeable {}
 @preconcurrency @MainActor open class UIAlertController: UIViewController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAlertController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIAlertController() } }
     public convenience init(title: String?, message: String?, preferredStyle: UIAlertController.Style) { self.init(); _stubValues.set("UIAlertController.title", title as String?); _stubValues.set("UIAlertController.message", message as String?); _stubValues.set("UIAlertController.preferredStyle", preferredStyle as UIAlertController.Style); Behaviour.call("UIKit.UIAlertController.init(title:message:preferredStyle:)", [self, title, message, preferredStyle]) }
     open func addAction(_ action: UIAlertAction) { Behaviour.call("UIKit.UIAlertController.addAction(_:)", [self, action]) }
     open var actions: [UIAlertAction] { get { _stubValues.get("UIAlertController.actions", "UIKit.UIAlertController.actions", Behaviour.value("UIKit.UIAlertController.actions", [self])) } }
@@ -2736,7 +2736,7 @@ public enum UIAlertViewStyle: Int, @unchecked Sendable {
 }
 @preconcurrency @MainActor open class UIAlertView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAlertView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIAlertView() } }
     public convenience init(title: String?, message: String?, delegate: Any?, cancelButtonTitle: String?) { self.init(); _stubValues.set("UIAlertView.message", message as String?); Behaviour.call("UIKit.UIAlertView.init(title:message:delegate:cancelButtonTitle:)", [self, title, message, delegate, cancelButtonTitle]) }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIAlertView.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIAlertView.init(coder:)", [self, coder]) }
@@ -2819,7 +2819,7 @@ public struct UIBackgroundTaskIdentifier: Hashable, Equatable, RawRepresentable,
     public init(rawValue: Int) { self.rawValue = rawValue }
 }
 @preconcurrency @MainActor open class UIApplication: UIResponder {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIApplication() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIApplication() } }
     open class var shared: UIApplication { get { Stub.statics.get("UIApplication.shared", "UIKit.UIApplication.shared", Behaviour.value("UIKit.UIApplication.shared", [])) } }
     open var delegate: (any UIApplicationDelegate)? { get { _stubValues.get("UIApplication.delegate", "UIKit.UIApplication.delegate", Behaviour.value("UIKit.UIApplication.delegate", [self])) } set { _stubValues.set("UIApplication.delegate", newValue); Behaviour.call("UIKit.UIApplication.delegate=", [self, newValue]) } }
     open func beginIgnoringInteractionEvents() { Behaviour.call("UIKit.UIApplication.beginIgnoringInteractionEvents()", [self]) }
@@ -3072,7 +3072,7 @@ extension UIApplicationDelegate {
 open class UIApplicationShortcutIcon: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIApplicationShortcutIcon() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIApplicationShortcutIcon() } }
     public convenience init(type: UIApplicationShortcutIcon.IconType) { self.init(); Behaviour.call("UIKit.UIApplicationShortcutIcon.init(type:)", [self, type]) }
     public convenience init(templateImageName: String) { self.init(); Behaviour.call("UIKit.UIApplicationShortcutIcon.init(templateImageName:)", [self, templateImageName]) }
     public convenience init(systemImageName: String) { self.init(); Behaviour.call("UIKit.UIApplicationShortcutIcon.init(systemImageName:)", [self, systemImageName]) }
@@ -3112,7 +3112,7 @@ extension UIApplicationShortcutIcon: _StubMakeable {}
 open class UIApplicationShortcutItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIApplicationShortcutItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIApplicationShortcutItem() } }
     public init(type: String, localizedTitle: String, localizedSubtitle: String?, icon: UIApplicationShortcutIcon?, userInfo: [String : any NSSecureCoding]? = nil) { super.init(); _stubValues.set("UIApplicationShortcutItem.type", type as String); _stubValues.set("UIApplicationShortcutItem.localizedTitle", localizedTitle as String); _stubValues.set("UIApplicationShortcutItem.localizedSubtitle", localizedSubtitle as String?); _stubValues.set("UIApplicationShortcutItem.icon", icon as UIApplicationShortcutIcon?); _stubValues.set("UIApplicationShortcutItem.userInfo", userInfo as [String : any NSSecureCoding]?); Behaviour.call("UIKit.UIApplicationShortcutItem.init(type:localizedTitle:localizedSubtitle:icon:userInfo:)", [self, type, localizedTitle, localizedSubtitle, icon, userInfo]) }
     public convenience init(type: String, localizedTitle: String) { self.init(); _stubValues.set("UIApplicationShortcutItem.type", type as String); _stubValues.set("UIApplicationShortcutItem.localizedTitle", localizedTitle as String); Behaviour.call("UIKit.UIApplicationShortcutItem.init(type:localizedTitle:)", [self, type, localizedTitle]) }
     open var type: String { get { _stubValues.get("UIApplicationShortcutItem.type", "UIKit.UIApplicationShortcutItem.type", Behaviour.value("UIKit.UIApplicationShortcutItem.type", [self])) } }
@@ -3124,7 +3124,7 @@ open class UIApplicationShortcutItem: NSObject {
 }
 extension UIApplicationShortcutItem: _StubMakeable {}
 open class UIMutableApplicationShortcutItem: UIApplicationShortcutItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMutableApplicationShortcutItem() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIMutableApplicationShortcutItem() } }
     open override var type: String { get { _stubValues.get("UIMutableApplicationShortcutItem.type", "UIKit.UIMutableApplicationShortcutItem.type", Behaviour.value("UIKit.UIMutableApplicationShortcutItem.type", [self])) } set { _stubValues.set("UIMutableApplicationShortcutItem.type", newValue); Behaviour.call("UIKit.UIMutableApplicationShortcutItem.type=", [self, newValue]) } }
     open override var localizedTitle: String { get { _stubValues.get("UIMutableApplicationShortcutItem.localizedTitle", "UIKit.UIMutableApplicationShortcutItem.localizedTitle", Behaviour.value("UIKit.UIMutableApplicationShortcutItem.localizedTitle", [self])) } set { _stubValues.set("UIMutableApplicationShortcutItem.localizedTitle", newValue); Behaviour.call("UIKit.UIMutableApplicationShortcutItem.localizedTitle=", [self, newValue]) } }
     open override var localizedSubtitle: String? { get { _stubValues.get("UIMutableApplicationShortcutItem.localizedSubtitle", "UIKit.UIMutableApplicationShortcutItem.localizedSubtitle", Behaviour.value("UIKit.UIMutableApplicationShortcutItem.localizedSubtitle", [self])) } set { _stubValues.set("UIMutableApplicationShortcutItem.localizedSubtitle", newValue); Behaviour.call("UIKit.UIMutableApplicationShortcutItem.localizedSubtitle=", [self, newValue]) } }
@@ -3141,7 +3141,7 @@ public struct UIFloatRange: @unchecked Sendable {
 extension UIFloatRange: StubDefault { public static var stubDefault: UIFloatRange { UIFloatRange() } }
 @preconcurrency @MainActor open class UIAttachmentBehavior: UIDynamicBehavior {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIAttachmentBehavior() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIAttachmentBehavior() } }
     public convenience init(item: any UIDynamicItem, attachedToAnchor point: CGPoint) { self.init(); Behaviour.call("UIKit.UIAttachmentBehavior.init(item:attachedToAnchor:)", [self, item, point]) }
     public init(item: any UIDynamicItem, offsetFromCenter offset: UIOffset, attachedToAnchor point: CGPoint) { super.init(); Behaviour.call("UIKit.UIAttachmentBehavior.init(item:offsetFromCenter:attachedToAnchor:)", [self, item, offset, point]) }
     public convenience init(item item1: any UIDynamicItem, attachedTo item2: any UIDynamicItem) { self.init(); Behaviour.call("UIKit.UIAttachmentBehavior.init(item:attachedTo:)", [self, item1, item2]) }
@@ -3167,7 +3167,7 @@ extension UIFloatRange: StubDefault { public static var stubDefault: UIFloatRang
 @preconcurrency @MainActor open class UIBandSelectionInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIBandSelectionInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIBandSelectionInteraction() } }
     open var isEnabled: Bool { get { _stubValues.get("UIBandSelectionInteraction.isEnabled", "UIKit.UIBandSelectionInteraction.isEnabled", Behaviour.value("UIKit.UIBandSelectionInteraction.isEnabled", [self])) } set { _stubValues.set("UIBandSelectionInteraction.isEnabled", newValue); Behaviour.call("UIKit.UIBandSelectionInteraction.isEnabled=", [self, newValue]) } }
     open var state: UIBandSelectionInteraction.State { get { _stubValues.get("UIBandSelectionInteraction.state", "UIKit.UIBandSelectionInteraction.state", Behaviour.value("UIKit.UIBandSelectionInteraction.state", [self])) } }
     open var initialModifierFlags: UIKeyModifierFlags { get { _stubValues.get("UIBandSelectionInteraction.initialModifierFlags", "UIKit.UIBandSelectionInteraction.initialModifierFlags", Behaviour.value("UIKit.UIBandSelectionInteraction.initialModifierFlags", [self])) } }
@@ -3185,7 +3185,7 @@ extension UIBandSelectionInteraction: _StubMakeable {}
 @preconcurrency @MainActor open class UIBarAppearance: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarAppearance() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIBarAppearance() } }
     public init(idiom: UIUserInterfaceIdiom) { super.init(); _stubValues.set("UIBarAppearance.idiom", idiom as UIUserInterfaceIdiom); Behaviour.call("UIKit.UIBarAppearance.init(idiom:)", [self, idiom]) }
     open var idiom: UIUserInterfaceIdiom { get { _stubValues.get("UIBarAppearance.idiom", "UIKit.UIBarAppearance.idiom", Behaviour.value("UIKit.UIBarAppearance.idiom", [self])) } }
     public init(barAppearance: UIBarAppearance) { super.init(); Behaviour.call("UIKit.UIBarAppearance.init(barAppearance:)", [self, barAppearance]) }
@@ -3204,7 +3204,7 @@ extension UIBandSelectionInteraction: _StubMakeable {}
 extension UIBarAppearance: _StubMakeable {}
 @preconcurrency @MainActor open class UIBarButtonItem: UIBarItem {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarButtonItem() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIBarButtonItem() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIBarButtonItem.init(coder:)", [self, coder]) }
     public convenience init(image: UIImage?, style: UIBarButtonItem.Style, target: Any?, action: Selector?) { self.init(); _stubValues.set("UIBarItem.image", image as UIImage?); _stubValues.set("UIBarButtonItem.style", style as UIBarButtonItem.Style); _stubValues.set("UIBarButtonItem.action", action as Selector?); Behaviour.call("UIKit.UIBarButtonItem.init(image:style:target:action:)", [self, image, style, target, action]) }
     public convenience init(image: UIImage?, landscapeImagePhone: UIImage?, style: UIBarButtonItem.Style, target: Any?, action: Selector?) { self.init(); _stubValues.set("UIBarItem.image", image as UIImage?); _stubValues.set("UIBarItem.landscapeImagePhone", landscapeImagePhone as UIImage?); _stubValues.set("UIBarButtonItem.style", style as UIBarButtonItem.Style); _stubValues.set("UIBarButtonItem.action", action as Selector?); Behaviour.call("UIKit.UIBarButtonItem.init(image:landscapeImagePhone:style:target:action:)", [self, image, landscapeImagePhone, style, target, action]) }
@@ -3283,7 +3283,7 @@ extension UIBarAppearance: _StubMakeable {}
 @preconcurrency @MainActor open class UIBarButtonItemStateAppearance: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarButtonItemStateAppearance() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIBarButtonItemStateAppearance() } }
     open var titleTextAttributes: [NSAttributedString.Key : Any] { get { _stubValues.get("UIBarButtonItemStateAppearance.titleTextAttributes", "UIKit.UIBarButtonItemStateAppearance.titleTextAttributes", Behaviour.value("UIKit.UIBarButtonItemStateAppearance.titleTextAttributes", [self])) } set { _stubValues.set("UIBarButtonItemStateAppearance.titleTextAttributes", newValue); Behaviour.call("UIKit.UIBarButtonItemStateAppearance.titleTextAttributes=", [self, newValue]) } }
     open var titlePositionAdjustment: UIOffset { get { _stubValues.get("UIBarButtonItemStateAppearance.titlePositionAdjustment", "UIKit.UIBarButtonItemStateAppearance.titlePositionAdjustment", Behaviour.value("UIKit.UIBarButtonItemStateAppearance.titlePositionAdjustment", [self])) } set { _stubValues.set("UIBarButtonItemStateAppearance.titlePositionAdjustment", newValue); Behaviour.call("UIKit.UIBarButtonItemStateAppearance.titlePositionAdjustment=", [self, newValue]) } }
     open var backgroundImage: UIImage? { get { _stubValues.get("UIBarButtonItemStateAppearance.backgroundImage", "UIKit.UIBarButtonItemStateAppearance.backgroundImage", Behaviour.value("UIKit.UIBarButtonItemStateAppearance.backgroundImage", [self])) } set { _stubValues.set("UIBarButtonItemStateAppearance.backgroundImage", newValue); Behaviour.call("UIKit.UIBarButtonItemStateAppearance.backgroundImage=", [self, newValue]) } }
@@ -3293,7 +3293,7 @@ extension UIBarButtonItemStateAppearance: _StubMakeable {}
 @preconcurrency @MainActor open class UIBarButtonItemAppearance: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarButtonItemAppearance() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIBarButtonItemAppearance() } }
     public init(style: UIBarButtonItem.Style) { super.init(); Behaviour.call("UIKit.UIBarButtonItemAppearance.init(style:)", [self, style]) }
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIBarButtonItemAppearance.init(coder:)", [self, coder]) }
     open func copy() -> Self { Stub.answer(Behaviour.value("UIKit.UIBarButtonItemAppearance.copy()", [self]), "UIKit.UIBarButtonItemAppearance.copy()") }
@@ -3307,7 +3307,7 @@ extension UIBarButtonItemAppearance: _StubMakeable {}
 @preconcurrency @MainActor open class UIBarButtonItemGroup: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarButtonItemGroup() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIBarButtonItemGroup() } }
     public init(barButtonItems: [UIBarButtonItem], representativeItem: UIBarButtonItem?) { super.init(); _stubValues.set("UIBarButtonItemGroup.barButtonItems", barButtonItems as [UIBarButtonItem]); _stubValues.set("UIBarButtonItemGroup.representativeItem", representativeItem as UIBarButtonItem?); Behaviour.call("UIKit.UIBarButtonItemGroup.init(barButtonItems:representativeItem:)", [self, barButtonItems, representativeItem]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIBarButtonItemGroup.init(coder:)", [self, coder]) }
     open var barButtonItems: [UIBarButtonItem] { get { _stubValues.get("UIBarButtonItemGroup.barButtonItems", "UIKit.UIBarButtonItemGroup.barButtonItems", Behaviour.value("UIKit.UIBarButtonItemGroup.barButtonItems", [self])) } set { _stubValues.set("UIBarButtonItemGroup.barButtonItems", newValue); Behaviour.call("UIKit.UIBarButtonItemGroup.barButtonItems=", [self, newValue]) } }
@@ -3350,7 +3350,7 @@ extension UIBarPositioningDelegate {
 @preconcurrency @MainActor open class UIBarItem: NSObject, UIAppearance {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIBarItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIBarItem() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIBarItem.init(coder:)", [self, coder]) }
     open var isEnabled: Bool { get { _stubValues.get("UIBarItem.isEnabled", "UIKit.UIBarItem.isEnabled", Behaviour.value("UIKit.UIBarItem.isEnabled", [self])) } set { _stubValues.set("UIBarItem.isEnabled", newValue); Behaviour.call("UIKit.UIBarItem.isEnabled=", [self, newValue]) } }
     open var title: String? { get { _stubValues.get("UIBarItem.title", "UIKit.UIBarItem.title", Behaviour.value("UIKit.UIBarItem.title", [self])) } set { _stubValues.set("UIBarItem.title", newValue); Behaviour.call("UIKit.UIBarItem.title=", [self, newValue]) } }
@@ -3459,7 +3459,7 @@ public enum UIBehavioralStyle: UInt, @unchecked Sendable {
 open class UIBezierPath: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIBezierPath() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIBezierPath() } }
     public convenience init(rect: CGRect) { self.init(); Behaviour.call("UIKit.UIBezierPath.init(rect:)", [self, rect]) }
     public convenience init(ovalIn rect: CGRect) { self.init(); Behaviour.call("UIKit.UIBezierPath.init(ovalIn:)", [self, rect]) }
     public convenience init(roundedRect rect: CGRect, cornerRadius: CGFloat) { self.init(); Behaviour.call("UIKit.UIBezierPath.init(roundedRect:cornerRadius:)", [self, rect, cornerRadius]) }
@@ -3499,7 +3499,7 @@ open class UIBezierPath: NSObject {
 extension UIBezierPath: _StubMakeable {}
 @preconcurrency @MainActor open class UIBlurEffect: UIVisualEffect {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIBlurEffect() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIBlurEffect() } }
     public init(style: UIBlurEffect.Style) { super.init(); Behaviour.call("UIKit.UIBlurEffect.init(style:)", [self, style]) }
     public enum Style: Int, @unchecked Sendable {
         case extraLight = 0
@@ -3526,7 +3526,7 @@ extension UIBezierPath: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UIButton: UIControl {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIButton() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIButton() } }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIButton.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIButton.init(coder:)", [self, coder]) }
     public convenience init(frame: CGRect, primaryAction: UIAction?) { self.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIButton.init(frame:primaryAction:)", [self, frame, primaryAction]) }
@@ -3692,13 +3692,13 @@ extension UIButton.Configuration: StubDefault { public static var stubDefault: U
 @preconcurrency @MainActor open class UICalendarSelection: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICalendarSelection() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICalendarSelection() } }
     open func updateSelectableDates() { Behaviour.call("UIKit.UICalendarSelection.updateSelectableDates()", [self]) }
 }
 extension UICalendarSelection: _StubMakeable {}
 @preconcurrency @MainActor open class UICalendarSelectionMultiDate: UICalendarSelection {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICalendarSelectionMultiDate() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICalendarSelectionMultiDate() } }
     open var selectedDates: [DateComponents] { get { _stubValues.get("UICalendarSelectionMultiDate.selectedDates", "UIKit.UICalendarSelectionMultiDate.selectedDates", Behaviour.value("UIKit.UICalendarSelectionMultiDate.selectedDates", [self])) } set { _stubValues.set("UICalendarSelectionMultiDate.selectedDates", newValue); Behaviour.call("UIKit.UICalendarSelectionMultiDate.selectedDates=", [self, newValue]) } }
     open func setSelectedDates(_ selectedDates: [DateComponents], animated: Bool) { Behaviour.call("UIKit.UICalendarSelectionMultiDate.setSelectedDates(_:animated:)", [self, selectedDates, animated]) }
     open var delegate: (any UICalendarSelectionMultiDateDelegate)? { get { _stubValues.get("UICalendarSelectionMultiDate.delegate", "UIKit.UICalendarSelectionMultiDate.delegate", Behaviour.value("UIKit.UICalendarSelectionMultiDate.delegate", [self])) } }
@@ -3718,7 +3718,7 @@ extension UICalendarSelectionMultiDateDelegate {
 }
 @preconcurrency @MainActor open class UICalendarSelectionSingleDate: UICalendarSelection {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICalendarSelectionSingleDate() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICalendarSelectionSingleDate() } }
     open var delegate: (any UICalendarSelectionSingleDateDelegate)? { get { _stubValues.get("UICalendarSelectionSingleDate.delegate", "UIKit.UICalendarSelectionSingleDate.delegate", Behaviour.value("UIKit.UICalendarSelectionSingleDate.delegate", [self])) } }
     open var selectedDate: DateComponents? { get { _stubValues.get("UICalendarSelectionSingleDate.selectedDate", "UIKit.UICalendarSelectionSingleDate.selectedDate", Behaviour.value("UIKit.UICalendarSelectionSingleDate.selectedDate", [self])) } set { _stubValues.set("UICalendarSelectionSingleDate.selectedDate", newValue); Behaviour.call("UIKit.UICalendarSelectionSingleDate.selectedDate=", [self, newValue]) } }
     open func setSelected(_ selectedDate: DateComponents?, animated: Bool) { Behaviour.call("UIKit.UICalendarSelectionSingleDate.setSelected(_:animated:)", [self, selectedDate, animated]) }
@@ -3734,7 +3734,7 @@ extension UICalendarSelectionSingleDateDelegate {
 }
 @preconcurrency @MainActor open class UICalendarSelectionWeekOfYear: UICalendarSelection {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICalendarSelectionWeekOfYear() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICalendarSelectionWeekOfYear() } }
     open var selectedWeekOfYear: DateComponents? { get { _stubValues.get("UICalendarSelectionWeekOfYear.selectedWeekOfYear", "UIKit.UICalendarSelectionWeekOfYear.selectedWeekOfYear", Behaviour.value("UIKit.UICalendarSelectionWeekOfYear.selectedWeekOfYear", [self])) } set { _stubValues.set("UICalendarSelectionWeekOfYear.selectedWeekOfYear", newValue); Behaviour.call("UIKit.UICalendarSelectionWeekOfYear.selectedWeekOfYear=", [self, newValue]) } }
     open func setSelected(_ selectedWeekOfYear: DateComponents?, animated: Bool) { Behaviour.call("UIKit.UICalendarSelectionWeekOfYear.setSelected(_:animated:)", [self, selectedWeekOfYear, animated]) }
     open var delegate: (any UICalendarSelectionWeekOfYearDelegate)? { get { _stubValues.get("UICalendarSelectionWeekOfYear.delegate", "UIKit.UICalendarSelectionWeekOfYear.delegate", Behaviour.value("UIKit.UICalendarSelectionWeekOfYear.delegate", [self])) } }
@@ -3749,7 +3749,7 @@ extension UICalendarSelectionWeekOfYearDelegate {
     public func week(ofYearSelection selection: UICalendarSelectionWeekOfYear, canSelectWeekOfYear weekOfYearComponents: DateComponents?) -> Bool { Stub.answer(Behaviour.value("UIKit.UICalendarSelectionWeekOfYearDelegate.week(ofYearSelection:canSelectWeekOfYear:)", [selection, weekOfYearComponents]), "UIKit.UICalendarSelectionWeekOfYearDelegate.week(ofYearSelection:canSelectWeekOfYear:)") }
 }
 @preconcurrency @MainActor open class UICalendarView: UIView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICalendarView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICalendarView() } }
     open var delegate: (any UICalendarViewDelegate)? { get { _stubValues.get("UICalendarView.delegate", "UIKit.UICalendarView.delegate", Behaviour.value("UIKit.UICalendarView.delegate", [self])) } set { _stubValues.set("UICalendarView.delegate", newValue); Behaviour.call("UIKit.UICalendarView.delegate=", [self, newValue]) } }
     open var selectionBehavior: UICalendarSelection? { get { _stubValues.get("UICalendarView.selectionBehavior", "UIKit.UICalendarView.selectionBehavior", Behaviour.value("UIKit.UICalendarView.selectionBehavior", [self])) } set { _stubValues.set("UICalendarView.selectionBehavior", newValue); Behaviour.call("UIKit.UICalendarView.selectionBehavior=", [self, newValue]) } }
     open var locale: Locale { get { _stubValues.get("UICalendarView.locale", "UIKit.UICalendarView.locale", Behaviour.value("UIKit.UICalendarView.locale", [self])) } set { _stubValues.set("UICalendarView.locale", newValue); Behaviour.call("UIKit.UICalendarView.locale=", [self, newValue]) } }
@@ -3769,7 +3769,7 @@ extension UICalendarSelectionWeekOfYearDelegate {
     @preconcurrency @MainActor open class Decoration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Decoration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Decoration() } }
         open class func customView(_ customViewProvider: @escaping () -> UIView) -> Self { Stub.answer(Behaviour.value("UIKit.UICalendarView.Decoration.customView(_:)", [customViewProvider]), "UIKit.UICalendarView.Decoration.customView(_:)") }
         @MainActor @preconcurrency public static func image(_ image: UIImage?, color: UIColor? = nil, size: UICalendarView.DecorationSize = .medium) -> UICalendarView.Decoration { Stub.answer(Behaviour.value("UIKit.UICalendarView.Decoration.image(_:color:size:)", [image, color, size]), "UIKit.UICalendarView.Decoration.image(_:color:size:)") }
     }
@@ -3784,7 +3784,7 @@ extension UICalendarViewDelegate {
     public func calendarView(_ calendarView: UICalendarView, didChangeVisibleDateComponentsFrom previousDateComponents: DateComponents) { Behaviour.call("UIKit.UICalendarViewDelegate.calendarView(_:didChangeVisibleDateComponentsFrom:)", [calendarView, previousDateComponents]) }
 }
 @preconcurrency @MainActor open class UICanvasFeedbackGenerator: UIFeedbackGenerator {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICanvasFeedbackGenerator() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICanvasFeedbackGenerator() } }
     open func alignmentOccurred(at location: CGPoint) { Behaviour.call("UIKit.UICanvasFeedbackGenerator.alignmentOccurred(at:)", [self, location]) }
     open func pathCompleted(at location: CGPoint) { Behaviour.call("UIKit.UICanvasFeedbackGenerator.pathCompleted(at:)", [self, location]) }
 }
@@ -3805,7 +3805,7 @@ extension UICloudSharingControllerDelegate {
     public func cloudSharingControllerDidStopSharing(_ csc: UICloudSharingController) { Behaviour.call("UIKit.UICloudSharingControllerDelegate.cloudSharingControllerDidStopSharing(_:)", [csc]) }
 }
 @preconcurrency @MainActor open class UICloudSharingController: UIViewController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICloudSharingController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICloudSharingController() } }
     open var delegate: (any UICloudSharingControllerDelegate)? { get { _stubValues.get("UICloudSharingController.delegate", "UIKit.UICloudSharingController.delegate", Behaviour.value("UIKit.UICloudSharingController.delegate", [self])) } set { _stubValues.set("UICloudSharingController.delegate", newValue); Behaviour.call("UIKit.UICloudSharingController.delegate=", [self, newValue]) } }
     open var availablePermissions: UICloudSharingController.PermissionOptions { get { _stubValues.get("UICloudSharingController.availablePermissions", "UIKit.UICloudSharingController.availablePermissions", Behaviour.value("UIKit.UICloudSharingController.availablePermissions", [self])) } set { _stubValues.set("UICloudSharingController.availablePermissions", newValue); Behaviour.call("UIKit.UICloudSharingController.availablePermissions=", [self, newValue]) } }
     open func activityItemSource() -> any UIActivityItemSource { Stub.answer(Behaviour.value("UIKit.UICloudSharingController.activityItemSource()", [self]), "UIKit.UICloudSharingController.activityItemSource()") }
@@ -3819,7 +3819,7 @@ extension UICloudSharingControllerDelegate {
     }
 }
 @preconcurrency @MainActor open class UICollectionViewFocusUpdateContext: UIFocusUpdateContext {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewFocusUpdateContext() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewFocusUpdateContext() } }
     open var previouslyFocusedIndexPath: IndexPath? { get { _stubValues.get("UICollectionViewFocusUpdateContext.previouslyFocusedIndexPath", "UIKit.UICollectionViewFocusUpdateContext.previouslyFocusedIndexPath", Behaviour.value("UIKit.UICollectionViewFocusUpdateContext.previouslyFocusedIndexPath", [self])) } }
     open var nextFocusedIndexPath: IndexPath? { get { _stubValues.get("UICollectionViewFocusUpdateContext.nextFocusedIndexPath", "UIKit.UICollectionViewFocusUpdateContext.nextFocusedIndexPath", Behaviour.value("UIKit.UICollectionViewFocusUpdateContext.nextFocusedIndexPath", [self])) } }
 }
@@ -3937,7 +3937,7 @@ extension UICollectionViewDelegate {
 }
 @preconcurrency @MainActor open class UICollectionView: UIScrollView, UIDataSourceTranslating {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionView() } }
     public init(frame: CGRect, collectionViewLayout layout: UICollectionViewLayout) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); _stubValues.set("UICollectionView.collectionViewLayout", layout as UICollectionViewLayout); Behaviour.call("UIKit.UICollectionView.init(frame:collectionViewLayout:)", [self, frame, layout]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UICollectionView.init(coder:)", [self, coder]) }
     open var collectionViewLayout: UICollectionViewLayout { get { _stubValues.get("UICollectionView.collectionViewLayout", "UIKit.UICollectionView.collectionViewLayout", Behaviour.value("UIKit.UICollectionView.collectionViewLayout", [self])) } set { _stubValues.set("UICollectionView.collectionViewLayout", newValue); Behaviour.call("UIKit.UICollectionView.collectionViewLayout=", [self, newValue]) } }
@@ -4091,7 +4091,7 @@ extension UICollectionViewDropDelegate {
 }
 @preconcurrency @MainActor open class UICollectionViewDropProposal: UIDropProposal {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewDropProposal() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewDropProposal() } }
     public init(operation: UIDropOperation, intent: UICollectionViewDropProposal.Intent) { super.init(); _stubValues.set("UIDropProposal.operation", operation as UIDropOperation); _stubValues.set("UICollectionViewDropProposal.intent", intent as UICollectionViewDropProposal.Intent); Behaviour.call("UIKit.UICollectionViewDropProposal.init(operation:intent:)", [self, operation, intent]) }
     open var intent: UICollectionViewDropProposal.Intent { get { _stubValues.get("UICollectionViewDropProposal.intent", "UIKit.UICollectionViewDropProposal.intent", Behaviour.value("UIKit.UICollectionViewDropProposal.intent", [self])) } }
     public override init(operation: UIDropOperation) { super.init(operation: operation) }
@@ -4124,13 +4124,13 @@ extension UICollectionViewDropCoordinator {
 @preconcurrency @MainActor open class UICollectionViewPlaceholder: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewPlaceholder() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionViewPlaceholder() } }
     public init(insertionIndexPath: IndexPath, reuseIdentifier: String) { super.init(); Behaviour.call("UIKit.UICollectionViewPlaceholder.init(insertionIndexPath:reuseIdentifier:)", [self, insertionIndexPath, reuseIdentifier]) }
     open var cellUpdateHandler: ((UICollectionViewCell) -> Void)? { get { _stubValues.get("UICollectionViewPlaceholder.cellUpdateHandler", "UIKit.UICollectionViewPlaceholder.cellUpdateHandler", Behaviour.value("UIKit.UICollectionViewPlaceholder.cellUpdateHandler", [self])) } set { _stubValues.set("UICollectionViewPlaceholder.cellUpdateHandler", newValue); Behaviour.call("UIKit.UICollectionViewPlaceholder.cellUpdateHandler=", [self, newValue]) } }
 }
 extension UICollectionViewPlaceholder: _StubMakeable {}
 @preconcurrency @MainActor open class UICollectionViewDropPlaceholder: UICollectionViewPlaceholder {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewDropPlaceholder() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewDropPlaceholder() } }
     open var previewParametersProvider: ((UICollectionViewCell) -> UIDragPreviewParameters?)? { get { _stubValues.get("UICollectionViewDropPlaceholder.previewParametersProvider", "UIKit.UICollectionViewDropPlaceholder.previewParametersProvider", Behaviour.value("UIKit.UICollectionViewDropPlaceholder.previewParametersProvider", [self])) } set { _stubValues.set("UICollectionViewDropPlaceholder.previewParametersProvider", newValue); Behaviour.call("UIKit.UICollectionViewDropPlaceholder.previewParametersProvider=", [self, newValue]) } }
 }
 @preconcurrency @MainActor public protocol UICollectionViewDropItem: AnyObject {
@@ -4156,7 +4156,7 @@ extension UICollectionViewDropPlaceholderContext {
     public func setNeedsCellUpdate() { Behaviour.call("UIKit.UICollectionViewDropPlaceholderContext.setNeedsCellUpdate()", []) }
 }
 @preconcurrency @MainActor open class UICollectionReusableView: UIView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionReusableView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionReusableView() } }
     open var reuseIdentifier: String? { get { _stubValues.get("UICollectionReusableView.reuseIdentifier", "UIKit.UICollectionReusableView.reuseIdentifier", Behaviour.value("UIKit.UICollectionReusableView.reuseIdentifier", [self])) } }
     open func prepareForReuse() { Behaviour.call("UIKit.UICollectionReusableView.prepareForReuse()", [self]) }
     open func apply(_ layoutAttributes: UICollectionViewLayoutAttributes) { Behaviour.call("UIKit.UICollectionReusableView.apply(_:)", [self, layoutAttributes]) }
@@ -4165,7 +4165,7 @@ extension UICollectionViewDropPlaceholderContext {
     open func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes { Stub.answer(Behaviour.value("UIKit.UICollectionReusableView.preferredLayoutAttributesFitting(_:)", [self, layoutAttributes]), "UIKit.UICollectionReusableView.preferredLayoutAttributesFitting(_:)") }
 }
 @preconcurrency @MainActor open class UICollectionViewCell: UICollectionReusableView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewCell() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewCell() } }
     open func setNeedsUpdateConfiguration() { Behaviour.call("UIKit.UICollectionViewCell.setNeedsUpdateConfiguration()", [self]) }
     open var automaticallyUpdatesContentConfiguration: Bool { get { _stubValues.get("UICollectionViewCell.automaticallyUpdatesContentConfiguration", "UIKit.UICollectionViewCell.automaticallyUpdatesContentConfiguration", Behaviour.value("UIKit.UICollectionViewCell.automaticallyUpdatesContentConfiguration", [self])) } set { _stubValues.set("UICollectionViewCell.automaticallyUpdatesContentConfiguration", newValue); Behaviour.call("UIKit.UICollectionViewCell.automaticallyUpdatesContentConfiguration=", [self, newValue]) } }
     open var contentView: UIView { get { _stubValues.get("UICollectionViewCell.contentView", "UIKit.UICollectionViewCell.contentView", Behaviour.value("UIKit.UICollectionViewCell.contentView", [self])) } }
@@ -4197,7 +4197,7 @@ public enum UIContentInsetsReference: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UICollectionViewCompositionalLayoutConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewCompositionalLayoutConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionViewCompositionalLayoutConfiguration() } }
     open var scrollDirection: UICollectionView.ScrollDirection { get { _stubValues.get("UICollectionViewCompositionalLayoutConfiguration.scrollDirection", "UIKit.UICollectionViewCompositionalLayoutConfiguration.scrollDirection", Behaviour.value("UIKit.UICollectionViewCompositionalLayoutConfiguration.scrollDirection", [self])) } set { _stubValues.set("UICollectionViewCompositionalLayoutConfiguration.scrollDirection", newValue); Behaviour.call("UIKit.UICollectionViewCompositionalLayoutConfiguration.scrollDirection=", [self, newValue]) } }
     open var interSectionSpacing: CGFloat { get { _stubValues.get("UICollectionViewCompositionalLayoutConfiguration.interSectionSpacing", "UIKit.UICollectionViewCompositionalLayoutConfiguration.interSectionSpacing", Behaviour.value("UIKit.UICollectionViewCompositionalLayoutConfiguration.interSectionSpacing", [self])) } set { _stubValues.set("UICollectionViewCompositionalLayoutConfiguration.interSectionSpacing", newValue); Behaviour.call("UIKit.UICollectionViewCompositionalLayoutConfiguration.interSectionSpacing=", [self, newValue]) } }
     open var boundarySupplementaryItems: [NSCollectionLayoutBoundarySupplementaryItem] { get { _stubValues.get("UICollectionViewCompositionalLayoutConfiguration.boundarySupplementaryItems", "UIKit.UICollectionViewCompositionalLayoutConfiguration.boundarySupplementaryItems", Behaviour.value("UIKit.UICollectionViewCompositionalLayoutConfiguration.boundarySupplementaryItems", [self])) } set { _stubValues.set("UICollectionViewCompositionalLayoutConfiguration.boundarySupplementaryItems", newValue); Behaviour.call("UIKit.UICollectionViewCompositionalLayoutConfiguration.boundarySupplementaryItems=", [self, newValue]) } }
@@ -4206,7 +4206,7 @@ public enum UIContentInsetsReference: Int, @unchecked Sendable {
 extension UICollectionViewCompositionalLayoutConfiguration: _StubMakeable {}
 @preconcurrency @MainActor open class UICollectionViewCompositionalLayout: UICollectionViewLayout {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewCompositionalLayout() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewCompositionalLayout() } }
     public init(section: NSCollectionLayoutSection) { super.init(); Behaviour.call("UIKit.UICollectionViewCompositionalLayout.init(section:)", [self, section]) }
     public init(section: NSCollectionLayoutSection, configuration: UICollectionViewCompositionalLayoutConfiguration) { super.init(); _stubValues.set("UICollectionViewCompositionalLayout.configuration", configuration as UICollectionViewCompositionalLayoutConfiguration); Behaviour.call("UIKit.UICollectionViewCompositionalLayout.init(section:configuration:)", [self, section, configuration]) }
     public init(sectionProvider: @escaping UICollectionViewCompositionalLayoutSectionProvider) { super.init(); Behaviour.call("UIKit.UICollectionViewCompositionalLayout.init(sectionProvider:)", [self, sectionProvider]) }
@@ -4226,7 +4226,7 @@ public enum UICollectionLayoutSectionOrthogonalScrollingBehavior: Int, @unchecke
 @preconcurrency @MainActor open class UICollectionLayoutSectionOrthogonalScrollingProperties: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionLayoutSectionOrthogonalScrollingProperties() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionLayoutSectionOrthogonalScrollingProperties() } }
     open var decelerationRate: UICollectionLayoutSectionOrthogonalScrollingProperties.DecelerationRate { get { _stubValues.get("UICollectionLayoutSectionOrthogonalScrollingProperties.decelerationRate", "UIKit.UICollectionLayoutSectionOrthogonalScrollingProperties.decelerationRate", Behaviour.value("UIKit.UICollectionLayoutSectionOrthogonalScrollingProperties.decelerationRate", [self])) } set { _stubValues.set("UICollectionLayoutSectionOrthogonalScrollingProperties.decelerationRate", newValue); Behaviour.call("UIKit.UICollectionLayoutSectionOrthogonalScrollingProperties.decelerationRate=", [self, newValue]) } }
     open var bounce: UICollectionLayoutSectionOrthogonalScrollingProperties.Bounce { get { _stubValues.get("UICollectionLayoutSectionOrthogonalScrollingProperties.bounce", "UIKit.UICollectionLayoutSectionOrthogonalScrollingProperties.bounce", Behaviour.value("UIKit.UICollectionLayoutSectionOrthogonalScrollingProperties.bounce", [self])) } set { _stubValues.set("UICollectionLayoutSectionOrthogonalScrollingProperties.bounce", newValue); Behaviour.call("UIKit.UICollectionLayoutSectionOrthogonalScrollingProperties.bounce=", [self, newValue]) } }
     public struct DecelerationRate: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
@@ -4243,7 +4243,7 @@ extension UICollectionLayoutSectionOrthogonalScrollingProperties: _StubMakeable 
 @preconcurrency @MainActor open class NSCollectionLayoutSection: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSection() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSCollectionLayoutSection() } }
     public convenience init(group: NSCollectionLayoutGroup) { self.init(); Behaviour.call("UIKit.NSCollectionLayoutSection.init(group:)", [self, group]) }
     open var contentInsets: NSDirectionalEdgeInsets { get { _stubValues.get("NSCollectionLayoutSection.contentInsets", "UIKit.NSCollectionLayoutSection.contentInsets", Behaviour.value("UIKit.NSCollectionLayoutSection.contentInsets", [self])) } set { _stubValues.set("NSCollectionLayoutSection.contentInsets", newValue); Behaviour.call("UIKit.NSCollectionLayoutSection.contentInsets=", [self, newValue]) } }
     open var interGroupSpacing: CGFloat { get { _stubValues.get("NSCollectionLayoutSection.interGroupSpacing", "UIKit.NSCollectionLayoutSection.interGroupSpacing", Behaviour.value("UIKit.NSCollectionLayoutSection.interGroupSpacing", [self])) } set { _stubValues.set("NSCollectionLayoutSection.interGroupSpacing", newValue); Behaviour.call("UIKit.NSCollectionLayoutSection.interGroupSpacing=", [self, newValue]) } }
@@ -4261,7 +4261,7 @@ extension NSCollectionLayoutSection: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSCollectionLayoutItem() } }
     public convenience init(layoutSize: NSCollectionLayoutSize) { self.init(); _stubValues.set("NSCollectionLayoutItem.layoutSize", layoutSize as NSCollectionLayoutSize); Behaviour.call("UIKit.NSCollectionLayoutItem.init(layoutSize:)", [self, layoutSize]) }
     public convenience init(layoutSize: NSCollectionLayoutSize, supplementaryItems: [NSCollectionLayoutSupplementaryItem]) { self.init(); _stubValues.set("NSCollectionLayoutItem.layoutSize", layoutSize as NSCollectionLayoutSize); _stubValues.set("NSCollectionLayoutItem.supplementaryItems", supplementaryItems as [NSCollectionLayoutSupplementaryItem]); Behaviour.call("UIKit.NSCollectionLayoutItem.init(layoutSize:supplementaryItems:)", [self, layoutSize, supplementaryItems]) }
     open var contentInsets: NSDirectionalEdgeInsets { get { _stubValues.get("NSCollectionLayoutItem.contentInsets", "UIKit.NSCollectionLayoutItem.contentInsets", Behaviour.value("UIKit.NSCollectionLayoutItem.contentInsets", [self])) } set { _stubValues.set("NSCollectionLayoutItem.contentInsets", newValue); Behaviour.call("UIKit.NSCollectionLayoutItem.contentInsets=", [self, newValue]) } }
@@ -4273,7 +4273,7 @@ extension NSCollectionLayoutItem: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutGroupCustomItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutGroupCustomItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSCollectionLayoutGroupCustomItem() } }
     public convenience init(frame: CGRect) { self.init(); _stubValues.set("NSCollectionLayoutGroupCustomItem.frame", frame as CGRect); Behaviour.call("UIKit.NSCollectionLayoutGroupCustomItem.init(frame:)", [self, frame]) }
     public convenience init(frame: CGRect, zIndex: Int) { self.init(); _stubValues.set("NSCollectionLayoutGroupCustomItem.frame", frame as CGRect); _stubValues.set("NSCollectionLayoutGroupCustomItem.zIndex", zIndex as Int); Behaviour.call("UIKit.NSCollectionLayoutGroupCustomItem.init(frame:zIndex:)", [self, frame, zIndex]) }
     open var frame: CGRect { get { _stubValues.get("NSCollectionLayoutGroupCustomItem.frame", "UIKit.NSCollectionLayoutGroupCustomItem.frame", Behaviour.value("UIKit.NSCollectionLayoutGroupCustomItem.frame", [self])) } }
@@ -4281,7 +4281,7 @@ extension NSCollectionLayoutItem: _StubMakeable {}
 }
 extension NSCollectionLayoutGroupCustomItem: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutGroup: NSCollectionLayoutItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutGroup() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSCollectionLayoutGroup() } }
     open class func horizontal(layoutSize: NSCollectionLayoutSize, repeatingSubitem subitem: NSCollectionLayoutItem, count: Int) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:repeatingSubitem:count:)", [layoutSize, subitem, count]), "UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:repeatingSubitem:count:)") }
     open class func horizontal(layoutSize: NSCollectionLayoutSize, subitems: [NSCollectionLayoutItem]) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitems:)", [layoutSize, subitems]), "UIKit.NSCollectionLayoutGroup.horizontal(layoutSize:subitems:)") }
     open class func vertical(layoutSize: NSCollectionLayoutSize, repeatingSubitem subitem: NSCollectionLayoutItem, count: Int) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutGroup.vertical(layoutSize:repeatingSubitem:count:)", [layoutSize, subitem, count]), "UIKit.NSCollectionLayoutGroup.vertical(layoutSize:repeatingSubitem:count:)") }
@@ -4299,7 +4299,7 @@ extension NSCollectionLayoutGroupCustomItem: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutDimension: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutDimension() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSCollectionLayoutDimension() } }
     open class func fractionalWidth(_ fractionalWidth: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutDimension.fractionalWidth(_:)", [fractionalWidth]), "UIKit.NSCollectionLayoutDimension.fractionalWidth(_:)") }
     open class func fractionalHeight(_ fractionalHeight: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutDimension.fractionalHeight(_:)", [fractionalHeight]), "UIKit.NSCollectionLayoutDimension.fractionalHeight(_:)") }
     open class func absolute(_ absoluteDimension: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutDimension.absolute(_:)", [absoluteDimension]), "UIKit.NSCollectionLayoutDimension.absolute(_:)") }
@@ -4316,7 +4316,7 @@ extension NSCollectionLayoutDimension: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutSize: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSize() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSCollectionLayoutSize() } }
     public convenience init(widthDimension width: NSCollectionLayoutDimension, heightDimension height: NSCollectionLayoutDimension) { self.init(); _stubValues.set("NSCollectionLayoutSize.widthDimension", width as NSCollectionLayoutDimension); _stubValues.set("NSCollectionLayoutSize.heightDimension", height as NSCollectionLayoutDimension); Behaviour.call("UIKit.NSCollectionLayoutSize.init(widthDimension:heightDimension:)", [self, width, height]) }
     open var widthDimension: NSCollectionLayoutDimension { get { _stubValues.get("NSCollectionLayoutSize.widthDimension", "UIKit.NSCollectionLayoutSize.widthDimension", Behaviour.value("UIKit.NSCollectionLayoutSize.widthDimension", [self])) } }
     open var heightDimension: NSCollectionLayoutDimension { get { _stubValues.get("NSCollectionLayoutSize.heightDimension", "UIKit.NSCollectionLayoutSize.heightDimension", Behaviour.value("UIKit.NSCollectionLayoutSize.heightDimension", [self])) } }
@@ -4325,7 +4325,7 @@ extension NSCollectionLayoutSize: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutSpacing: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSpacing() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSCollectionLayoutSpacing() } }
     open class func flexible(_ flexibleSpacing: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutSpacing.flexible(_:)", [flexibleSpacing]), "UIKit.NSCollectionLayoutSpacing.flexible(_:)") }
     open class func fixed(_ fixedSpacing: CGFloat) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutSpacing.fixed(_:)", [fixedSpacing]), "UIKit.NSCollectionLayoutSpacing.fixed(_:)") }
     open var spacing: CGFloat { get { _stubValues.get("NSCollectionLayoutSpacing.spacing", "UIKit.NSCollectionLayoutSpacing.spacing", Behaviour.value("UIKit.NSCollectionLayoutSpacing.spacing", [self])) } }
@@ -4336,7 +4336,7 @@ extension NSCollectionLayoutSpacing: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutEdgeSpacing: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutEdgeSpacing() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSCollectionLayoutEdgeSpacing() } }
     public convenience init(leading: NSCollectionLayoutSpacing?, top: NSCollectionLayoutSpacing?, trailing: NSCollectionLayoutSpacing?, bottom: NSCollectionLayoutSpacing?) { self.init(); _stubValues.set("NSCollectionLayoutEdgeSpacing.leading", leading as NSCollectionLayoutSpacing?); _stubValues.set("NSCollectionLayoutEdgeSpacing.top", top as NSCollectionLayoutSpacing?); _stubValues.set("NSCollectionLayoutEdgeSpacing.trailing", trailing as NSCollectionLayoutSpacing?); _stubValues.set("NSCollectionLayoutEdgeSpacing.bottom", bottom as NSCollectionLayoutSpacing?); Behaviour.call("UIKit.NSCollectionLayoutEdgeSpacing.init(leading:top:trailing:bottom:)", [self, leading, top, trailing, bottom]) }
     open var leading: NSCollectionLayoutSpacing? { get { _stubValues.get("NSCollectionLayoutEdgeSpacing.leading", "UIKit.NSCollectionLayoutEdgeSpacing.leading", Behaviour.value("UIKit.NSCollectionLayoutEdgeSpacing.leading", [self])) } }
     open var top: NSCollectionLayoutSpacing? { get { _stubValues.get("NSCollectionLayoutEdgeSpacing.top", "UIKit.NSCollectionLayoutEdgeSpacing.top", Behaviour.value("UIKit.NSCollectionLayoutEdgeSpacing.top", [self])) } }
@@ -4345,7 +4345,7 @@ extension NSCollectionLayoutSpacing: _StubMakeable {}
 }
 extension NSCollectionLayoutEdgeSpacing: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutSupplementaryItem: NSCollectionLayoutItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutSupplementaryItem() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSCollectionLayoutSupplementaryItem() } }
     public convenience init(layoutSize: NSCollectionLayoutSize, elementKind: String, containerAnchor: NSCollectionLayoutAnchor) { self.init(); _stubValues.set("NSCollectionLayoutItem.layoutSize", layoutSize as NSCollectionLayoutSize); _stubValues.set("NSCollectionLayoutSupplementaryItem.elementKind", elementKind as String); _stubValues.set("NSCollectionLayoutSupplementaryItem.containerAnchor", containerAnchor as NSCollectionLayoutAnchor); Behaviour.call("UIKit.NSCollectionLayoutSupplementaryItem.init(layoutSize:elementKind:containerAnchor:)", [self, layoutSize, elementKind, containerAnchor]) }
     public convenience init(layoutSize: NSCollectionLayoutSize, elementKind: String, containerAnchor: NSCollectionLayoutAnchor, itemAnchor: NSCollectionLayoutAnchor) { self.init(); _stubValues.set("NSCollectionLayoutItem.layoutSize", layoutSize as NSCollectionLayoutSize); _stubValues.set("NSCollectionLayoutSupplementaryItem.elementKind", elementKind as String); _stubValues.set("NSCollectionLayoutSupplementaryItem.containerAnchor", containerAnchor as NSCollectionLayoutAnchor); _stubValues.set("NSCollectionLayoutSupplementaryItem.itemAnchor", itemAnchor as NSCollectionLayoutAnchor?); Behaviour.call("UIKit.NSCollectionLayoutSupplementaryItem.init(layoutSize:elementKind:containerAnchor:itemAnchor:)", [self, layoutSize, elementKind, containerAnchor, itemAnchor]) }
     open var zIndex: Int { get { _stubValues.get("NSCollectionLayoutSupplementaryItem.zIndex", "UIKit.NSCollectionLayoutSupplementaryItem.zIndex", Behaviour.value("UIKit.NSCollectionLayoutSupplementaryItem.zIndex", [self])) } set { _stubValues.set("NSCollectionLayoutSupplementaryItem.zIndex", newValue); Behaviour.call("UIKit.NSCollectionLayoutSupplementaryItem.zIndex=", [self, newValue]) } }
@@ -4354,7 +4354,7 @@ extension NSCollectionLayoutEdgeSpacing: _StubMakeable {}
     open var itemAnchor: NSCollectionLayoutAnchor? { get { _stubValues.get("NSCollectionLayoutSupplementaryItem.itemAnchor", "UIKit.NSCollectionLayoutSupplementaryItem.itemAnchor", Behaviour.value("UIKit.NSCollectionLayoutSupplementaryItem.itemAnchor", [self])) } }
 }
 @preconcurrency @MainActor open class NSCollectionLayoutBoundarySupplementaryItem: NSCollectionLayoutSupplementaryItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutBoundarySupplementaryItem() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSCollectionLayoutBoundarySupplementaryItem() } }
     public convenience init(layoutSize: NSCollectionLayoutSize, elementKind: String, alignment: NSRectAlignment) { self.init(); _stubValues.set("NSCollectionLayoutItem.layoutSize", layoutSize as NSCollectionLayoutSize); _stubValues.set("NSCollectionLayoutSupplementaryItem.elementKind", elementKind as String); _stubValues.set("NSCollectionLayoutBoundarySupplementaryItem.alignment", alignment as NSRectAlignment); Behaviour.call("UIKit.NSCollectionLayoutBoundarySupplementaryItem.init(layoutSize:elementKind:alignment:)", [self, layoutSize, elementKind, alignment]) }
     public convenience init(layoutSize: NSCollectionLayoutSize, elementKind: String, alignment: NSRectAlignment, absoluteOffset: CGPoint) { self.init(); _stubValues.set("NSCollectionLayoutItem.layoutSize", layoutSize as NSCollectionLayoutSize); _stubValues.set("NSCollectionLayoutSupplementaryItem.elementKind", elementKind as String); _stubValues.set("NSCollectionLayoutBoundarySupplementaryItem.alignment", alignment as NSRectAlignment); Behaviour.call("UIKit.NSCollectionLayoutBoundarySupplementaryItem.init(layoutSize:elementKind:alignment:absoluteOffset:)", [self, layoutSize, elementKind, alignment, absoluteOffset]) }
     open var extendsBoundary: Bool { get { _stubValues.get("NSCollectionLayoutBoundarySupplementaryItem.extendsBoundary", "UIKit.NSCollectionLayoutBoundarySupplementaryItem.extendsBoundary", Behaviour.value("UIKit.NSCollectionLayoutBoundarySupplementaryItem.extendsBoundary", [self])) } set { _stubValues.set("NSCollectionLayoutBoundarySupplementaryItem.extendsBoundary", newValue); Behaviour.call("UIKit.NSCollectionLayoutBoundarySupplementaryItem.extendsBoundary=", [self, newValue]) } }
@@ -4363,7 +4363,7 @@ extension NSCollectionLayoutEdgeSpacing: _StubMakeable {}
     open var offset: CGPoint { get { _stubValues.get("NSCollectionLayoutBoundarySupplementaryItem.offset", "UIKit.NSCollectionLayoutBoundarySupplementaryItem.offset", Behaviour.value("UIKit.NSCollectionLayoutBoundarySupplementaryItem.offset", [self])) } }
 }
 @preconcurrency @MainActor open class NSCollectionLayoutDecorationItem: NSCollectionLayoutItem {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutDecorationItem() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { NSCollectionLayoutDecorationItem() } }
     open class func background(elementKind: String) -> Self { Stub.answer(Behaviour.value("UIKit.NSCollectionLayoutDecorationItem.background(elementKind:)", [elementKind]), "UIKit.NSCollectionLayoutDecorationItem.background(elementKind:)") }
     open var zIndex: Int { get { _stubValues.get("NSCollectionLayoutDecorationItem.zIndex", "UIKit.NSCollectionLayoutDecorationItem.zIndex", Behaviour.value("UIKit.NSCollectionLayoutDecorationItem.zIndex", [self])) } set { _stubValues.set("NSCollectionLayoutDecorationItem.zIndex", newValue); Behaviour.call("UIKit.NSCollectionLayoutDecorationItem.zIndex=", [self, newValue]) } }
     open var elementKind: String { get { _stubValues.get("NSCollectionLayoutDecorationItem.elementKind", "UIKit.NSCollectionLayoutDecorationItem.elementKind", Behaviour.value("UIKit.NSCollectionLayoutDecorationItem.elementKind", [self])) } }
@@ -4371,7 +4371,7 @@ extension NSCollectionLayoutEdgeSpacing: _StubMakeable {}
 @preconcurrency @MainActor open class NSCollectionLayoutAnchor: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSCollectionLayoutAnchor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSCollectionLayoutAnchor() } }
     public convenience init(edges: NSDirectionalRectEdge) { self.init(); _stubValues.set("NSCollectionLayoutAnchor.edges", edges as NSDirectionalRectEdge); Behaviour.call("UIKit.NSCollectionLayoutAnchor.init(edges:)", [self, edges]) }
     public convenience init(edges: NSDirectionalRectEdge, absoluteOffset: CGPoint) { self.init(); _stubValues.set("NSCollectionLayoutAnchor.edges", edges as NSDirectionalRectEdge); Behaviour.call("UIKit.NSCollectionLayoutAnchor.init(edges:absoluteOffset:)", [self, edges, absoluteOffset]) }
     public convenience init(edges: NSDirectionalRectEdge, fractionalOffset: CGPoint) { self.init(); _stubValues.set("NSCollectionLayoutAnchor.edges", edges as NSDirectionalRectEdge); Behaviour.call("UIKit.NSCollectionLayoutAnchor.init(edges:fractionalOffset:)", [self, edges, fractionalOffset]) }
@@ -4431,7 +4431,7 @@ extension NSCollectionLayoutVisibleItem {
 }
 @preconcurrency @MainActor open class UICollectionViewController: UIViewController, UICollectionViewDelegate, UICollectionViewDataSource {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewController() } }
     public init(collectionViewLayout layout: UICollectionViewLayout) { super.init(); _stubValues.set("UICollectionViewController.collectionViewLayout", layout as UICollectionViewLayout); Behaviour.call("UIKit.UICollectionViewController.init(collectionViewLayout:)", [self, layout]) }
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("UIKit.UICollectionViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UICollectionViewController.init(coder:)", [self, coder]) }
@@ -4442,7 +4442,7 @@ extension NSCollectionLayoutVisibleItem {
     open var installsStandardGestureForInteractiveMovement: Bool { get { _stubValues.get("UICollectionViewController.installsStandardGestureForInteractiveMovement", "UIKit.UICollectionViewController.installsStandardGestureForInteractiveMovement", Behaviour.value("UIKit.UICollectionViewController.installsStandardGestureForInteractiveMovement", [self])) } set { _stubValues.set("UICollectionViewController.installsStandardGestureForInteractiveMovement", newValue); Behaviour.call("UIKit.UICollectionViewController.installsStandardGestureForInteractiveMovement=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UICollectionViewFlowLayoutInvalidationContext: UICollectionViewLayoutInvalidationContext {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewFlowLayoutInvalidationContext() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewFlowLayoutInvalidationContext() } }
     open var invalidateFlowLayoutDelegateMetrics: Bool { get { _stubValues.get("UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics", "UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics", Behaviour.value("UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics", [self])) } set { _stubValues.set("UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics", newValue); Behaviour.call("UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutDelegateMetrics=", [self, newValue]) } }
     open var invalidateFlowLayoutAttributes: Bool { get { _stubValues.get("UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes", "UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes", Behaviour.value("UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes", [self])) } set { _stubValues.set("UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes", newValue); Behaviour.call("UIKit.UICollectionViewFlowLayoutInvalidationContext.invalidateFlowLayoutAttributes=", [self, newValue]) } }
 }
@@ -4463,7 +4463,7 @@ extension UICollectionViewDelegateFlowLayout {
     public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForFooterInSection section: Int) -> CGSize { Stub.answer(Behaviour.value("UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:referenceSizeForFooterInSection:)", [collectionView, collectionViewLayout, section]), "UIKit.UICollectionViewDelegateFlowLayout.collectionView(_:layout:referenceSizeForFooterInSection:)") }
 }
 @preconcurrency @MainActor open class UICollectionViewFlowLayout: UICollectionViewLayout {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewFlowLayout() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewFlowLayout() } }
     open var minimumLineSpacing: CGFloat { get { _stubValues.get("UICollectionViewFlowLayout.minimumLineSpacing", "UIKit.UICollectionViewFlowLayout.minimumLineSpacing", Behaviour.value("UIKit.UICollectionViewFlowLayout.minimumLineSpacing", [self])) } set { _stubValues.set("UICollectionViewFlowLayout.minimumLineSpacing", newValue); Behaviour.call("UIKit.UICollectionViewFlowLayout.minimumLineSpacing=", [self, newValue]) } }
     open var minimumInteritemSpacing: CGFloat { get { _stubValues.get("UICollectionViewFlowLayout.minimumInteritemSpacing", "UIKit.UICollectionViewFlowLayout.minimumInteritemSpacing", Behaviour.value("UIKit.UICollectionViewFlowLayout.minimumInteritemSpacing", [self])) } set { _stubValues.set("UICollectionViewFlowLayout.minimumInteritemSpacing", newValue); Behaviour.call("UIKit.UICollectionViewFlowLayout.minimumInteritemSpacing=", [self, newValue]) } }
     open var itemSize: CGSize { get { _stubValues.get("UICollectionViewFlowLayout.itemSize", "UIKit.UICollectionViewFlowLayout.itemSize", Behaviour.value("UIKit.UICollectionViewFlowLayout.itemSize", [self])) } set { _stubValues.set("UICollectionViewFlowLayout.itemSize", newValue); Behaviour.call("UIKit.UICollectionViewFlowLayout.itemSize=", [self, newValue]) } }
@@ -4485,7 +4485,7 @@ extension UICollectionViewDelegateFlowLayout {
 @preconcurrency @MainActor open class UICollectionViewLayoutAttributes: NSObject, UIDynamicItem {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewLayoutAttributes() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionViewLayoutAttributes() } }
     open var frame: CGRect { get { _stubValues.get("UICollectionViewLayoutAttributes.frame", "UIKit.UICollectionViewLayoutAttributes.frame", Behaviour.value("UIKit.UICollectionViewLayoutAttributes.frame", [self])) } set { _stubValues.set("UICollectionViewLayoutAttributes.frame", newValue); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.frame=", [self, newValue]) } }
     open var center: CGPoint { get { _stubValues.get("UICollectionViewLayoutAttributes.center", "UIKit.UICollectionViewLayoutAttributes.center", Behaviour.value("UIKit.UICollectionViewLayoutAttributes.center", [self])) } set { _stubValues.set("UICollectionViewLayoutAttributes.center", newValue); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.center=", [self, newValue]) } }
     open var size: CGSize { get { _stubValues.get("UICollectionViewLayoutAttributes.size", "UIKit.UICollectionViewLayoutAttributes.size", Behaviour.value("UIKit.UICollectionViewLayoutAttributes.size", [self])) } set { _stubValues.set("UICollectionViewLayoutAttributes.size", newValue); Behaviour.call("UIKit.UICollectionViewLayoutAttributes.size=", [self, newValue]) } }
@@ -4506,7 +4506,7 @@ extension UICollectionViewLayoutAttributes: _StubMakeable {}
 @preconcurrency @MainActor open class UICollectionViewLayoutInvalidationContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewLayoutInvalidationContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionViewLayoutInvalidationContext() } }
     open var invalidateEverything: Bool { get { _stubValues.get("UICollectionViewLayoutInvalidationContext.invalidateEverything", "UIKit.UICollectionViewLayoutInvalidationContext.invalidateEverything", Behaviour.value("UIKit.UICollectionViewLayoutInvalidationContext.invalidateEverything", [self])) } }
     open var invalidateDataSourceCounts: Bool { get { _stubValues.get("UICollectionViewLayoutInvalidationContext.invalidateDataSourceCounts", "UIKit.UICollectionViewLayoutInvalidationContext.invalidateDataSourceCounts", Behaviour.value("UIKit.UICollectionViewLayoutInvalidationContext.invalidateDataSourceCounts", [self])) } }
     open func invalidateItems(at indexPaths: [IndexPath]) { Behaviour.call("UIKit.UICollectionViewLayoutInvalidationContext.invalidateItems(at:)", [self, indexPaths]) }
@@ -4525,7 +4525,7 @@ extension UICollectionViewLayoutInvalidationContext: _StubMakeable {}
 @preconcurrency @MainActor open class UICollectionViewLayout: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewLayout() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionViewLayout() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UICollectionViewLayout.init(coder:)", [self, coder]) }
     open var collectionView: UICollectionView? { get { _stubValues.get("UICollectionViewLayout.collectionView", "UIKit.UICollectionViewLayout.collectionView", Behaviour.value("UIKit.UICollectionViewLayout.collectionView", [self])) } }
     open func invalidateLayout() { Behaviour.call("UIKit.UICollectionViewLayout.invalidateLayout()", [self]) }
@@ -4572,7 +4572,7 @@ extension UICollectionViewLayoutInvalidationContext: _StubMakeable {}
 }
 extension UICollectionViewLayout: _StubMakeable {}
 @preconcurrency @MainActor open class UICollectionViewListCell: UICollectionViewCell {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewListCell() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewListCell() } }
     open var indentationLevel: Int { get { _stubValues.get("UICollectionViewListCell.indentationLevel", "UIKit.UICollectionViewListCell.indentationLevel", Behaviour.value("UIKit.UICollectionViewListCell.indentationLevel", [self])) } set { _stubValues.set("UICollectionViewListCell.indentationLevel", newValue); Behaviour.call("UIKit.UICollectionViewListCell.indentationLevel=", [self, newValue]) } }
     open var indentationWidth: CGFloat { get { _stubValues.get("UICollectionViewListCell.indentationWidth", "UIKit.UICollectionViewListCell.indentationWidth", Behaviour.value("UIKit.UICollectionViewListCell.indentationWidth", [self])) } set { _stubValues.set("UICollectionViewListCell.indentationWidth", newValue); Behaviour.call("UIKit.UICollectionViewListCell.indentationWidth=", [self, newValue]) } }
     open var indentsAccessories: Bool { get { _stubValues.get("UICollectionViewListCell.indentsAccessories", "UIKit.UICollectionViewListCell.indentsAccessories", Behaviour.value("UIKit.UICollectionViewListCell.indentsAccessories", [self])) } set { _stubValues.set("UICollectionViewListCell.indentsAccessories", newValue); Behaviour.call("UIKit.UICollectionViewListCell.indentsAccessories=", [self, newValue]) } }
@@ -4582,7 +4582,7 @@ extension UICollectionViewLayout: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UICollectionViewTransitionLayout: UICollectionViewLayout {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewTransitionLayout() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollectionViewTransitionLayout() } }
     open var transitionProgress: CGFloat { get { _stubValues.get("UICollectionViewTransitionLayout.transitionProgress", "UIKit.UICollectionViewTransitionLayout.transitionProgress", Behaviour.value("UIKit.UICollectionViewTransitionLayout.transitionProgress", [self])) } set { _stubValues.set("UICollectionViewTransitionLayout.transitionProgress", newValue); Behaviour.call("UIKit.UICollectionViewTransitionLayout.transitionProgress=", [self, newValue]) } }
     open var currentLayout: UICollectionViewLayout { get { _stubValues.get("UICollectionViewTransitionLayout.currentLayout", "UIKit.UICollectionViewTransitionLayout.currentLayout", Behaviour.value("UIKit.UICollectionViewTransitionLayout.currentLayout", [self])) } }
     open var nextLayout: UICollectionViewLayout { get { _stubValues.get("UICollectionViewTransitionLayout.nextLayout", "UIKit.UICollectionViewTransitionLayout.nextLayout", Behaviour.value("UIKit.UICollectionViewTransitionLayout.nextLayout", [self])) } }
@@ -4594,7 +4594,7 @@ extension UICollectionViewLayout: _StubMakeable {}
 @preconcurrency @MainActor open class UICollectionViewUpdateItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewUpdateItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionViewUpdateItem() } }
     open var indexPathBeforeUpdate: IndexPath? { get { _stubValues.get("UICollectionViewUpdateItem.indexPathBeforeUpdate", "UIKit.UICollectionViewUpdateItem.indexPathBeforeUpdate", Behaviour.value("UIKit.UICollectionViewUpdateItem.indexPathBeforeUpdate", [self])) } }
     open var indexPathAfterUpdate: IndexPath? { get { _stubValues.get("UICollectionViewUpdateItem.indexPathAfterUpdate", "UIKit.UICollectionViewUpdateItem.indexPathAfterUpdate", Behaviour.value("UIKit.UICollectionViewUpdateItem.indexPathAfterUpdate", [self])) } }
     open var updateAction: UICollectionViewUpdateItem.Action { get { _stubValues.get("UICollectionViewUpdateItem.updateAction", "UIKit.UICollectionViewUpdateItem.updateAction", Behaviour.value("UIKit.UICollectionViewUpdateItem.updateAction", [self])) } }
@@ -4621,7 +4621,7 @@ extension UICollisionBehaviorDelegate {
 }
 @preconcurrency @MainActor open class UICollisionBehavior: UIDynamicBehavior {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICollisionBehavior() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICollisionBehavior() } }
     public init(items: [any UIDynamicItem]) { super.init(); _stubValues.set("UICollisionBehavior.items", items as [any UIDynamicItem]); Behaviour.call("UIKit.UICollisionBehavior.init(items:)", [self, items]) }
     open func addItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UICollisionBehavior.addItem(_:)", [self, item]) }
     open func removeItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UICollisionBehavior.removeItem(_:)", [self, item]) }
@@ -4647,7 +4647,7 @@ extension UICollisionBehaviorDelegate {
 open class UIColor: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIColor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIColor() } }
     public init(white: CGFloat, alpha: CGFloat) { super.init(); Behaviour.call("UIKit.UIColor.init(white:alpha:)", [self, white, alpha]) }
     public init(hue: CGFloat, saturation: CGFloat, brightness: CGFloat, alpha: CGFloat) { super.init(); Behaviour.call("UIKit.UIColor.init(hue:saturation:brightness:alpha:)", [self, hue, saturation, brightness, alpha]) }
     public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) { super.init(); Behaviour.call("UIKit.UIColor.init(red:green:blue:alpha:)", [self, red, green, blue, alpha]) }
@@ -4740,13 +4740,13 @@ extension UIColorPickerViewControllerDelegate {
     public func colorPickerViewControllerDidFinish(_ viewController: UIColorPickerViewController) { Behaviour.call("UIKit.UIColorPickerViewControllerDelegate.colorPickerViewControllerDidFinish(_:)", [viewController]) }
 }
 @preconcurrency @MainActor open class UIColorPickerViewController: UIViewController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIColorPickerViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIColorPickerViewController() } }
     open var delegate: (any UIColorPickerViewControllerDelegate)? { get { _stubValues.get("UIColorPickerViewController.delegate", "UIKit.UIColorPickerViewController.delegate", Behaviour.value("UIKit.UIColorPickerViewController.delegate", [self])) } set { _stubValues.set("UIColorPickerViewController.delegate", newValue); Behaviour.call("UIKit.UIColorPickerViewController.delegate=", [self, newValue]) } }
     open var selectedColor: UIColor { get { _stubValues.get("UIColorPickerViewController.selectedColor", "UIKit.UIColorPickerViewController.selectedColor", Behaviour.value("UIKit.UIColorPickerViewController.selectedColor", [self])) } set { _stubValues.set("UIColorPickerViewController.selectedColor", newValue); Behaviour.call("UIKit.UIColorPickerViewController.selectedColor=", [self, newValue]) } }
     open var supportsAlpha: Bool { get { _stubValues.get("UIColorPickerViewController.supportsAlpha", "UIKit.UIColorPickerViewController.supportsAlpha", Behaviour.value("UIKit.UIColorPickerViewController.supportsAlpha", [self])) } set { _stubValues.set("UIColorPickerViewController.supportsAlpha", newValue); Behaviour.call("UIKit.UIColorPickerViewController.supportsAlpha=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UIColorWell: UIControl {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIColorWell() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIColorWell() } }
     open var title: String? { get { _stubValues.get("UIColorWell.title", "UIKit.UIColorWell.title", Behaviour.value("UIKit.UIColorWell.title", [self])) } set { _stubValues.set("UIColorWell.title", newValue); Behaviour.call("UIKit.UIColorWell.title=", [self, newValue]) } }
     open var supportsAlpha: Bool { get { _stubValues.get("UIColorWell.supportsAlpha", "UIKit.UIColorWell.supportsAlpha", Behaviour.value("UIKit.UIColorWell.supportsAlpha", [self])) } set { _stubValues.set("UIColorWell.supportsAlpha", newValue); Behaviour.call("UIKit.UIColorWell.supportsAlpha=", [self, newValue]) } }
     open var selectedColor: UIColor? { get { _stubValues.get("UIColorWell.selectedColor", "UIKit.UIColorWell.selectedColor", Behaviour.value("UIKit.UIColorWell.selectedColor", [self])) } set { _stubValues.set("UIColorWell.selectedColor", newValue); Behaviour.call("UIKit.UIColorWell.selectedColor=", [self, newValue]) } }
@@ -4764,7 +4764,7 @@ public struct UIKeyModifierFlags: OptionSet, @unchecked Sendable {
 @preconcurrency @MainActor open class UICommandAlternate: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICommandAlternate() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICommandAlternate() } }
     open var title: String { get { _stubValues.get("UICommandAlternate.title", "UIKit.UICommandAlternate.title", Behaviour.value("UIKit.UICommandAlternate.title", [self])) } }
     open var action: Selector { get { _stubValues.get("UICommandAlternate.action", "UIKit.UICommandAlternate.action", Behaviour.value("UIKit.UICommandAlternate.action", [self])) } }
     open var modifierFlags: UIKeyModifierFlags { get { _stubValues.get("UICommandAlternate.modifierFlags", "UIKit.UICommandAlternate.modifierFlags", Behaviour.value("UIKit.UICommandAlternate.modifierFlags", [self])) } }
@@ -4774,7 +4774,7 @@ public struct UIKeyModifierFlags: OptionSet, @unchecked Sendable {
 extension UICommandAlternate: _StubMakeable {}
 @preconcurrency @MainActor open class UICommand: UIMenuElement, UIMenuLeaf {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UICommand() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UICommand() } }
     open override var title: String { get { _stubValues.get("UICommand.title", "UIKit.UICommand.title", Behaviour.value("UIKit.UICommand.title", [self])) } set { _stubValues.set("UICommand.title", newValue); Behaviour.call("UIKit.UICommand.title=", [self, newValue]) } }
     open override var image: UIImage? { get { _stubValues.get("UICommand.image", "UIKit.UICommand.image", Behaviour.value("UIKit.UICommand.image", [self])) } set { _stubValues.set("UICommand.image", newValue); Behaviour.call("UIKit.UICommand.image=", [self, newValue]) } }
     open var discoverabilityTitle: String? { get { _stubValues.get("UICommand.discoverabilityTitle", "UIKit.UICommand.discoverabilityTitle", Behaviour.value("UIKit.UICommand.discoverabilityTitle", [self])) } set { _stubValues.set("UICommand.discoverabilityTitle", newValue); Behaviour.call("UIKit.UICommand.discoverabilityTitle=", [self, newValue]) } }
@@ -4802,7 +4802,7 @@ extension UIContentSizeCategoryAdjusting {
 }
 @preconcurrency @MainActor open class UIContentUnavailableView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIContentUnavailableView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIContentUnavailableView() } }
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIContentUnavailableView.init(coder:)", [self, coder]) }
     open var isScrollEnabled: Bool { get { _stubValues.get("UIContentUnavailableView.isScrollEnabled", "UIKit.UIContentUnavailableView.isScrollEnabled", Behaviour.value("UIKit.UIContentUnavailableView.isScrollEnabled", [self])) } set { _stubValues.set("UIContentUnavailableView.isScrollEnabled", newValue); Behaviour.call("UIKit.UIContentUnavailableView.isScrollEnabled=", [self, newValue]) } }
     @preconcurrency @MainActor public func supports(_ configuration: any UIContentConfiguration) -> Bool { Stub.answer(Behaviour.value("UIKit.UIContentUnavailableView.supports(_:)", [self, configuration]), "UIKit.UIContentUnavailableView.supports(_:)") }
@@ -4812,7 +4812,7 @@ extension UIContentSizeCategoryAdjusting {
 @preconcurrency @MainActor open class UIContextMenuConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIContextMenuConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIContextMenuConfiguration() } }
     open var identifier: any NSCopying { get { _stubValues.get("UIContextMenuConfiguration.identifier", "UIKit.UIContextMenuConfiguration.identifier", Behaviour.value("UIKit.UIContextMenuConfiguration.identifier", [self])) } }
     open var secondaryItemIdentifiers: Set<AnyHashable> { get { _stubValues.get("UIContextMenuConfiguration.secondaryItemIdentifiers", "UIKit.UIContextMenuConfiguration.secondaryItemIdentifiers", Behaviour.value("UIKit.UIContextMenuConfiguration.secondaryItemIdentifiers", [self])) } set { _stubValues.set("UIContextMenuConfiguration.secondaryItemIdentifiers", newValue); Behaviour.call("UIKit.UIContextMenuConfiguration.secondaryItemIdentifiers=", [self, newValue]) } }
     open var badgeCount: Int { get { _stubValues.get("UIContextMenuConfiguration.badgeCount", "UIKit.UIContextMenuConfiguration.badgeCount", Behaviour.value("UIKit.UIContextMenuConfiguration.badgeCount", [self])) } set { _stubValues.set("UIContextMenuConfiguration.badgeCount", newValue); Behaviour.call("UIKit.UIContextMenuConfiguration.badgeCount=", [self, newValue]) } }
@@ -4831,7 +4831,7 @@ public enum UIContextMenuInteractionCommitStyle: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIContextMenuInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIContextMenuInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIContextMenuInteraction() } }
     open var delegate: (any UIContextMenuInteractionDelegate)? { get { _stubValues.get("UIContextMenuInteraction.delegate", "UIKit.UIContextMenuInteraction.delegate", Behaviour.value("UIKit.UIContextMenuInteraction.delegate", [self])) } }
     open var menuAppearance: UIContextMenuInteraction.appearance { get { _stubValues.get("UIContextMenuInteraction.menuAppearance", "UIKit.UIContextMenuInteraction.menuAppearance", Behaviour.value("UIKit.UIContextMenuInteraction.menuAppearance", [self])) } }
     public init(delegate: any UIContextMenuInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIContextMenuInteraction.init(delegate:)", [self, delegate]) }
@@ -4884,7 +4884,7 @@ extension UIContextMenuInteractionDelegate {
 @preconcurrency @MainActor open class UIContextualAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIContextualAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIContextualAction() } }
     public convenience init(style: UIContextualAction.Style, title: String?, handler: @escaping UIContextualAction.Handler) { self.init(); _stubValues.set("UIContextualAction.style", style as UIContextualAction.Style); _stubValues.set("UIContextualAction.title", title as String?); Behaviour.call("UIKit.UIContextualAction.init(style:title:handler:)", [self, style, title, handler]) }
     open var style: UIContextualAction.Style { get { _stubValues.get("UIContextualAction.style", "UIKit.UIContextualAction.style", Behaviour.value("UIKit.UIContextualAction.style", [self])) } }
     open var handler: UIContextualAction.Handler { get { _stubValues.get("UIContextualAction.handler", "UIKit.UIContextualAction.handler", Behaviour.value("UIKit.UIContextualAction.handler", [self])) } }
@@ -4899,7 +4899,7 @@ extension UIContextMenuInteractionDelegate {
 extension UIContextualAction: _StubMakeable {}
 @preconcurrency @MainActor open class UIControl: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIControl() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIControl() } }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIControl.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIControl.init(coder:)", [self, coder]) }
     public convenience init(frame: CGRect, primaryAction: UIAction?) { self.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIControl.init(frame:primaryAction:)", [self, frame, primaryAction]) }
@@ -4995,7 +4995,7 @@ extension UIContextualAction: _StubMakeable {}
 open class UIConversationContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIConversationContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIConversationContext() } }
     open var threadIdentifier: String { get { _stubValues.get("UIConversationContext.threadIdentifier", "UIKit.UIConversationContext.threadIdentifier", Behaviour.value("UIKit.UIConversationContext.threadIdentifier", [self])) } set { _stubValues.set("UIConversationContext.threadIdentifier", newValue); Behaviour.call("UIKit.UIConversationContext.threadIdentifier=", [self, newValue]) } }
     open var entries: [UIConversationContext.Entry] { get { _stubValues.get("UIConversationContext.entries", "UIKit.UIConversationContext.entries", Behaviour.value("UIKit.UIConversationContext.entries", [self])) } set { _stubValues.set("UIConversationContext.entries", newValue); Behaviour.call("UIKit.UIConversationContext.entries=", [self, newValue]) } }
     open var selfIdentifiers: Set<String> { get { _stubValues.get("UIConversationContext.selfIdentifiers", "UIKit.UIConversationContext.selfIdentifiers", Behaviour.value("UIKit.UIConversationContext.selfIdentifiers", [self])) } set { _stubValues.set("UIConversationContext.selfIdentifiers", newValue); Behaviour.call("UIKit.UIConversationContext.selfIdentifiers=", [self, newValue]) } }
@@ -5004,7 +5004,7 @@ open class UIConversationContext: NSObject {
     open class Entry: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Entry() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Entry() } }
         open var text: String { get { _stubValues.get("UIConversationContext.Entry.text", "UIKit.UIConversationContext.Entry.text", Behaviour.value("UIKit.UIConversationContext.Entry.text", [self])) } set { _stubValues.set("UIConversationContext.Entry.text", newValue); Behaviour.call("UIKit.UIConversationContext.Entry.text=", [self, newValue]) } }
         open var senderIdentifier: String { get { _stubValues.get("UIConversationContext.Entry.senderIdentifier", "UIKit.UIConversationContext.Entry.senderIdentifier", Behaviour.value("UIKit.UIConversationContext.Entry.senderIdentifier", [self])) } set { _stubValues.set("UIConversationContext.Entry.senderIdentifier", newValue); Behaviour.call("UIKit.UIConversationContext.Entry.senderIdentifier=", [self, newValue]) } }
         open var sentDate: Date { get { _stubValues.get("UIConversationContext.Entry.sentDate", "UIKit.UIConversationContext.Entry.sentDate", Behaviour.value("UIKit.UIConversationContext.Entry.sentDate", [self])) } set { _stubValues.set("UIConversationContext.Entry.sentDate", newValue); Behaviour.call("UIKit.UIConversationContext.Entry.sentDate=", [self, newValue]) } }
@@ -5050,7 +5050,7 @@ public enum UIDatePickerStyle: Int, @unchecked Sendable {
     case inline = 3
 }
 @preconcurrency @MainActor open class UIDatePicker: UIControl {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDatePicker() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDatePicker() } }
     open var datePickerMode: UIDatePicker.Mode { get { _stubValues.get("UIDatePicker.datePickerMode", "UIKit.UIDatePicker.datePickerMode", Behaviour.value("UIKit.UIDatePicker.datePickerMode", [self])) } set { _stubValues.set("UIDatePicker.datePickerMode", newValue); Behaviour.call("UIKit.UIDatePicker.datePickerMode=", [self, newValue]) } }
     open var locale: Locale? { get { _stubValues.get("UIDatePicker.locale", "UIKit.UIDatePicker.locale", Behaviour.value("UIKit.UIDatePicker.locale", [self])) } set { _stubValues.set("UIDatePicker.locale", newValue); Behaviour.call("UIKit.UIDatePicker.locale=", [self, newValue]) } }
     open var calendar: Calendar! { get { _stubValues.get("UIDatePicker.calendar", "UIKit.UIDatePicker.calendar", Behaviour.value("UIKit.UIDatePicker.calendar", [self])) } set { _stubValues.set("UIDatePicker.calendar", newValue); Behaviour.call("UIKit.UIDatePicker.calendar=", [self, newValue]) } }
@@ -5073,7 +5073,7 @@ public enum UIDatePickerStyle: Int, @unchecked Sendable {
     }
 }
 @preconcurrency @MainActor open class UIDeferredMenuElement: UIMenuElement {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDeferredMenuElement() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDeferredMenuElement() } }
     public convenience init(_ elementProvider: @escaping (@escaping ([UIMenuElement]) -> Void) -> Void) { self.init(); Behaviour.call("UIKit.UIDeferredMenuElement.init(_:)", [self, elementProvider]) }
     open class func uncached(_ elementProvider: @escaping (@escaping ([UIMenuElement]) -> Void) -> Void) -> Self { Stub.answer(Behaviour.value("UIKit.UIDeferredMenuElement.uncached(_:)", [elementProvider]), "UIKit.UIDeferredMenuElement.uncached(_:)") }
 }
@@ -5089,7 +5089,7 @@ public enum UIUserInterfaceIdiom: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIDevice: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDevice() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDevice() } }
     open class var current: UIDevice { get { Stub.statics.get("UIDevice.current", "UIKit.UIDevice.current", Behaviour.value("UIKit.UIDevice.current", [])) } }
     open var name: String { get { _stubValues.get("UIDevice.name", "UIKit.UIDevice.name", Behaviour.value("UIKit.UIDevice.name", [self])) } }
     open var model: String { get { _stubValues.get("UIDevice.model", "UIKit.UIDevice.model", Behaviour.value("UIKit.UIDevice.model", [self])) } }
@@ -5130,7 +5130,7 @@ extension UIInputViewAudioFeedback {
 open class NSDiffableDataSourceSnapshotReference: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { NSDiffableDataSourceSnapshotReference() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { NSDiffableDataSourceSnapshotReference() } }
     open var numberOfItems: Int { get { _stubValues.get("NSDiffableDataSourceSnapshotReference.numberOfItems", "UIKit.NSDiffableDataSourceSnapshotReference.numberOfItems", Behaviour.value("UIKit.NSDiffableDataSourceSnapshotReference.numberOfItems", [self])) } }
     open var numberOfSections: Int { get { _stubValues.get("NSDiffableDataSourceSnapshotReference.numberOfSections", "UIKit.NSDiffableDataSourceSnapshotReference.numberOfSections", Behaviour.value("UIKit.NSDiffableDataSourceSnapshotReference.numberOfSections", [self])) } }
     open var sectionIdentifiers: [Any] { get { _stubValues.get("NSDiffableDataSourceSnapshotReference.sectionIdentifiers", "UIKit.NSDiffableDataSourceSnapshotReference.sectionIdentifiers", Behaviour.value("UIKit.NSDiffableDataSourceSnapshotReference.sectionIdentifiers", [self])) } }
@@ -5165,7 +5165,7 @@ extension NSDiffableDataSourceSnapshotReference: _StubMakeable {}
 @preconcurrency @MainActor open class UICollectionViewDiffableDataSourceReference: NSObject, UICollectionViewDataSource {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICollectionViewDiffableDataSourceReference() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICollectionViewDiffableDataSourceReference() } }
     public init(collectionView: UICollectionView, cellProvider: @escaping UICollectionViewDiffableDataSourceReferenceCellProvider) { super.init(); Behaviour.call("UIKit.UICollectionViewDiffableDataSourceReference.init(collectionView:cellProvider:)", [self, collectionView, cellProvider]) }
     open var supplementaryViewProvider: UICollectionViewDiffableDataSourceReferenceSupplementaryViewProvider? { get { _stubValues.get("UICollectionViewDiffableDataSourceReference.supplementaryViewProvider", "UIKit.UICollectionViewDiffableDataSourceReference.supplementaryViewProvider", Behaviour.value("UIKit.UICollectionViewDiffableDataSourceReference.supplementaryViewProvider", [self])) } set { _stubValues.set("UICollectionViewDiffableDataSourceReference.supplementaryViewProvider", newValue); Behaviour.call("UIKit.UICollectionViewDiffableDataSourceReference.supplementaryViewProvider=", [self, newValue]) } }
     open func snapshot() -> NSDiffableDataSourceSnapshotReference { Stub.answer(Behaviour.value("UIKit.UICollectionViewDiffableDataSourceReference.snapshot()", [self]), "UIKit.UICollectionViewDiffableDataSourceReference.snapshot()") }
@@ -5185,7 +5185,7 @@ extension UICollectionViewDiffableDataSourceReference: _StubMakeable {}
 @preconcurrency @MainActor open class UITableViewDiffableDataSourceReference: NSObject, UITableViewDataSource {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewDiffableDataSourceReference() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITableViewDiffableDataSourceReference() } }
     public init(tableView: UITableView, cellProvider: @escaping UITableViewDiffableDataSourceReferenceCellProvider) { super.init(); Behaviour.call("UIKit.UITableViewDiffableDataSourceReference.init(tableView:cellProvider:)", [self, tableView, cellProvider]) }
     open func snapshot() -> NSDiffableDataSourceSnapshotReference { Stub.answer(Behaviour.value("UIKit.UITableViewDiffableDataSourceReference.snapshot()", [self]), "UIKit.UITableViewDiffableDataSourceReference.snapshot()") }
     open func applySnapshot(_ snapshot: NSDiffableDataSourceSnapshotReference, animatingDifferences: Bool) { Behaviour.call("UIKit.UITableViewDiffableDataSourceReference.applySnapshot(_:animatingDifferences:)", [self, snapshot, animatingDifferences]) }
@@ -5202,7 +5202,7 @@ extension UITableViewDiffableDataSourceReference: _StubMakeable {}
 @preconcurrency @MainActor open class UIDocument: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocument() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDocument() } }
     public init(fileURL url: URL) { super.init(); _stubValues.set("UIDocument.fileURL", url as URL); Behaviour.call("UIKit.UIDocument.init(fileURL:)", [self, url]) }
     open var fileURL: URL { get { _stubValues.get("UIDocument.fileURL", "UIKit.UIDocument.fileURL", Behaviour.value("UIKit.UIDocument.fileURL", [self])) } }
     open var localizedName: String { get { _stubValues.get("UIDocument.localizedName", "UIKit.UIDocument.localizedName", Behaviour.value("UIKit.UIDocument.localizedName", [self])) } }
@@ -5274,7 +5274,7 @@ extension UIDocument: _StubMakeable {}
 open class UIDocumentBrowserAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentBrowserAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDocumentBrowserAction() } }
     public init(identifier: String, localizedTitle: String, availability: UIDocumentBrowserAction.Availability, handler: @escaping ([URL]) -> Void) { super.init(); _stubValues.set("UIDocumentBrowserAction.identifier", identifier as String); _stubValues.set("UIDocumentBrowserAction.localizedTitle", localizedTitle as String); _stubValues.set("UIDocumentBrowserAction.availability", availability as UIDocumentBrowserAction.Availability); Behaviour.call("UIKit.UIDocumentBrowserAction.init(identifier:localizedTitle:availability:handler:)", [self, identifier, localizedTitle, availability, handler]) }
     open var identifier: String { get { _stubValues.get("UIDocumentBrowserAction.identifier", "UIKit.UIDocumentBrowserAction.identifier", Behaviour.value("UIKit.UIDocumentBrowserAction.identifier", [self])) } }
     open var localizedTitle: String { get { _stubValues.get("UIDocumentBrowserAction.localizedTitle", "UIKit.UIDocumentBrowserAction.localizedTitle", Behaviour.value("UIKit.UIDocumentBrowserAction.localizedTitle", [self])) } }
@@ -5305,7 +5305,7 @@ public struct UIDocumentBrowserError: Hashable, Swift.Error {
 extension UIDocumentBrowserError: StubDefault { public static var stubDefault: UIDocumentBrowserError { UIDocumentBrowserError() } }
 open class UIDocumentBrowserViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentBrowserViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDocumentBrowserViewController() } }
     public init(forOpeningFilesWithContentTypes allowedContentTypes: [String]?) { super.init(); Behaviour.call("UIKit.UIDocumentBrowserViewController.init(forOpeningFilesWithContentTypes:)", [self, allowedContentTypes]) }
     open var delegate: (any UIDocumentBrowserViewControllerDelegate)? { get { _stubValues.get("UIDocumentBrowserViewController.delegate", "UIKit.UIDocumentBrowserViewController.delegate", Behaviour.value("UIKit.UIDocumentBrowserViewController.delegate", [self])) } set { _stubValues.set("UIDocumentBrowserViewController.delegate", newValue); Behaviour.call("UIKit.UIDocumentBrowserViewController.delegate=", [self, newValue]) } }
     open var allowsDocumentCreation: Bool { get { _stubValues.get("UIDocumentBrowserViewController.allowsDocumentCreation", "UIKit.UIDocumentBrowserViewController.allowsDocumentCreation", Behaviour.value("UIKit.UIDocumentBrowserViewController.allowsDocumentCreation", [self])) } set { _stubValues.set("UIDocumentBrowserViewController.allowsDocumentCreation", newValue); Behaviour.call("UIKit.UIDocumentBrowserViewController.allowsDocumentCreation=", [self, newValue]) } }
@@ -5362,7 +5362,7 @@ extension UIDocumentBrowserViewControllerDelegate {
 @preconcurrency @MainActor open class UIDocumentBrowserTransitionController: NSObject, UIViewControllerAnimatedTransitioning {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentBrowserTransitionController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDocumentBrowserTransitionController() } }
     open var loadingProgress: Progress? { get { _stubValues.get("UIDocumentBrowserTransitionController.loadingProgress", "UIKit.UIDocumentBrowserTransitionController.loadingProgress", Behaviour.value("UIKit.UIDocumentBrowserTransitionController.loadingProgress", [self])) } set { _stubValues.set("UIDocumentBrowserTransitionController.loadingProgress", newValue); Behaviour.call("UIKit.UIDocumentBrowserTransitionController.loadingProgress=", [self, newValue]) } }
     open var targetView: UIView? { get { _stubValues.get("UIDocumentBrowserTransitionController.targetView", "UIKit.UIDocumentBrowserTransitionController.targetView", Behaviour.value("UIKit.UIDocumentBrowserTransitionController.targetView", [self])) } set { _stubValues.set("UIDocumentBrowserTransitionController.targetView", newValue); Behaviour.call("UIKit.UIDocumentBrowserTransitionController.targetView=", [self, newValue]) } }
 }
@@ -5370,7 +5370,7 @@ extension UIDocumentBrowserTransitionController: _StubMakeable {}
 @preconcurrency @MainActor open class UIDocumentInteractionController: NSObject, UIActionSheetDelegate {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentInteractionController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDocumentInteractionController() } }
     public init(url: URL) { super.init(); _stubValues.set("UIDocumentInteractionController.url", url as URL?); Behaviour.call("UIKit.UIDocumentInteractionController.init(url:)", [self, url]) }
     open var delegate: (any UIDocumentInteractionControllerDelegate)? { get { _stubValues.get("UIDocumentInteractionController.delegate", "UIKit.UIDocumentInteractionController.delegate", Behaviour.value("UIKit.UIDocumentInteractionController.delegate", [self])) } set { _stubValues.set("UIDocumentInteractionController.delegate", newValue); Behaviour.call("UIKit.UIDocumentInteractionController.delegate=", [self, newValue]) } }
     open var url: URL? { get { _stubValues.get("UIDocumentInteractionController.url", "UIKit.UIDocumentInteractionController.url", Behaviour.value("UIKit.UIDocumentInteractionController.url", [self])) } set { _stubValues.set("UIDocumentInteractionController.url", newValue); Behaviour.call("UIKit.UIDocumentInteractionController.url=", [self, newValue]) } }
@@ -5428,7 +5428,7 @@ extension UIDocumentMenuDelegate {
 }
 @preconcurrency @MainActor open class UIDocumentMenuViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentMenuViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDocumentMenuViewController() } }
     public init(documentTypes allowedUTIs: [String], in mode: UIDocumentPickerMode) { super.init(); Behaviour.call("UIKit.UIDocumentMenuViewController.init(documentTypes:in:)", [self, allowedUTIs, mode]) }
     public init(url: URL, in mode: UIDocumentPickerMode) { super.init(); Behaviour.call("UIKit.UIDocumentMenuViewController.init(url:in:)", [self, url, mode]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIDocumentMenuViewController.init(coder:)", [self, coder]) }
@@ -5437,7 +5437,7 @@ extension UIDocumentMenuDelegate {
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil) }
 }
 @preconcurrency @MainActor open class UIDocumentPickerExtensionViewController: UIViewController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentPickerExtensionViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDocumentPickerExtensionViewController() } }
     open func dismissGrantingAccess(to url: URL?) { Behaviour.call("UIKit.UIDocumentPickerExtensionViewController.dismissGrantingAccess(to:)", [self, url]) }
     open func prepareForPresentation(in mode: UIDocumentPickerMode) { Behaviour.call("UIKit.UIDocumentPickerExtensionViewController.prepareForPresentation(in:)", [self, mode]) }
     open var documentPickerMode: UIDocumentPickerMode { get { _stubValues.get("UIDocumentPickerExtensionViewController.documentPickerMode", "UIKit.UIDocumentPickerExtensionViewController.documentPickerMode", Behaviour.value("UIKit.UIDocumentPickerExtensionViewController.documentPickerMode", [self])) } }
@@ -5464,7 +5464,7 @@ public enum UIDocumentPickerMode: UInt, @unchecked Sendable {
 }
 @preconcurrency @MainActor open class UIDocumentPickerViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentPickerViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDocumentPickerViewController() } }
     public init(documentTypes allowedUTIs: [String], in mode: UIDocumentPickerMode) { super.init(); Behaviour.call("UIKit.UIDocumentPickerViewController.init(documentTypes:in:)", [self, allowedUTIs, mode]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIDocumentPickerViewController.init(coder:)", [self, coder]) }
     public init(url: URL, in mode: UIDocumentPickerMode) { super.init(); Behaviour.call("UIKit.UIDocumentPickerViewController.init(url:in:)", [self, url, mode]) }
@@ -5481,7 +5481,7 @@ public enum UIDocumentPickerMode: UInt, @unchecked Sendable {
 @preconcurrency @MainActor open class UIDocumentProperties: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentProperties() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDocumentProperties() } }
     public init(url: URL) { super.init(); Behaviour.call("UIKit.UIDocumentProperties.init(url:)", [self, url]) }
     open var dragItemsProvider: ((any UIDragSession) -> [UIDragItem])? { get { _stubValues.get("UIDocumentProperties.dragItemsProvider", "UIKit.UIDocumentProperties.dragItemsProvider", Behaviour.value("UIKit.UIDocumentProperties.dragItemsProvider", [self])) } set { _stubValues.set("UIDocumentProperties.dragItemsProvider", newValue); Behaviour.call("UIKit.UIDocumentProperties.dragItemsProvider=", [self, newValue]) } }
     open var activityViewControllerProvider: (() -> UIActivityViewController)? { get { _stubValues.get("UIDocumentProperties.activityViewControllerProvider", "UIKit.UIDocumentProperties.activityViewControllerProvider", Behaviour.value("UIKit.UIDocumentProperties.activityViewControllerProvider", [self])) } set { _stubValues.set("UIDocumentProperties.activityViewControllerProvider", newValue); Behaviour.call("UIKit.UIDocumentProperties.activityViewControllerProvider=", [self, newValue]) } }
@@ -5490,7 +5490,7 @@ public enum UIDocumentPickerMode: UInt, @unchecked Sendable {
 extension UIDocumentProperties: _StubMakeable {}
 open class UIDocumentViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDocumentViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDocumentViewController() } }
     public init(document: UIDocument?) { super.init(); _stubValues.set("UIDocumentViewController.document", document as UIDocument?); Behaviour.call("UIKit.UIDocumentViewController.init(document:)", [self, document]) }
     open var document: UIDocument? { get { _stubValues.get("UIDocumentViewController.document", "UIKit.UIDocumentViewController.document", Behaviour.value("UIKit.UIDocumentViewController.document", [self])) } set { _stubValues.set("UIDocumentViewController.document", newValue); Behaviour.call("UIKit.UIDocumentViewController.document=", [self, newValue]) } }
     open var launchOptions: UIDocumentViewController.LaunchOptions { get { _stubValues.get("UIDocumentViewController.launchOptions", "UIKit.UIDocumentViewController.launchOptions", Behaviour.value("UIKit.UIDocumentViewController.launchOptions", [self])) } set { _stubValues.set("UIDocumentViewController.launchOptions", newValue); Behaviour.call("UIKit.UIDocumentViewController.launchOptions=", [self, newValue]) } }
@@ -5504,7 +5504,7 @@ open class UIDocumentViewController: UIViewController {
     @preconcurrency @MainActor open class LaunchOptions: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { LaunchOptions() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { LaunchOptions() } }
         open var browserViewController: UIDocumentBrowserViewController { get { _stubValues.get("UIDocumentViewController.LaunchOptions.browserViewController", "UIKit.UIDocumentViewController.LaunchOptions.browserViewController", Behaviour.value("UIKit.UIDocumentViewController.LaunchOptions.browserViewController", [self])) } set { _stubValues.set("UIDocumentViewController.LaunchOptions.browserViewController", newValue); Behaviour.call("UIKit.UIDocumentViewController.LaunchOptions.browserViewController=", [self, newValue]) } }
         open var title: String { get { _stubValues.get("UIDocumentViewController.LaunchOptions.title", "UIKit.UIDocumentViewController.LaunchOptions.title", Behaviour.value("UIKit.UIDocumentViewController.LaunchOptions.title", [self])) } set { _stubValues.set("UIDocumentViewController.LaunchOptions.title", newValue); Behaviour.call("UIKit.UIDocumentViewController.LaunchOptions.title=", [self, newValue]) } }
         open var primaryAction: UIAction? { get { _stubValues.get("UIDocumentViewController.LaunchOptions.primaryAction", "UIKit.UIDocumentViewController.LaunchOptions.primaryAction", Behaviour.value("UIKit.UIDocumentViewController.LaunchOptions.primaryAction", [self])) } set { _stubValues.set("UIDocumentViewController.LaunchOptions.primaryAction", newValue); Behaviour.call("UIKit.UIDocumentViewController.LaunchOptions.primaryAction=", [self, newValue]) } }
@@ -5528,7 +5528,7 @@ extension UIDragAnimating {
 @preconcurrency @MainActor open class UIDragInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDragInteraction() } }
     public init(delegate: any UIDragInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIDragInteraction.init(delegate:)", [self, delegate]) }
     open var delegate: (any UIDragInteractionDelegate)? { get { _stubValues.get("UIDragInteraction.delegate", "UIKit.UIDragInteraction.delegate", Behaviour.value("UIKit.UIDragInteraction.delegate", [self])) } }
     open var allowsSimultaneousRecognitionDuringLift: Bool { get { _stubValues.get("UIDragInteraction.allowsSimultaneousRecognitionDuringLift", "UIKit.UIDragInteraction.allowsSimultaneousRecognitionDuringLift", Behaviour.value("UIKit.UIDragInteraction.allowsSimultaneousRecognitionDuringLift", [self])) } set { _stubValues.set("UIDragInteraction.allowsSimultaneousRecognitionDuringLift", newValue); Behaviour.call("UIKit.UIDragInteraction.allowsSimultaneousRecognitionDuringLift=", [self, newValue]) } }
@@ -5575,7 +5575,7 @@ extension UIDragInteractionDelegate {
 @preconcurrency @MainActor open class UIDragItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDragItem() } }
     public init(itemProvider: NSItemProvider) { super.init(); _stubValues.set("UIDragItem.itemProvider", itemProvider as NSItemProvider); Behaviour.call("UIKit.UIDragItem.init(itemProvider:)", [self, itemProvider]) }
     open var itemProvider: NSItemProvider { get { _stubValues.get("UIDragItem.itemProvider", "UIKit.UIDragItem.itemProvider", Behaviour.value("UIKit.UIDragItem.itemProvider", [self])) } }
     open var localObject: Any? { get { _stubValues.get("UIDragItem.localObject", "UIKit.UIDragItem.localObject", Behaviour.value("UIKit.UIDragItem.localObject", [self])) } set { _stubValues.set("UIDragItem.localObject", newValue); Behaviour.call("UIKit.UIDragItem.localObject=", [self, newValue]) } }
@@ -5586,7 +5586,7 @@ extension UIDragItem: _StubMakeable {}
 @preconcurrency @MainActor open class UIDragPreview: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragPreview() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDragPreview() } }
     public init(view: UIView, parameters: UIDragPreviewParameters) { super.init(); _stubValues.set("UIDragPreview.view", view as UIView); _stubValues.set("UIDragPreview.parameters", parameters as UIDragPreviewParameters); Behaviour.call("UIKit.UIDragPreview.init(view:parameters:)", [self, view, parameters]) }
     public convenience init(view: UIView) { self.init(); _stubValues.set("UIDragPreview.view", view as UIView); Behaviour.call("UIKit.UIDragPreview.init(view:)", [self, view]) }
     open var view: UIView { get { _stubValues.get("UIDragPreview.view", "UIKit.UIDragPreview.view", Behaviour.value("UIKit.UIDragPreview.view", [self])) } }
@@ -5594,7 +5594,7 @@ extension UIDragItem: _StubMakeable {}
 }
 extension UIDragPreview: _StubMakeable {}
 @preconcurrency @MainActor open class UIDragPreviewParameters: UIPreviewParameters {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragPreviewParameters() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDragPreviewParameters() } }
 }
 @preconcurrency @MainActor public protocol UIDragDropSession: AnyObject {
     var items: [UIDragItem] { get }
@@ -5635,7 +5635,7 @@ extension UIDropSession {
 @preconcurrency @MainActor open class UIDropInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDropInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDropInteraction() } }
     public init(delegate: any UIDropInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIDropInteraction.init(delegate:)", [self, delegate]) }
     open var delegate: (any UIDropInteractionDelegate)? { get { _stubValues.get("UIDropInteraction.delegate", "UIKit.UIDropInteraction.delegate", Behaviour.value("UIKit.UIDropInteraction.delegate", [self])) } }
     open var allowsSimultaneousDropSessions: Bool { get { _stubValues.get("UIDropInteraction.allowsSimultaneousDropSessions", "UIKit.UIDropInteraction.allowsSimultaneousDropSessions", Behaviour.value("UIKit.UIDropInteraction.allowsSimultaneousDropSessions", [self])) } set { _stubValues.set("UIDropInteraction.allowsSimultaneousDropSessions", newValue); Behaviour.call("UIKit.UIDropInteraction.allowsSimultaneousDropSessions=", [self, newValue]) } }
@@ -5650,7 +5650,7 @@ public enum UIDropOperation: UInt, @unchecked Sendable {
 @preconcurrency @MainActor open class UIDropProposal: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDropProposal() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDropProposal() } }
     public init(operation: UIDropOperation) { super.init(); _stubValues.set("UIDropProposal.operation", operation as UIDropOperation); Behaviour.call("UIKit.UIDropProposal.init(operation:)", [self, operation]) }
     open var operation: UIDropOperation { get { _stubValues.get("UIDropProposal.operation", "UIKit.UIDropProposal.operation", Behaviour.value("UIKit.UIDropProposal.operation", [self])) } }
     open var isPrecise: Bool { get { _stubValues.get("UIDropProposal.isPrecise", "UIKit.UIDropProposal.isPrecise", Behaviour.value("UIKit.UIDropProposal.isPrecise", [self])) } set { _stubValues.set("UIDropProposal.isPrecise", newValue); Behaviour.call("UIKit.UIDropProposal.isPrecise=", [self, newValue]) } }
@@ -5690,7 +5690,7 @@ extension UIDynamicAnimatorDelegate {
 open class UIDynamicAnimator: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDynamicAnimator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDynamicAnimator() } }
     public init(referenceView view: UIView) { super.init(); _stubValues.set("UIDynamicAnimator.referenceView", view as UIView?); Behaviour.call("UIKit.UIDynamicAnimator.init(referenceView:)", [self, view]) }
     open func addBehavior(_ behavior: UIDynamicBehavior) { Behaviour.call("UIKit.UIDynamicAnimator.addBehavior(_:)", [self, behavior]) }
     open func removeBehavior(_ behavior: UIDynamicBehavior) { Behaviour.call("UIKit.UIDynamicAnimator.removeBehavior(_:)", [self, behavior]) }
@@ -5729,7 +5729,7 @@ extension UIDynamicItem {
 @preconcurrency @MainActor open class UIDynamicItemGroup: NSObject, UIDynamicItem {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDynamicItemGroup() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDynamicItemGroup() } }
     public init(items: [any UIDynamicItem]) { super.init(); _stubValues.set("UIDynamicItemGroup.items", items as [any UIDynamicItem]); Behaviour.call("UIKit.UIDynamicItemGroup.init(items:)", [self, items]) }
     open var items: [any UIDynamicItem] { get { _stubValues.get("UIDynamicItemGroup.items", "UIKit.UIDynamicItemGroup.items", Behaviour.value("UIKit.UIDynamicItemGroup.items", [self])) } }
 }
@@ -5737,7 +5737,7 @@ extension UIDynamicItemGroup: _StubMakeable {}
 @preconcurrency @MainActor open class UIDynamicBehavior: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDynamicBehavior() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDynamicBehavior() } }
     open func addChildBehavior(_ behavior: UIDynamicBehavior) { Behaviour.call("UIKit.UIDynamicBehavior.addChildBehavior(_:)", [self, behavior]) }
     open func removeChildBehavior(_ behavior: UIDynamicBehavior) { Behaviour.call("UIKit.UIDynamicBehavior.removeChildBehavior(_:)", [self, behavior]) }
     open var childBehaviors: [UIDynamicBehavior] { get { _stubValues.get("UIDynamicBehavior.childBehaviors", "UIKit.UIDynamicBehavior.childBehaviors", Behaviour.value("UIKit.UIDynamicBehavior.childBehaviors", [self])) } }
@@ -5748,7 +5748,7 @@ extension UIDynamicItemGroup: _StubMakeable {}
 extension UIDynamicBehavior: _StubMakeable {}
 @preconcurrency @MainActor open class UIDynamicItemBehavior: UIDynamicBehavior {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDynamicItemBehavior() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDynamicItemBehavior() } }
     public init(items: [any UIDynamicItem]) { super.init(); _stubValues.set("UIDynamicItemBehavior.items", items as [any UIDynamicItem]); Behaviour.call("UIKit.UIDynamicItemBehavior.init(items:)", [self, items]) }
     open func addItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UIDynamicItemBehavior.addItem(_:)", [self, item]) }
     open func removeItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UIDynamicItemBehavior.removeItem(_:)", [self, item]) }
@@ -5776,7 +5776,7 @@ public enum UIEditMenuArrowDirection: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIEditMenuConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIEditMenuConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIEditMenuConfiguration() } }
     open var sourcePoint: CGPoint { get { _stubValues.get("UIEditMenuConfiguration.sourcePoint", "UIKit.UIEditMenuConfiguration.sourcePoint", Behaviour.value("UIKit.UIEditMenuConfiguration.sourcePoint", [self])) } }
     open var preferredArrowDirection: UIEditMenuArrowDirection { get { _stubValues.get("UIEditMenuConfiguration.preferredArrowDirection", "UIKit.UIEditMenuConfiguration.preferredArrowDirection", Behaviour.value("UIKit.UIEditMenuConfiguration.preferredArrowDirection", [self])) } set { _stubValues.set("UIEditMenuConfiguration.preferredArrowDirection", newValue); Behaviour.call("UIKit.UIEditMenuConfiguration.preferredArrowDirection=", [self, newValue]) } }
     @MainActor @preconcurrency public var identifier: AnyHashable { get { _stubValues.get("UIEditMenuConfiguration.identifier", "UIKit.UIEditMenuConfiguration.identifier", Behaviour.value("UIKit.UIEditMenuConfiguration.identifier", [self])) } }
@@ -5785,7 +5785,7 @@ extension UIEditMenuConfiguration: _StubMakeable {}
 @preconcurrency @MainActor open class UIEditMenuInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIEditMenuInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIEditMenuInteraction() } }
     open var delegate: (any UIEditMenuInteractionDelegate)? { get { _stubValues.get("UIEditMenuInteraction.delegate", "UIKit.UIEditMenuInteraction.delegate", Behaviour.value("UIKit.UIEditMenuInteraction.delegate", [self])) } }
     public init(delegate: (any UIEditMenuInteractionDelegate)?) { super.init(); _stubValues.set("UIEditMenuInteraction.delegate", delegate as (any UIEditMenuInteractionDelegate)?); Behaviour.call("UIKit.UIEditMenuInteraction.init(delegate:)", [self, delegate]) }
     open func presentEditMenu(with configuration: UIEditMenuConfiguration) { Behaviour.call("UIKit.UIEditMenuInteraction.presentEditMenu(with:)", [self, configuration]) }
@@ -5818,7 +5818,7 @@ extension UIEditMenuInteractionDelegate {
 @preconcurrency @MainActor open class UIEvent: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIEvent() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIEvent() } }
     open var type: UIEvent.EventType { get { _stubValues.get("UIEvent.type", "UIKit.UIEvent.type", Behaviour.value("UIKit.UIEvent.type", [self])) } }
     open var subtype: UIEvent.EventSubtype { get { _stubValues.get("UIEvent.subtype", "UIKit.UIEvent.subtype", Behaviour.value("UIKit.UIEvent.subtype", [self])) } }
     open var timestamp: TimeInterval { get { _stubValues.get("UIEvent.timestamp", "UIKit.UIEvent.timestamp", Behaviour.value("UIKit.UIEvent.timestamp", [self])) } }
@@ -5864,7 +5864,7 @@ extension UIEvent: _StubMakeable {}
 @preconcurrency @MainActor open class UIEventAttribution: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIEventAttribution() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIEventAttribution() } }
     open var sourceIdentifier: UInt8 { get { _stubValues.get("UIEventAttribution.sourceIdentifier", "UIKit.UIEventAttribution.sourceIdentifier", Behaviour.value("UIKit.UIEventAttribution.sourceIdentifier", [self])) } }
     open var destinationURL: URL { get { _stubValues.get("UIEventAttribution.destinationURL", "UIKit.UIEventAttribution.destinationURL", Behaviour.value("UIKit.UIEventAttribution.destinationURL", [self])) } }
     open var reportEndpoint: URL? { get { _stubValues.get("UIEventAttribution.reportEndpoint", "UIKit.UIEventAttribution.reportEndpoint", Behaviour.value("UIKit.UIEventAttribution.reportEndpoint", [self])) } }
@@ -5874,18 +5874,18 @@ extension UIEvent: _StubMakeable {}
 }
 extension UIEventAttribution: _StubMakeable {}
 @preconcurrency @MainActor open class UIEventAttributionView: UIView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIEventAttributionView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIEventAttributionView() } }
 }
 @preconcurrency @MainActor open class UIFeedbackGenerator: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFeedbackGenerator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFeedbackGenerator() } }
     public convenience init(view: UIView) { self.init(); Behaviour.call("UIKit.UIFeedbackGenerator.init(view:)", [self, view]) }
     open func prepare() { Behaviour.call("UIKit.UIFeedbackGenerator.prepare()", [self]) }
 }
 extension UIFeedbackGenerator: _StubMakeable {}
 @preconcurrency @MainActor open class UIFieldBehavior: UIDynamicBehavior {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIFieldBehavior() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIFieldBehavior() } }
     open func addItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UIFieldBehavior.addItem(_:)", [self, item]) }
     open func removeItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UIFieldBehavior.removeItem(_:)", [self, item]) }
     open var items: [any UIDynamicItem] { get { _stubValues.get("UIFieldBehavior.items", "UIKit.UIFieldBehavior.items", Behaviour.value("UIKit.UIFieldBehavior.items", [self])) } }
@@ -5922,7 +5922,7 @@ extension UIFindInteractionDelegate {
 @preconcurrency @MainActor open class UIFindInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFindInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFindInteraction() } }
     open var isFindNavigatorVisible: Bool { get { _stubValues.get("UIFindInteraction.isFindNavigatorVisible", "UIKit.UIFindInteraction.isFindNavigatorVisible", Behaviour.value("UIKit.UIFindInteraction.isFindNavigatorVisible", [self])) } }
     open var activeFindSession: UIFindSession? { get { _stubValues.get("UIFindInteraction.activeFindSession", "UIKit.UIFindInteraction.activeFindSession", Behaviour.value("UIKit.UIFindInteraction.activeFindSession", [self])) } }
     open var searchText: String? { get { _stubValues.get("UIFindInteraction.searchText", "UIKit.UIFindInteraction.searchText", Behaviour.value("UIKit.UIFindInteraction.searchText", [self])) } set { _stubValues.set("UIFindInteraction.searchText", newValue); Behaviour.call("UIKit.UIFindInteraction.searchText=", [self, newValue]) } }
@@ -5940,7 +5940,7 @@ extension UIFindInteraction: _StubMakeable {}
 @preconcurrency @MainActor open class UITextSearchOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextSearchOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextSearchOptions() } }
     open var wordMatchMethod: UITextSearchOptions.WordMatchMethod { get { _stubValues.get("UITextSearchOptions.wordMatchMethod", "UIKit.UITextSearchOptions.wordMatchMethod", Behaviour.value("UIKit.UITextSearchOptions.wordMatchMethod", [self])) } }
     open var stringCompareOptions: NSString.CompareOptions { get { _stubValues.get("UITextSearchOptions.stringCompareOptions", "UIKit.UITextSearchOptions.stringCompareOptions", Behaviour.value("UIKit.UITextSearchOptions.stringCompareOptions", [self])) } }
     public enum WordMatchMethod: Int, @unchecked Sendable {
@@ -5953,7 +5953,7 @@ extension UITextSearchOptions: _StubMakeable {}
 @preconcurrency @MainActor open class UIFindSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFindSession() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFindSession() } }
     open var resultCount: Int { get { _stubValues.get("UIFindSession.resultCount", "UIKit.UIFindSession.resultCount", Behaviour.value("UIKit.UIFindSession.resultCount", [self])) } }
     open var highlightedResultIndex: Int { get { _stubValues.get("UIFindSession.highlightedResultIndex", "UIKit.UIFindSession.highlightedResultIndex", Behaviour.value("UIKit.UIFindSession.highlightedResultIndex", [self])) } }
     open var searchResultDisplayStyle: UIFindSession.SearchResultDisplayStyle { get { _stubValues.get("UIFindSession.searchResultDisplayStyle", "UIKit.UIFindSession.searchResultDisplayStyle", Behaviour.value("UIKit.UIFindSession.searchResultDisplayStyle", [self])) } set { _stubValues.set("UIFindSession.searchResultDisplayStyle", newValue); Behaviour.call("UIKit.UIFindSession.searchResultDisplayStyle=", [self, newValue]) } }
@@ -5973,7 +5973,7 @@ extension UITextSearchOptions: _StubMakeable {}
 }
 extension UIFindSession: _StubMakeable {}
 @preconcurrency @MainActor open class UITextSearchingFindSession: UIFindSession {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextSearchingFindSession() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITextSearchingFindSession() } }
 }
 public struct UIFocusHeading: OptionSet, @unchecked Sendable {
     public let rawValue: UInt
@@ -6063,7 +6063,7 @@ extension UIFocusItemScrollableContainer {
 @preconcurrency @MainActor open class UIFocusUpdateContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusUpdateContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFocusUpdateContext() } }
     open var previouslyFocusedItem: (any UIFocusItem)? { get { _stubValues.get("UIFocusUpdateContext.previouslyFocusedItem", "UIKit.UIFocusUpdateContext.previouslyFocusedItem", Behaviour.value("UIKit.UIFocusUpdateContext.previouslyFocusedItem", [self])) } }
     open var nextFocusedItem: (any UIFocusItem)? { get { _stubValues.get("UIFocusUpdateContext.nextFocusedItem", "UIKit.UIFocusUpdateContext.nextFocusedItem", Behaviour.value("UIKit.UIFocusUpdateContext.nextFocusedItem", [self])) } }
     open var previouslyFocusedView: UIView? { get { _stubValues.get("UIFocusUpdateContext.previouslyFocusedView", "UIKit.UIFocusUpdateContext.previouslyFocusedView", Behaviour.value("UIKit.UIFocusUpdateContext.previouslyFocusedView", [self])) } }
@@ -6080,7 +6080,7 @@ extension UIFocusAnimationContext {
 @preconcurrency @MainActor open class UIFocusAnimationCoordinator: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusAnimationCoordinator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFocusAnimationCoordinator() } }
     open func addCoordinatedAnimations(_ animations: (() -> Void)?, completion: (() -> Void)? = nil) { Behaviour.call("UIKit.UIFocusAnimationCoordinator.addCoordinatedAnimations(_:completion:)", [self, animations, completion]) }
     open func addCoordinatedFocusingAnimations(_ animations: ((any UIFocusAnimationContext) -> Void)?, completion: (() -> Void)? = nil) { Behaviour.call("UIKit.UIFocusAnimationCoordinator.addCoordinatedFocusingAnimations(_:completion:)", [self, animations, completion]) }
     open func addCoordinatedUnfocusingAnimations(_ animations: ((any UIFocusAnimationContext) -> Void)?, completion: (() -> Void)? = nil) { Behaviour.call("UIKit.UIFocusAnimationCoordinator.addCoordinatedUnfocusingAnimations(_:completion:)", [self, animations, completion]) }
@@ -6089,7 +6089,7 @@ extension UIFocusAnimationCoordinator: _StubMakeable {}
 @preconcurrency @MainActor open class UIFocusDebugger: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusDebugger() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFocusDebugger() } }
     open class func help() -> any UIFocusDebuggerOutput { Stub.answer(Behaviour.value("UIKit.UIFocusDebugger.help()", []), "UIKit.UIFocusDebugger.help()") }
     open class func status() -> any UIFocusDebuggerOutput { Stub.answer(Behaviour.value("UIKit.UIFocusDebugger.status()", []), "UIKit.UIFocusDebugger.status()") }
     open class func checkFocusability(for item: any UIFocusItem) -> any UIFocusDebuggerOutput { Stub.answer(Behaviour.value("UIKit.UIFocusDebugger.checkFocusability(for:)", [item]), "UIKit.UIFocusDebugger.checkFocusability(for:)") }
@@ -6103,11 +6103,11 @@ extension UIFocusDebugger: _StubMakeable {}
 open class UIFocusEffect: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusEffect() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFocusEffect() } }
 }
 extension UIFocusEffect: _StubMakeable {}
 open class UIFocusHaloEffect: UIFocusEffect {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusHaloEffect() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIFocusHaloEffect() } }
     public convenience init(rect: CGRect) { self.init(); Behaviour.call("UIKit.UIFocusHaloEffect.init(rect:)", [self, rect]) }
     public convenience init(roundedRect rect: CGRect, cornerRadius: CGFloat, curve: CALayerCornerCurve) { self.init(); Behaviour.call("UIKit.UIFocusHaloEffect.init(roundedRect:cornerRadius:curve:)", [self, rect, cornerRadius, curve]) }
     public convenience init(path bezierPath: UIBezierPath) { self.init(); Behaviour.call("UIKit.UIFocusHaloEffect.init(path:)", [self, bezierPath]) }
@@ -6121,7 +6121,7 @@ open class UIFocusHaloEffect: UIFocusEffect {
     }
 }
 @preconcurrency @MainActor open class UIFocusGuide: UILayoutGuide {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusGuide() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIFocusGuide() } }
     open var isEnabled: Bool { get { _stubValues.get("UIFocusGuide.isEnabled", "UIKit.UIFocusGuide.isEnabled", Behaviour.value("UIKit.UIFocusGuide.isEnabled", [self])) } set { _stubValues.set("UIFocusGuide.isEnabled", newValue); Behaviour.call("UIKit.UIFocusGuide.isEnabled=", [self, newValue]) } }
     open var preferredFocusEnvironments: [any UIFocusEnvironment]! { get { _stubValues.get("UIFocusGuide.preferredFocusEnvironments", "UIKit.UIFocusGuide.preferredFocusEnvironments", Behaviour.value("UIKit.UIFocusGuide.preferredFocusEnvironments", [self])) } set { _stubValues.set("UIFocusGuide.preferredFocusEnvironments", newValue); Behaviour.call("UIKit.UIFocusGuide.preferredFocusEnvironments=", [self, newValue]) } }
     open var preferredFocusedView: UIView? { get { _stubValues.get("UIFocusGuide.preferredFocusedView", "UIKit.UIFocusGuide.preferredFocusedView", Behaviour.value("UIKit.UIFocusGuide.preferredFocusedView", [self])) } set { _stubValues.set("UIFocusGuide.preferredFocusedView", newValue); Behaviour.call("UIKit.UIFocusGuide.preferredFocusedView=", [self, newValue]) } }
@@ -6129,7 +6129,7 @@ open class UIFocusHaloEffect: UIFocusEffect {
 open class UIFocusMovementHint: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusMovementHint() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFocusMovementHint() } }
     open var movementDirection: CGVector { get { _stubValues.get("UIFocusMovementHint.movementDirection", "UIKit.UIFocusMovementHint.movementDirection", Behaviour.value("UIKit.UIFocusMovementHint.movementDirection", [self])) } }
     open var perspectiveTransform: CATransform3D { get { _stubValues.get("UIFocusMovementHint.perspectiveTransform", "UIKit.UIFocusMovementHint.perspectiveTransform", Behaviour.value("UIKit.UIFocusMovementHint.perspectiveTransform", [self])) } }
     open var rotation: CGVector { get { _stubValues.get("UIFocusMovementHint.rotation", "UIKit.UIFocusMovementHint.rotation", Behaviour.value("UIKit.UIFocusMovementHint.rotation", [self])) } }
@@ -6140,7 +6140,7 @@ extension UIFocusMovementHint: _StubMakeable {}
 @preconcurrency @MainActor open class UIFocusSystem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFocusSystem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFocusSystem() } }
     open var focusedItem: (any UIFocusItem)? { get { _stubValues.get("UIFocusSystem.focusedItem", "UIKit.UIFocusSystem.focusedItem", Behaviour.value("UIKit.UIFocusSystem.focusedItem", [self])) } }
     public init?(for environment: any UIFocusEnvironment) { super.init(); Behaviour.call("UIKit.UIFocusSystem.init(for:)", [self, environment]) }
     open func requestFocusUpdate(to environment: any UIFocusEnvironment) { Behaviour.call("UIKit.UIFocusSystem.requestFocusUpdate(to:)", [self, environment]) }
@@ -6155,7 +6155,7 @@ extension UIFocusSystem: _StubMakeable {}
 open class UIFont: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFont() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFont() } }
     open class func preferredFont(forTextStyle style: UIFont.TextStyle) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.preferredFont(forTextStyle:)", [style]), "UIKit.UIFont.preferredFont(forTextStyle:)") }
     open class func preferredFont(forTextStyle style: UIFont.TextStyle, compatibleWith traitCollection: UITraitCollection?) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFont.preferredFont(forTextStyle:compatibleWith:)", [style, traitCollection]), "UIKit.UIFont.preferredFont(forTextStyle:compatibleWith:)") }
     public init?(name fontName: String, size fontSize: CGFloat) { super.init(); Behaviour.call("UIKit.UIFont.init(name:size:)", [self, fontName, fontSize]) }
@@ -6203,7 +6203,7 @@ extension UIFont: _StubMakeable {}
 open class UIFontDescriptor: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFontDescriptor() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFontDescriptor() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIFontDescriptor.init(coder:)", [self, coder]) }
     open var postscriptName: String { get { _stubValues.get("UIFontDescriptor.postscriptName", "UIKit.UIFontDescriptor.postscriptName", Behaviour.value("UIKit.UIFontDescriptor.postscriptName", [self])) } }
     open var pointSize: CGFloat { get { _stubValues.get("UIFontDescriptor.pointSize", "UIKit.UIFontDescriptor.pointSize", Behaviour.value("UIKit.UIFontDescriptor.pointSize", [self])) } }
@@ -6270,7 +6270,7 @@ extension UIFontDescriptor: _StubMakeable {}
 open class UIFontMetrics: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIFontMetrics() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIFontMetrics() } }
     open class var `default`: UIFontMetrics { get { Stub.statics.get("UIFontMetrics.`default`", "UIKit.UIFontMetrics.`default`", Behaviour.value("UIKit.UIFontMetrics.`default`", [])) } }
     public init(forTextStyle textStyle: UIFont.TextStyle) { super.init(); Behaviour.call("UIKit.UIFontMetrics.init(forTextStyle:)", [self, textStyle]) }
     open func scaledFont(for font: UIFont) -> UIFont { Stub.answer(Behaviour.value("UIKit.UIFontMetrics.scaledFont(for:)", [self, font]), "UIKit.UIFontMetrics.scaledFont(for:)") }
@@ -6291,7 +6291,7 @@ extension UIFontPickerViewControllerDelegate {
 }
 @preconcurrency @MainActor open class UIFontPickerViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIFontPickerViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIFontPickerViewController() } }
     public init(configuration: UIFontPickerViewController.Configuration) { super.init(); _stubValues.set("UIFontPickerViewController.configuration", configuration as UIFontPickerViewController.Configuration); Behaviour.call("UIKit.UIFontPickerViewController.init(configuration:)", [self, configuration]) }
     open var configuration: UIFontPickerViewController.Configuration { get { _stubValues.get("UIFontPickerViewController.configuration", "UIKit.UIFontPickerViewController.configuration", Behaviour.value("UIKit.UIFontPickerViewController.configuration", [self])) } }
     open var delegate: (any UIFontPickerViewControllerDelegate)? { get { _stubValues.get("UIFontPickerViewController.delegate", "UIKit.UIFontPickerViewController.delegate", Behaviour.value("UIKit.UIFontPickerViewController.delegate", [self])) } set { _stubValues.set("UIFontPickerViewController.delegate", newValue); Behaviour.call("UIKit.UIFontPickerViewController.delegate=", [self, newValue]) } }
@@ -6301,7 +6301,7 @@ extension UIFontPickerViewControllerDelegate {
     @preconcurrency @MainActor open class Configuration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
         open var includeFaces: Bool { get { _stubValues.get("UIFontPickerViewController.Configuration.includeFaces", "UIKit.UIFontPickerViewController.Configuration.includeFaces", Behaviour.value("UIKit.UIFontPickerViewController.Configuration.includeFaces", [self])) } set { _stubValues.set("UIFontPickerViewController.Configuration.includeFaces", newValue); Behaviour.call("UIKit.UIFontPickerViewController.Configuration.includeFaces=", [self, newValue]) } }
         open var displayUsingSystemFont: Bool { get { _stubValues.get("UIFontPickerViewController.Configuration.displayUsingSystemFont", "UIKit.UIFontPickerViewController.Configuration.displayUsingSystemFont", Behaviour.value("UIKit.UIFontPickerViewController.Configuration.displayUsingSystemFont", [self])) } set { _stubValues.set("UIFontPickerViewController.Configuration.displayUsingSystemFont", newValue); Behaviour.call("UIKit.UIFontPickerViewController.Configuration.displayUsingSystemFont=", [self, newValue]) } }
         open var filteredTraits: UIFontDescriptor.SymbolicTraits { get { _stubValues.get("UIFontPickerViewController.Configuration.filteredTraits", "UIKit.UIFontPickerViewController.Configuration.filteredTraits", Behaviour.value("UIKit.UIFontPickerViewController.Configuration.filteredTraits", [self])) } set { _stubValues.set("UIFontPickerViewController.Configuration.filteredTraits", newValue); Behaviour.call("UIKit.UIFontPickerViewController.Configuration.filteredTraits=", [self, newValue]) } }
@@ -6393,7 +6393,7 @@ public enum NSRectAlignment: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIGestureRecognizer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIGestureRecognizer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIGestureRecognizer() } }
     public init(target: Any?, action: Selector?) { super.init(); Behaviour.call("UIKit.UIGestureRecognizer.init(target:action:)", [self, target, action]) }
     public convenience init?(coder: NSCoder) { self.init(); Behaviour.call("UIKit.UIGestureRecognizer.init(coder:)", [self, coder]) }
     open func addTarget(_ target: Any, action: Selector) { Behaviour.call("UIKit.UIGestureRecognizer.addTarget(_:action:)", [self, target, action]) }
@@ -6445,7 +6445,7 @@ extension UIGestureRecognizerDelegate {
     public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool { Stub.answer(Behaviour.value("UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldReceive:)", [gestureRecognizer, event]), "UIKit.UIGestureRecognizerDelegate.gestureRecognizer(_:shouldReceive:)") }
 }
 open class UIGraphicsImageRendererFormat: UIGraphicsRendererFormat {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsImageRendererFormat() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIGraphicsImageRendererFormat() } }
     open var scale: CGFloat { get { _stubValues.get("UIGraphicsImageRendererFormat.scale", "UIKit.UIGraphicsImageRendererFormat.scale", Behaviour.value("UIKit.UIGraphicsImageRendererFormat.scale", [self])) } set { _stubValues.set("UIGraphicsImageRendererFormat.scale", newValue); Behaviour.call("UIKit.UIGraphicsImageRendererFormat.scale=", [self, newValue]) } }
     open var opaque: Bool { get { _stubValues.get("UIGraphicsImageRendererFormat.opaque", "UIKit.UIGraphicsImageRendererFormat.opaque", Behaviour.value("UIKit.UIGraphicsImageRendererFormat.opaque", [self])) } set { _stubValues.set("UIGraphicsImageRendererFormat.opaque", newValue); Behaviour.call("UIKit.UIGraphicsImageRendererFormat.opaque=", [self, newValue]) } }
     open var prefersExtendedRange: Bool { get { _stubValues.get("UIGraphicsImageRendererFormat.prefersExtendedRange", "UIKit.UIGraphicsImageRendererFormat.prefersExtendedRange", Behaviour.value("UIKit.UIGraphicsImageRendererFormat.prefersExtendedRange", [self])) } set { _stubValues.set("UIGraphicsImageRendererFormat.prefersExtendedRange", newValue); Behaviour.call("UIKit.UIGraphicsImageRendererFormat.prefersExtendedRange=", [self, newValue]) } }
@@ -6460,12 +6460,12 @@ open class UIGraphicsImageRendererFormat: UIGraphicsRendererFormat {
     }
 }
 open class UIGraphicsImageRendererContext: UIGraphicsRendererContext {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsImageRendererContext() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIGraphicsImageRendererContext() } }
     open var currentImage: UIImage { get { _stubValues.get("UIGraphicsImageRendererContext.currentImage", "UIKit.UIGraphicsImageRendererContext.currentImage", Behaviour.value("UIKit.UIGraphicsImageRendererContext.currentImage", [self])) } }
 }
 open class UIGraphicsImageRenderer: UIGraphicsRenderer {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsImageRenderer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIGraphicsImageRenderer() } }
     public convenience init(size: CGSize) { self.init(); Behaviour.call("UIKit.UIGraphicsImageRenderer.init(size:)", [self, size]) }
     public init(size: CGSize, format: UIGraphicsImageRendererFormat) { super.init(); Behaviour.call("UIKit.UIGraphicsImageRenderer.init(size:format:)", [self, size, format]) }
     open func image(actions: (UIGraphicsImageRendererContext) -> Void) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIGraphicsImageRenderer.image(actions:)", [self, "<closure>"]), "UIKit.UIGraphicsImageRenderer.image(actions:)") }
@@ -6474,11 +6474,11 @@ open class UIGraphicsImageRenderer: UIGraphicsRenderer {
     public override init(bounds: CGRect, format: UIGraphicsRendererFormat) { super.init(bounds: bounds, format: format) }
 }
 open class UIGraphicsPDFRendererFormat: UIGraphicsRendererFormat {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsPDFRendererFormat() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIGraphicsPDFRendererFormat() } }
     open var documentInfo: [String : Any] { get { _stubValues.get("UIGraphicsPDFRendererFormat.documentInfo", "UIKit.UIGraphicsPDFRendererFormat.documentInfo", Behaviour.value("UIKit.UIGraphicsPDFRendererFormat.documentInfo", [self])) } set { _stubValues.set("UIGraphicsPDFRendererFormat.documentInfo", newValue); Behaviour.call("UIKit.UIGraphicsPDFRendererFormat.documentInfo=", [self, newValue]) } }
 }
 open class UIGraphicsPDFRendererContext: UIGraphicsRendererContext {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsPDFRendererContext() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIGraphicsPDFRendererContext() } }
     open var pdfContextBounds: CGRect { get { _stubValues.get("UIGraphicsPDFRendererContext.pdfContextBounds", "UIKit.UIGraphicsPDFRendererContext.pdfContextBounds", Behaviour.value("UIKit.UIGraphicsPDFRendererContext.pdfContextBounds", [self])) } }
     open func beginPage() { Behaviour.call("UIKit.UIGraphicsPDFRendererContext.beginPage()", [self]) }
     open func beginPage(withBounds bounds: CGRect, pageInfo: [String : Any]) { Behaviour.call("UIKit.UIGraphicsPDFRendererContext.beginPage(withBounds:pageInfo:)", [self, bounds, pageInfo]) }
@@ -6487,14 +6487,14 @@ open class UIGraphicsPDFRendererContext: UIGraphicsRendererContext {
     open func setDestinationWithName(_ name: String, for rect: CGRect) { Behaviour.call("UIKit.UIGraphicsPDFRendererContext.setDestinationWithName(_:for:)", [self, name, rect]) }
 }
 open class UIGraphicsPDFRenderer: UIGraphicsRenderer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsPDFRenderer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIGraphicsPDFRenderer() } }
     open func writePDF(to url: URL, withActions actions: (UIGraphicsPDFRendererContext) -> Void) throws { Behaviour.call("UIKit.UIGraphicsPDFRenderer.writePDF(to:withActions:)", [self, url, "<closure>"]) }
     open func pdfData(actions: (UIGraphicsPDFRendererContext) -> Void) -> Data { Stub.answer(Behaviour.value("UIKit.UIGraphicsPDFRenderer.pdfData(actions:)", [self, "<closure>"]), "UIKit.UIGraphicsPDFRenderer.pdfData(actions:)") }
 }
 open class UIGraphicsRendererFormat: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsRendererFormat() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIGraphicsRendererFormat() } }
     open class func `default`() -> Self { Stub.answer(Behaviour.value("UIKit.UIGraphicsRendererFormat.`default`()", []), "UIKit.UIGraphicsRendererFormat.`default`()") }
     open class func preferred() -> Self { Stub.answer(Behaviour.value("UIKit.UIGraphicsRendererFormat.preferred()", []), "UIKit.UIGraphicsRendererFormat.preferred()") }
     open var bounds: CGRect { get { _stubValues.get("UIGraphicsRendererFormat.bounds", "UIKit.UIGraphicsRendererFormat.bounds", Behaviour.value("UIKit.UIGraphicsRendererFormat.bounds", [self])) } }
@@ -6503,7 +6503,7 @@ extension UIGraphicsRendererFormat: _StubMakeable {}
 open class UIGraphicsRendererContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsRendererContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIGraphicsRendererContext() } }
     open var cgContext: CGContext { get { _stubValues.get("UIGraphicsRendererContext.cgContext", "UIKit.UIGraphicsRendererContext.cgContext", Behaviour.value("UIKit.UIGraphicsRendererContext.cgContext", [self])) } }
     open var format: UIGraphicsRendererFormat { get { _stubValues.get("UIGraphicsRendererContext.format", "UIKit.UIGraphicsRendererContext.format", Behaviour.value("UIKit.UIGraphicsRendererContext.format", [self])) } }
     open func fill(_ rect: CGRect) { Behaviour.call("UIKit.UIGraphicsRendererContext.fill(_:)", [self, rect]) }
@@ -6516,7 +6516,7 @@ extension UIGraphicsRendererContext: _StubMakeable {}
 open class UIGraphicsRenderer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIGraphicsRenderer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIGraphicsRenderer() } }
     public convenience init(bounds: CGRect) { self.init(); Behaviour.call("UIKit.UIGraphicsRenderer.init(bounds:)", [self, bounds]) }
     public init(bounds: CGRect, format: UIGraphicsRendererFormat) { super.init(); _stubValues.set("UIGraphicsRenderer.format", format as UIGraphicsRendererFormat); Behaviour.call("UIKit.UIGraphicsRenderer.init(bounds:format:)", [self, bounds, format]) }
     open var format: UIGraphicsRendererFormat { get { _stubValues.get("UIGraphicsRenderer.format", "UIKit.UIGraphicsRenderer.format", Behaviour.value("UIKit.UIGraphicsRenderer.format", [self])) } }
@@ -6525,7 +6525,7 @@ open class UIGraphicsRenderer: NSObject {
 extension UIGraphicsRenderer: _StubMakeable {}
 @preconcurrency @MainActor open class UIGravityBehavior: UIDynamicBehavior {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIGravityBehavior() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIGravityBehavior() } }
     public init(items: [any UIDynamicItem]) { super.init(); _stubValues.set("UIGravityBehavior.items", items as [any UIDynamicItem]); Behaviour.call("UIKit.UIGravityBehavior.init(items:)", [self, items]) }
     open func addItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UIGravityBehavior.addItem(_:)", [self, item]) }
     open func removeItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UIGravityBehavior.removeItem(_:)", [self, item]) }
@@ -6557,7 +6557,7 @@ public struct UIGuidedAccessAccessibilityFeature: OptionSet, @unchecked Sendable
     public static var grayscaleDisplay: UIGuidedAccessAccessibilityFeature { UIGuidedAccessAccessibilityFeature(rawValue: 1 << 4) }
 }
 open class UIHoverGestureRecognizer: UIGestureRecognizer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIHoverGestureRecognizer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIHoverGestureRecognizer() } }
     open var zOffset: CGFloat { get { _stubValues.get("UIHoverGestureRecognizer.zOffset", "UIKit.UIHoverGestureRecognizer.zOffset", Behaviour.value("UIKit.UIHoverGestureRecognizer.zOffset", [self])) } }
     open func azimuthAngle(in view: UIView?) -> CGFloat { Stub.answer(Behaviour.value("UIKit.UIHoverGestureRecognizer.azimuthAngle(in:)", [self, view]), "UIKit.UIHoverGestureRecognizer.azimuthAngle(in:)") }
     open func azimuthUnitVector(in view: UIView?) -> CGVector { Stub.answer(Behaviour.value("UIKit.UIHoverGestureRecognizer.azimuthUnitVector(in:)", [self, view]), "UIKit.UIHoverGestureRecognizer.azimuthUnitVector(in:)") }
@@ -6567,7 +6567,7 @@ open class UIHoverGestureRecognizer: UIGestureRecognizer {
 @preconcurrency @MainActor open class UIHoverStyle: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIHoverStyle() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIHoverStyle() } }
     open var isEnabled: Bool { get { _stubValues.get("UIHoverStyle.isEnabled", "UIKit.UIHoverStyle.isEnabled", Behaviour.value("UIKit.UIHoverStyle.isEnabled", [self])) } set { _stubValues.set("UIHoverStyle.isEnabled", newValue); Behaviour.call("UIKit.UIHoverStyle.isEnabled=", [self, newValue]) } }
     @MainActor @preconcurrency public var effect: any UIHoverEffect { get { _stubValues.get("UIHoverStyle.effect", "UIKit.UIHoverStyle.effect", Behaviour.value("UIKit.UIHoverStyle.effect", [self])) } set { _stubValues.set("UIHoverStyle.effect", newValue); Behaviour.call("UIKit.UIHoverStyle.effect=", [self, newValue]) } }
     @MainActor @preconcurrency public var shape: UIShape? { get { _stubValues.get("UIHoverStyle.shape", "UIKit.UIHoverStyle.shape", Behaviour.value("UIKit.UIHoverStyle.shape", [self])) } set { _stubValues.set("UIHoverStyle.shape", newValue); Behaviour.call("UIKit.UIHoverStyle.shape=", [self, newValue]) } }
@@ -6576,7 +6576,7 @@ extension UIHoverStyle: _StubMakeable {}
 open class UIImage: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIImage() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIImage() } }
     public init?(systemName name: String) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:)", [self, name]) }
     public init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:withConfiguration:)", [self, name, configuration]) }
     public init?(systemName name: String, compatibleWith traitCollection: UITraitCollection?) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:compatibleWith:)", [self, name, traitCollection]) }
@@ -6754,7 +6754,7 @@ open class UIImage: NSObject, @unchecked Sendable {
     open class Configuration: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
         open var traitCollection: UITraitCollection? { get { _stubValues.get("UIImage.Configuration.traitCollection", "UIKit.UIImage.Configuration.traitCollection", Behaviour.value("UIKit.UIImage.Configuration.traitCollection", [self])) } }
         open func withTraitCollection(_ traitCollection: UITraitCollection?) -> Self { Stub.answer(Behaviour.value("UIKit.UIImage.Configuration.withTraitCollection(_:)", [self, traitCollection]), "UIKit.UIImage.Configuration.withTraitCollection(_:)") }
         public convenience init(traitCollection: UITraitCollection?) { self.init(); _stubValues.set("UIImage.Configuration.traitCollection", traitCollection as UITraitCollection?); Behaviour.call("UIKit.UIImage.Configuration.init(traitCollection:)", [self, traitCollection]) }
@@ -6764,7 +6764,7 @@ open class UIImage: NSObject, @unchecked Sendable {
         open func applying(_ otherConfiguration: UIImage.Configuration?) -> Self { Stub.answer(Behaviour.value("UIKit.UIImage.Configuration.applying(_:)", [self, otherConfiguration]), "UIKit.UIImage.Configuration.applying(_:)") }
     }
     open class SymbolConfiguration: UIImage.Configuration, @unchecked Sendable {
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { SymbolConfiguration() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { SymbolConfiguration() } }
         open class var unspecified: UIImage.SymbolConfiguration { get { Stub.statics.get("UIImage.SymbolConfiguration.unspecified", "UIKit.UIImage.SymbolConfiguration.unspecified", Behaviour.value("UIKit.UIImage.SymbolConfiguration.unspecified", [])) } }
         public convenience init(scale: UIImage.SymbolScale) { self.init(); Behaviour.call("UIKit.UIImage.SymbolConfiguration.init(scale:)", [self, scale]) }
         public convenience init(pointSize: CGFloat) { self.init(); Behaviour.call("UIKit.UIImage.SymbolConfiguration.init(pointSize:)", [self, pointSize]) }
@@ -6816,7 +6816,7 @@ extension UIImage: _StubMakeable {}
 open class UIImageAsset: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIImageAsset() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIImageAsset() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIImageAsset.init(coder:)", [self, coder]) }
     open func image(with configuration: UIImage.Configuration) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIImageAsset.image(with:)", [self, configuration]), "UIKit.UIImageAsset.image(with:)") }
     open func register(_ image: UIImage, with configuration: UIImage.Configuration) { Behaviour.call("UIKit.UIImageAsset.register(_:with:)", [self, image, configuration]) }
@@ -6827,7 +6827,7 @@ open class UIImageAsset: NSObject, @unchecked Sendable {
 }
 extension UIImageAsset: _StubMakeable {}
 @preconcurrency @MainActor open class UIImagePickerController: UINavigationController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImagePickerController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIImagePickerController() } }
     open class func isSourceTypeAvailable(_ sourceType: UIImagePickerController.SourceType) -> Bool { Stub.answer(Behaviour.value("UIKit.UIImagePickerController.isSourceTypeAvailable(_:)", [sourceType]), "UIKit.UIImagePickerController.isSourceTypeAvailable(_:)") }
     open class func availableMediaTypes(for sourceType: UIImagePickerController.SourceType) -> [String]? { Stub.answer(Behaviour.value("UIKit.UIImagePickerController.availableMediaTypes(for:)", [sourceType]), "UIKit.UIImagePickerController.availableMediaTypes(for:)") }
     open class func isCameraDeviceAvailable(_ cameraDevice: UIImagePickerController.CameraDevice) -> Bool { Stub.answer(Behaviour.value("UIKit.UIImagePickerController.isCameraDeviceAvailable(_:)", [cameraDevice]), "UIKit.UIImagePickerController.isCameraDeviceAvailable(_:)") }
@@ -6894,7 +6894,7 @@ extension UIImagePickerControllerDelegate {
 }
 @preconcurrency @MainActor open class UIImageView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImageView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIImageView() } }
     public init(image: UIImage?) { super.init(); _stubValues.set("UIImageView.image", image as UIImage?); Behaviour.call("UIKit.UIImageView.init(image:)", [self, image]) }
     public init(image: UIImage?, highlightedImage: UIImage?) { super.init(); _stubValues.set("UIImageView.image", image as UIImage?); _stubValues.set("UIImageView.highlightedImage", highlightedImage as UIImage?); Behaviour.call("UIKit.UIImageView.init(image:highlightedImage:)", [self, image, highlightedImage]) }
     open var image: UIImage? { get { _stubValues.get("UIImageView.image", "UIKit.UIImageView.image", Behaviour.value("UIKit.UIImageView.image", [self])) } set { _stubValues.set("UIImageView.image", newValue); Behaviour.call("UIKit.UIImageView.image=", [self, newValue]) } }
@@ -6917,7 +6917,7 @@ extension UIImagePickerControllerDelegate {
 }
 @preconcurrency @MainActor open class UIImpactFeedbackGenerator: UIFeedbackGenerator {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIImpactFeedbackGenerator() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIImpactFeedbackGenerator() } }
     public convenience init(style: UIImpactFeedbackGenerator.FeedbackStyle, view: UIView) { self.init(); Behaviour.call("UIKit.UIImpactFeedbackGenerator.init(style:view:)", [self, style, view]) }
     open func impactOccurred() { Behaviour.call("UIKit.UIImpactFeedbackGenerator.impactOccurred()", [self]) }
     open func impactOccurred(at location: CGPoint) { Behaviour.call("UIKit.UIImpactFeedbackGenerator.impactOccurred(at:)", [self, location]) }
@@ -6935,12 +6935,12 @@ extension UIImagePickerControllerDelegate {
 open class UIInputSuggestion: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIInputSuggestion() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIInputSuggestion() } }
 }
 extension UIInputSuggestion: _StubMakeable {}
 @preconcurrency @MainActor open class UIInputView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIInputView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIInputView() } }
     open var inputViewStyle: UIInputView.Style { get { _stubValues.get("UIInputView.inputViewStyle", "UIKit.UIInputView.inputViewStyle", Behaviour.value("UIKit.UIInputView.inputViewStyle", [self])) } }
     open var allowsSelfSizing: Bool { get { _stubValues.get("UIInputView.allowsSelfSizing", "UIKit.UIInputView.allowsSelfSizing", Behaviour.value("UIKit.UIInputView.allowsSelfSizing", [self])) } set { _stubValues.set("UIInputView.allowsSelfSizing", newValue); Behaviour.call("UIKit.UIInputView.allowsSelfSizing=", [self, newValue]) } }
     public init(frame: CGRect, inputViewStyle: UIInputView.Style) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); _stubValues.set("UIInputView.inputViewStyle", inputViewStyle as UIInputView.Style); Behaviour.call("UIKit.UIInputView.init(frame:inputViewStyle:)", [self, frame, inputViewStyle]) }
@@ -6972,7 +6972,7 @@ extension UITextDocumentProxy {
     public func unmarkText() { Behaviour.call("UIKit.UITextDocumentProxy.unmarkText()", []) }
 }
 @preconcurrency @MainActor open class UIInputViewController: UIViewController, UITextInputDelegate {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIInputViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIInputViewController() } }
     open override var inputView: UIInputView? { get { _stubValues.get("UIInputViewController.inputView", "UIKit.UIInputViewController.inputView", Behaviour.value("UIKit.UIInputViewController.inputView", [self])) } set { _stubValues.set("UIInputViewController.inputView", newValue); Behaviour.call("UIKit.UIInputViewController.inputView=", [self, newValue]) } }
     open var textDocumentProxy: any UITextDocumentProxy { get { _stubValues.get("UIInputViewController.textDocumentProxy", "UIKit.UIInputViewController.textDocumentProxy", Behaviour.value("UIKit.UIInputViewController.textDocumentProxy", [self])) } }
     open var primaryLanguage: String? { get { _stubValues.get("UIInputViewController.primaryLanguage", "UIKit.UIInputViewController.primaryLanguage", Behaviour.value("UIKit.UIInputViewController.primaryLanguage", [self])) } set { _stubValues.set("UIInputViewController.primaryLanguage", newValue); Behaviour.call("UIKit.UIInputViewController.primaryLanguage=", [self, newValue]) } }
@@ -7054,7 +7054,7 @@ public enum UINSToolbarItemPresentationSize: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIKey: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIKey() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIKey() } }
     open var characters: String { get { _stubValues.get("UIKey.characters", "UIKit.UIKey.characters", Behaviour.value("UIKit.UIKey.characters", [self])) } }
     open var charactersIgnoringModifiers: String { get { _stubValues.get("UIKey.charactersIgnoringModifiers", "UIKit.UIKey.charactersIgnoringModifiers", Behaviour.value("UIKit.UIKey.charactersIgnoringModifiers", [self])) } }
     open var modifierFlags: UIKeyModifierFlags { get { _stubValues.get("UIKey.modifierFlags", "UIKit.UIKey.modifierFlags", Behaviour.value("UIKit.UIKey.modifierFlags", [self])) } }
@@ -7063,7 +7063,7 @@ public enum UINSToolbarItemPresentationSize: Int, @unchecked Sendable {
 extension UIKey: _StubMakeable {}
 @preconcurrency @MainActor open class UIKeyCommand: UICommand {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIKeyCommand() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIKeyCommand() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIKeyCommand.init(coder:)", [self, coder]) }
     open override var title: String { get { _stubValues.get("UIKeyCommand.title", "UIKit.UIKeyCommand.title", Behaviour.value("UIKit.UIKeyCommand.title", [self])) } set { _stubValues.set("UIKeyCommand.title", newValue); Behaviour.call("UIKit.UIKeyCommand.title=", [self, newValue]) } }
     open override var image: UIImage? { get { _stubValues.get("UIKeyCommand.image", "UIKit.UIKeyCommand.image", Behaviour.value("UIKit.UIKeyCommand.image", [self])) } set { _stubValues.set("UIKeyCommand.image", newValue); Behaviour.call("UIKit.UIKeyCommand.image=", [self, newValue]) } }
@@ -7285,7 +7285,7 @@ public enum UIKeyboardHIDUsage: CFIndex, @unchecked Sendable {
     public static var keyboardZenkakuHankakuKanji: UIKeyboardHIDUsage { get { Stub.statics.get("UIKeyboardHIDUsage.keyboardZenkakuHankakuKanji", "UIKit.UIKeyboardHIDUsage.keyboardZenkakuHankakuKanji", Behaviour.value("UIKit.UIKeyboardHIDUsage.keyboardZenkakuHankakuKanji", [])) } }
 }
 @preconcurrency @MainActor open class UIKeyboardLayoutGuide: UITrackingLayoutGuide {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIKeyboardLayoutGuide() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIKeyboardLayoutGuide() } }
     open var followsUndockedKeyboard: Bool { get { _stubValues.get("UIKeyboardLayoutGuide.followsUndockedKeyboard", "UIKit.UIKeyboardLayoutGuide.followsUndockedKeyboard", Behaviour.value("UIKit.UIKeyboardLayoutGuide.followsUndockedKeyboard", [self])) } set { _stubValues.set("UIKeyboardLayoutGuide.followsUndockedKeyboard", newValue); Behaviour.call("UIKit.UIKeyboardLayoutGuide.followsUndockedKeyboard=", [self, newValue]) } }
     open var usesBottomSafeArea: Bool { get { _stubValues.get("UIKeyboardLayoutGuide.usesBottomSafeArea", "UIKit.UIKeyboardLayoutGuide.usesBottomSafeArea", Behaviour.value("UIKit.UIKeyboardLayoutGuide.usesBottomSafeArea", [self])) } set { _stubValues.set("UIKeyboardLayoutGuide.usesBottomSafeArea", newValue); Behaviour.call("UIKit.UIKeyboardLayoutGuide.usesBottomSafeArea=", [self, newValue]) } }
     open var keyboardDismissPadding: CGFloat { get { _stubValues.get("UIKeyboardLayoutGuide.keyboardDismissPadding", "UIKit.UIKeyboardLayoutGuide.keyboardDismissPadding", Behaviour.value("UIKit.UIKeyboardLayoutGuide.keyboardDismissPadding", [self])) } set { _stubValues.set("UIKeyboardLayoutGuide.keyboardDismissPadding", newValue); Behaviour.call("UIKit.UIKeyboardLayoutGuide.keyboardDismissPadding=", [self, newValue]) } }
@@ -7295,7 +7295,7 @@ public enum UILabelVibrancy: Int, @unchecked Sendable {
     case automatic = 1
 }
 @preconcurrency @MainActor open class UILabel: UIView, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UILabel() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UILabel() } }
     open var text: String? { get { _stubValues.get("UILabel.text", "UIKit.UILabel.text", Behaviour.value("UIKit.UILabel.text", [self])) } set { _stubValues.set("UILabel.text", newValue); Behaviour.call("UIKit.UILabel.text=", [self, newValue]) } }
     open var font: UIFont! { get { _stubValues.get("UILabel.font", "UIKit.UILabel.font", Behaviour.value("UIKit.UILabel.font", [self])) } set { _stubValues.set("UILabel.font", newValue); Behaviour.call("UIKit.UILabel.font=", [self, newValue]) } }
     open var textColor: UIColor! { get { _stubValues.get("UILabel.textColor", "UIKit.UILabel.textColor", Behaviour.value("UIKit.UILabel.textColor", [self])) } set { _stubValues.set("UILabel.textColor", newValue); Behaviour.call("UIKit.UILabel.textColor=", [self, newValue]) } }
@@ -7337,7 +7337,7 @@ extension UILargeContentViewerItem {
 @preconcurrency @MainActor open class UILargeContentViewerInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UILargeContentViewerInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UILargeContentViewerInteraction() } }
     public init(delegate: (any UILargeContentViewerInteractionDelegate)?) { super.init(); _stubValues.set("UILargeContentViewerInteraction.delegate", delegate as (any UILargeContentViewerInteractionDelegate)?); Behaviour.call("UIKit.UILargeContentViewerInteraction.init(delegate:)", [self, delegate]) }
     open var delegate: (any UILargeContentViewerInteractionDelegate)? { get { _stubValues.get("UILargeContentViewerInteraction.delegate", "UIKit.UILargeContentViewerInteraction.delegate", Behaviour.value("UIKit.UILargeContentViewerInteraction.delegate", [self])) } }
     open var gestureRecognizerForExclusionRelationship: UIGestureRecognizer { get { _stubValues.get("UILargeContentViewerInteraction.gestureRecognizerForExclusionRelationship", "UIKit.UILargeContentViewerInteraction.gestureRecognizerForExclusionRelationship", Behaviour.value("UIKit.UILargeContentViewerInteraction.gestureRecognizerForExclusionRelationship", [self])) } }
@@ -7358,7 +7358,7 @@ extension UILargeContentViewerInteractionDelegate {
 @preconcurrency @MainActor open class UILayoutGuide: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UILayoutGuide() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UILayoutGuide() } }
     open var layoutFrame: CGRect { get { _stubValues.get("UILayoutGuide.layoutFrame", "UIKit.UILayoutGuide.layoutFrame", Behaviour.value("UIKit.UILayoutGuide.layoutFrame", [self])) } }
     open var owningView: UIView? { get { _stubValues.get("UILayoutGuide.owningView", "UIKit.UILayoutGuide.owningView", Behaviour.value("UIKit.UILayoutGuide.owningView", [self])) } set { _stubValues.set("UILayoutGuide.owningView", newValue); Behaviour.call("UIKit.UILayoutGuide.owningView=", [self, newValue]) } }
     open var identifier: String { get { _stubValues.get("UILayoutGuide.identifier", "UIKit.UILayoutGuide.identifier", Behaviour.value("UIKit.UILayoutGuide.identifier", [self])) } set { _stubValues.set("UILayoutGuide.identifier", newValue); Behaviour.call("UIKit.UILayoutGuide.identifier=", [self, newValue]) } }
@@ -7389,7 +7389,7 @@ extension UILetterformAwareAdjusting {
 @preconcurrency @MainActor open class UILexiconEntry: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UILexiconEntry() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UILexiconEntry() } }
     open var documentText: String { get { _stubValues.get("UILexiconEntry.documentText", "UIKit.UILexiconEntry.documentText", Behaviour.value("UIKit.UILexiconEntry.documentText", [self])) } }
     open var userInput: String { get { _stubValues.get("UILexiconEntry.userInput", "UIKit.UILexiconEntry.userInput", Behaviour.value("UIKit.UILexiconEntry.userInput", [self])) } }
 }
@@ -7397,13 +7397,13 @@ extension UILexiconEntry: _StubMakeable {}
 @preconcurrency @MainActor open class UILexicon: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UILexicon() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UILexicon() } }
     open var entries: [UILexiconEntry] { get { _stubValues.get("UILexicon.entries", "UIKit.UILexicon.entries", Behaviour.value("UIKit.UILexicon.entries", [self])) } }
 }
 extension UILexicon: _StubMakeable {}
 @preconcurrency @MainActor open class UIListContentView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIListContentView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIListContentView() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIListContentView.init(coder:)", [self, coder]) }
     open var textLayoutGuide: UILayoutGuide? { get { _stubValues.get("UIListContentView.textLayoutGuide", "UIKit.UIListContentView.textLayoutGuide", Behaviour.value("UIKit.UIListContentView.textLayoutGuide", [self])) } }
     open var secondaryTextLayoutGuide: UILayoutGuide? { get { _stubValues.get("UIListContentView.secondaryTextLayoutGuide", "UIKit.UIListContentView.secondaryTextLayoutGuide", Behaviour.value("UIKit.UIListContentView.secondaryTextLayoutGuide", [self])) } }
@@ -7415,7 +7415,7 @@ extension UILexicon: _StubMakeable {}
 @preconcurrency @MainActor open class UILocalNotification: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UILocalNotification() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UILocalNotification() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UILocalNotification.init(coder:)", [self, coder]) }
     open var fireDate: Date? { get { _stubValues.get("UILocalNotification.fireDate", "UIKit.UILocalNotification.fireDate", Behaviour.value("UIKit.UILocalNotification.fireDate", [self])) } set { _stubValues.set("UILocalNotification.fireDate", newValue); Behaviour.call("UIKit.UILocalNotification.fireDate=", [self, newValue]) } }
     open var timeZone: TimeZone? { get { _stubValues.get("UILocalNotification.timeZone", "UIKit.UILocalNotification.timeZone", Behaviour.value("UIKit.UILocalNotification.timeZone", [self])) } set { _stubValues.set("UILocalNotification.timeZone", newValue); Behaviour.call("UIKit.UILocalNotification.timeZone=", [self, newValue]) } }
@@ -7436,7 +7436,7 @@ extension UILocalNotification: _StubMakeable {}
 @preconcurrency @MainActor open class UILocalizedIndexedCollation: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UILocalizedIndexedCollation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UILocalizedIndexedCollation() } }
     open class func current() -> Self { Stub.answer(Behaviour.value("UIKit.UILocalizedIndexedCollation.current()", []), "UIKit.UILocalizedIndexedCollation.current()") }
     open var sectionTitles: [String] { get { _stubValues.get("UILocalizedIndexedCollation.sectionTitles", "UIKit.UILocalizedIndexedCollation.sectionTitles", Behaviour.value("UIKit.UILocalizedIndexedCollation.sectionTitles", [self])) } }
     open var sectionIndexTitles: [String] { get { _stubValues.get("UILocalizedIndexedCollation.sectionIndexTitles", "UIKit.UILocalizedIndexedCollation.sectionIndexTitles", Behaviour.value("UIKit.UILocalizedIndexedCollation.sectionIndexTitles", [self])) } }
@@ -7446,19 +7446,19 @@ extension UILocalNotification: _StubMakeable {}
 }
 extension UILocalizedIndexedCollation: _StubMakeable {}
 @preconcurrency @MainActor open class UILongPressGestureRecognizer: UIGestureRecognizer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UILongPressGestureRecognizer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UILongPressGestureRecognizer() } }
     open var numberOfTapsRequired: Int { get { _stubValues.get("UILongPressGestureRecognizer.numberOfTapsRequired", "UIKit.UILongPressGestureRecognizer.numberOfTapsRequired", Behaviour.value("UIKit.UILongPressGestureRecognizer.numberOfTapsRequired", [self])) } set { _stubValues.set("UILongPressGestureRecognizer.numberOfTapsRequired", newValue); Behaviour.call("UIKit.UILongPressGestureRecognizer.numberOfTapsRequired=", [self, newValue]) } }
     open var numberOfTouchesRequired: Int { get { _stubValues.get("UILongPressGestureRecognizer.numberOfTouchesRequired", "UIKit.UILongPressGestureRecognizer.numberOfTouchesRequired", Behaviour.value("UIKit.UILongPressGestureRecognizer.numberOfTouchesRequired", [self])) } set { _stubValues.set("UILongPressGestureRecognizer.numberOfTouchesRequired", newValue); Behaviour.call("UIKit.UILongPressGestureRecognizer.numberOfTouchesRequired=", [self, newValue]) } }
     open var minimumPressDuration: TimeInterval { get { _stubValues.get("UILongPressGestureRecognizer.minimumPressDuration", "UIKit.UILongPressGestureRecognizer.minimumPressDuration", Behaviour.value("UIKit.UILongPressGestureRecognizer.minimumPressDuration", [self])) } set { _stubValues.set("UILongPressGestureRecognizer.minimumPressDuration", newValue); Behaviour.call("UIKit.UILongPressGestureRecognizer.minimumPressDuration=", [self, newValue]) } }
     open var allowableMovement: CGFloat { get { _stubValues.get("UILongPressGestureRecognizer.allowableMovement", "UIKit.UILongPressGestureRecognizer.allowableMovement", Behaviour.value("UIKit.UILongPressGestureRecognizer.allowableMovement", [self])) } set { _stubValues.set("UILongPressGestureRecognizer.allowableMovement", newValue); Behaviour.call("UIKit.UILongPressGestureRecognizer.allowableMovement=", [self, newValue]) } }
 }
 open class UIMailConversationContext: UIConversationContext {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMailConversationContext() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIMailConversationContext() } }
     open var responseSubject: String { get { _stubValues.get("UIMailConversationContext.responseSubject", "UIKit.UIMailConversationContext.responseSubject", Behaviour.value("UIKit.UIMailConversationContext.responseSubject", [self])) } set { _stubValues.set("UIMailConversationContext.responseSubject", newValue); Behaviour.call("UIKit.UIMailConversationContext.responseSubject=", [self, newValue]) } }
     open var responseHasCustomSignature: Bool { get { _stubValues.get("UIMailConversationContext.responseHasCustomSignature", "UIKit.UIMailConversationContext.responseHasCustomSignature", Behaviour.value("UIKit.UIMailConversationContext.responseHasCustomSignature", [self])) } set { _stubValues.set("UIMailConversationContext.responseHasCustomSignature", newValue); Behaviour.call("UIKit.UIMailConversationContext.responseHasCustomSignature=", [self, newValue]) } }
     open var responseSecondaryRecipientIdentifiers: Set<String> { get { _stubValues.get("UIMailConversationContext.responseSecondaryRecipientIdentifiers", "UIKit.UIMailConversationContext.responseSecondaryRecipientIdentifiers", Behaviour.value("UIKit.UIMailConversationContext.responseSecondaryRecipientIdentifiers", [self])) } set { _stubValues.set("UIMailConversationContext.responseSecondaryRecipientIdentifiers", newValue); Behaviour.call("UIKit.UIMailConversationContext.responseSecondaryRecipientIdentifiers=", [self, newValue]) } }
     open class MailEntry: UIConversationContext.Entry {
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MailEntry() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { MailEntry() } }
         open var kind: UIMailConversationContext.MailEntry.Kind { get { _stubValues.get("UIMailConversationContext.MailEntry.kind", "UIKit.UIMailConversationContext.MailEntry.kind", Behaviour.value("UIKit.UIMailConversationContext.MailEntry.kind", [self])) } set { _stubValues.set("UIMailConversationContext.MailEntry.kind", newValue); Behaviour.call("UIKit.UIMailConversationContext.MailEntry.kind=", [self, newValue]) } }
         open var responseSecondaryRecipientIdentifiers: Set<String> { get { _stubValues.get("UIMailConversationContext.MailEntry.responseSecondaryRecipientIdentifiers", "UIKit.UIMailConversationContext.MailEntry.responseSecondaryRecipientIdentifiers", Behaviour.value("UIKit.UIMailConversationContext.MailEntry.responseSecondaryRecipientIdentifiers", [self])) } set { _stubValues.set("UIMailConversationContext.MailEntry.responseSecondaryRecipientIdentifiers", newValue); Behaviour.call("UIKit.UIMailConversationContext.MailEntry.responseSecondaryRecipientIdentifiers=", [self, newValue]) } }
         public enum Kind: Int, @unchecked Sendable {
@@ -7472,7 +7472,7 @@ open class UIMailConversationContext: UIConversationContext {
     }
 }
 @preconcurrency @MainActor open class UIManagedDocument: UIDocument {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIManagedDocument() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIManagedDocument() } }
     open class var persistentStoreName: String { get { Stub.statics.get("UIManagedDocument.persistentStoreName", "UIKit.UIManagedDocument.persistentStoreName", Behaviour.value("UIKit.UIManagedDocument.persistentStoreName", [])) } }
     open var persistentStoreOptions: [AnyHashable : Any]? { get { _stubValues.get("UIManagedDocument.persistentStoreOptions", "UIKit.UIManagedDocument.persistentStoreOptions", Behaviour.value("UIKit.UIManagedDocument.persistentStoreOptions", [self])) } set { _stubValues.set("UIManagedDocument.persistentStoreOptions", newValue); Behaviour.call("UIKit.UIManagedDocument.persistentStoreOptions=", [self, newValue]) } }
     open var modelConfiguration: String? { get { _stubValues.get("UIManagedDocument.modelConfiguration", "UIKit.UIManagedDocument.modelConfiguration", Behaviour.value("UIKit.UIManagedDocument.modelConfiguration", [self])) } set { _stubValues.set("UIManagedDocument.modelConfiguration", newValue); Behaviour.call("UIKit.UIManagedDocument.modelConfiguration=", [self, newValue]) } }
@@ -7484,7 +7484,7 @@ open class UIMailConversationContext: UIConversationContext {
 }
 @preconcurrency @MainActor open class UIMenu: UIMenuElement {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMenu() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIMenu() } }
     open var identifier: UIMenu.Identifier { get { _stubValues.get("UIMenu.identifier", "UIKit.UIMenu.identifier", Behaviour.value("UIKit.UIMenu.identifier", [self])) } }
     open var options: UIMenu.Options { get { _stubValues.get("UIMenu.options", "UIKit.UIMenu.options", Behaviour.value("UIKit.UIMenu.options", [self])) } }
     open var preferredElementSize: UIMenu.ElementSize { get { _stubValues.get("UIMenu.preferredElementSize", "UIKit.UIMenu.preferredElementSize", Behaviour.value("UIKit.UIMenu.preferredElementSize", [self])) } set { _stubValues.set("UIMenu.preferredElementSize", newValue); Behaviour.call("UIKit.UIMenu.preferredElementSize=", [self, newValue]) } }
@@ -7540,7 +7540,7 @@ extension UIMenuBuilder {
 @preconcurrency @MainActor open class UIMenuController: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIMenuController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIMenuController() } }
     open class var shared: UIMenuController { get { Stub.statics.get("UIMenuController.shared", "UIKit.UIMenuController.shared", Behaviour.value("UIKit.UIMenuController.shared", [])) } }
     open var isMenuVisible: Bool { get { _stubValues.get("UIMenuController.isMenuVisible", "UIKit.UIMenuController.isMenuVisible", Behaviour.value("UIKit.UIMenuController.isMenuVisible", [self])) } set { _stubValues.set("UIMenuController.isMenuVisible", newValue); Behaviour.call("UIKit.UIMenuController.isMenuVisible=", [self, newValue]) } }
     open func setMenuVisible(_ menuVisible: Bool, animated: Bool) { Behaviour.call("UIKit.UIMenuController.setMenuVisible(_:animated:)", [self, menuVisible, animated]) }
@@ -7569,7 +7569,7 @@ extension UIMenuController: _StubMakeable {}
 @preconcurrency @MainActor open class UIMenuItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIMenuItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIMenuItem() } }
     public init(title: String, action: Selector) { super.init(); _stubValues.set("UIMenuItem.title", title as String); _stubValues.set("UIMenuItem.action", action as Selector); Behaviour.call("UIKit.UIMenuItem.init(title:action:)", [self, title, action]) }
     open var title: String { get { _stubValues.get("UIMenuItem.title", "UIKit.UIMenuItem.title", Behaviour.value("UIKit.UIMenuItem.title", [self])) } set { _stubValues.set("UIMenuItem.title", newValue); Behaviour.call("UIKit.UIMenuItem.title=", [self, newValue]) } }
     open var action: Selector { get { _stubValues.get("UIMenuItem.action", "UIKit.UIMenuItem.action", Behaviour.value("UIKit.UIMenuItem.action", [self])) } set { _stubValues.set("UIMenuItem.action", newValue); Behaviour.call("UIKit.UIMenuItem.action=", [self, newValue]) } }
@@ -7578,14 +7578,14 @@ extension UIMenuItem: _StubMakeable {}
 @preconcurrency @MainActor open class UIMenuDisplayPreferences: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIMenuDisplayPreferences() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIMenuDisplayPreferences() } }
     open var maximumNumberOfTitleLines: Int { get { _stubValues.get("UIMenuDisplayPreferences.maximumNumberOfTitleLines", "UIKit.UIMenuDisplayPreferences.maximumNumberOfTitleLines", Behaviour.value("UIKit.UIMenuDisplayPreferences.maximumNumberOfTitleLines", [self])) } set { _stubValues.set("UIMenuDisplayPreferences.maximumNumberOfTitleLines", newValue); Behaviour.call("UIKit.UIMenuDisplayPreferences.maximumNumberOfTitleLines=", [self, newValue]) } }
 }
 extension UIMenuDisplayPreferences: _StubMakeable {}
 @preconcurrency @MainActor open class UIMenuElement: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIMenuElement() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIMenuElement() } }
     open var title: String { get { _stubValues.get("UIMenuElement.title", "UIKit.UIMenuElement.title", Behaviour.value("UIKit.UIMenuElement.title", [self])) } }
     open var subtitle: String? { get { _stubValues.get("UIMenuElement.subtitle", "UIKit.UIMenuElement.subtitle", Behaviour.value("UIKit.UIMenuElement.subtitle", [self])) } set { _stubValues.set("UIMenuElement.subtitle", newValue); Behaviour.call("UIKit.UIMenuElement.subtitle=", [self, newValue]) } }
     open var image: UIImage? { get { _stubValues.get("UIMenuElement.image", "UIKit.UIMenuElement.image", Behaviour.value("UIKit.UIMenuElement.image", [self])) } }
@@ -7630,7 +7630,7 @@ extension UIMenuLeaf {
 @preconcurrency @MainActor open class UIMenuSystem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIMenuSystem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIMenuSystem() } }
     open class var main: UIMenuSystem { get { Stub.statics.get("UIMenuSystem.main", "UIKit.UIMenuSystem.main", Behaviour.value("UIKit.UIMenuSystem.main", [])) } }
     open class var context: UIMenuSystem { get { Stub.statics.get("UIMenuSystem.context", "UIKit.UIMenuSystem.context", Behaviour.value("UIKit.UIMenuSystem.context", [])) } }
     open func setNeedsRebuild() { Behaviour.call("UIKit.UIMenuSystem.setNeedsRebuild()", [self]) }
@@ -7638,10 +7638,10 @@ extension UIMenuLeaf {
 }
 extension UIMenuSystem: _StubMakeable {}
 open class UIMessageConversationContext: UIConversationContext {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMessageConversationContext() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIMessageConversationContext() } }
     open var isJunk: Bool { get { _stubValues.get("UIMessageConversationContext.isJunk", "UIKit.UIMessageConversationContext.isJunk", Behaviour.value("UIKit.UIMessageConversationContext.isJunk", [self])) } set { _stubValues.set("UIMessageConversationContext.isJunk", newValue); Behaviour.call("UIKit.UIMessageConversationContext.isJunk=", [self, newValue]) } }
     open class MessageEntry: UIConversationContext.Entry {
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MessageEntry() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { MessageEntry() } }
         open var dataKind: UIMessageConversationContext.MessageEntry.DataKind { get { _stubValues.get("UIMessageConversationContext.MessageEntry.dataKind", "UIKit.UIMessageConversationContext.MessageEntry.dataKind", Behaviour.value("UIKit.UIMessageConversationContext.MessageEntry.dataKind", [self])) } set { _stubValues.set("UIMessageConversationContext.MessageEntry.dataKind", newValue); Behaviour.call("UIKit.UIMessageConversationContext.MessageEntry.dataKind=", [self, newValue]) } }
         open var wasSentBySelf: Bool { get { _stubValues.get("UIMessageConversationContext.MessageEntry.wasSentBySelf", "UIKit.UIMessageConversationContext.MessageEntry.wasSentBySelf", Behaviour.value("UIKit.UIMessageConversationContext.MessageEntry.wasSentBySelf", [self])) } set { _stubValues.set("UIMessageConversationContext.MessageEntry.wasSentBySelf", newValue); Behaviour.call("UIKit.UIMessageConversationContext.MessageEntry.wasSentBySelf=", [self, newValue]) } }
         public enum DataKind: Int, @unchecked Sendable {
@@ -7654,14 +7654,14 @@ open class UIMessageConversationContext: UIConversationContext {
 @preconcurrency @MainActor open class UIMotionEffect: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIMotionEffect() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIMotionEffect() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIMotionEffect.init(coder:)", [self, coder]) }
     open func keyPathsAndRelativeValues(forViewerOffset viewerOffset: UIOffset) -> [String : Any]? { Stub.answer(Behaviour.value("UIKit.UIMotionEffect.keyPathsAndRelativeValues(forViewerOffset:)", [self, viewerOffset]), "UIKit.UIMotionEffect.keyPathsAndRelativeValues(forViewerOffset:)") }
 }
 extension UIMotionEffect: _StubMakeable {}
 @preconcurrency @MainActor open class UIInterpolatingMotionEffect: UIMotionEffect {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIInterpolatingMotionEffect() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIInterpolatingMotionEffect() } }
     public init(keyPath: String, type: UIInterpolatingMotionEffect.EffectType) { super.init(); _stubValues.set("UIInterpolatingMotionEffect.keyPath", keyPath as String); _stubValues.set("UIInterpolatingMotionEffect.type", type as UIInterpolatingMotionEffect.EffectType); Behaviour.call("UIKit.UIInterpolatingMotionEffect.init(keyPath:type:)", [self, keyPath, type]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIInterpolatingMotionEffect.init(coder:)", [self, coder]) }
     open var keyPath: String { get { _stubValues.get("UIInterpolatingMotionEffect.keyPath", "UIKit.UIInterpolatingMotionEffect.keyPath", Behaviour.value("UIKit.UIInterpolatingMotionEffect.keyPath", [self])) } }
@@ -7674,11 +7674,11 @@ extension UIMotionEffect: _StubMakeable {}
     }
 }
 @preconcurrency @MainActor open class UIMotionEffectGroup: UIMotionEffect {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMotionEffectGroup() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIMotionEffectGroup() } }
     open var motionEffects: [UIMotionEffect]? { get { _stubValues.get("UIMotionEffectGroup.motionEffects", "UIKit.UIMotionEffectGroup.motionEffects", Behaviour.value("UIKit.UIMotionEffectGroup.motionEffects", [self])) } set { _stubValues.set("UIMotionEffectGroup.motionEffects", newValue); Behaviour.call("UIKit.UIMotionEffectGroup.motionEffects=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UINavigationBar: UIView, UIBarPositioning {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationBar() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UINavigationBar() } }
     open var barStyle: UIBarStyle { get { _stubValues.get("UINavigationBar.barStyle", "UIKit.UINavigationBar.barStyle", Behaviour.value("UIKit.UINavigationBar.barStyle", [self])) } set { _stubValues.set("UINavigationBar.barStyle", newValue); Behaviour.call("UIKit.UINavigationBar.barStyle=", [self, newValue]) } }
     open var delegate: (any UINavigationBarDelegate)? { get { _stubValues.get("UINavigationBar.delegate", "UIKit.UINavigationBar.delegate", Behaviour.value("UIKit.UINavigationBar.delegate", [self])) } set { _stubValues.set("UINavigationBar.delegate", newValue); Behaviour.call("UIKit.UINavigationBar.delegate=", [self, newValue]) } }
     open var isTranslucent: Bool { get { _stubValues.get("UINavigationBar.isTranslucent", "UIKit.UINavigationBar.isTranslucent", Behaviour.value("UIKit.UINavigationBar.isTranslucent", [self])) } set { _stubValues.set("UINavigationBar.isTranslucent", newValue); Behaviour.call("UIKit.UINavigationBar.isTranslucent=", [self, newValue]) } }
@@ -7731,7 +7731,7 @@ extension UINavigationBarDelegate {
     public func navigationBarNSToolbarSection(_ navigationBar: UINavigationBar) -> UINavigationBar.NSToolbarSection { Stub.answer(Behaviour.value("UIKit.UINavigationBarDelegate.navigationBarNSToolbarSection(_:)", [navigationBar]), "UIKit.UINavigationBarDelegate.navigationBarNSToolbarSection(_:)") }
 }
 @preconcurrency @MainActor open class UINavigationBarAppearance: UIBarAppearance {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationBarAppearance() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UINavigationBarAppearance() } }
     open var titleTextAttributes: [NSAttributedString.Key : Any] { get { _stubValues.get("UINavigationBarAppearance.titleTextAttributes", "UIKit.UINavigationBarAppearance.titleTextAttributes", Behaviour.value("UIKit.UINavigationBarAppearance.titleTextAttributes", [self])) } set { _stubValues.set("UINavigationBarAppearance.titleTextAttributes", newValue); Behaviour.call("UIKit.UINavigationBarAppearance.titleTextAttributes=", [self, newValue]) } }
     open var titlePositionAdjustment: UIOffset { get { _stubValues.get("UINavigationBarAppearance.titlePositionAdjustment", "UIKit.UINavigationBarAppearance.titlePositionAdjustment", Behaviour.value("UIKit.UINavigationBarAppearance.titlePositionAdjustment", [self])) } set { _stubValues.set("UINavigationBarAppearance.titlePositionAdjustment", newValue); Behaviour.call("UIKit.UINavigationBarAppearance.titlePositionAdjustment=", [self, newValue]) } }
     open var largeTitleTextAttributes: [NSAttributedString.Key : Any] { get { _stubValues.get("UINavigationBarAppearance.largeTitleTextAttributes", "UIKit.UINavigationBarAppearance.largeTitleTextAttributes", Behaviour.value("UIKit.UINavigationBarAppearance.largeTitleTextAttributes", [self])) } set { _stubValues.set("UINavigationBarAppearance.largeTitleTextAttributes", newValue); Behaviour.call("UIKit.UINavigationBarAppearance.largeTitleTextAttributes=", [self, newValue]) } }
@@ -7744,7 +7744,7 @@ extension UINavigationBarDelegate {
 }
 @preconcurrency @MainActor open class UINavigationController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UINavigationController() } }
     public init(navigationBarClass: AnyClass?, toolbarClass: AnyClass?) { super.init(); Behaviour.call("UIKit.UINavigationController.init(navigationBarClass:toolbarClass:)", [self, navigationBarClass, toolbarClass]) }
     public init(rootViewController: UIViewController) { super.init(); Behaviour.call("UIKit.UINavigationController.init(rootViewController:)", [self, rootViewController]) }
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("UIKit.UINavigationController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
@@ -7798,7 +7798,7 @@ extension UINavigationControllerDelegate {
 @preconcurrency @MainActor open class UINavigationItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UINavigationItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UINavigationItem() } }
     public init(title: String) { super.init(); _stubValues.set("UINavigationItem.title", title as String?); Behaviour.call("UIKit.UINavigationItem.init(title:)", [self, title]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UINavigationItem.init(coder:)", [self, coder]) }
     open var title: String? { get { _stubValues.get("UINavigationItem.title", "UIKit.UINavigationItem.title", Behaviour.value("UIKit.UINavigationItem.title", [self])) } set { _stubValues.set("UINavigationItem.title", newValue); Behaviour.call("UIKit.UINavigationItem.title=", [self, newValue]) } }
@@ -7865,7 +7865,7 @@ extension UINavigationItem: _StubMakeable {}
 @preconcurrency @MainActor open class UINib: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UINib() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UINib() } }
     public init(nibName name: String, bundle bundleOrNil: Bundle?) { super.init(); Behaviour.call("UIKit.UINib.init(nibName:bundle:)", [self, name, bundleOrNil]) }
     public init(data: Data, bundle bundleOrNil: Bundle?) { super.init(); Behaviour.call("UIKit.UINib.init(data:bundle:)", [self, data, bundleOrNil]) }
     open func instantiate(withOwner ownerOrNil: Any?, options optionsOrNil: [UINib.OptionsKey : Any]? = nil) -> [Any] { Stub.answer(Behaviour.value("UIKit.UINib.instantiate(withOwner:options:)", [self, ownerOrNil, optionsOrNil]), "UIKit.UINib.instantiate(withOwner:options:)") }
@@ -7876,7 +7876,7 @@ extension UINavigationItem: _StubMakeable {}
 }
 extension UINib: _StubMakeable {}
 @preconcurrency @MainActor open class UINotificationFeedbackGenerator: UIFeedbackGenerator {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UINotificationFeedbackGenerator() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UINotificationFeedbackGenerator() } }
     open func notificationOccurred(_ notificationType: UINotificationFeedbackGenerator.FeedbackType) { Behaviour.call("UIKit.UINotificationFeedbackGenerator.notificationOccurred(_:)", [self, notificationType]) }
     open func notificationOccurred(_ notificationType: UINotificationFeedbackGenerator.FeedbackType, at location: CGPoint) { Behaviour.call("UIKit.UINotificationFeedbackGenerator.notificationOccurred(_:at:)", [self, notificationType, location]) }
     public enum FeedbackType: Int, @unchecked Sendable {
@@ -7888,7 +7888,7 @@ extension UINib: _StubMakeable {}
 @preconcurrency @MainActor open class UIOpenURLContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIOpenURLContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIOpenURLContext() } }
     open var url: URL { get { _stubValues.get("UIOpenURLContext.url", "UIKit.UIOpenURLContext.url", Behaviour.value("UIKit.UIOpenURLContext.url", [self])) } }
     open var options: UIScene.OpenURLOptions { get { _stubValues.get("UIOpenURLContext.options", "UIKit.UIOpenURLContext.options", Behaviour.value("UIKit.UIOpenURLContext.options", [self])) } }
 }
@@ -7921,7 +7921,7 @@ public struct UIInterfaceOrientationMask: OptionSet, @unchecked Sendable {
     public static var allButUpsideDown: UIInterfaceOrientationMask { UIInterfaceOrientationMask(rawValue: 1 << 6) }
 }
 @preconcurrency @MainActor open class UIPageControl: UIControl {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPageControl() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPageControl() } }
     open var numberOfPages: Int { get { _stubValues.get("UIPageControl.numberOfPages", "UIKit.UIPageControl.numberOfPages", Behaviour.value("UIKit.UIPageControl.numberOfPages", [self])) } set { _stubValues.set("UIPageControl.numberOfPages", newValue); Behaviour.call("UIKit.UIPageControl.numberOfPages=", [self, newValue]) } }
     open var currentPage: Int { get { _stubValues.get("UIPageControl.currentPage", "UIKit.UIPageControl.currentPage", Behaviour.value("UIKit.UIPageControl.currentPage", [self])) } set { _stubValues.set("UIPageControl.currentPage", newValue); Behaviour.call("UIKit.UIPageControl.currentPage=", [self, newValue]) } }
     open var hidesForSinglePage: Bool { get { _stubValues.get("UIPageControl.hidesForSinglePage", "UIKit.UIPageControl.hidesForSinglePage", Behaviour.value("UIKit.UIPageControl.hidesForSinglePage", [self])) } set { _stubValues.set("UIPageControl.hidesForSinglePage", newValue); Behaviour.call("UIKit.UIPageControl.hidesForSinglePage=", [self, newValue]) } }
@@ -7970,7 +7970,7 @@ extension UIPageControlProgressDelegate {
 open class UIPageControlProgress: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPageControlProgress() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPageControlProgress() } }
     open var delegate: (any UIPageControlProgressDelegate)? { get { _stubValues.get("UIPageControlProgress.delegate", "UIKit.UIPageControlProgress.delegate", Behaviour.value("UIKit.UIPageControlProgress.delegate", [self])) } set { _stubValues.set("UIPageControlProgress.delegate", newValue); Behaviour.call("UIKit.UIPageControlProgress.delegate=", [self, newValue]) } }
     open var currentProgress: Float { get { _stubValues.get("UIPageControlProgress.currentProgress", "UIKit.UIPageControlProgress.currentProgress", Behaviour.value("UIKit.UIPageControlProgress.currentProgress", [self])) } set { _stubValues.set("UIPageControlProgress.currentProgress", newValue); Behaviour.call("UIKit.UIPageControlProgress.currentProgress=", [self, newValue]) } }
     open var isProgressVisible: Bool { get { _stubValues.get("UIPageControlProgress.isProgressVisible", "UIKit.UIPageControlProgress.isProgressVisible", Behaviour.value("UIKit.UIPageControlProgress.isProgressVisible", [self])) } }
@@ -7986,7 +7986,7 @@ extension UIPageControlTimerProgressDelegate {
 }
 open class UIPageControlTimerProgress: UIPageControlProgress {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPageControlTimerProgress() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPageControlTimerProgress() } }
     public init(preferredDuration: TimeInterval) { super.init(); _stubValues.set("UIPageControlTimerProgress.preferredDuration", preferredDuration as TimeInterval); Behaviour.call("UIKit.UIPageControlTimerProgress.init(preferredDuration:)", [self, preferredDuration]) }
     open var resetsToInitialPageAfterEnd: Bool { get { _stubValues.get("UIPageControlTimerProgress.resetsToInitialPageAfterEnd", "UIKit.UIPageControlTimerProgress.resetsToInitialPageAfterEnd", Behaviour.value("UIKit.UIPageControlTimerProgress.resetsToInitialPageAfterEnd", [self])) } set { _stubValues.set("UIPageControlTimerProgress.resetsToInitialPageAfterEnd", newValue); Behaviour.call("UIKit.UIPageControlTimerProgress.resetsToInitialPageAfterEnd=", [self, newValue]) } }
     open var isRunning: Bool { get { _stubValues.get("UIPageControlTimerProgress.isRunning", "UIKit.UIPageControlTimerProgress.isRunning", Behaviour.value("UIKit.UIPageControlTimerProgress.isRunning", [self])) } }
@@ -7998,7 +7998,7 @@ open class UIPageControlTimerProgress: UIPageControlProgress {
 }
 @preconcurrency @MainActor open class UIPageViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPageViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPageViewController() } }
     public init(transitionStyle style: UIPageViewController.TransitionStyle, navigationOrientation: UIPageViewController.NavigationOrientation, options: [UIPageViewController.OptionsKey : Any]? = nil) { super.init(); _stubValues.set("UIPageViewController.transitionStyle", style as UIPageViewController.TransitionStyle); _stubValues.set("UIPageViewController.navigationOrientation", navigationOrientation as UIPageViewController.NavigationOrientation); Behaviour.call("UIKit.UIPageViewController.init(transitionStyle:navigationOrientation:options:)", [self, style, navigationOrientation, options]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIPageViewController.init(coder:)", [self, coder]) }
     open var delegate: (any UIPageViewControllerDelegate)? { get { _stubValues.get("UIPageViewController.delegate", "UIKit.UIPageViewController.delegate", Behaviour.value("UIKit.UIPageViewController.delegate", [self])) } set { _stubValues.set("UIPageViewController.delegate", newValue); Behaviour.call("UIKit.UIPageViewController.delegate=", [self, newValue]) } }
@@ -8072,7 +8072,7 @@ public struct UIScrollTypeMask: OptionSet, @unchecked Sendable {
     public static var all: UIScrollTypeMask { UIScrollTypeMask(rawValue: 1 << 2) }
 }
 @preconcurrency @MainActor open class UIPanGestureRecognizer: UIGestureRecognizer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPanGestureRecognizer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPanGestureRecognizer() } }
     open var minimumNumberOfTouches: Int { get { _stubValues.get("UIPanGestureRecognizer.minimumNumberOfTouches", "UIKit.UIPanGestureRecognizer.minimumNumberOfTouches", Behaviour.value("UIKit.UIPanGestureRecognizer.minimumNumberOfTouches", [self])) } set { _stubValues.set("UIPanGestureRecognizer.minimumNumberOfTouches", newValue); Behaviour.call("UIKit.UIPanGestureRecognizer.minimumNumberOfTouches=", [self, newValue]) } }
     open var maximumNumberOfTouches: Int { get { _stubValues.get("UIPanGestureRecognizer.maximumNumberOfTouches", "UIKit.UIPanGestureRecognizer.maximumNumberOfTouches", Behaviour.value("UIKit.UIPanGestureRecognizer.maximumNumberOfTouches", [self])) } set { _stubValues.set("UIPanGestureRecognizer.maximumNumberOfTouches", newValue); Behaviour.call("UIKit.UIPanGestureRecognizer.maximumNumberOfTouches=", [self, newValue]) } }
     open func translation(in view: UIView?) -> CGPoint { Stub.answer(Behaviour.value("UIKit.UIPanGestureRecognizer.translation(in:)", [self, view]), "UIKit.UIPanGestureRecognizer.translation(in:)") }
@@ -8083,7 +8083,7 @@ public struct UIScrollTypeMask: OptionSet, @unchecked Sendable {
 @preconcurrency @MainActor open class UIPasteConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPasteConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPasteConfiguration() } }
     open var acceptableTypeIdentifiers: [String] { get { _stubValues.get("UIPasteConfiguration.acceptableTypeIdentifiers", "UIKit.UIPasteConfiguration.acceptableTypeIdentifiers", Behaviour.value("UIKit.UIPasteConfiguration.acceptableTypeIdentifiers", [self])) } set { _stubValues.set("UIPasteConfiguration.acceptableTypeIdentifiers", newValue); Behaviour.call("UIKit.UIPasteConfiguration.acceptableTypeIdentifiers=", [self, newValue]) } }
     public convenience init(acceptableTypeIdentifiers: [String]) { self.init(); _stubValues.set("UIPasteConfiguration.acceptableTypeIdentifiers", acceptableTypeIdentifiers as [String]); Behaviour.call("UIKit.UIPasteConfiguration.init(acceptableTypeIdentifiers:)", [self, acceptableTypeIdentifiers]) }
     open func addAcceptableTypeIdentifiers(_ acceptableTypeIdentifiers: [String]) { Behaviour.call("UIKit.UIPasteConfiguration.addAcceptableTypeIdentifiers(_:)", [self, acceptableTypeIdentifiers]) }
@@ -8104,7 +8104,7 @@ extension UIPasteConfigurationSupporting {
 }
 @preconcurrency @MainActor open class UIPasteControl: UIControl {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPasteControl() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPasteControl() } }
     open var configuration: UIPasteControl.Configuration { get { _stubValues.get("UIPasteControl.configuration", "UIKit.UIPasteControl.configuration", Behaviour.value("UIKit.UIPasteControl.configuration", [self])) } }
     open var target: (any UIPasteConfigurationSupporting)? { get { _stubValues.get("UIPasteControl.target", "UIKit.UIPasteControl.target", Behaviour.value("UIKit.UIPasteControl.target", [self])) } set { _stubValues.set("UIPasteControl.target", newValue); Behaviour.call("UIKit.UIPasteControl.target=", [self, newValue]) } }
     public init(configuration: UIPasteControl.Configuration) { super.init(); _stubValues.set("UIPasteControl.configuration", configuration as UIPasteControl.Configuration); Behaviour.call("UIKit.UIPasteControl.init(configuration:)", [self, configuration]) }
@@ -8119,7 +8119,7 @@ extension UIPasteConfigurationSupporting {
     @preconcurrency @MainActor open class Configuration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
         open var displayMode: UIPasteControl.DisplayMode { get { _stubValues.get("UIPasteControl.Configuration.displayMode", "UIKit.UIPasteControl.Configuration.displayMode", Behaviour.value("UIKit.UIPasteControl.Configuration.displayMode", [self])) } set { _stubValues.set("UIPasteControl.Configuration.displayMode", newValue); Behaviour.call("UIKit.UIPasteControl.Configuration.displayMode=", [self, newValue]) } }
         open var cornerRadius: CGFloat { get { _stubValues.get("UIPasteControl.Configuration.cornerRadius", "UIKit.UIPasteControl.Configuration.cornerRadius", Behaviour.value("UIKit.UIPasteControl.Configuration.cornerRadius", [self])) } set { _stubValues.set("UIPasteControl.Configuration.cornerRadius", newValue); Behaviour.call("UIKit.UIPasteControl.Configuration.cornerRadius=", [self, newValue]) } }
         open var imagePlacement: NSDirectionalRectEdge { get { _stubValues.get("UIPasteControl.Configuration.imagePlacement", "UIKit.UIPasteControl.Configuration.imagePlacement", Behaviour.value("UIKit.UIPasteControl.Configuration.imagePlacement", [self])) } set { _stubValues.set("UIPasteControl.Configuration.imagePlacement", newValue); Behaviour.call("UIKit.UIPasteControl.Configuration.imagePlacement=", [self, newValue]) } }
@@ -8132,7 +8132,7 @@ extension UIPasteControl.Configuration: _StubMakeable {}
 open class UIPasteboard: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPasteboard() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPasteboard() } }
     open class var general: UIPasteboard { get { Stub.statics.get("UIPasteboard.general", "UIKit.UIPasteboard.general", Behaviour.value("UIKit.UIPasteboard.general", [])) } }
     public init?(name pasteboardName: UIPasteboard.Name, create: Bool) { super.init(); _stubValues.set("UIPasteboard.name", pasteboardName as UIPasteboard.Name); Behaviour.call("UIKit.UIPasteboard.init(name:create:)", [self, pasteboardName, create]) }
     open class func withUniqueName() -> UIPasteboard { Stub.answer(Behaviour.value("UIKit.UIPasteboard.withUniqueName()", []), "UIKit.UIPasteboard.withUniqueName()") }
@@ -8230,7 +8230,7 @@ public enum UIPencilPreferredAction: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIPencilInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPencilInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPencilInteraction() } }
     open class var preferredTapAction: UIPencilPreferredAction { get { Stub.statics.get("UIPencilInteraction.preferredTapAction", "UIKit.UIPencilInteraction.preferredTapAction", Behaviour.value("UIKit.UIPencilInteraction.preferredTapAction", [])) } }
     open class var preferredSqueezeAction: UIPencilPreferredAction { get { Stub.statics.get("UIPencilInteraction.preferredSqueezeAction", "UIKit.UIPencilInteraction.preferredSqueezeAction", Behaviour.value("UIKit.UIPencilInteraction.preferredSqueezeAction", [])) } }
     open class var prefersPencilOnlyDrawing: Bool { get { Stub.statics.get("UIPencilInteraction.prefersPencilOnlyDrawing", "UIKit.UIPencilInteraction.prefersPencilOnlyDrawing", Behaviour.value("UIKit.UIPencilInteraction.prefersPencilOnlyDrawing", [])) } }
@@ -8241,14 +8241,14 @@ public enum UIPencilPreferredAction: Int, @unchecked Sendable {
     @preconcurrency @MainActor open class Tap: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Tap() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Tap() } }
         open var timestamp: TimeInterval { get { _stubValues.get("UIPencilInteraction.Tap.timestamp", "UIKit.UIPencilInteraction.Tap.timestamp", Behaviour.value("UIKit.UIPencilInteraction.Tap.timestamp", [self])) } }
         open var hoverPose: UIPencilHoverPose? { get { _stubValues.get("UIPencilInteraction.Tap.hoverPose", "UIKit.UIPencilInteraction.Tap.hoverPose", Behaviour.value("UIKit.UIPencilInteraction.Tap.hoverPose", [self])) } }
     }
     @preconcurrency @MainActor open class Squeeze: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Squeeze() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Squeeze() } }
         open var timestamp: TimeInterval { get { _stubValues.get("UIPencilInteraction.Squeeze.timestamp", "UIKit.UIPencilInteraction.Squeeze.timestamp", Behaviour.value("UIKit.UIPencilInteraction.Squeeze.timestamp", [self])) } }
         open var phase: UIPencilInteraction.Phase { get { _stubValues.get("UIPencilInteraction.Squeeze.phase", "UIKit.UIPencilInteraction.Squeeze.phase", Behaviour.value("UIKit.UIPencilInteraction.Squeeze.phase", [self])) } }
         open var hoverPose: UIPencilHoverPose? { get { _stubValues.get("UIPencilInteraction.Squeeze.hoverPose", "UIKit.UIPencilInteraction.Squeeze.hoverPose", Behaviour.value("UIKit.UIPencilInteraction.Squeeze.hoverPose", [self])) } }
@@ -8266,7 +8266,7 @@ extension UIPencilInteraction: _StubMakeable {}
 @preconcurrency @MainActor open class UIPencilHoverPose: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPencilHoverPose() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPencilHoverPose() } }
     open var location: CGPoint { get { _stubValues.get("UIPencilHoverPose.location", "UIKit.UIPencilHoverPose.location", Behaviour.value("UIKit.UIPencilHoverPose.location", [self])) } }
     open var zOffset: CGFloat { get { _stubValues.get("UIPencilHoverPose.zOffset", "UIKit.UIPencilHoverPose.zOffset", Behaviour.value("UIKit.UIPencilHoverPose.zOffset", [self])) } }
     open var azimuthAngle: CGFloat { get { _stubValues.get("UIPencilHoverPose.azimuthAngle", "UIKit.UIPencilHoverPose.azimuthAngle", Behaviour.value("UIKit.UIPencilHoverPose.azimuthAngle", [self])) } }
@@ -8286,7 +8286,7 @@ extension UIPencilInteractionDelegate {
     public func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) { Behaviour.call("UIKit.UIPencilInteractionDelegate.pencilInteraction(_:didReceiveSqueeze:)", [interaction, squeeze]) }
 }
 @preconcurrency @MainActor open class UIPickerView: UIView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPickerView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPickerView() } }
     open var dataSource: (any UIPickerViewDataSource)? { get { _stubValues.get("UIPickerView.dataSource", "UIKit.UIPickerView.dataSource", Behaviour.value("UIKit.UIPickerView.dataSource", [self])) } set { _stubValues.set("UIPickerView.dataSource", newValue); Behaviour.call("UIKit.UIPickerView.dataSource=", [self, newValue]) } }
     open var delegate: (any UIPickerViewDelegate)? { get { _stubValues.get("UIPickerView.delegate", "UIKit.UIPickerView.delegate", Behaviour.value("UIKit.UIPickerView.delegate", [self])) } set { _stubValues.set("UIPickerView.delegate", newValue); Behaviour.call("UIKit.UIPickerView.delegate=", [self, newValue]) } }
     open var showsSelectionIndicator: Bool { get { _stubValues.get("UIPickerView.showsSelectionIndicator", "UIKit.UIPickerView.showsSelectionIndicator", Behaviour.value("UIKit.UIPickerView.showsSelectionIndicator", [self])) } set { _stubValues.set("UIPickerView.showsSelectionIndicator", newValue); Behaviour.call("UIKit.UIPickerView.showsSelectionIndicator=", [self, newValue]) } }
@@ -8324,14 +8324,14 @@ extension UIPickerViewDelegate {
     public func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) { Behaviour.call("UIKit.UIPickerViewDelegate.pickerView(_:didSelectRow:inComponent:)", [pickerView, row, component]) }
 }
 @preconcurrency @MainActor open class UIPinchGestureRecognizer: UIGestureRecognizer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPinchGestureRecognizer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPinchGestureRecognizer() } }
     open var scale: CGFloat { get { _stubValues.get("UIPinchGestureRecognizer.scale", "UIKit.UIPinchGestureRecognizer.scale", Behaviour.value("UIKit.UIPinchGestureRecognizer.scale", [self])) } set { _stubValues.set("UIPinchGestureRecognizer.scale", newValue); Behaviour.call("UIKit.UIPinchGestureRecognizer.scale=", [self, newValue]) } }
     open var velocity: CGFloat { get { _stubValues.get("UIPinchGestureRecognizer.velocity", "UIKit.UIPinchGestureRecognizer.velocity", Behaviour.value("UIKit.UIPinchGestureRecognizer.velocity", [self])) } }
 }
 @preconcurrency @MainActor open class UIPointerAccessory: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPointerAccessory() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPointerAccessory() } }
     open var orientationMatchesAngle: Bool { get { _stubValues.get("UIPointerAccessory.orientationMatchesAngle", "UIKit.UIPointerAccessory.orientationMatchesAngle", Behaviour.value("UIKit.UIPointerAccessory.orientationMatchesAngle", [self])) } set { _stubValues.set("UIPointerAccessory.orientationMatchesAngle", newValue); Behaviour.call("UIKit.UIPointerAccessory.orientationMatchesAngle=", [self, newValue]) } }
     @MainActor @preconcurrency public class func arrow(_ position: UIPointerAccessory.Position) -> Self { Stub.answer(Behaviour.value("UIKit.UIPointerAccessory.arrow(_:)", [position]), "UIKit.UIPointerAccessory.arrow(_:)") }
     @MainActor @preconcurrency public var shape: UIPointerShape { get { _stubValues.get("UIPointerAccessory.shape", "UIKit.UIPointerAccessory.shape", Behaviour.value("UIKit.UIPointerAccessory.shape", [self])) } }
@@ -8356,7 +8356,7 @@ extension UIPointerAccessory: _StubMakeable {}
 @preconcurrency @MainActor open class UIPointerInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPointerInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPointerInteraction() } }
     open var delegate: (any UIPointerInteractionDelegate)? { get { _stubValues.get("UIPointerInteraction.delegate", "UIKit.UIPointerInteraction.delegate", Behaviour.value("UIKit.UIPointerInteraction.delegate", [self])) } }
     open var isEnabled: Bool { get { _stubValues.get("UIPointerInteraction.isEnabled", "UIKit.UIPointerInteraction.isEnabled", Behaviour.value("UIKit.UIPointerInteraction.isEnabled", [self])) } set { _stubValues.set("UIPointerInteraction.isEnabled", newValue); Behaviour.call("UIKit.UIPointerInteraction.isEnabled=", [self, newValue]) } }
     public init(delegate: (any UIPointerInteractionDelegate)?) { super.init(); _stubValues.set("UIPointerInteraction.delegate", delegate as (any UIPointerInteractionDelegate)?); Behaviour.call("UIKit.UIPointerInteraction.init(delegate:)", [self, delegate]) }
@@ -8378,7 +8378,7 @@ extension UIPointerInteractionDelegate {
 @preconcurrency @MainActor open class UIPointerRegionRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPointerRegionRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPointerRegionRequest() } }
     open var location: CGPoint { get { _stubValues.get("UIPointerRegionRequest.location", "UIKit.UIPointerRegionRequest.location", Behaviour.value("UIKit.UIPointerRegionRequest.location", [self])) } }
     open var modifiers: UIKeyModifierFlags { get { _stubValues.get("UIPointerRegionRequest.modifiers", "UIKit.UIPointerRegionRequest.modifiers", Behaviour.value("UIKit.UIPointerRegionRequest.modifiers", [self])) } }
 }
@@ -8394,7 +8394,7 @@ extension UIPointerInteractionAnimating {
 @preconcurrency @MainActor open class UIPointerLockState: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPointerLockState() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPointerLockState() } }
     open var isLocked: Bool { get { _stubValues.get("UIPointerLockState.isLocked", "UIKit.UIPointerLockState.isLocked", Behaviour.value("UIKit.UIPointerLockState.isLocked", [self])) } }
     nonisolated public class var didChangeNotification: NSNotification.Name { get { Stub.statics.get("UIPointerLockState.didChangeNotification", "UIKit.UIPointerLockState.didChangeNotification", Behaviour.value("UIKit.UIPointerLockState.didChangeNotification", [])) } }
     nonisolated public class var sceneUserInfoKey: String { get { Stub.statics.get("UIPointerLockState.sceneUserInfoKey", "UIKit.UIPointerLockState.sceneUserInfoKey", Behaviour.value("UIKit.UIPointerLockState.sceneUserInfoKey", [])) } }
@@ -8403,14 +8403,14 @@ extension UIPointerLockState: _StubMakeable {}
 @preconcurrency @MainActor open class UIPointerRegion: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPointerRegion() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPointerRegion() } }
     open var rect: CGRect { get { _stubValues.get("UIPointerRegion.rect", "UIKit.UIPointerRegion.rect", Behaviour.value("UIKit.UIPointerRegion.rect", [self])) } }
     open var latchingAxes: UIAxis { get { _stubValues.get("UIPointerRegion.latchingAxes", "UIKit.UIPointerRegion.latchingAxes", Behaviour.value("UIKit.UIPointerRegion.latchingAxes", [self])) } set { _stubValues.set("UIPointerRegion.latchingAxes", newValue); Behaviour.call("UIKit.UIPointerRegion.latchingAxes=", [self, newValue]) } }
     @MainActor @preconcurrency public var identifier: AnyHashable? { get { _stubValues.get("UIPointerRegion.identifier", "UIKit.UIPointerRegion.identifier", Behaviour.value("UIKit.UIPointerRegion.identifier", [self])) } }
 }
 extension UIPointerRegion: _StubMakeable {}
 @preconcurrency @MainActor open class UIPointerStyle: UIHoverStyle {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPointerStyle() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPointerStyle() } }
     open var accessories: [UIPointerAccessory] { get { _stubValues.get("UIPointerStyle.accessories", "UIKit.UIPointerStyle.accessories", Behaviour.value("UIKit.UIPointerStyle.accessories", [self])) } set { _stubValues.set("UIPointerStyle.accessories", newValue); Behaviour.call("UIKit.UIPointerStyle.accessories=", [self, newValue]) } }
     open class func hidden() -> Self { Stub.answer(Behaviour.value("UIKit.UIPointerStyle.hidden()", []), "UIKit.UIPointerStyle.hidden()") }
     open class func system() -> Self { Stub.answer(Behaviour.value("UIKit.UIPointerStyle.system()", []), "UIKit.UIPointerStyle.system()") }
@@ -8426,7 +8426,7 @@ extension UIPopoverBackgroundViewMethods {
     public static func arrowHeight() -> CGFloat { Stub.answer(Behaviour.value("UIKit.UIPopoverBackgroundViewMethods.arrowHeight()", []), "UIKit.UIPopoverBackgroundViewMethods.arrowHeight()") }
 }
 open class UIPopoverBackgroundView: UIView, UIPopoverBackgroundViewMethods {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPopoverBackgroundView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPopoverBackgroundView() } }
     open var arrowOffset: CGFloat { get { _stubValues.get("UIPopoverBackgroundView.arrowOffset", "UIKit.UIPopoverBackgroundView.arrowOffset", Behaviour.value("UIKit.UIPopoverBackgroundView.arrowOffset", [self])) } set { _stubValues.set("UIPopoverBackgroundView.arrowOffset", newValue); Behaviour.call("UIKit.UIPopoverBackgroundView.arrowOffset=", [self, newValue]) } }
     open var arrowDirection: UIPopoverArrowDirection { get { _stubValues.get("UIPopoverBackgroundView.arrowDirection", "UIKit.UIPopoverBackgroundView.arrowDirection", Behaviour.value("UIKit.UIPopoverBackgroundView.arrowDirection", [self])) } set { _stubValues.set("UIPopoverBackgroundView.arrowDirection", newValue); Behaviour.call("UIKit.UIPopoverBackgroundView.arrowDirection=", [self, newValue]) } }
     open class var wantsDefaultContentAppearance: Bool { get { Stub.statics.get("UIPopoverBackgroundView.wantsDefaultContentAppearance", "UIKit.UIPopoverBackgroundView.wantsDefaultContentAppearance", Behaviour.value("UIKit.UIPopoverBackgroundView.wantsDefaultContentAppearance", [])) } }
@@ -8434,7 +8434,7 @@ open class UIPopoverBackgroundView: UIView, UIPopoverBackgroundViewMethods {
 @preconcurrency @MainActor open class UIPopoverController: NSObject, UIAppearanceContainer {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPopoverController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPopoverController() } }
     public init(contentViewController viewController: UIViewController) { super.init(); _stubValues.set("UIPopoverController.contentViewController", viewController as UIViewController); Behaviour.call("UIKit.UIPopoverController.init(contentViewController:)", [self, viewController]) }
     open var delegate: (any UIPopoverControllerDelegate)? { get { _stubValues.get("UIPopoverController.delegate", "UIKit.UIPopoverController.delegate", Behaviour.value("UIKit.UIPopoverController.delegate", [self])) } set { _stubValues.set("UIPopoverController.delegate", newValue); Behaviour.call("UIKit.UIPopoverController.delegate=", [self, newValue]) } }
     open var contentViewController: UIViewController { get { _stubValues.get("UIPopoverController.contentViewController", "UIKit.UIPopoverController.contentViewController", Behaviour.value("UIKit.UIPopoverController.contentViewController", [self])) } set { _stubValues.set("UIPopoverController.contentViewController", newValue); Behaviour.call("UIKit.UIPopoverController.contentViewController=", [self, newValue]) } }
@@ -8475,7 +8475,7 @@ extension UIPopoverPresentationControllerDelegate {
     public func popoverPresentationController(_ popoverPresentationController: UIPopoverPresentationController, willRepositionPopoverTo rect: UnsafeMutablePointer<CGRect>, in view: AutoreleasingUnsafeMutablePointer<UIView>) { Behaviour.call("UIKit.UIPopoverPresentationControllerDelegate.popoverPresentationController(_:willRepositionPopoverTo:in:)", [popoverPresentationController, rect, view]) }
 }
 @preconcurrency @MainActor open class UIPopoverPresentationController: UIPresentationController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPopoverPresentationController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPopoverPresentationController() } }
     open var permittedArrowDirections: UIPopoverArrowDirection { get { _stubValues.get("UIPopoverPresentationController.permittedArrowDirections", "UIKit.UIPopoverPresentationController.permittedArrowDirections", Behaviour.value("UIKit.UIPopoverPresentationController.permittedArrowDirections", [self])) } set { _stubValues.set("UIPopoverPresentationController.permittedArrowDirections", newValue); Behaviour.call("UIKit.UIPopoverPresentationController.permittedArrowDirections=", [self, newValue]) } }
     open var sourceView: UIView? { get { _stubValues.get("UIPopoverPresentationController.sourceView", "UIKit.UIPopoverPresentationController.sourceView", Behaviour.value("UIKit.UIPopoverPresentationController.sourceView", [self])) } set { _stubValues.set("UIPopoverPresentationController.sourceView", newValue); Behaviour.call("UIKit.UIPopoverPresentationController.sourceView=", [self, newValue]) } }
     open var sourceRect: CGRect { get { _stubValues.get("UIPopoverPresentationController.sourceRect", "UIKit.UIPopoverPresentationController.sourceRect", Behaviour.value("UIKit.UIPopoverPresentationController.sourceRect", [self])) } set { _stubValues.set("UIPopoverPresentationController.sourceRect", newValue); Behaviour.call("UIKit.UIPopoverPresentationController.sourceRect=", [self, newValue]) } }
@@ -8526,7 +8526,7 @@ extension UIAdaptivePresentationControllerDelegate {
 @preconcurrency @MainActor open class UIPresentationController: NSObject, UIAppearanceContainer, UITraitEnvironment, UIContentContainer, UIFocusEnvironment {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPresentationController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPresentationController() } }
     open var presentingViewController: UIViewController { get { _stubValues.get("UIPresentationController.presentingViewController", "UIKit.UIPresentationController.presentingViewController", Behaviour.value("UIKit.UIPresentationController.presentingViewController", [self])) } }
     open var presentedViewController: UIViewController { get { _stubValues.get("UIPresentationController.presentedViewController", "UIKit.UIPresentationController.presentedViewController", Behaviour.value("UIKit.UIPresentationController.presentedViewController", [self])) } }
     open var presentationStyle: UIModalPresentationStyle { get { _stubValues.get("UIPresentationController.presentationStyle", "UIKit.UIPresentationController.presentationStyle", Behaviour.value("UIKit.UIPresentationController.presentationStyle", [self])) } }
@@ -8556,7 +8556,7 @@ extension UIPresentationController: _StubMakeable {}
 open class UIPress: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPress() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPress() } }
     open var timestamp: TimeInterval { get { _stubValues.get("UIPress.timestamp", "UIKit.UIPress.timestamp", Behaviour.value("UIKit.UIPress.timestamp", [self])) } }
     open var phase: UIPress.Phase { get { _stubValues.get("UIPress.phase", "UIKit.UIPress.phase", Behaviour.value("UIKit.UIPress.phase", [self])) } }
     open var type: UIPress.PressType { get { _stubValues.get("UIPress.type", "UIKit.UIPress.type", Behaviour.value("UIKit.UIPress.type", [self])) } }
@@ -8584,14 +8584,14 @@ open class UIPress: NSObject {
 }
 extension UIPress: _StubMakeable {}
 @preconcurrency @MainActor open class UIPressesEvent: UIEvent {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPressesEvent() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPressesEvent() } }
     open var allPresses: Set<UIPress> { get { _stubValues.get("UIPressesEvent.allPresses", "UIKit.UIPressesEvent.allPresses", Behaviour.value("UIKit.UIPressesEvent.allPresses", [self])) } }
     open func presses(for gesture: UIGestureRecognizer) -> Set<UIPress> { Stub.answer(Behaviour.value("UIKit.UIPressesEvent.presses(for:)", [self, gesture]), "UIKit.UIPressesEvent.presses(for:)") }
 }
 @preconcurrency @MainActor open class UIPreviewInteraction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPreviewInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPreviewInteraction() } }
     public init(view: UIView) { super.init(); _stubValues.set("UIPreviewInteraction.view", view as UIView?); Behaviour.call("UIKit.UIPreviewInteraction.init(view:)", [self, view]) }
     open var view: UIView? { get { _stubValues.get("UIPreviewInteraction.view", "UIKit.UIPreviewInteraction.view", Behaviour.value("UIKit.UIPreviewInteraction.view", [self])) } }
     open var delegate: (any UIPreviewInteractionDelegate)? { get { _stubValues.get("UIPreviewInteraction.delegate", "UIKit.UIPreviewInteraction.delegate", Behaviour.value("UIKit.UIPreviewInteraction.delegate", [self])) } set { _stubValues.set("UIPreviewInteraction.delegate", newValue); Behaviour.call("UIKit.UIPreviewInteraction.delegate=", [self, newValue]) } }
@@ -8614,7 +8614,7 @@ extension UIPreviewInteractionDelegate {
 @preconcurrency @MainActor open class UIPreviewParameters: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPreviewParameters() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPreviewParameters() } }
     public convenience init(textLineRects: [NSValue]) { self.init(); Behaviour.call("UIKit.UIPreviewParameters.init(textLineRects:)", [self, textLineRects]) }
     open var visiblePath: UIBezierPath? { get { _stubValues.get("UIPreviewParameters.visiblePath", "UIKit.UIPreviewParameters.visiblePath", Behaviour.value("UIKit.UIPreviewParameters.visiblePath", [self])) } set { _stubValues.set("UIPreviewParameters.visiblePath", newValue); Behaviour.call("UIKit.UIPreviewParameters.visiblePath=", [self, newValue]) } }
     open var shadowPath: UIBezierPath? { get { _stubValues.get("UIPreviewParameters.shadowPath", "UIKit.UIPreviewParameters.shadowPath", Behaviour.value("UIKit.UIPreviewParameters.shadowPath", [self])) } set { _stubValues.set("UIPreviewParameters.shadowPath", newValue); Behaviour.call("UIKit.UIPreviewParameters.shadowPath=", [self, newValue]) } }
@@ -8641,7 +8641,7 @@ extension UIPrintError: StubDefault { public static var stubDefault: UIPrintErro
 @preconcurrency @MainActor open class UIPrintFormatter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrintFormatter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrintFormatter() } }
     open var printPageRenderer: UIPrintPageRenderer? { get { _stubValues.get("UIPrintFormatter.printPageRenderer", "UIKit.UIPrintFormatter.printPageRenderer", Behaviour.value("UIKit.UIPrintFormatter.printPageRenderer", [self])) } }
     open func removeFromPrintPageRenderer() { Behaviour.call("UIKit.UIPrintFormatter.removeFromPrintPageRenderer()", [self]) }
     open var maximumContentHeight: CGFloat { get { _stubValues.get("UIPrintFormatter.maximumContentHeight", "UIKit.UIPrintFormatter.maximumContentHeight", Behaviour.value("UIKit.UIPrintFormatter.maximumContentHeight", [self])) } set { _stubValues.set("UIPrintFormatter.maximumContentHeight", newValue); Behaviour.call("UIKit.UIPrintFormatter.maximumContentHeight=", [self, newValue]) } }
@@ -8657,7 +8657,7 @@ extension UIPrintError: StubDefault { public static var stubDefault: UIPrintErro
 extension UIPrintFormatter: _StubMakeable {}
 @preconcurrency @MainActor open class UISimpleTextPrintFormatter: UIPrintFormatter {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISimpleTextPrintFormatter() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISimpleTextPrintFormatter() } }
     public init(text: String) { super.init(); _stubValues.set("UISimpleTextPrintFormatter.text", text as String?); Behaviour.call("UIKit.UISimpleTextPrintFormatter.init(text:)", [self, text]) }
     public init(attributedText: NSAttributedString) { super.init(); _stubValues.set("UISimpleTextPrintFormatter.attributedText", attributedText as NSAttributedString?); Behaviour.call("UIKit.UISimpleTextPrintFormatter.init(attributedText:)", [self, attributedText]) }
     open var text: String? { get { _stubValues.get("UISimpleTextPrintFormatter.text", "UIKit.UISimpleTextPrintFormatter.text", Behaviour.value("UIKit.UISimpleTextPrintFormatter.text", [self])) } set { _stubValues.set("UISimpleTextPrintFormatter.text", newValue); Behaviour.call("UIKit.UISimpleTextPrintFormatter.text=", [self, newValue]) } }
@@ -8668,18 +8668,18 @@ extension UIPrintFormatter: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UIMarkupTextPrintFormatter: UIPrintFormatter {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMarkupTextPrintFormatter() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIMarkupTextPrintFormatter() } }
     public init(markupText: String) { super.init(); _stubValues.set("UIMarkupTextPrintFormatter.markupText", markupText as String?); Behaviour.call("UIKit.UIMarkupTextPrintFormatter.init(markupText:)", [self, markupText]) }
     open var markupText: String? { get { _stubValues.get("UIMarkupTextPrintFormatter.markupText", "UIKit.UIMarkupTextPrintFormatter.markupText", Behaviour.value("UIKit.UIMarkupTextPrintFormatter.markupText", [self])) } set { _stubValues.set("UIMarkupTextPrintFormatter.markupText", newValue); Behaviour.call("UIKit.UIMarkupTextPrintFormatter.markupText=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UIViewPrintFormatter: UIPrintFormatter {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIViewPrintFormatter() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIViewPrintFormatter() } }
     open var view: UIView { get { _stubValues.get("UIViewPrintFormatter.view", "UIKit.UIViewPrintFormatter.view", Behaviour.value("UIKit.UIViewPrintFormatter.view", [self])) } }
 }
 @preconcurrency @MainActor open class UIPrintInfo: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrintInfo() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrintInfo() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIPrintInfo.init(coder:)", [self, coder]) }
     open class func printInfo() -> UIPrintInfo { Stub.answer(Behaviour.value("UIKit.UIPrintInfo.printInfo()", []), "UIKit.UIPrintInfo.printInfo()") }
     public init(dictionary: [AnyHashable : Any]?) { super.init(); Behaviour.call("UIKit.UIPrintInfo.init(dictionary:)", [self, dictionary]) }
@@ -8709,7 +8709,7 @@ extension UIPrintInfo: _StubMakeable {}
 @preconcurrency @MainActor open class UIPrintInteractionController: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrintInteractionController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrintInteractionController() } }
     open class var isPrintingAvailable: Bool { get { Stub.statics.get("UIPrintInteractionController.isPrintingAvailable", "UIKit.UIPrintInteractionController.isPrintingAvailable", Behaviour.value("UIKit.UIPrintInteractionController.isPrintingAvailable", [])) } }
     open class var printableUTIs: Set<String> { get { Stub.statics.get("UIPrintInteractionController.printableUTIs", "UIKit.UIPrintInteractionController.printableUTIs", Behaviour.value("UIKit.UIPrintInteractionController.printableUTIs", [])) } }
     open class func canPrint(_ url: URL) -> Bool { Stub.answer(Behaviour.value("UIKit.UIPrintInteractionController.canPrint(_:)", [url]), "UIKit.UIPrintInteractionController.canPrint(_:)") }
@@ -8764,7 +8764,7 @@ public enum UIPrintRenderingQuality: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIPrintPageRenderer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrintPageRenderer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrintPageRenderer() } }
     open var headerHeight: CGFloat { get { _stubValues.get("UIPrintPageRenderer.headerHeight", "UIKit.UIPrintPageRenderer.headerHeight", Behaviour.value("UIKit.UIPrintPageRenderer.headerHeight", [self])) } set { _stubValues.set("UIPrintPageRenderer.headerHeight", newValue); Behaviour.call("UIKit.UIPrintPageRenderer.headerHeight=", [self, newValue]) } }
     open var footerHeight: CGFloat { get { _stubValues.get("UIPrintPageRenderer.footerHeight", "UIKit.UIPrintPageRenderer.footerHeight", Behaviour.value("UIKit.UIPrintPageRenderer.footerHeight", [self])) } set { _stubValues.set("UIPrintPageRenderer.footerHeight", newValue); Behaviour.call("UIKit.UIPrintPageRenderer.footerHeight=", [self, newValue]) } }
     open var paperRect: CGRect { get { _stubValues.get("UIPrintPageRenderer.paperRect", "UIKit.UIPrintPageRenderer.paperRect", Behaviour.value("UIKit.UIPrintPageRenderer.paperRect", [self])) } }
@@ -8785,7 +8785,7 @@ extension UIPrintPageRenderer: _StubMakeable {}
 @preconcurrency @MainActor open class UIPrintPaper: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrintPaper() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrintPaper() } }
     open class func bestPaper(forPageSize contentSize: CGSize, withPapersFrom paperList: [UIPrintPaper]) -> UIPrintPaper { Stub.answer(Behaviour.value("UIKit.UIPrintPaper.bestPaper(forPageSize:withPapersFrom:)", [contentSize, paperList]), "UIKit.UIPrintPaper.bestPaper(forPageSize:withPapersFrom:)") }
     open var paperSize: CGSize { get { _stubValues.get("UIPrintPaper.paperSize", "UIKit.UIPrintPaper.paperSize", Behaviour.value("UIKit.UIPrintPaper.paperSize", [self])) } }
     open var printableRect: CGRect { get { _stubValues.get("UIPrintPaper.printableRect", "UIKit.UIPrintPaper.printableRect", Behaviour.value("UIKit.UIPrintPaper.printableRect", [self])) } }
@@ -8795,7 +8795,7 @@ extension UIPrintPaper: _StubMakeable {}
 @preconcurrency @MainActor open class UIPrinterDestination: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrinterDestination() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrinterDestination() } }
     public init(url: URL) { super.init(); _stubValues.set("UIPrinterDestination.url", url as URL); Behaviour.call("UIKit.UIPrinterDestination.init(url:)", [self, url]) }
     open var url: URL { get { _stubValues.get("UIPrinterDestination.url", "UIKit.UIPrinterDestination.url", Behaviour.value("UIKit.UIPrinterDestination.url", [self])) } set { _stubValues.set("UIPrinterDestination.url", newValue); Behaviour.call("UIKit.UIPrinterDestination.url=", [self, newValue]) } }
     open var displayName: String? { get { _stubValues.get("UIPrinterDestination.displayName", "UIKit.UIPrinterDestination.displayName", Behaviour.value("UIKit.UIPrinterDestination.displayName", [self])) } set { _stubValues.set("UIPrinterDestination.displayName", newValue); Behaviour.call("UIKit.UIPrinterDestination.displayName=", [self, newValue]) } }
@@ -8805,14 +8805,14 @@ extension UIPrinterDestination: _StubMakeable {}
 @preconcurrency @MainActor open class UIPrintServiceExtension: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrintServiceExtension() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrintServiceExtension() } }
     open func printerDestinations(for printInfo: UIPrintInfo) -> [UIPrinterDestination] { Stub.answer(Behaviour.value("UIKit.UIPrintServiceExtension.printerDestinations(for:)", [self, printInfo]), "UIKit.UIPrintServiceExtension.printerDestinations(for:)") }
 }
 extension UIPrintServiceExtension: _StubMakeable {}
 @preconcurrency @MainActor open class UIPrinter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrinter() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrinter() } }
     public init(url: URL) { super.init(); _stubValues.set("UIPrinter.url", url as URL); Behaviour.call("UIKit.UIPrinter.init(url:)", [self, url]) }
     open var url: URL { get { _stubValues.get("UIPrinter.url", "UIKit.UIPrinter.url", Behaviour.value("UIKit.UIPrinter.url", [self])) } }
     open var displayName: String { get { _stubValues.get("UIPrinter.displayName", "UIKit.UIPrinter.displayName", Behaviour.value("UIKit.UIPrinter.displayName", [self])) } }
@@ -8866,7 +8866,7 @@ extension UIPrinterPickerControllerDelegate {
 @preconcurrency @MainActor open class UIPrinterPickerController: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPrinterPickerController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPrinterPickerController() } }
     public init(initiallySelectedPrinter printer: UIPrinter?) { super.init(); Behaviour.call("UIKit.UIPrinterPickerController.init(initiallySelectedPrinter:)", [self, printer]) }
     open var selectedPrinter: UIPrinter? { get { _stubValues.get("UIPrinterPickerController.selectedPrinter", "UIKit.UIPrinterPickerController.selectedPrinter", Behaviour.value("UIKit.UIPrinterPickerController.selectedPrinter", [self])) } }
     open var delegate: (any UIPrinterPickerControllerDelegate)? { get { _stubValues.get("UIPrinterPickerController.delegate", "UIKit.UIPrinterPickerController.delegate", Behaviour.value("UIKit.UIPrinterPickerController.delegate", [self])) } set { _stubValues.set("UIPrinterPickerController.delegate", newValue); Behaviour.call("UIKit.UIPrinterPickerController.delegate=", [self, newValue]) } }
@@ -8878,7 +8878,7 @@ extension UIPrinterPickerControllerDelegate {
 extension UIPrinterPickerController: _StubMakeable {}
 @preconcurrency @MainActor open class UIProgressView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIProgressView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIProgressView() } }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIProgressView.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIProgressView.init(coder:)", [self, coder]) }
     public convenience init(progressViewStyle style: UIProgressView.Style) { self.init(); _stubValues.set("UIProgressView.progressViewStyle", style as UIProgressView.Style); Behaviour.call("UIKit.UIProgressView.init(progressViewStyle:)", [self, style]) }
@@ -8897,7 +8897,7 @@ extension UIPrinterPickerController: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UIPushBehavior: UIDynamicBehavior {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIPushBehavior() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIPushBehavior() } }
     public init(items: [any UIDynamicItem], mode: UIPushBehavior.Mode) { super.init(); _stubValues.set("UIPushBehavior.items", items as [any UIDynamicItem]); _stubValues.set("UIPushBehavior.mode", mode as UIPushBehavior.Mode); Behaviour.call("UIKit.UIPushBehavior.init(items:mode:)", [self, items, mode]) }
     open func addItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UIPushBehavior.addItem(_:)", [self, item]) }
     open func removeItem(_ item: any UIDynamicItem) { Behaviour.call("UIKit.UIPushBehavior.removeItem(_:)", [self, item]) }
@@ -8917,14 +8917,14 @@ extension UIPrinterPickerController: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UIReferenceLibraryViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIReferenceLibraryViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIReferenceLibraryViewController() } }
     open class func dictionaryHasDefinition(forTerm term: String) -> Bool { Stub.answer(Behaviour.value("UIKit.UIReferenceLibraryViewController.dictionaryHasDefinition(forTerm:)", [term]), "UIKit.UIReferenceLibraryViewController.dictionaryHasDefinition(forTerm:)") }
     public init(term: String) { super.init(); Behaviour.call("UIKit.UIReferenceLibraryViewController.init(term:)", [self, term]) }
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIReferenceLibraryViewController.init(coder:)", [self, coder]) }
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil) }
 }
 @preconcurrency @MainActor open class UIRefreshControl: UIControl {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIRefreshControl() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIRefreshControl() } }
     open var isRefreshing: Bool { get { _stubValues.get("UIRefreshControl.isRefreshing", "UIKit.UIRefreshControl.isRefreshing", Behaviour.value("UIKit.UIRefreshControl.isRefreshing", [self])) } }
     open override var tintColor: UIColor! { get { _stubValues.get("UIRefreshControl.tintColor", "UIKit.UIRefreshControl.tintColor", Behaviour.value("UIKit.UIRefreshControl.tintColor", [self])) } set { _stubValues.set("UIRefreshControl.tintColor", newValue); Behaviour.call("UIKit.UIRefreshControl.tintColor=", [self, newValue]) } }
     open var attributedTitle: NSAttributedString? { get { _stubValues.get("UIRefreshControl.attributedTitle", "UIKit.UIRefreshControl.attributedTitle", Behaviour.value("UIKit.UIRefreshControl.attributedTitle", [self])) } set { _stubValues.set("UIRefreshControl.attributedTitle", newValue); Behaviour.call("UIKit.UIRefreshControl.attributedTitle=", [self, newValue]) } }
@@ -8934,7 +8934,7 @@ extension UIPrinterPickerController: _StubMakeable {}
 @preconcurrency @MainActor open class UIRegion: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIRegion() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIRegion() } }
     open class var infinite: UIRegion { get { Stub.statics.get("UIRegion.infinite", "UIKit.UIRegion.infinite", Behaviour.value("UIKit.UIRegion.infinite", [])) } }
     public init(radius: CGFloat) { super.init(); Behaviour.call("UIKit.UIRegion.init(radius:)", [self, radius]) }
     public init(size: CGSize) { super.init(); Behaviour.call("UIKit.UIRegion.init(size:)", [self, size]) }
@@ -9012,7 +9012,7 @@ extension UIResponderStandardEditActions {
 @preconcurrency @MainActor open class UIResponder: NSObject, UIResponderStandardEditActions {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIResponder() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIResponder() } }
     open var next: UIResponder? { get { _stubValues.get("UIResponder.next", "UIKit.UIResponder.next", Behaviour.value("UIKit.UIResponder.next", [self])) } }
     open var canBecomeFirstResponder: Bool { get { _stubValues.get("UIResponder.canBecomeFirstResponder", "UIKit.UIResponder.canBecomeFirstResponder", Behaviour.value("UIKit.UIResponder.canBecomeFirstResponder", [self])) } }
     open func becomeFirstResponder() -> Bool { Stub.answer(Behaviour.value("UIKit.UIResponder.becomeFirstResponder()", [self]), "UIKit.UIResponder.becomeFirstResponder()") }
@@ -9153,13 +9153,13 @@ extension UIResponderStandardEditActions {
 }
 extension UIResponder: _StubMakeable {}
 @preconcurrency @MainActor open class UIRotationGestureRecognizer: UIGestureRecognizer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIRotationGestureRecognizer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIRotationGestureRecognizer() } }
     open var rotation: CGFloat { get { _stubValues.get("UIRotationGestureRecognizer.rotation", "UIKit.UIRotationGestureRecognizer.rotation", Behaviour.value("UIKit.UIRotationGestureRecognizer.rotation", [self])) } set { _stubValues.set("UIRotationGestureRecognizer.rotation", newValue); Behaviour.call("UIKit.UIRotationGestureRecognizer.rotation=", [self, newValue]) } }
     open var velocity: CGFloat { get { _stubValues.get("UIRotationGestureRecognizer.velocity", "UIKit.UIRotationGestureRecognizer.velocity", Behaviour.value("UIKit.UIRotationGestureRecognizer.velocity", [self])) } }
 }
 @preconcurrency @MainActor open class UIScene: UIResponder {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIScene() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIScene() } }
     public init(session: UISceneSession, connectionOptions: UIScene.ConnectionOptions) { super.init(); _stubValues.set("UIScene.session", session as UISceneSession); Behaviour.call("UIKit.UIScene.init(session:connectionOptions:)", [self, session, connectionOptions]) }
     open var session: UISceneSession { get { _stubValues.get("UIScene.session", "UIKit.UIScene.session", Behaviour.value("UIKit.UIScene.session", [self])) } }
     open var delegate: (any UISceneDelegate)? { get { _stubValues.get("UIScene.delegate", "UIKit.UIScene.delegate", Behaviour.value("UIKit.UIScene.delegate", [self])) } set { _stubValues.set("UIScene.delegate", newValue); Behaviour.call("UIKit.UIScene.delegate=", [self, newValue]) } }
@@ -9189,7 +9189,7 @@ extension UIResponder: _StubMakeable {}
     @preconcurrency @MainActor open class ConnectionOptions: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ConnectionOptions() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ConnectionOptions() } }
         open var urlContexts: Set<UIOpenURLContext> { get { _stubValues.get("UIScene.ConnectionOptions.urlContexts", "UIKit.UIScene.ConnectionOptions.urlContexts", Behaviour.value("UIKit.UIScene.ConnectionOptions.urlContexts", [self])) } }
         open var sourceApplication: String? { get { _stubValues.get("UIScene.ConnectionOptions.sourceApplication", "UIKit.UIScene.ConnectionOptions.sourceApplication", Behaviour.value("UIKit.UIScene.ConnectionOptions.sourceApplication", [self])) } }
         open var handoffUserActivityType: String? { get { _stubValues.get("UIScene.ConnectionOptions.handoffUserActivityType", "UIKit.UIScene.ConnectionOptions.handoffUserActivityType", Behaviour.value("UIKit.UIScene.ConnectionOptions.handoffUserActivityType", [self])) } }
@@ -9199,20 +9199,20 @@ extension UIResponder: _StubMakeable {}
     @preconcurrency @MainActor open class ActivationRequestOptions: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ActivationRequestOptions() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ActivationRequestOptions() } }
         open var requestingScene: UIScene? { get { _stubValues.get("UIScene.ActivationRequestOptions.requestingScene", "UIKit.UIScene.ActivationRequestOptions.requestingScene", Behaviour.value("UIKit.UIScene.ActivationRequestOptions.requestingScene", [self])) } set { _stubValues.set("UIScene.ActivationRequestOptions.requestingScene", newValue); Behaviour.call("UIKit.UIScene.ActivationRequestOptions.requestingScene=", [self, newValue]) } }
     }
     @preconcurrency @MainActor open class OpenExternalURLOptions: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { OpenExternalURLOptions() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { OpenExternalURLOptions() } }
         open var universalLinksOnly: Bool { get { _stubValues.get("UIScene.OpenExternalURLOptions.universalLinksOnly", "UIKit.UIScene.OpenExternalURLOptions.universalLinksOnly", Behaviour.value("UIKit.UIScene.OpenExternalURLOptions.universalLinksOnly", [self])) } set { _stubValues.set("UIScene.OpenExternalURLOptions.universalLinksOnly", newValue); Behaviour.call("UIKit.UIScene.OpenExternalURLOptions.universalLinksOnly=", [self, newValue]) } }
         open var eventAttribution: UIEventAttribution? { get { _stubValues.get("UIScene.OpenExternalURLOptions.eventAttribution", "UIKit.UIScene.OpenExternalURLOptions.eventAttribution", Behaviour.value("UIKit.UIScene.OpenExternalURLOptions.eventAttribution", [self])) } set { _stubValues.set("UIScene.OpenExternalURLOptions.eventAttribution", newValue); Behaviour.call("UIKit.UIScene.OpenExternalURLOptions.eventAttribution=", [self, newValue]) } }
     }
     @preconcurrency @MainActor open class OpenURLOptions: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { OpenURLOptions() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { OpenURLOptions() } }
         open var sourceApplication: String? { get { _stubValues.get("UIScene.OpenURLOptions.sourceApplication", "UIKit.UIScene.OpenURLOptions.sourceApplication", Behaviour.value("UIKit.UIScene.OpenURLOptions.sourceApplication", [self])) } }
         open var annotation: Any? { get { _stubValues.get("UIScene.OpenURLOptions.annotation", "UIKit.UIScene.OpenURLOptions.annotation", Behaviour.value("UIKit.UIScene.OpenURLOptions.annotation", [self])) } }
         open var openInPlace: Bool { get { _stubValues.get("UIScene.OpenURLOptions.openInPlace", "UIKit.UIScene.OpenURLOptions.openInPlace", Behaviour.value("UIKit.UIScene.OpenURLOptions.openInPlace", [self])) } }
@@ -9221,7 +9221,7 @@ extension UIResponder: _StubMakeable {}
     @preconcurrency @MainActor open class SystemProtectionManager: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { SystemProtectionManager() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { SystemProtectionManager() } }
         open var isUserAuthenticationEnabled: Bool { get { _stubValues.get("UIScene.SystemProtectionManager.isUserAuthenticationEnabled", "UIKit.UIScene.SystemProtectionManager.isUserAuthenticationEnabled", Behaviour.value("UIKit.UIScene.SystemProtectionManager.isUserAuthenticationEnabled", [self])) } }
     }
 }
@@ -9263,7 +9263,7 @@ extension UISceneDelegate {
 @preconcurrency @MainActor open class UISceneActivationConditions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneActivationConditions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISceneActivationConditions() } }
     required public init?(coder aDecoder: NSCoder) { super.init(); Behaviour.call("UIKit.UISceneActivationConditions.init(coder:)", [self, aDecoder]) }
     open var canActivateForTargetContentIdentifierPredicate: NSPredicate { get { _stubValues.get("UISceneActivationConditions.canActivateForTargetContentIdentifierPredicate", "UIKit.UISceneActivationConditions.canActivateForTargetContentIdentifierPredicate", Behaviour.value("UIKit.UISceneActivationConditions.canActivateForTargetContentIdentifierPredicate", [self])) } set { _stubValues.set("UISceneActivationConditions.canActivateForTargetContentIdentifierPredicate", newValue); Behaviour.call("UIKit.UISceneActivationConditions.canActivateForTargetContentIdentifierPredicate=", [self, newValue]) } }
     open var prefersToActivateForTargetContentIdentifierPredicate: NSPredicate { get { _stubValues.get("UISceneActivationConditions.prefersToActivateForTargetContentIdentifierPredicate", "UIKit.UISceneActivationConditions.prefersToActivateForTargetContentIdentifierPredicate", Behaviour.value("UIKit.UISceneActivationConditions.prefersToActivateForTargetContentIdentifierPredicate", [self])) } set { _stubValues.set("UISceneActivationConditions.prefersToActivateForTargetContentIdentifierPredicate", newValue); Behaviour.call("UIKit.UISceneActivationConditions.prefersToActivateForTargetContentIdentifierPredicate=", [self, newValue]) } }
@@ -9294,13 +9294,13 @@ extension UISceneError: StubDefault { public static var stubDefault: UISceneErro
 @preconcurrency @MainActor open class UISceneDestructionRequestOptions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneDestructionRequestOptions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISceneDestructionRequestOptions() } }
 }
 extension UISceneDestructionRequestOptions: _StubMakeable {}
 @preconcurrency @MainActor open class UISceneConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISceneConfiguration() } }
     public init(name: String?, sessionRole: UISceneSession.Role) { super.init(); _stubValues.set("UISceneConfiguration.name", name as String?); Behaviour.call("UIKit.UISceneConfiguration.init(name:sessionRole:)", [self, name, sessionRole]) }
     open var name: String? { get { _stubValues.get("UISceneConfiguration.name", "UIKit.UISceneConfiguration.name", Behaviour.value("UIKit.UISceneConfiguration.name", [self])) } }
     open var role: UISceneSession.Role { get { _stubValues.get("UISceneConfiguration.role", "UIKit.UISceneConfiguration.role", Behaviour.value("UIKit.UISceneConfiguration.role", [self])) } }
@@ -9312,7 +9312,7 @@ extension UISceneConfiguration: _StubMakeable {}
 @preconcurrency @MainActor open class UISceneSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneSession() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISceneSession() } }
     open var scene: UIScene? { get { _stubValues.get("UISceneSession.scene", "UIKit.UISceneSession.scene", Behaviour.value("UIKit.UISceneSession.scene", [self])) } }
     open var role: UISceneSession.Role { get { _stubValues.get("UISceneSession.role", "UIKit.UISceneSession.role", Behaviour.value("UIKit.UISceneSession.role", [self])) } }
     open var configuration: UISceneConfiguration { get { _stubValues.get("UISceneSession.configuration", "UIKit.UISceneSession.configuration", Behaviour.value("UIKit.UISceneSession.configuration", [self])) } }
@@ -9328,7 +9328,7 @@ extension UISceneSession: _StubMakeable {}
 @preconcurrency @MainActor open class UISceneWindowingBehaviors: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneWindowingBehaviors() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISceneWindowingBehaviors() } }
     open var isClosable: Bool { get { _stubValues.get("UISceneWindowingBehaviors.isClosable", "UIKit.UISceneWindowingBehaviors.isClosable", Behaviour.value("UIKit.UISceneWindowingBehaviors.isClosable", [self])) } set { _stubValues.set("UISceneWindowingBehaviors.isClosable", newValue); Behaviour.call("UIKit.UISceneWindowingBehaviors.isClosable=", [self, newValue]) } }
     open var isMiniaturizable: Bool { get { _stubValues.get("UISceneWindowingBehaviors.isMiniaturizable", "UIKit.UISceneWindowingBehaviors.isMiniaturizable", Behaviour.value("UIKit.UISceneWindowingBehaviors.isMiniaturizable", [self])) } set { _stubValues.set("UISceneWindowingBehaviors.isMiniaturizable", newValue); Behaviour.call("UIKit.UISceneWindowingBehaviors.isMiniaturizable=", [self, newValue]) } }
 }
@@ -9336,7 +9336,7 @@ extension UISceneWindowingBehaviors: _StubMakeable {}
 @preconcurrency @MainActor open class UIScreen: NSObject, UITraitEnvironment {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIScreen() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIScreen() } }
     open class var screens: [UIScreen] { get { Stub.statics.get("UIScreen.screens", "UIKit.UIScreen.screens", Behaviour.value("UIKit.UIScreen.screens", [])) } }
     open class var main: UIScreen { get { Stub.statics.get("UIScreen.main", "UIKit.UIScreen.main", Behaviour.value("UIKit.UIScreen.main", [])) } }
     open var bounds: CGRect { get { _stubValues.get("UIScreen.bounds", "UIKit.UIScreen.bounds", Behaviour.value("UIKit.UIScreen.bounds", [self])) } }
@@ -9386,13 +9386,13 @@ extension UISceneWindowingBehaviors: _StubMakeable {}
 }
 extension UIScreen: _StubMakeable {}
 @preconcurrency @MainActor open class UIScreenEdgePanGestureRecognizer: UIPanGestureRecognizer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIScreenEdgePanGestureRecognizer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIScreenEdgePanGestureRecognizer() } }
     open var edges: UIRectEdge { get { _stubValues.get("UIScreenEdgePanGestureRecognizer.edges", "UIKit.UIScreenEdgePanGestureRecognizer.edges", Behaviour.value("UIKit.UIScreenEdgePanGestureRecognizer.edges", [self])) } set { _stubValues.set("UIScreenEdgePanGestureRecognizer.edges", newValue); Behaviour.call("UIKit.UIScreenEdgePanGestureRecognizer.edges=", [self, newValue]) } }
 }
 open class UIScreenMode: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIScreenMode() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIScreenMode() } }
     open var size: CGSize { get { _stubValues.get("UIScreenMode.size", "UIKit.UIScreenMode.size", Behaviour.value("UIKit.UIScreenMode.size", [self])) } }
     open var pixelAspectRatio: CGFloat { get { _stubValues.get("UIScreenMode.pixelAspectRatio", "UIKit.UIScreenMode.pixelAspectRatio", Behaviour.value("UIKit.UIScreenMode.pixelAspectRatio", [self])) } }
 }
@@ -9400,7 +9400,7 @@ extension UIScreenMode: _StubMakeable {}
 @preconcurrency @MainActor open class UIScreenshotService: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIScreenshotService() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIScreenshotService() } }
     open var delegate: (any UIScreenshotServiceDelegate)? { get { _stubValues.get("UIScreenshotService.delegate", "UIKit.UIScreenshotService.delegate", Behaviour.value("UIKit.UIScreenshotService.delegate", [self])) } set { _stubValues.set("UIScreenshotService.delegate", newValue); Behaviour.call("UIKit.UIScreenshotService.delegate=", [self, newValue]) } }
     open var windowScene: UIWindowScene? { get { _stubValues.get("UIScreenshotService.windowScene", "UIKit.UIScreenshotService.windowScene", Behaviour.value("UIKit.UIScreenshotService.windowScene", [self])) } }
 }
@@ -9416,7 +9416,7 @@ extension UIScreenshotServiceDelegate {
 @preconcurrency @MainActor open class UIScribbleInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIScribbleInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIScribbleInteraction() } }
     public init(delegate: any UIScribbleInteractionDelegate) { super.init(); Behaviour.call("UIKit.UIScribbleInteraction.init(delegate:)", [self, delegate]) }
     open var delegate: (any UIScribbleInteractionDelegate)? { get { _stubValues.get("UIScribbleInteraction.delegate", "UIKit.UIScribbleInteraction.delegate", Behaviour.value("UIKit.UIScribbleInteraction.delegate", [self])) } }
     open var isHandlingWriting: Bool { get { _stubValues.get("UIScribbleInteraction.isHandlingWriting", "UIKit.UIScribbleInteraction.isHandlingWriting", Behaviour.value("UIKit.UIScribbleInteraction.isHandlingWriting", [self])) } }
@@ -9436,7 +9436,7 @@ extension UIScribbleInteractionDelegate {
     public func scribbleInteractionDidFinishWriting(_ interaction: UIScribbleInteraction) { Behaviour.call("UIKit.UIScribbleInteractionDelegate.scribbleInteractionDidFinishWriting(_:)", [interaction]) }
 }
 @preconcurrency @MainActor open class UIScrollView: UIView, UIFocusItemScrollableContainer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIScrollView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIScrollView() } }
     open var contentOffset: CGPoint { get { _stubValues.get("UIScrollView.contentOffset", "UIKit.UIScrollView.contentOffset", Behaviour.value("UIKit.UIScrollView.contentOffset", [self])) } set { _stubValues.set("UIScrollView.contentOffset", newValue); Behaviour.call("UIKit.UIScrollView.contentOffset=", [self, newValue]) } }
     open var contentSize: CGSize { get { _stubValues.get("UIScrollView.contentSize", "UIKit.UIScrollView.contentSize", Behaviour.value("UIKit.UIScrollView.contentSize", [self])) } set { _stubValues.set("UIScrollView.contentSize", newValue); Behaviour.call("UIKit.UIScrollView.contentSize=", [self, newValue]) } }
     open var contentInset: UIEdgeInsets { get { _stubValues.get("UIScrollView.contentInset", "UIKit.UIScrollView.contentInset", Behaviour.value("UIKit.UIScrollView.contentInset", [self])) } set { _stubValues.set("UIScrollView.contentInset", newValue); Behaviour.call("UIKit.UIScrollView.contentInset=", [self, newValue]) } }
@@ -9562,7 +9562,7 @@ extension UILookToDictateCapable {
 }
 @preconcurrency @MainActor open class UISearchBar: UIView, UIBarPositioning, UITextInputTraits, UILookToDictateCapable {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchBar() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISearchBar() } }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UISearchBar.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UISearchBar.init(coder:)", [self, coder]) }
     open var barStyle: UIBarStyle { get { _stubValues.get("UISearchBar.barStyle", "UIKit.UISearchBar.barStyle", Behaviour.value("UIKit.UISearchBar.barStyle", [self])) } set { _stubValues.set("UISearchBar.barStyle", newValue); Behaviour.call("UIKit.UISearchBar.barStyle=", [self, newValue]) } }
@@ -9642,7 +9642,7 @@ extension UISearchBarDelegate {
 }
 @preconcurrency @MainActor open class UISearchContainerViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchContainerViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISearchContainerViewController() } }
     open var searchController: UISearchController { get { _stubValues.get("UISearchContainerViewController.searchController", "UIKit.UISearchContainerViewController.searchController", Behaviour.value("UIKit.UISearchContainerViewController.searchController", [self])) } }
     public init(searchController: UISearchController) { super.init(); _stubValues.set("UISearchContainerViewController.searchController", searchController as UISearchController); Behaviour.call("UIKit.UISearchContainerViewController.init(searchController:)", [self, searchController]) }
     public required init?(coder: NSCoder) { super.init() }
@@ -9676,7 +9676,7 @@ extension UISearchResultsUpdating {
 }
 @preconcurrency @MainActor open class UISearchController: UIViewController, UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISearchController() } }
     public init(searchResultsController: UIViewController?) { super.init(); _stubValues.set("UISearchController.searchResultsController", searchResultsController as UIViewController?); Behaviour.call("UIKit.UISearchController.init(searchResultsController:)", [self, searchResultsController]) }
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("UIKit.UISearchController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UISearchController.init(coder:)", [self, coder]) }
@@ -9706,7 +9706,7 @@ extension UISearchResultsUpdating {
 @preconcurrency @MainActor open class UISearchDisplayController: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchDisplayController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISearchDisplayController() } }
     public init(searchBar: UISearchBar, contentsController viewController: UIViewController) { super.init(); _stubValues.set("UISearchDisplayController.searchBar", searchBar as UISearchBar); Behaviour.call("UIKit.UISearchDisplayController.init(searchBar:contentsController:)", [self, searchBar, viewController]) }
     open var delegate: (any UISearchDisplayDelegate)? { get { _stubValues.get("UISearchDisplayController.delegate", "UIKit.UISearchDisplayController.delegate", Behaviour.value("UIKit.UISearchDisplayController.delegate", [self])) } set { _stubValues.set("UISearchDisplayController.delegate", newValue); Behaviour.call("UIKit.UISearchDisplayController.delegate=", [self, newValue]) } }
     open var isActive: Bool { get { _stubValues.get("UISearchDisplayController.isActive", "UIKit.UISearchDisplayController.isActive", Behaviour.value("UIKit.UISearchDisplayController.isActive", [self])) } set { _stubValues.set("UISearchDisplayController.isActive", newValue); Behaviour.call("UIKit.UISearchDisplayController.isActive=", [self, newValue]) } }
@@ -9766,7 +9766,7 @@ extension UISearchSuggestion {
 @preconcurrency @MainActor open class UISearchSuggestionItem: NSObject, UISearchSuggestion {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchSuggestionItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISearchSuggestionItem() } }
     public init(localizedSuggestion suggestion: String) { super.init(); _stubValues.set("UISearchSuggestionItem.localizedSuggestion", suggestion as String?); Behaviour.call("UIKit.UISearchSuggestionItem.init(localizedSuggestion:)", [self, suggestion]) }
     public init(localizedSuggestion suggestion: String, localizedDescription description: String?) { super.init(); _stubValues.set("UISearchSuggestionItem.localizedSuggestion", suggestion as String?); _stubValues.set("UISearchSuggestionItem.localizedDescription", description as String?); Behaviour.call("UIKit.UISearchSuggestionItem.init(localizedSuggestion:localizedDescription:)", [self, suggestion, description]) }
     public init(localizedSuggestion suggestion: String, localizedDescription description: String?, iconImage: UIImage?) { super.init(); _stubValues.set("UISearchSuggestionItem.localizedSuggestion", suggestion as String?); _stubValues.set("UISearchSuggestionItem.localizedDescription", description as String?); _stubValues.set("UISearchSuggestionItem.iconImage", iconImage as UIImage?); Behaviour.call("UIKit.UISearchSuggestionItem.init(localizedSuggestion:localizedDescription:iconImage:)", [self, suggestion, description, iconImage]) }
@@ -9782,11 +9782,11 @@ extension UISearchSuggestion {
 extension UISearchSuggestionItem: _StubMakeable {}
 @preconcurrency @MainActor open class UISearchTab: UITab {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchTab() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISearchTab() } }
     public init(viewControllerProvider: ((UITab) -> UIViewController)? = nil) { super.init(); Behaviour.call("UIKit.UISearchTab.init(viewControllerProvider:)", [self, viewControllerProvider]) }
 }
 @preconcurrency @MainActor open class UISearchTextField: UITextField {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchTextField() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISearchTextField() } }
     open var tokens: [UISearchToken] { get { _stubValues.get("UISearchTextField.tokens", "UIKit.UISearchTextField.tokens", Behaviour.value("UIKit.UISearchTextField.tokens", [self])) } set { _stubValues.set("UISearchTextField.tokens", newValue); Behaviour.call("UIKit.UISearchTextField.tokens=", [self, newValue]) } }
     open func insertToken(_ token: UISearchToken, at tokenIndex: Int) { Behaviour.call("UIKit.UISearchTextField.insertToken(_:at:)", [self, token, tokenIndex]) }
     open func removeToken(at tokenIndex: Int) { Behaviour.call("UIKit.UISearchTextField.removeToken(at:)", [self, tokenIndex]) }
@@ -9802,7 +9802,7 @@ extension UISearchSuggestionItem: _StubMakeable {}
 @preconcurrency @MainActor open class UISearchToken: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISearchToken() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISearchToken() } }
     public init(icon: UIImage?, text: String) { super.init(); Behaviour.call("UIKit.UISearchToken.init(icon:text:)", [self, icon, text]) }
     open var representedObject: Any? { get { _stubValues.get("UISearchToken.representedObject", "UIKit.UISearchToken.representedObject", Behaviour.value("UIKit.UISearchToken.representedObject", [self])) } set { _stubValues.set("UISearchToken.representedObject", newValue); Behaviour.call("UIKit.UISearchToken.representedObject=", [self, newValue]) } }
 }
@@ -9823,7 +9823,7 @@ extension UISearchTextFieldPasteItem {
 }
 @preconcurrency @MainActor open class UISegmentedControl: UIControl {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISegmentedControl() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISegmentedControl() } }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UISegmentedControl.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UISegmentedControl.init(coder:)", [self, coder]) }
     public init(items: [Any]?) { super.init(); Behaviour.call("UIKit.UISegmentedControl.init(items:)", [self, items]) }
@@ -9869,7 +9869,7 @@ extension UISearchTextFieldPasteItem {
     }
 }
 @preconcurrency @MainActor open class UISelectionFeedbackGenerator: UIFeedbackGenerator {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISelectionFeedbackGenerator() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISelectionFeedbackGenerator() } }
     open func selectionChanged() { Behaviour.call("UIKit.UISelectionFeedbackGenerator.selectionChanged()", [self]) }
     open func selectionChanged(at location: CGPoint) { Behaviour.call("UIKit.UISelectionFeedbackGenerator.selectionChanged(at:)", [self, location]) }
 }
@@ -9893,7 +9893,7 @@ extension UISheetPresentationControllerDelegate {
     public func sheetPresentationControllerDidChangeSelectedDetentIdentifier(_ sheetPresentationController: UISheetPresentationController) { Behaviour.call("UIKit.UISheetPresentationControllerDelegate.sheetPresentationControllerDidChangeSelectedDetentIdentifier(_:)", [sheetPresentationController]) }
 }
 @preconcurrency @MainActor open class UISheetPresentationController: UIPresentationController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISheetPresentationController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISheetPresentationController() } }
     open var sourceView: UIView? { get { _stubValues.get("UISheetPresentationController.sourceView", "UIKit.UISheetPresentationController.sourceView", Behaviour.value("UIKit.UISheetPresentationController.sourceView", [self])) } set { _stubValues.set("UISheetPresentationController.sourceView", newValue); Behaviour.call("UIKit.UISheetPresentationController.sourceView=", [self, newValue]) } }
     open var prefersPageSizing: Bool { get { _stubValues.get("UISheetPresentationController.prefersPageSizing", "UIKit.UISheetPresentationController.prefersPageSizing", Behaviour.value("UIKit.UISheetPresentationController.prefersPageSizing", [self])) } set { _stubValues.set("UISheetPresentationController.prefersPageSizing", newValue); Behaviour.call("UIKit.UISheetPresentationController.prefersPageSizing=", [self, newValue]) } }
     open var prefersEdgeAttachedInCompactHeight: Bool { get { _stubValues.get("UISheetPresentationController.prefersEdgeAttachedInCompactHeight", "UIKit.UISheetPresentationController.prefersEdgeAttachedInCompactHeight", Behaviour.value("UIKit.UISheetPresentationController.prefersEdgeAttachedInCompactHeight", [self])) } set { _stubValues.set("UISheetPresentationController.prefersEdgeAttachedInCompactHeight", newValue); Behaviour.call("UIKit.UISheetPresentationController.prefersEdgeAttachedInCompactHeight=", [self, newValue]) } }
@@ -9909,7 +9909,7 @@ extension UISheetPresentationControllerDelegate {
     @preconcurrency @MainActor open class Detent: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Detent() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Detent() } }
         open class func medium() -> Self { Stub.answer(Behaviour.value("UIKit.UISheetPresentationController.Detent.medium()", []), "UIKit.UISheetPresentationController.Detent.medium()") }
         open class func large() -> Self { Stub.answer(Behaviour.value("UIKit.UISheetPresentationController.Detent.large()", []), "UIKit.UISheetPresentationController.Detent.large()") }
         open var identifier: UISheetPresentationController.Detent.Identifier { get { _stubValues.get("UISheetPresentationController.Detent.identifier", "UIKit.UISheetPresentationController.Detent.identifier", Behaviour.value("UIKit.UISheetPresentationController.Detent.identifier", [self])) } }
@@ -9924,7 +9924,7 @@ extension UISheetPresentationControllerDelegate {
 }
 extension UISheetPresentationController.Detent: _StubMakeable {}
 @preconcurrency @MainActor open class UISlider: UIControl {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISlider() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISlider() } }
     open var value: Float { get { _stubValues.get("UISlider.value", "UIKit.UISlider.value", Behaviour.value("UIKit.UISlider.value", [self])) } set { _stubValues.set("UISlider.value", newValue); Behaviour.call("UIKit.UISlider.value=", [self, newValue]) } }
     open var minimumValue: Float { get { _stubValues.get("UISlider.minimumValue", "UIKit.UISlider.minimumValue", Behaviour.value("UIKit.UISlider.minimumValue", [self])) } set { _stubValues.set("UISlider.minimumValue", newValue); Behaviour.call("UIKit.UISlider.minimumValue=", [self, newValue]) } }
     open var maximumValue: Float { get { _stubValues.get("UISlider.maximumValue", "UIKit.UISlider.maximumValue", Behaviour.value("UIKit.UISlider.maximumValue", [self])) } set { _stubValues.set("UISlider.maximumValue", newValue); Behaviour.call("UIKit.UISlider.maximumValue=", [self, newValue]) } }
@@ -9952,19 +9952,19 @@ extension UISheetPresentationController.Detent: _StubMakeable {}
     open var preferredBehavioralStyle: UIBehavioralStyle { get { _stubValues.get("UISlider.preferredBehavioralStyle", "UIKit.UISlider.preferredBehavioralStyle", Behaviour.value("UIKit.UISlider.preferredBehavioralStyle", [self])) } set { _stubValues.set("UISlider.preferredBehavioralStyle", newValue); Behaviour.call("UIKit.UISlider.preferredBehavioralStyle=", [self, newValue]) } }
 }
 open class UISmartReplySuggestion: UIInputSuggestion {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISmartReplySuggestion() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISmartReplySuggestion() } }
     open var smartReply: String { get { _stubValues.get("UISmartReplySuggestion.smartReply", "UIKit.UISmartReplySuggestion.smartReply", Behaviour.value("UIKit.UISmartReplySuggestion.smartReply", [self])) } }
 }
 @preconcurrency @MainActor open class UISnapBehavior: UIDynamicBehavior {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISnapBehavior() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISnapBehavior() } }
     public init(item: any UIDynamicItem, snapTo point: CGPoint) { super.init(); Behaviour.call("UIKit.UISnapBehavior.init(item:snapTo:)", [self, item, point]) }
     open var snapPoint: CGPoint { get { _stubValues.get("UISnapBehavior.snapPoint", "UIKit.UISnapBehavior.snapPoint", Behaviour.value("UIKit.UISnapBehavior.snapPoint", [self])) } set { _stubValues.set("UISnapBehavior.snapPoint", newValue); Behaviour.call("UIKit.UISnapBehavior.snapPoint=", [self, newValue]) } }
     open var damping: CGFloat { get { _stubValues.get("UISnapBehavior.damping", "UIKit.UISnapBehavior.damping", Behaviour.value("UIKit.UISnapBehavior.damping", [self])) } set { _stubValues.set("UISnapBehavior.damping", newValue); Behaviour.call("UIKit.UISnapBehavior.damping=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UISplitViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISplitViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISplitViewController() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UISplitViewController.init(coder:)", [self, coder]) }
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("UIKit.UISplitViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
     public init(style: UISplitViewController.Style) { super.init(); _stubValues.set("UISplitViewController.style", style as UISplitViewController.Style); Behaviour.call("UIKit.UISplitViewController.init(style:)", [self, style]) }
@@ -10099,7 +10099,7 @@ public enum UISpringLoadedInteractionEffectState: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UISpringLoadedInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISpringLoadedInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISpringLoadedInteraction() } }
     public init(interactionBehavior: (any UISpringLoadedInteractionBehavior)?, interactionEffect: (any UISpringLoadedInteractionEffect)?, activationHandler handler: @escaping (UISpringLoadedInteraction, any UISpringLoadedInteractionContext) -> Void) { super.init(); Behaviour.call("UIKit.UISpringLoadedInteraction.init(interactionBehavior:interactionEffect:activationHandler:)", [self, interactionBehavior, interactionEffect, handler]) }
     public convenience init(activationHandler handler: @escaping (UISpringLoadedInteraction, any UISpringLoadedInteractionContext) -> Void) { self.init(); Behaviour.call("UIKit.UISpringLoadedInteraction.init(activationHandler:)", [self, handler]) }
     open var interactionBehavior: any UISpringLoadedInteractionBehavior { get { _stubValues.get("UISpringLoadedInteraction.interactionBehavior", "UIKit.UISpringLoadedInteraction.interactionBehavior", Behaviour.value("UIKit.UISpringLoadedInteraction.interactionBehavior", [self])) } }
@@ -10140,7 +10140,7 @@ extension UISpringLoadedInteractionSupporting {
 }
 @preconcurrency @MainActor open class UIStackView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIStackView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIStackView() } }
     public override init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIStackView.init(frame:)", [self, frame]) }
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIStackView.init(coder:)", [self, coder]) }
     public convenience init(arrangedSubviews views: [UIView]) { self.init(); _stubValues.set("UIStackView.arrangedSubviews", views as [UIView]); Behaviour.call("UIKit.UIStackView.init(arrangedSubviews:)", [self, views]) }
@@ -10177,7 +10177,7 @@ extension UISpringLoadedInteractionSupporting {
     }
 }
 open class UIStandardTextCursorView: UIView, UITextCursorView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIStandardTextCursorView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIStandardTextCursorView() } }
 }
 @preconcurrency @MainActor public protocol UIViewControllerRestoration: AnyObject {
     static func viewController(withRestorationIdentifierPath identifierComponents: [String], coder: NSCoder) -> UIViewController?
@@ -10216,14 +10216,14 @@ extension UIObjectRestoration {
 @preconcurrency @MainActor open class UIStatusBarManager: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIStatusBarManager() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIStatusBarManager() } }
     open var statusBarStyle: UIStatusBarStyle { get { _stubValues.get("UIStatusBarManager.statusBarStyle", "UIKit.UIStatusBarManager.statusBarStyle", Behaviour.value("UIKit.UIStatusBarManager.statusBarStyle", [self])) } }
     open var isStatusBarHidden: Bool { get { _stubValues.get("UIStatusBarManager.isStatusBarHidden", "UIKit.UIStatusBarManager.isStatusBarHidden", Behaviour.value("UIKit.UIStatusBarManager.isStatusBarHidden", [self])) } }
     open var statusBarFrame: CGRect { get { _stubValues.get("UIStatusBarManager.statusBarFrame", "UIKit.UIStatusBarManager.statusBarFrame", Behaviour.value("UIKit.UIStatusBarManager.statusBarFrame", [self])) } }
 }
 extension UIStatusBarManager: _StubMakeable {}
 @preconcurrency @MainActor open class UIStepper: UIControl {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIStepper() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIStepper() } }
     open var isContinuous: Bool { get { _stubValues.get("UIStepper.isContinuous", "UIKit.UIStepper.isContinuous", Behaviour.value("UIKit.UIStepper.isContinuous", [self])) } set { _stubValues.set("UIStepper.isContinuous", newValue); Behaviour.call("UIKit.UIStepper.isContinuous=", [self, newValue]) } }
     open var autorepeat: Bool { get { _stubValues.get("UIStepper.autorepeat", "UIKit.UIStepper.autorepeat", Behaviour.value("UIKit.UIStepper.autorepeat", [self])) } set { _stubValues.set("UIStepper.autorepeat", newValue); Behaviour.call("UIKit.UIStepper.autorepeat=", [self, newValue]) } }
     open var wraps: Bool { get { _stubValues.get("UIStepper.wraps", "UIKit.UIStepper.wraps", Behaviour.value("UIKit.UIStepper.wraps", [self])) } set { _stubValues.set("UIStepper.wraps", newValue); Behaviour.call("UIKit.UIStepper.wraps=", [self, newValue]) } }
@@ -10242,7 +10242,7 @@ extension UIStatusBarManager: _StubMakeable {}
 @preconcurrency @MainActor open class UIStoryboard: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIStoryboard() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIStoryboard() } }
     public init(name: String, bundle storyboardBundleOrNil: Bundle?) { super.init(); Behaviour.call("UIKit.UIStoryboard.init(name:bundle:)", [self, name, storyboardBundleOrNil]) }
     open func instantiateInitialViewController() -> UIViewController? { Stub.answer(Behaviour.value("UIKit.UIStoryboard.instantiateInitialViewController()", [self]), "UIKit.UIStoryboard.instantiateInitialViewController()") }
     open func instantiateViewController(withIdentifier identifier: String) -> UIViewController { Stub.answer(Behaviour.value("UIKit.UIStoryboard.instantiateViewController(withIdentifier:)", [self, identifier]), "UIKit.UIStoryboard.instantiateViewController(withIdentifier:)") }
@@ -10251,13 +10251,13 @@ extension UIStatusBarManager: _StubMakeable {}
 }
 extension UIStoryboard: _StubMakeable {}
 @preconcurrency @MainActor open class UIStoryboardPopoverSegue: UIStoryboardSegue {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIStoryboardPopoverSegue() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIStoryboardPopoverSegue() } }
     open var popoverController: UIPopoverController { get { _stubValues.get("UIStoryboardPopoverSegue.popoverController", "UIKit.UIStoryboardPopoverSegue.popoverController", Behaviour.value("UIKit.UIStoryboardPopoverSegue.popoverController", [self])) } }
 }
 @preconcurrency @MainActor open class UIStoryboardSegue: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIStoryboardSegue() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIStoryboardSegue() } }
     public convenience init(identifier: String?, source: UIViewController, destination: UIViewController, performHandler: @escaping () -> Void) { self.init(); _stubValues.set("UIStoryboardSegue.identifier", identifier as String?); _stubValues.set("UIStoryboardSegue.source", source as UIViewController); _stubValues.set("UIStoryboardSegue.destination", destination as UIViewController); Behaviour.call("UIKit.UIStoryboardSegue.init(identifier:source:destination:performHandler:)", [self, identifier, source, destination, performHandler]) }
     public init(identifier: String?, source: UIViewController, destination: UIViewController) { super.init(); _stubValues.set("UIStoryboardSegue.identifier", identifier as String?); _stubValues.set("UIStoryboardSegue.source", source as UIViewController); _stubValues.set("UIStoryboardSegue.destination", destination as UIViewController); Behaviour.call("UIKit.UIStoryboardSegue.init(identifier:source:destination:)", [self, identifier, source, destination]) }
     open var identifier: String? { get { _stubValues.get("UIStoryboardSegue.identifier", "UIKit.UIStoryboardSegue.identifier", Behaviour.value("UIKit.UIStoryboardSegue.identifier", [self])) } }
@@ -10269,7 +10269,7 @@ extension UIStoryboardSegue: _StubMakeable {}
 @preconcurrency @MainActor open class UIStoryboardUnwindSegueSource: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIStoryboardUnwindSegueSource() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIStoryboardUnwindSegueSource() } }
     open var source: UIViewController { get { _stubValues.get("UIStoryboardUnwindSegueSource.source", "UIKit.UIStoryboardUnwindSegueSource.source", Behaviour.value("UIKit.UIStoryboardUnwindSegueSource.source", [self])) } }
     open var unwindAction: Selector { get { _stubValues.get("UIStoryboardUnwindSegueSource.unwindAction", "UIKit.UIStoryboardUnwindSegueSource.unwindAction", Behaviour.value("UIKit.UIStoryboardUnwindSegueSource.unwindAction", [self])) } }
     open var sender: Any? { get { _stubValues.get("UIStoryboardUnwindSegueSource.sender", "UIKit.UIStoryboardUnwindSegueSource.sender", Behaviour.value("UIKit.UIStoryboardUnwindSegueSource.sender", [self])) } }
@@ -10283,14 +10283,14 @@ public enum UIBaselineAdjustment: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UISwipeActionsConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISwipeActionsConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISwipeActionsConfiguration() } }
     public convenience init(actions: [UIContextualAction]) { self.init(); _stubValues.set("UISwipeActionsConfiguration.actions", actions as [UIContextualAction]); Behaviour.call("UIKit.UISwipeActionsConfiguration.init(actions:)", [self, actions]) }
     open var actions: [UIContextualAction] { get { _stubValues.get("UISwipeActionsConfiguration.actions", "UIKit.UISwipeActionsConfiguration.actions", Behaviour.value("UIKit.UISwipeActionsConfiguration.actions", [self])) } }
     open var performsFirstActionWithFullSwipe: Bool { get { _stubValues.get("UISwipeActionsConfiguration.performsFirstActionWithFullSwipe", "UIKit.UISwipeActionsConfiguration.performsFirstActionWithFullSwipe", Behaviour.value("UIKit.UISwipeActionsConfiguration.performsFirstActionWithFullSwipe", [self])) } set { _stubValues.set("UISwipeActionsConfiguration.performsFirstActionWithFullSwipe", newValue); Behaviour.call("UIKit.UISwipeActionsConfiguration.performsFirstActionWithFullSwipe=", [self, newValue]) } }
 }
 extension UISwipeActionsConfiguration: _StubMakeable {}
 @preconcurrency @MainActor open class UISwipeGestureRecognizer: UIGestureRecognizer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISwipeGestureRecognizer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISwipeGestureRecognizer() } }
     open var numberOfTouchesRequired: Int { get { _stubValues.get("UISwipeGestureRecognizer.numberOfTouchesRequired", "UIKit.UISwipeGestureRecognizer.numberOfTouchesRequired", Behaviour.value("UIKit.UISwipeGestureRecognizer.numberOfTouchesRequired", [self])) } set { _stubValues.set("UISwipeGestureRecognizer.numberOfTouchesRequired", newValue); Behaviour.call("UIKit.UISwipeGestureRecognizer.numberOfTouchesRequired=", [self, newValue]) } }
     open var direction: UISwipeGestureRecognizer.Direction { get { _stubValues.get("UISwipeGestureRecognizer.direction", "UIKit.UISwipeGestureRecognizer.direction", Behaviour.value("UIKit.UISwipeGestureRecognizer.direction", [self])) } set { _stubValues.set("UISwipeGestureRecognizer.direction", newValue); Behaviour.call("UIKit.UISwipeGestureRecognizer.direction=", [self, newValue]) } }
     public struct Direction: OptionSet, @unchecked Sendable {
@@ -10304,7 +10304,7 @@ extension UISwipeActionsConfiguration: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UISwitch: UIControl {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UISwitch() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UISwitch() } }
     open var onTintColor: UIColor? { get { _stubValues.get("UISwitch.onTintColor", "UIKit.UISwitch.onTintColor", Behaviour.value("UIKit.UISwitch.onTintColor", [self])) } set { _stubValues.set("UISwitch.onTintColor", newValue); Behaviour.call("UIKit.UISwitch.onTintColor=", [self, newValue]) } }
     open var thumbTintColor: UIColor? { get { _stubValues.get("UISwitch.thumbTintColor", "UIKit.UISwitch.thumbTintColor", Behaviour.value("UIKit.UISwitch.thumbTintColor", [self])) } set { _stubValues.set("UISwitch.thumbTintColor", newValue); Behaviour.call("UIKit.UISwitch.thumbTintColor=", [self, newValue]) } }
     open var onImage: UIImage? { get { _stubValues.get("UISwitch.onImage", "UIKit.UISwitch.onImage", Behaviour.value("UIKit.UISwitch.onImage", [self])) } set { _stubValues.set("UISwitch.onImage", newValue); Behaviour.call("UIKit.UISwitch.onImage=", [self, newValue]) } }
@@ -10325,7 +10325,7 @@ extension UISwipeActionsConfiguration: _StubMakeable {}
 @preconcurrency @MainActor open class UITab: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITab() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITab() } }
     open var identifier: String { get { _stubValues.get("UITab.identifier", "UIKit.UITab.identifier", Behaviour.value("UIKit.UITab.identifier", [self])) } }
     open var isEnabled: Bool { get { _stubValues.get("UITab.isEnabled", "UIKit.UITab.isEnabled", Behaviour.value("UIKit.UITab.isEnabled", [self])) } set { _stubValues.set("UITab.isEnabled", newValue); Behaviour.call("UIKit.UITab.isEnabled=", [self, newValue]) } }
     open var title: String { get { _stubValues.get("UITab.title", "UIKit.UITab.title", Behaviour.value("UIKit.UITab.title", [self])) } set { _stubValues.set("UITab.title", newValue); Behaviour.call("UIKit.UITab.title=", [self, newValue]) } }
@@ -10355,7 +10355,7 @@ extension UISwipeActionsConfiguration: _StubMakeable {}
 }
 extension UITab: _StubMakeable {}
 @preconcurrency @MainActor open class UITabBar: UIView {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBar() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITabBar() } }
     open var delegate: (any UITabBarDelegate)? { get { _stubValues.get("UITabBar.delegate", "UIKit.UITabBar.delegate", Behaviour.value("UIKit.UITabBar.delegate", [self])) } set { _stubValues.set("UITabBar.delegate", newValue); Behaviour.call("UIKit.UITabBar.delegate=", [self, newValue]) } }
     open var items: [UITabBarItem]? { get { _stubValues.get("UITabBar.items", "UIKit.UITabBar.items", Behaviour.value("UIKit.UITabBar.items", [self])) } set { _stubValues.set("UITabBar.items", newValue); Behaviour.call("UIKit.UITabBar.items=", [self, newValue]) } }
     open var selectedItem: UITabBarItem? { get { _stubValues.get("UITabBar.selectedItem", "UIKit.UITabBar.selectedItem", Behaviour.value("UIKit.UITabBar.selectedItem", [self])) } set { _stubValues.set("UITabBar.selectedItem", newValue); Behaviour.call("UIKit.UITabBar.selectedItem=", [self, newValue]) } }
@@ -10400,7 +10400,7 @@ extension UITabBarDelegate {
 @preconcurrency @MainActor open class UITabBarItemStateAppearance: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBarItemStateAppearance() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITabBarItemStateAppearance() } }
     open var titleTextAttributes: [NSAttributedString.Key : Any] { get { _stubValues.get("UITabBarItemStateAppearance.titleTextAttributes", "UIKit.UITabBarItemStateAppearance.titleTextAttributes", Behaviour.value("UIKit.UITabBarItemStateAppearance.titleTextAttributes", [self])) } set { _stubValues.set("UITabBarItemStateAppearance.titleTextAttributes", newValue); Behaviour.call("UIKit.UITabBarItemStateAppearance.titleTextAttributes=", [self, newValue]) } }
     open var titlePositionAdjustment: UIOffset { get { _stubValues.get("UITabBarItemStateAppearance.titlePositionAdjustment", "UIKit.UITabBarItemStateAppearance.titlePositionAdjustment", Behaviour.value("UIKit.UITabBarItemStateAppearance.titlePositionAdjustment", [self])) } set { _stubValues.set("UITabBarItemStateAppearance.titlePositionAdjustment", newValue); Behaviour.call("UIKit.UITabBarItemStateAppearance.titlePositionAdjustment=", [self, newValue]) } }
     open var iconColor: UIColor? { get { _stubValues.get("UITabBarItemStateAppearance.iconColor", "UIKit.UITabBarItemStateAppearance.iconColor", Behaviour.value("UIKit.UITabBarItemStateAppearance.iconColor", [self])) } set { _stubValues.set("UITabBarItemStateAppearance.iconColor", newValue); Behaviour.call("UIKit.UITabBarItemStateAppearance.iconColor=", [self, newValue]) } }
@@ -10413,7 +10413,7 @@ extension UITabBarItemStateAppearance: _StubMakeable {}
 @preconcurrency @MainActor open class UITabBarItemAppearance: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBarItemAppearance() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITabBarItemAppearance() } }
     public init(style: UITabBarItemAppearance.Style) { super.init(); Behaviour.call("UIKit.UITabBarItemAppearance.init(style:)", [self, style]) }
     required public init(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITabBarItemAppearance.init(coder:)", [self, coder]) }
     open func copy() -> Self { Stub.answer(Behaviour.value("UIKit.UITabBarItemAppearance.copy()", [self]), "UIKit.UITabBarItemAppearance.copy()") }
@@ -10430,7 +10430,7 @@ extension UITabBarItemStateAppearance: _StubMakeable {}
 }
 extension UITabBarItemAppearance: _StubMakeable {}
 @preconcurrency @MainActor open class UITabBarAppearance: UIBarAppearance {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBarAppearance() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITabBarAppearance() } }
     open var stackedLayoutAppearance: UITabBarItemAppearance { get { _stubValues.get("UITabBarAppearance.stackedLayoutAppearance", "UIKit.UITabBarAppearance.stackedLayoutAppearance", Behaviour.value("UIKit.UITabBarAppearance.stackedLayoutAppearance", [self])) } set { _stubValues.set("UITabBarAppearance.stackedLayoutAppearance", newValue); Behaviour.call("UIKit.UITabBarAppearance.stackedLayoutAppearance=", [self, newValue]) } }
     open var inlineLayoutAppearance: UITabBarItemAppearance { get { _stubValues.get("UITabBarAppearance.inlineLayoutAppearance", "UIKit.UITabBarAppearance.inlineLayoutAppearance", Behaviour.value("UIKit.UITabBarAppearance.inlineLayoutAppearance", [self])) } set { _stubValues.set("UITabBarAppearance.inlineLayoutAppearance", newValue); Behaviour.call("UIKit.UITabBarAppearance.inlineLayoutAppearance=", [self, newValue]) } }
     open var compactInlineLayoutAppearance: UITabBarItemAppearance { get { _stubValues.get("UITabBarAppearance.compactInlineLayoutAppearance", "UIKit.UITabBarAppearance.compactInlineLayoutAppearance", Behaviour.value("UIKit.UITabBarAppearance.compactInlineLayoutAppearance", [self])) } set { _stubValues.set("UITabBarAppearance.compactInlineLayoutAppearance", newValue); Behaviour.call("UIKit.UITabBarAppearance.compactInlineLayoutAppearance=", [self, newValue]) } }
@@ -10442,7 +10442,7 @@ extension UITabBarItemAppearance: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UITabBarController: UIViewController, UITabBarDelegate {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBarController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITabBarController() } }
     open var delegate: (any UITabBarControllerDelegate)? { get { _stubValues.get("UITabBarController.delegate", "UIKit.UITabBarController.delegate", Behaviour.value("UIKit.UITabBarController.delegate", [self])) } set { _stubValues.set("UITabBarController.delegate", newValue); Behaviour.call("UIKit.UITabBarController.delegate=", [self, newValue]) } }
     open var mode: UITabBarController.Mode { get { _stubValues.get("UITabBarController.mode", "UIKit.UITabBarController.mode", Behaviour.value("UIKit.UITabBarController.mode", [self])) } set { _stubValues.set("UITabBarController.mode", newValue); Behaviour.call("UIKit.UITabBarController.mode=", [self, newValue]) } }
     open var sidebar: UITabBarController.Sidebar { get { _stubValues.get("UITabBarController.sidebar", "UIKit.UITabBarController.sidebar", Behaviour.value("UIKit.UITabBarController.sidebar", [self])) } }
@@ -10472,7 +10472,7 @@ extension UITabBarItemAppearance: _StubMakeable {}
     @preconcurrency @MainActor open class Sidebar: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Sidebar() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Sidebar() } }
         open var isHidden: Bool { get { _stubValues.get("UITabBarController.Sidebar.isHidden", "UIKit.UITabBarController.Sidebar.isHidden", Behaviour.value("UIKit.UITabBarController.Sidebar.isHidden", [self])) } set { _stubValues.set("UITabBarController.Sidebar.isHidden", newValue); Behaviour.call("UIKit.UITabBarController.Sidebar.isHidden=", [self, newValue]) } }
         open var preferredLayout: UITabBarController.Sidebar.Layout { get { _stubValues.get("UITabBarController.Sidebar.preferredLayout", "UIKit.UITabBarController.Sidebar.preferredLayout", Behaviour.value("UIKit.UITabBarController.Sidebar.preferredLayout", [self])) } set { _stubValues.set("UITabBarController.Sidebar.preferredLayout", newValue); Behaviour.call("UIKit.UITabBarController.Sidebar.preferredLayout=", [self, newValue]) } }
         open var navigationOverflowItems: UIDeferredMenuElement? { get { _stubValues.get("UITabBarController.Sidebar.navigationOverflowItems", "UIKit.UITabBarController.Sidebar.navigationOverflowItems", Behaviour.value("UIKit.UITabBarController.Sidebar.navigationOverflowItems", [self])) } set { _stubValues.set("UITabBarController.Sidebar.navigationOverflowItems", newValue); Behaviour.call("UIKit.UITabBarController.Sidebar.navigationOverflowItems=", [self, newValue]) } }
@@ -10536,7 +10536,7 @@ extension UITabBarControllerDelegate {
 }
 @preconcurrency @MainActor open class UITabBarItem: UIBarItem {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabBarItem() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITabBarItem() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITabBarItem.init(coder:)", [self, coder]) }
     public convenience init(title: String?, image: UIImage?, tag: Int) { self.init(); _stubValues.set("UIBarItem.title", title as String?); _stubValues.set("UIBarItem.image", image as UIImage?); _stubValues.set("UIBarItem.tag", tag as Int); Behaviour.call("UIKit.UITabBarItem.init(title:image:tag:)", [self, title, image, tag]) }
     public convenience init(title: String?, image: UIImage?, selectedImage: UIImage?) { self.init(); _stubValues.set("UIBarItem.title", title as String?); _stubValues.set("UIBarItem.image", image as UIImage?); _stubValues.set("UITabBarItem.selectedImage", selectedImage as UIImage?); Behaviour.call("UIKit.UITabBarItem.init(title:image:selectedImage:)", [self, title, image, selectedImage]) }
@@ -10566,7 +10566,7 @@ extension UITabBarControllerDelegate {
 }
 @preconcurrency @MainActor open class UITabGroup: UITab {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITabGroup() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITabGroup() } }
     open var selectedChild: UITab? { get { _stubValues.get("UITabGroup.selectedChild", "UIKit.UITabGroup.selectedChild", Behaviour.value("UIKit.UITabGroup.selectedChild", [self])) } set { _stubValues.set("UITabGroup.selectedChild", newValue); Behaviour.call("UIKit.UITabGroup.selectedChild=", [self, newValue]) } }
     open var defaultChildIdentifier: String? { get { _stubValues.get("UITabGroup.defaultChildIdentifier", "UIKit.UITabGroup.defaultChildIdentifier", Behaviour.value("UIKit.UITabGroup.defaultChildIdentifier", [self])) } set { _stubValues.set("UITabGroup.defaultChildIdentifier", newValue); Behaviour.call("UIKit.UITabGroup.defaultChildIdentifier=", [self, newValue]) } }
     open var children: [UITab] { get { _stubValues.get("UITabGroup.children", "UIKit.UITabGroup.children", Behaviour.value("UIKit.UITabGroup.children", [self])) } set { _stubValues.set("UITabGroup.children", newValue); Behaviour.call("UIKit.UITabGroup.children=", [self, newValue]) } }
@@ -10587,7 +10587,7 @@ extension UITabBarControllerDelegate {
 @preconcurrency @MainActor open class UITabSidebarItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITabSidebarItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITabSidebarItem() } }
     public convenience init(request: UITabSidebarItem.Request) { self.init(); Behaviour.call("UIKit.UITabSidebarItem.init(request:)", [self, request]) }
     @MainActor @preconcurrency public var content: UITabSidebarItem.Content { get { _stubValues.get("UITabSidebarItem.content", "UIKit.UITabSidebarItem.content", Behaviour.value("UIKit.UITabSidebarItem.content", [self])) } }
     @MainActor @preconcurrency public var configurationState: UICellConfigurationState { get { _stubValues.get("UITabSidebarItem.configurationState", "UIKit.UITabSidebarItem.configurationState", Behaviour.value("UIKit.UITabSidebarItem.configurationState", [self])) } }
@@ -10603,7 +10603,7 @@ extension UITabBarControllerDelegate {
     @preconcurrency @MainActor open class Request: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Request() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Request() } }
         @MainActor @preconcurrency public var content: UITabSidebarItem.Content { get { _stubValues.get("UITabSidebarItem.Request.content", "UIKit.UITabSidebarItem.Request.content", Behaviour.value("UIKit.UITabSidebarItem.Request.content", [self])) } }
     }
 }
@@ -10617,7 +10617,7 @@ public struct UITableViewContentHuggingElements: OptionSet, @unchecked Sendable 
 @preconcurrency @MainActor open class UITableViewRowAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewRowAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITableViewRowAction() } }
     public convenience init(style: UITableViewRowAction.Style, title: String?, handler: @escaping (UITableViewRowAction, IndexPath) -> Void) { self.init(); _stubValues.set("UITableViewRowAction.style", style as UITableViewRowAction.Style); _stubValues.set("UITableViewRowAction.title", title as String?); Behaviour.call("UIKit.UITableViewRowAction.init(style:title:handler:)", [self, style, title, handler]) }
     open var style: UITableViewRowAction.Style { get { _stubValues.get("UITableViewRowAction.style", "UIKit.UITableViewRowAction.style", Behaviour.value("UIKit.UITableViewRowAction.style", [self])) } }
     open var title: String? { get { _stubValues.get("UITableViewRowAction.title", "UIKit.UITableViewRowAction.title", Behaviour.value("UIKit.UITableViewRowAction.title", [self])) } set { _stubValues.set("UITableViewRowAction.title", newValue); Behaviour.call("UIKit.UITableViewRowAction.title=", [self, newValue]) } }
@@ -10631,7 +10631,7 @@ public struct UITableViewContentHuggingElements: OptionSet, @unchecked Sendable 
 }
 extension UITableViewRowAction: _StubMakeable {}
 @preconcurrency @MainActor open class UITableViewFocusUpdateContext: UIFocusUpdateContext {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewFocusUpdateContext() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITableViewFocusUpdateContext() } }
     open var previouslyFocusedIndexPath: IndexPath? { get { _stubValues.get("UITableViewFocusUpdateContext.previouslyFocusedIndexPath", "UIKit.UITableViewFocusUpdateContext.previouslyFocusedIndexPath", Behaviour.value("UIKit.UITableViewFocusUpdateContext.previouslyFocusedIndexPath", [self])) } }
     open var nextFocusedIndexPath: IndexPath? { get { _stubValues.get("UITableViewFocusUpdateContext.nextFocusedIndexPath", "UIKit.UITableViewFocusUpdateContext.nextFocusedIndexPath", Behaviour.value("UIKit.UITableViewFocusUpdateContext.nextFocusedIndexPath", [self])) } }
 }
@@ -10745,7 +10745,7 @@ extension UITableViewDelegate {
 }
 @preconcurrency @MainActor open class UITableView: UIScrollView, UIDataSourceTranslating {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITableView() } }
     public init(frame: CGRect, style: UITableView.Style) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); _stubValues.set("UITableView.style", style as UITableView.Style); Behaviour.call("UIKit.UITableView.init(frame:style:)", [self, frame, style]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITableView.init(coder:)", [self, coder]) }
     open var style: UITableView.Style { get { _stubValues.get("UITableView.style", "UIKit.UITableView.style", Behaviour.value("UIKit.UITableView.style", [self])) } }
@@ -10941,7 +10941,7 @@ extension UITableViewDropDelegate {
 }
 @preconcurrency @MainActor open class UITableViewDropProposal: UIDropProposal {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewDropProposal() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITableViewDropProposal() } }
     public init(operation: UIDropOperation, intent: UITableViewDropProposal.Intent) { super.init(); _stubValues.set("UIDropProposal.operation", operation as UIDropOperation); _stubValues.set("UITableViewDropProposal.intent", intent as UITableViewDropProposal.Intent); Behaviour.call("UIKit.UITableViewDropProposal.init(operation:intent:)", [self, operation, intent]) }
     open var intent: UITableViewDropProposal.Intent { get { _stubValues.get("UITableViewDropProposal.intent", "UIKit.UITableViewDropProposal.intent", Behaviour.value("UIKit.UITableViewDropProposal.intent", [self])) } }
     public override init(operation: UIDropOperation) { super.init(operation: operation) }
@@ -10975,13 +10975,13 @@ extension UITableViewDropCoordinator {
 @preconcurrency @MainActor open class UITableViewPlaceholder: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewPlaceholder() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITableViewPlaceholder() } }
     public init(insertionIndexPath: IndexPath, reuseIdentifier: String, rowHeight: CGFloat) { super.init(); Behaviour.call("UIKit.UITableViewPlaceholder.init(insertionIndexPath:reuseIdentifier:rowHeight:)", [self, insertionIndexPath, reuseIdentifier, rowHeight]) }
     open var cellUpdateHandler: ((UITableViewCell) -> Void)? { get { _stubValues.get("UITableViewPlaceholder.cellUpdateHandler", "UIKit.UITableViewPlaceholder.cellUpdateHandler", Behaviour.value("UIKit.UITableViewPlaceholder.cellUpdateHandler", [self])) } set { _stubValues.set("UITableViewPlaceholder.cellUpdateHandler", newValue); Behaviour.call("UIKit.UITableViewPlaceholder.cellUpdateHandler=", [self, newValue]) } }
 }
 extension UITableViewPlaceholder: _StubMakeable {}
 @preconcurrency @MainActor open class UITableViewDropPlaceholder: UITableViewPlaceholder {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewDropPlaceholder() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITableViewDropPlaceholder() } }
     open var previewParametersProvider: ((UITableViewCell) -> UIDragPreviewParameters?)? { get { _stubValues.get("UITableViewDropPlaceholder.previewParametersProvider", "UIKit.UITableViewDropPlaceholder.previewParametersProvider", Behaviour.value("UIKit.UITableViewDropPlaceholder.previewParametersProvider", [self])) } set { _stubValues.set("UITableViewDropPlaceholder.previewParametersProvider", newValue); Behaviour.call("UIKit.UITableViewDropPlaceholder.previewParametersProvider=", [self, newValue]) } }
 }
 @preconcurrency @MainActor public protocol UITableViewDropItem: AnyObject {
@@ -11006,7 +11006,7 @@ extension UITableViewDropPlaceholderContext {
 }
 @preconcurrency @MainActor open class UITableViewCell: UIView, UIGestureRecognizerDelegate {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewCell() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITableViewCell() } }
     public init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) { super.init(); _stubValues.set("UITableViewCell.reuseIdentifier", reuseIdentifier as String?); Behaviour.call("UIKit.UITableViewCell.init(style:reuseIdentifier:)", [self, style, reuseIdentifier]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITableViewCell.init(coder:)", [self, coder]) }
     open func setNeedsUpdateConfiguration() { Behaviour.call("UIKit.UITableViewCell.setNeedsUpdateConfiguration()", [self]) }
@@ -11099,7 +11099,7 @@ extension UITableViewDropPlaceholderContext {
 }
 @preconcurrency @MainActor open class UITableViewController: UIViewController, UITableViewDelegate, UITableViewDataSource {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITableViewController() } }
     public init(style: UITableView.Style) { super.init(); Behaviour.call("UIKit.UITableViewController.init(style:)", [self, style]) }
     public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("UIKit.UITableViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITableViewController.init(coder:)", [self, coder]) }
@@ -11109,7 +11109,7 @@ extension UITableViewDropPlaceholderContext {
 }
 @preconcurrency @MainActor open class UITableViewHeaderFooterView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITableViewHeaderFooterView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITableViewHeaderFooterView() } }
     public init(reuseIdentifier: String?) { super.init(); _stubValues.set("UITableViewHeaderFooterView.reuseIdentifier", reuseIdentifier as String?); Behaviour.call("UIKit.UITableViewHeaderFooterView.init(reuseIdentifier:)", [self, reuseIdentifier]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITableViewHeaderFooterView.init(coder:)", [self, coder]) }
     open func setNeedsUpdateConfiguration() { Behaviour.call("UIKit.UITableViewHeaderFooterView.setNeedsUpdateConfiguration()", [self]) }
@@ -11131,21 +11131,21 @@ extension UITableViewDropPlaceholderContext {
     public override init(frame: CGRect) { super.init(frame: frame) }
 }
 @preconcurrency @MainActor open class UITapGestureRecognizer: UIGestureRecognizer {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITapGestureRecognizer() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITapGestureRecognizer() } }
     open var numberOfTapsRequired: Int { get { _stubValues.get("UITapGestureRecognizer.numberOfTapsRequired", "UIKit.UITapGestureRecognizer.numberOfTapsRequired", Behaviour.value("UIKit.UITapGestureRecognizer.numberOfTapsRequired", [self])) } set { _stubValues.set("UITapGestureRecognizer.numberOfTapsRequired", newValue); Behaviour.call("UIKit.UITapGestureRecognizer.numberOfTapsRequired=", [self, newValue]) } }
     open var numberOfTouchesRequired: Int { get { _stubValues.get("UITapGestureRecognizer.numberOfTouchesRequired", "UIKit.UITapGestureRecognizer.numberOfTouchesRequired", Behaviour.value("UIKit.UITapGestureRecognizer.numberOfTouchesRequired", [self])) } set { _stubValues.set("UITapGestureRecognizer.numberOfTouchesRequired", newValue); Behaviour.call("UIKit.UITapGestureRecognizer.numberOfTouchesRequired=", [self, newValue]) } }
     open var buttonMaskRequired: UIEvent.ButtonMask { get { _stubValues.get("UITapGestureRecognizer.buttonMaskRequired", "UIKit.UITapGestureRecognizer.buttonMaskRequired", Behaviour.value("UIKit.UITapGestureRecognizer.buttonMaskRequired", [self])) } set { _stubValues.set("UITapGestureRecognizer.buttonMaskRequired", newValue); Behaviour.call("UIKit.UITapGestureRecognizer.buttonMaskRequired=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UIDragPreviewTarget: UIPreviewTarget {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIDragPreviewTarget() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIDragPreviewTarget() } }
 }
 @preconcurrency @MainActor open class UITargetedDragPreview: UITargetedPreview {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITargetedDragPreview() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITargetedDragPreview() } }
 }
 @preconcurrency @MainActor open class UIPreviewTarget: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPreviewTarget() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPreviewTarget() } }
     public init(container: UIView, center: CGPoint, transform: CGAffineTransform) { super.init(); _stubValues.set("UIPreviewTarget.container", container as UIView); _stubValues.set("UIPreviewTarget.center", center as CGPoint); _stubValues.set("UIPreviewTarget.transform", transform as CGAffineTransform); Behaviour.call("UIKit.UIPreviewTarget.init(container:center:transform:)", [self, container, center, transform]) }
     public convenience init(container: UIView, center: CGPoint) { self.init(); _stubValues.set("UIPreviewTarget.container", container as UIView); _stubValues.set("UIPreviewTarget.center", center as CGPoint); Behaviour.call("UIKit.UIPreviewTarget.init(container:center:)", [self, container, center]) }
     open var container: UIView { get { _stubValues.get("UIPreviewTarget.container", "UIKit.UIPreviewTarget.container", Behaviour.value("UIKit.UIPreviewTarget.container", [self])) } }
@@ -11156,7 +11156,7 @@ extension UIPreviewTarget: _StubMakeable {}
 @preconcurrency @MainActor open class UITargetedPreview: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITargetedPreview() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITargetedPreview() } }
     public init(view: UIView, parameters: UIPreviewParameters, target: UIPreviewTarget) { super.init(); _stubValues.set("UITargetedPreview.view", view as UIView); _stubValues.set("UITargetedPreview.parameters", parameters as UIPreviewParameters); _stubValues.set("UITargetedPreview.target", target as UIPreviewTarget); Behaviour.call("UIKit.UITargetedPreview.init(view:parameters:target:)", [self, view, parameters, target]) }
     public convenience init(view: UIView, parameters: UIPreviewParameters) { self.init(); _stubValues.set("UITargetedPreview.view", view as UIView); _stubValues.set("UITargetedPreview.parameters", parameters as UIPreviewParameters); Behaviour.call("UIKit.UITargetedPreview.init(view:parameters:)", [self, view, parameters]) }
     public convenience init(view: UIView) { self.init(); _stubValues.set("UITargetedPreview.view", view as UIView); Behaviour.call("UIKit.UITargetedPreview.init(view:)", [self, view]) }
@@ -11170,7 +11170,7 @@ extension UITargetedPreview: _StubMakeable {}
 @preconcurrency @MainActor open class UITextChecker: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextChecker() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextChecker() } }
     open func rangeOfMisspelledWord(in stringToCheck: String, range: NSRange, startingAt startingOffset: Int, wrap wrapFlag: Bool, language: String) -> NSRange { Stub.answer(Behaviour.value("UIKit.UITextChecker.rangeOfMisspelledWord(in:range:startingAt:wrap:language:)", [self, stringToCheck, range, startingOffset, wrapFlag, language]), "UIKit.UITextChecker.rangeOfMisspelledWord(in:range:startingAt:wrap:language:)") }
     open func guesses(forWordRange range: NSRange, in string: String, language: String) -> [String]? { Stub.answer(Behaviour.value("UIKit.UITextChecker.guesses(forWordRange:in:language:)", [self, range, string, language]), "UIKit.UITextChecker.guesses(forWordRange:in:language:)") }
     open func completions(forPartialWordRange range: NSRange, in string: String, language: String) -> [String]? { Stub.answer(Behaviour.value("UIKit.UITextChecker.completions(forPartialWordRange:in:language:)", [self, range, string, language]), "UIKit.UITextChecker.completions(forPartialWordRange:in:language:)") }
@@ -11185,7 +11185,7 @@ extension UITextChecker: _StubMakeable {}
 @preconcurrency @MainActor open class UITextCursorDropPositionAnimator: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextCursorDropPositionAnimator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextCursorDropPositionAnimator() } }
     open var cursorView: (any UIView & UITextCursorView)! { get { _stubValues.get("UITextCursorDropPositionAnimator.cursorView", "UIKit.UITextCursorDropPositionAnimator.cursorView", Behaviour.value("UIKit.UITextCursorDropPositionAnimator.cursorView", [self])) } }
     open var textInput: (any UIView & UITextInput)! { get { _stubValues.get("UITextCursorDropPositionAnimator.textInput", "UIKit.UITextCursorDropPositionAnimator.textInput", Behaviour.value("UIKit.UITextCursorDropPositionAnimator.textInput", [self])) } }
     open func setCursorVisible(_ visible: Bool, animated: Bool) { Behaviour.call("UIKit.UITextCursorDropPositionAnimator.setCursorVisible(_:animated:)", [self, visible, animated]) }
@@ -11205,7 +11205,7 @@ extension UITextCursorView {
 @preconcurrency @MainActor open class UITextDragPreviewRenderer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextDragPreviewRenderer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextDragPreviewRenderer() } }
     public convenience init(layoutManager: NSLayoutManager, range: NSRange) { self.init(); _stubValues.set("UITextDragPreviewRenderer.layoutManager", layoutManager as NSLayoutManager); Behaviour.call("UIKit.UITextDragPreviewRenderer.init(layoutManager:range:)", [self, layoutManager, range]) }
     public init(layoutManager: NSLayoutManager, range: NSRange, unifyRects: Bool) { super.init(); _stubValues.set("UITextDragPreviewRenderer.layoutManager", layoutManager as NSLayoutManager); Behaviour.call("UIKit.UITextDragPreviewRenderer.init(layoutManager:range:unifyRects:)", [self, layoutManager, range, unifyRects]) }
     open var layoutManager: NSLayoutManager { get { _stubValues.get("UITextDragPreviewRenderer.layoutManager", "UIKit.UITextDragPreviewRenderer.layoutManager", Behaviour.value("UIKit.UITextDragPreviewRenderer.layoutManager", [self])) } }
@@ -11262,7 +11262,7 @@ extension UITextDragRequest {
     public var dragSession: any UIDragSession { get { Stub.answer(Behaviour.value("UIKit.UITextDragRequest.dragSession", [self]), "UIKit.UITextDragRequest.dragSession") } }
 }
 @preconcurrency @MainActor open class UITextDropProposal: UIDropProposal {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextDropProposal() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITextDropProposal() } }
     open var dropAction: UITextDropProposal.Action { get { _stubValues.get("UITextDropProposal.dropAction", "UIKit.UITextDropProposal.dropAction", Behaviour.value("UIKit.UITextDropProposal.dropAction", [self])) } set { _stubValues.set("UITextDropProposal.dropAction", newValue); Behaviour.call("UIKit.UITextDropProposal.dropAction=", [self, newValue]) } }
     open var dropProgressMode: UITextDropProposal.ProgressMode { get { _stubValues.get("UITextDropProposal.dropProgressMode", "UIKit.UITextDropProposal.dropProgressMode", Behaviour.value("UIKit.UITextDropProposal.dropProgressMode", [self])) } set { _stubValues.set("UITextDropProposal.dropProgressMode", newValue); Behaviour.call("UIKit.UITextDropProposal.dropProgressMode=", [self, newValue]) } }
     open var useFastSameViewOperations: Bool { get { _stubValues.get("UITextDropProposal.useFastSameViewOperations", "UIKit.UITextDropProposal.useFastSameViewOperations", Behaviour.value("UIKit.UITextDropProposal.useFastSameViewOperations", [self])) } set { _stubValues.set("UITextDropProposal.useFastSameViewOperations", newValue); Behaviour.call("UIKit.UITextDropProposal.useFastSameViewOperations=", [self, newValue]) } }
@@ -11329,7 +11329,7 @@ extension UITextDropRequest {
     public var dropSession: any UIDropSession { get { Stub.answer(Behaviour.value("UIKit.UITextDropRequest.dropSession", [self]), "UIKit.UITextDropRequest.dropSession") } }
 }
 @preconcurrency @MainActor open class UITextField: UIControl, UITextInput, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextField() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITextField() } }
     open var text: String? { get { _stubValues.get("UITextField.text", "UIKit.UITextField.text", Behaviour.value("UIKit.UITextField.text", [self])) } set { _stubValues.set("UITextField.text", newValue); Behaviour.call("UIKit.UITextField.text=", [self, newValue]) } }
     open var attributedText: NSAttributedString? { get { _stubValues.get("UITextField.attributedText", "UIKit.UITextField.attributedText", Behaviour.value("UIKit.UITextField.attributedText", [self])) } set { _stubValues.set("UITextField.attributedText", newValue); Behaviour.call("UIKit.UITextField.attributedText=", [self, newValue]) } }
     open var textColor: UIColor? { get { _stubValues.get("UITextField.textColor", "UIKit.UITextField.textColor", Behaviour.value("UIKit.UITextField.textColor", [self])) } set { _stubValues.set("UITextField.textColor", newValue); Behaviour.call("UIKit.UITextField.textColor=", [self, newValue]) } }
@@ -11473,7 +11473,7 @@ extension UITextFormattingCoordinatorDelegate {
 @preconcurrency @MainActor open class UITextFormattingCoordinator: NSObject, UIFontPickerViewControllerDelegate {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextFormattingCoordinator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextFormattingCoordinator() } }
     open var delegate: (any UITextFormattingCoordinatorDelegate)? { get { _stubValues.get("UITextFormattingCoordinator.delegate", "UIKit.UITextFormattingCoordinator.delegate", Behaviour.value("UIKit.UITextFormattingCoordinator.delegate", [self])) } set { _stubValues.set("UITextFormattingCoordinator.delegate", newValue); Behaviour.call("UIKit.UITextFormattingCoordinator.delegate=", [self, newValue]) } }
     open class var isFontPanelVisible: Bool { get { Stub.statics.get("UITextFormattingCoordinator.isFontPanelVisible", "UIKit.UITextFormattingCoordinator.isFontPanelVisible", Behaviour.value("UIKit.UITextFormattingCoordinator.isFontPanelVisible", [])) } }
     public convenience init(for windowScene: UIWindowScene) { self.init(); Behaviour.call("UIKit.UITextFormattingCoordinator.init(for:)", [self, windowScene]) }
@@ -11484,7 +11484,7 @@ extension UITextFormattingCoordinatorDelegate {
 extension UITextFormattingCoordinator: _StubMakeable {}
 @preconcurrency @MainActor open class UITextFormattingViewController: UIViewController {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextFormattingViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITextFormattingViewController() } }
     open var configuration: UITextFormattingViewController.Configuration { get { _stubValues.get("UITextFormattingViewController.configuration", "UIKit.UITextFormattingViewController.configuration", Behaviour.value("UIKit.UITextFormattingViewController.configuration", [self])) } }
     public init(configuration: UITextFormattingViewController.Configuration) { super.init(); _stubValues.set("UITextFormattingViewController.configuration", configuration as UITextFormattingViewController.Configuration); Behaviour.call("UIKit.UITextFormattingViewController.init(configuration:)", [self, configuration]) }
     @MainActor @preconcurrency public var formattingDescriptor: UITextFormattingViewController.FormattingDescriptor? { get { _stubValues.get("UITextFormattingViewController.formattingDescriptor", "UIKit.UITextFormattingViewController.formattingDescriptor", Behaviour.value("UIKit.UITextFormattingViewController.formattingDescriptor", [self])) } set { _stubValues.set("UITextFormattingViewController.formattingDescriptor", newValue); Behaviour.call("UIKit.UITextFormattingViewController.formattingDescriptor=", [self, newValue]) } }
@@ -11537,7 +11537,7 @@ extension UITextFormattingCoordinator: _StubMakeable {}
     open class ComponentGroup: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ComponentGroup() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ComponentGroup() } }
         open var components: [UITextFormattingViewController.Component] { get { _stubValues.get("UITextFormattingViewController.ComponentGroup.components", "UIKit.UITextFormattingViewController.ComponentGroup.components", Behaviour.value("UIKit.UITextFormattingViewController.ComponentGroup.components", [self])) } }
         public init(components: [UITextFormattingViewController.Component]) { super.init(); _stubValues.set("UITextFormattingViewController.ComponentGroup.components", components as [UITextFormattingViewController.Component]); Behaviour.call("UIKit.UITextFormattingViewController.ComponentGroup.init(components:)", [self, components]) }
         public static func group(_ components: [UITextFormattingViewController.Component]) -> UITextFormattingViewController.ComponentGroup { Stub.answer(Behaviour.value("UIKit.UITextFormattingViewController.ComponentGroup.group(_:)", [components]), "UIKit.UITextFormattingViewController.ComponentGroup.group(_:)") }
@@ -11557,7 +11557,7 @@ extension UITextFormattingCoordinator: _StubMakeable {}
     open class Component: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Component() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Component() } }
         open var componentKey: UITextFormattingViewController.ComponentKey { get { _stubValues.get("UITextFormattingViewController.Component.componentKey", "UIKit.UITextFormattingViewController.Component.componentKey", Behaviour.value("UIKit.UITextFormattingViewController.Component.componentKey", [self])) } }
         open var preferredSize: UITextFormattingViewController.ComponentSize { get { _stubValues.get("UITextFormattingViewController.Component.preferredSize", "UIKit.UITextFormattingViewController.Component.preferredSize", Behaviour.value("UIKit.UITextFormattingViewController.Component.preferredSize", [self])) } }
         public init(componentKey: UITextFormattingViewController.ComponentKey, preferredSize: UITextFormattingViewController.ComponentSize) { super.init(); _stubValues.set("UITextFormattingViewController.Component.componentKey", componentKey as UITextFormattingViewController.ComponentKey); _stubValues.set("UITextFormattingViewController.Component.preferredSize", preferredSize as UITextFormattingViewController.ComponentSize); Behaviour.call("UIKit.UITextFormattingViewController.Component.init(componentKey:preferredSize:)", [self, componentKey, preferredSize]) }
@@ -11566,7 +11566,7 @@ extension UITextFormattingCoordinator: _StubMakeable {}
     open class Configuration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
         open var groups: [UITextFormattingViewController.ComponentGroup] { get { _stubValues.get("UITextFormattingViewController.Configuration.groups", "UIKit.UITextFormattingViewController.Configuration.groups", Behaviour.value("UIKit.UITextFormattingViewController.Configuration.groups", [self])) } }
         open var fontPickerConfiguration: UIFontPickerViewController.Configuration? { get { _stubValues.get("UITextFormattingViewController.Configuration.fontPickerConfiguration", "UIKit.UITextFormattingViewController.Configuration.fontPickerConfiguration", Behaviour.value("UIKit.UITextFormattingViewController.Configuration.fontPickerConfiguration", [self])) } set { _stubValues.set("UITextFormattingViewController.Configuration.fontPickerConfiguration", newValue); Behaviour.call("UIKit.UITextFormattingViewController.Configuration.fontPickerConfiguration=", [self, newValue]) } }
         public convenience init(groups: [UITextFormattingViewController.ComponentGroup]) { self.init(); _stubValues.set("UITextFormattingViewController.Configuration.groups", groups as [UITextFormattingViewController.ComponentGroup]); Behaviour.call("UIKit.UITextFormattingViewController.Configuration.init(groups:)", [self, groups]) }
@@ -11625,7 +11625,7 @@ public enum UITextGranularity: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIDictationPhrase: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIDictationPhrase() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIDictationPhrase() } }
     open var text: String { get { _stubValues.get("UIDictationPhrase.text", "UIKit.UIDictationPhrase.text", Behaviour.value("UIKit.UIDictationPhrase.text", [self])) } }
     open var alternativeInterpretations: [String]? { get { _stubValues.get("UIDictationPhrase.alternativeInterpretations", "UIKit.UIDictationPhrase.alternativeInterpretations", Behaviour.value("UIKit.UIDictationPhrase.alternativeInterpretations", [self])) } }
 }
@@ -11633,7 +11633,7 @@ extension UIDictationPhrase: _StubMakeable {}
 @preconcurrency @MainActor open class UITextInputAssistantItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextInputAssistantItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextInputAssistantItem() } }
     open var allowsHidingShortcuts: Bool { get { _stubValues.get("UITextInputAssistantItem.allowsHidingShortcuts", "UIKit.UITextInputAssistantItem.allowsHidingShortcuts", Behaviour.value("UIKit.UITextInputAssistantItem.allowsHidingShortcuts", [self])) } set { _stubValues.set("UITextInputAssistantItem.allowsHidingShortcuts", newValue); Behaviour.call("UIKit.UITextInputAssistantItem.allowsHidingShortcuts=", [self, newValue]) } }
     open var leadingBarButtonGroups: [UIBarButtonItemGroup] { get { _stubValues.get("UITextInputAssistantItem.leadingBarButtonGroups", "UIKit.UITextInputAssistantItem.leadingBarButtonGroups", Behaviour.value("UIKit.UITextInputAssistantItem.leadingBarButtonGroups", [self])) } set { _stubValues.set("UITextInputAssistantItem.leadingBarButtonGroups", newValue); Behaviour.call("UIKit.UITextInputAssistantItem.leadingBarButtonGroups=", [self, newValue]) } }
     open var trailingBarButtonGroups: [UIBarButtonItemGroup] { get { _stubValues.get("UITextInputAssistantItem.trailingBarButtonGroups", "UIKit.UITextInputAssistantItem.trailingBarButtonGroups", Behaviour.value("UIKit.UITextInputAssistantItem.trailingBarButtonGroups", [self])) } set { _stubValues.set("UITextInputAssistantItem.trailingBarButtonGroups", newValue); Behaviour.call("UIKit.UITextInputAssistantItem.trailingBarButtonGroups=", [self, newValue]) } }
@@ -11642,7 +11642,7 @@ extension UITextInputAssistantItem: _StubMakeable {}
 @preconcurrency @MainActor open class UITextPlaceholder: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextPlaceholder() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextPlaceholder() } }
     open var rects: [UITextSelectionRect] { get { _stubValues.get("UITextPlaceholder.rects", "UIKit.UITextPlaceholder.rects", Behaviour.value("UIKit.UITextPlaceholder.rects", [self])) } }
 }
 extension UITextPlaceholder: _StubMakeable {}
@@ -11773,13 +11773,13 @@ extension UITextInput {
 @preconcurrency @MainActor open class UITextPosition: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextPosition() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextPosition() } }
 }
 extension UITextPosition: _StubMakeable {}
 @preconcurrency @MainActor open class UITextRange: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextRange() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextRange() } }
     open var isEmpty: Bool { get { _stubValues.get("UITextRange.isEmpty", "UIKit.UITextRange.isEmpty", Behaviour.value("UIKit.UITextRange.isEmpty", [self])) } }
     open var start: UITextPosition { get { _stubValues.get("UITextRange.start", "UIKit.UITextRange.start", Behaviour.value("UIKit.UITextRange.start", [self])) } }
     open var end: UITextPosition { get { _stubValues.get("UITextRange.end", "UIKit.UITextRange.end", Behaviour.value("UIKit.UITextRange.end", [self])) } }
@@ -11788,7 +11788,7 @@ extension UITextRange: _StubMakeable {}
 @preconcurrency @MainActor open class UITextSelectionRect: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextSelectionRect() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextSelectionRect() } }
     open var rect: CGRect { get { _stubValues.get("UITextSelectionRect.rect", "UIKit.UITextSelectionRect.rect", Behaviour.value("UIKit.UITextSelectionRect.rect", [self])) } }
     open var writingDirection: NSWritingDirection { get { _stubValues.get("UITextSelectionRect.writingDirection", "UIKit.UITextSelectionRect.writingDirection", Behaviour.value("UIKit.UITextSelectionRect.writingDirection", [self])) } }
     open var containsStart: Bool { get { _stubValues.get("UITextSelectionRect.containsStart", "UIKit.UITextSelectionRect.containsStart", Behaviour.value("UIKit.UITextSelectionRect.containsStart", [self])) } }
@@ -11826,14 +11826,14 @@ extension UITextInputTokenizer {
 @preconcurrency @MainActor open class UITextInputStringTokenizer: NSObject, UITextInputTokenizer {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextInputStringTokenizer() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextInputStringTokenizer() } }
     public init(textInput: any UIResponder & UITextInput) { super.init(); Behaviour.call("UIKit.UITextInputStringTokenizer.init(textInput:)", [self, textInput]) }
 }
 extension UITextInputStringTokenizer: _StubMakeable {}
 @preconcurrency @MainActor open class UITextInputMode: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextInputMode() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextInputMode() } }
     open var primaryLanguage: String? { get { _stubValues.get("UITextInputMode.primaryLanguage", "UIKit.UITextInputMode.primaryLanguage", Behaviour.value("UIKit.UITextInputMode.primaryLanguage", [self])) } }
     open class var activeInputModes: [UITextInputMode] { get { Stub.statics.get("UITextInputMode.activeInputModes", "UIKit.UITextInputMode.activeInputModes", Behaviour.value("UIKit.UITextInputMode.activeInputModes", [])) } }
     nonisolated public class var currentInputModeDidChangeNotification: NSNotification.Name { get { Stub.statics.get("UITextInputMode.currentInputModeDidChangeNotification", "UIKit.UITextInputMode.currentInputModeDidChangeNotification", Behaviour.value("UIKit.UITextInputMode.currentInputModeDidChangeNotification", [])) } }
@@ -11842,7 +11842,7 @@ extension UITextInputMode: _StubMakeable {}
 open class UITextInputContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextInputContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextInputContext() } }
     open var isPencilInputExpected: Bool { get { _stubValues.get("UITextInputContext.isPencilInputExpected", "UIKit.UITextInputContext.isPencilInputExpected", Behaviour.value("UIKit.UITextInputContext.isPencilInputExpected", [self])) } set { _stubValues.set("UITextInputContext.isPencilInputExpected", newValue); Behaviour.call("UIKit.UITextInputContext.isPencilInputExpected=", [self, newValue]) } }
     open var isDictationInputExpected: Bool { get { _stubValues.get("UITextInputContext.isDictationInputExpected", "UIKit.UITextInputContext.isDictationInputExpected", Behaviour.value("UIKit.UITextInputContext.isDictationInputExpected", [self])) } set { _stubValues.set("UITextInputContext.isDictationInputExpected", newValue); Behaviour.call("UIKit.UITextInputContext.isDictationInputExpected=", [self, newValue]) } }
     open var isHardwareKeyboardInputExpected: Bool { get { _stubValues.get("UITextInputContext.isHardwareKeyboardInputExpected", "UIKit.UITextInputContext.isHardwareKeyboardInputExpected", Behaviour.value("UIKit.UITextInputContext.isHardwareKeyboardInputExpected", [self])) } set { _stubValues.set("UITextInputContext.isHardwareKeyboardInputExpected", newValue); Behaviour.call("UIKit.UITextInputContext.isHardwareKeyboardInputExpected=", [self, newValue]) } }
@@ -11946,7 +11946,7 @@ public struct UITextContentType: Hashable, Equatable, RawRepresentable, @uncheck
 @preconcurrency @MainActor open class UITextInputPasswordRules: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextInputPasswordRules() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextInputPasswordRules() } }
     open var passwordRulesDescriptor: String { get { _stubValues.get("UITextInputPasswordRules.passwordRulesDescriptor", "UIKit.UITextInputPasswordRules.passwordRulesDescriptor", Behaviour.value("UIKit.UITextInputPasswordRules.passwordRulesDescriptor", [self])) } }
     public convenience init(descriptor passwordRulesDescriptor: String) { self.init(); Behaviour.call("UIKit.UITextInputPasswordRules.init(descriptor:)", [self, passwordRulesDescriptor]) }
 }
@@ -12008,7 +12008,7 @@ extension UITextInteractionDelegate {
 @preconcurrency @MainActor open class UITextInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextInteraction() } }
     open var delegate: (any UITextInteractionDelegate)? { get { _stubValues.get("UITextInteraction.delegate", "UIKit.UITextInteraction.delegate", Behaviour.value("UIKit.UITextInteraction.delegate", [self])) } set { _stubValues.set("UITextInteraction.delegate", newValue); Behaviour.call("UIKit.UITextInteraction.delegate=", [self, newValue]) } }
     open var textInput: (any UIResponder & UITextInput)? { get { _stubValues.get("UITextInteraction.textInput", "UIKit.UITextInteraction.textInput", Behaviour.value("UIKit.UITextInteraction.textInput", [self])) } set { _stubValues.set("UITextInteraction.textInput", newValue); Behaviour.call("UIKit.UITextInteraction.textInput=", [self, newValue]) } }
     open var textInteractionMode: UITextInteractionMode { get { _stubValues.get("UITextInteraction.textInteractionMode", "UIKit.UITextInteraction.textInteractionMode", Behaviour.value("UIKit.UITextInteraction.textInteractionMode", [self])) } }
@@ -12019,7 +12019,7 @@ extension UITextInteraction: _StubMakeable {}
 @preconcurrency @MainActor open class UITextItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextItem() } }
     open var range: NSRange { get { _stubValues.get("UITextItem.range", "UIKit.UITextItem.range", Behaviour.value("UIKit.UITextItem.range", [self])) } }
     @MainActor @preconcurrency public var content: UITextItem.Content { get { _stubValues.get("UITextItem.content", "UIKit.UITextItem.content", Behaviour.value("UIKit.UITextItem.content", [self])) } }
     public enum Content {
@@ -12030,7 +12030,7 @@ extension UITextInteraction: _StubMakeable {}
     @preconcurrency @MainActor open class MenuConfiguration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MenuConfiguration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { MenuConfiguration() } }
         public enum Preview {
             case `default`
             case view(UIView)
@@ -12047,7 +12047,7 @@ public enum UITextItemInteraction: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UITextLoupeSession: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextLoupeSession() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextLoupeSession() } }
     open class func begin(at point: CGPoint, fromSelectionWidgetView selectionWidget: UIView?, in interactionView: UIView) -> Self? { Stub.answer(Behaviour.value("UIKit.UITextLoupeSession.begin(at:fromSelectionWidgetView:in:)", [point, selectionWidget, interactionView]), "UIKit.UITextLoupeSession.begin(at:fromSelectionWidgetView:in:)") }
     open func move(to point: CGPoint, withCaretRect caretRect: CGRect, trackingCaret tracksCaret: Bool) { Behaviour.call("UIKit.UITextLoupeSession.move(to:withCaretRect:trackingCaret:)", [self, point, caretRect, tracksCaret]) }
     open func invalidate() { Behaviour.call("UIKit.UITextLoupeSession.invalidate()", [self]) }
@@ -12105,7 +12105,7 @@ extension UITextSelectionDisplayInteractionDelegate {
 @preconcurrency @MainActor open class UITextSelectionDisplayInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITextSelectionDisplayInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITextSelectionDisplayInteraction() } }
     open var isActivated: Bool { get { _stubValues.get("UITextSelectionDisplayInteraction.isActivated", "UIKit.UITextSelectionDisplayInteraction.isActivated", Behaviour.value("UIKit.UITextSelectionDisplayInteraction.isActivated", [self])) } set { _stubValues.set("UITextSelectionDisplayInteraction.isActivated", newValue); Behaviour.call("UIKit.UITextSelectionDisplayInteraction.isActivated=", [self, newValue]) } }
     open var textInput: (any UITextInput)? { get { _stubValues.get("UITextSelectionDisplayInteraction.textInput", "UIKit.UITextSelectionDisplayInteraction.textInput", Behaviour.value("UIKit.UITextSelectionDisplayInteraction.textInput", [self])) } }
     open var delegate: (any UITextSelectionDisplayInteractionDelegate)? { get { _stubValues.get("UITextSelectionDisplayInteraction.delegate", "UIKit.UITextSelectionDisplayInteraction.delegate", Behaviour.value("UIKit.UITextSelectionDisplayInteraction.delegate", [self])) } }
@@ -12193,7 +12193,7 @@ extension UITextViewDelegate {
 }
 @preconcurrency @MainActor open class UITextView: UIScrollView, UITextInput, UIContentSizeCategoryAdjusting, UILetterformAwareAdjusting {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITextView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITextView() } }
     open var text: String! { get { _stubValues.get("UITextView.text", "UIKit.UITextView.text", Behaviour.value("UIKit.UITextView.text", [self])) } set { _stubValues.set("UITextView.text", newValue); Behaviour.call("UIKit.UITextView.text=", [self, newValue]) } }
     open var font: UIFont? { get { _stubValues.get("UITextView.font", "UIKit.UITextView.font", Behaviour.value("UIKit.UITextView.font", [self])) } set { _stubValues.set("UITextView.font", newValue); Behaviour.call("UIKit.UITextView.font=", [self, newValue]) } }
     open var textColor: UIColor? { get { _stubValues.get("UITextView.textColor", "UIKit.UITextView.textColor", Behaviour.value("UIKit.UITextView.textColor", [self])) } set { _stubValues.set("UITextView.textColor", newValue); Behaviour.call("UIKit.UITextView.textColor=", [self, newValue]) } }
@@ -12314,7 +12314,7 @@ extension UITimingCurveProvider {
 @preconcurrency @MainActor open class UICubicTimingParameters: NSObject, UITimingCurveProvider {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UICubicTimingParameters() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UICubicTimingParameters() } }
     open var animationCurve: UIView.AnimationCurve { get { _stubValues.get("UICubicTimingParameters.animationCurve", "UIKit.UICubicTimingParameters.animationCurve", Behaviour.value("UIKit.UICubicTimingParameters.animationCurve", [self])) } }
     open var controlPoint1: CGPoint { get { _stubValues.get("UICubicTimingParameters.controlPoint1", "UIKit.UICubicTimingParameters.controlPoint1", Behaviour.value("UIKit.UICubicTimingParameters.controlPoint1", [self])) } }
     open var controlPoint2: CGPoint { get { _stubValues.get("UICubicTimingParameters.controlPoint2", "UIKit.UICubicTimingParameters.controlPoint2", Behaviour.value("UIKit.UICubicTimingParameters.controlPoint2", [self])) } }
@@ -12326,7 +12326,7 @@ extension UICubicTimingParameters: _StubMakeable {}
 @preconcurrency @MainActor open class UISpringTimingParameters: NSObject, UITimingCurveProvider {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISpringTimingParameters() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISpringTimingParameters() } }
     open var initialVelocity: CGVector { get { _stubValues.get("UISpringTimingParameters.initialVelocity", "UIKit.UISpringTimingParameters.initialVelocity", Behaviour.value("UIKit.UISpringTimingParameters.initialVelocity", [self])) } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UISpringTimingParameters.init(coder:)", [self, coder]) }
     public init(dampingRatio ratio: CGFloat, initialVelocity velocity: CGVector) { super.init(); _stubValues.set("UISpringTimingParameters.initialVelocity", velocity as CGVector); Behaviour.call("UIKit.UISpringTimingParameters.init(dampingRatio:initialVelocity:)", [self, ratio, velocity]) }
@@ -12339,7 +12339,7 @@ extension UISpringTimingParameters: _StubMakeable {}
 @preconcurrency @MainActor open class UIToolTipInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIToolTipInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIToolTipInteraction() } }
     open var delegate: (any UIToolTipInteractionDelegate)? { get { _stubValues.get("UIToolTipInteraction.delegate", "UIKit.UIToolTipInteraction.delegate", Behaviour.value("UIKit.UIToolTipInteraction.delegate", [self])) } set { _stubValues.set("UIToolTipInteraction.delegate", newValue); Behaviour.call("UIKit.UIToolTipInteraction.delegate=", [self, newValue]) } }
     open var isEnabled: Bool { get { _stubValues.get("UIToolTipInteraction.isEnabled", "UIKit.UIToolTipInteraction.isEnabled", Behaviour.value("UIKit.UIToolTipInteraction.isEnabled", [self])) } set { _stubValues.set("UIToolTipInteraction.isEnabled", newValue); Behaviour.call("UIKit.UIToolTipInteraction.isEnabled=", [self, newValue]) } }
     open var defaultToolTip: String? { get { _stubValues.get("UIToolTipInteraction.defaultToolTip", "UIKit.UIToolTipInteraction.defaultToolTip", Behaviour.value("UIKit.UIToolTipInteraction.defaultToolTip", [self])) } set { _stubValues.set("UIToolTipInteraction.defaultToolTip", newValue); Behaviour.call("UIKit.UIToolTipInteraction.defaultToolTip=", [self, newValue]) } }
@@ -12349,7 +12349,7 @@ extension UIToolTipInteraction: _StubMakeable {}
 @preconcurrency @MainActor open class UIToolTipConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIToolTipConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIToolTipConfiguration() } }
     open var toolTip: String { get { _stubValues.get("UIToolTipConfiguration.toolTip", "UIKit.UIToolTipConfiguration.toolTip", Behaviour.value("UIKit.UIToolTipConfiguration.toolTip", [self])) } }
     public convenience init(toolTip: String) { self.init(); _stubValues.set("UIToolTipConfiguration.toolTip", toolTip as String); Behaviour.call("UIKit.UIToolTipConfiguration.init(toolTip:)", [self, toolTip]) }
     public convenience init(toolTip: String, in sourceRect: CGRect) { self.init(); _stubValues.set("UIToolTipConfiguration.toolTip", toolTip as String); Behaviour.call("UIKit.UIToolTipConfiguration.init(toolTip:in:)", [self, toolTip, sourceRect]) }
@@ -12363,7 +12363,7 @@ extension UIToolTipInteractionDelegate {
     public func toolTipInteraction(_ interaction: UIToolTipInteraction, configurationAt point: CGPoint) -> UIToolTipConfiguration? { Stub.answer(Behaviour.value("UIKit.UIToolTipInteractionDelegate.toolTipInteraction(_:configurationAt:)", [interaction, point]), "UIKit.UIToolTipInteractionDelegate.toolTipInteraction(_:configurationAt:)") }
 }
 @preconcurrency @MainActor open class UIToolbar: UIView, UIBarPositioning {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIToolbar() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIToolbar() } }
     open var barStyle: UIBarStyle { get { _stubValues.get("UIToolbar.barStyle", "UIKit.UIToolbar.barStyle", Behaviour.value("UIKit.UIToolbar.barStyle", [self])) } set { _stubValues.set("UIToolbar.barStyle", newValue); Behaviour.call("UIKit.UIToolbar.barStyle=", [self, newValue]) } }
     open var items: [UIBarButtonItem]? { get { _stubValues.get("UIToolbar.items", "UIKit.UIToolbar.items", Behaviour.value("UIKit.UIToolbar.items", [self])) } set { _stubValues.set("UIToolbar.items", newValue); Behaviour.call("UIKit.UIToolbar.items=", [self, newValue]) } }
     open var isTranslucent: Bool { get { _stubValues.get("UIToolbar.isTranslucent", "UIKit.UIToolbar.isTranslucent", Behaviour.value("UIKit.UIToolbar.isTranslucent", [self])) } set { _stubValues.set("UIToolbar.isTranslucent", newValue); Behaviour.call("UIKit.UIToolbar.isTranslucent=", [self, newValue]) } }
@@ -12383,7 +12383,7 @@ extension UIToolTipInteractionDelegate {
 @preconcurrency @MainActor public protocol UIToolbarDelegate: AnyObject, UIBarPositioningDelegate {
 }
 @preconcurrency @MainActor open class UIToolbarAppearance: UIBarAppearance {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIToolbarAppearance() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIToolbarAppearance() } }
     open var buttonAppearance: UIBarButtonItemAppearance { get { _stubValues.get("UIToolbarAppearance.buttonAppearance", "UIKit.UIToolbarAppearance.buttonAppearance", Behaviour.value("UIKit.UIToolbarAppearance.buttonAppearance", [self])) } set { _stubValues.set("UIToolbarAppearance.buttonAppearance", newValue); Behaviour.call("UIKit.UIToolbarAppearance.buttonAppearance=", [self, newValue]) } }
     open var doneButtonAppearance: UIBarButtonItemAppearance { get { _stubValues.get("UIToolbarAppearance.doneButtonAppearance", "UIKit.UIToolbarAppearance.doneButtonAppearance", Behaviour.value("UIKit.UIToolbarAppearance.doneButtonAppearance", [self])) } set { _stubValues.set("UIToolbarAppearance.doneButtonAppearance", newValue); Behaviour.call("UIKit.UIToolbarAppearance.doneButtonAppearance=", [self, newValue]) } }
 }
@@ -12395,7 +12395,7 @@ public enum UIForceTouchCapability: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UITouch: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITouch() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITouch() } }
     open var timestamp: TimeInterval { get { _stubValues.get("UITouch.timestamp", "UIKit.UITouch.timestamp", Behaviour.value("UIKit.UITouch.timestamp", [self])) } }
     open var phase: UITouch.Phase { get { _stubValues.get("UITouch.phase", "UIKit.UITouch.phase", Behaviour.value("UIKit.UITouch.phase", [self])) } }
     open var tapCount: Int { get { _stubValues.get("UITouch.tapCount", "UIKit.UITouch.tapCount", Behaviour.value("UIKit.UITouch.tapCount", [self])) } }
@@ -12447,7 +12447,7 @@ public enum UIForceTouchCapability: Int, @unchecked Sendable {
 }
 extension UITouch: _StubMakeable {}
 @preconcurrency @MainActor open class UITrackingLayoutGuide: UILayoutGuide {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UITrackingLayoutGuide() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UITrackingLayoutGuide() } }
     open func setConstraints(_ trackingConstraints: [NSLayoutConstraint], activeWhenNearEdge edge: NSDirectionalRectEdge) { Behaviour.call("UIKit.UITrackingLayoutGuide.setConstraints(_:activeWhenNearEdge:)", [self, trackingConstraints, edge]) }
     open func constraints(activeWhenNearEdge edge: NSDirectionalRectEdge) -> [NSLayoutConstraint] { Stub.answer(Behaviour.value("UIKit.UITrackingLayoutGuide.constraints(activeWhenNearEdge:)", [self, edge]), "UIKit.UITrackingLayoutGuide.constraints(activeWhenNearEdge:)") }
     open func setConstraints(_ trackingConstraints: [NSLayoutConstraint], activeWhenAwayFrom edge: NSDirectionalRectEdge) { Behaviour.call("UIKit.UITrackingLayoutGuide.setConstraints(_:activeWhenAwayFrom:)", [self, trackingConstraints, edge]) }
@@ -12457,7 +12457,7 @@ extension UITouch: _StubMakeable {}
 open class UITraitCollection: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UITraitCollection() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UITraitCollection() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UITraitCollection.init(coder:)", [self, coder]) }
     open func containsTraits(in trait: UITraitCollection?) -> Bool { Stub.answer(Behaviour.value("UIKit.UITraitCollection.containsTraits(in:)", [self, trait]), "UIKit.UITraitCollection.containsTraits(in:)") }
     public init(traitsFrom traitCollections: [UITraitCollection]) { super.init(); Behaviour.call("UIKit.UITraitCollection.init(traitsFrom:)", [self, traitCollections]) }
@@ -12529,7 +12529,7 @@ public enum UIListEnvironment: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class UIUpdateActionPhase: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIUpdateActionPhase() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIUpdateActionPhase() } }
     open class var afterUpdateScheduled: UIUpdateActionPhase { get { Stub.statics.get("UIUpdateActionPhase.afterUpdateScheduled", "UIKit.UIUpdateActionPhase.afterUpdateScheduled", Behaviour.value("UIKit.UIUpdateActionPhase.afterUpdateScheduled", [])) } }
     open class var beforeEventDispatch: UIUpdateActionPhase { get { Stub.statics.get("UIUpdateActionPhase.beforeEventDispatch", "UIKit.UIUpdateActionPhase.beforeEventDispatch", Behaviour.value("UIKit.UIUpdateActionPhase.beforeEventDispatch", [])) } }
     open class var afterEventDispatch: UIUpdateActionPhase { get { Stub.statics.get("UIUpdateActionPhase.afterEventDispatch", "UIKit.UIUpdateActionPhase.afterEventDispatch", Behaviour.value("UIKit.UIUpdateActionPhase.afterEventDispatch", [])) } }
@@ -12547,7 +12547,7 @@ extension UIUpdateActionPhase: _StubMakeable {}
 @preconcurrency @MainActor open class UIUpdateInfo: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIUpdateInfo() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIUpdateInfo() } }
     open class func current(for windowScene: UIWindowScene) -> Self? { Stub.answer(Behaviour.value("UIKit.UIUpdateInfo.current(for:)", [windowScene]), "UIKit.UIUpdateInfo.current(for:)") }
     open class func current(for view: UIView) -> Self? { Stub.answer(Behaviour.value("UIKit.UIUpdateInfo.current(for:)", [view]), "UIKit.UIUpdateInfo.current(for:)") }
     open var modelTime: TimeInterval { get { _stubValues.get("UIUpdateInfo.modelTime", "UIKit.UIUpdateInfo.modelTime", Behaviour.value("UIKit.UIUpdateInfo.modelTime", [self])) } }
@@ -12561,7 +12561,7 @@ extension UIUpdateInfo: _StubMakeable {}
 @preconcurrency @MainActor open class UIUpdateLink: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIUpdateLink() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIUpdateLink() } }
     public init(windowScene: UIWindowScene) { super.init(); Behaviour.call("UIKit.UIUpdateLink.init(windowScene:)", [self, windowScene]) }
     public init(view: UIView) { super.init(); Behaviour.call("UIKit.UIUpdateLink.init(view:)", [self, view]) }
     open func addAction(to phase: UIUpdateActionPhase, handler: @escaping (UIUpdateLink, UIUpdateInfo) -> Void) { Behaviour.call("UIKit.UIUpdateLink.addAction(to:handler:)", [self, phase, handler]) }
@@ -12604,7 +12604,7 @@ public enum UIUserNotificationActionContext: UInt, @unchecked Sendable {
 @preconcurrency @MainActor open class UIUserNotificationSettings: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIUserNotificationSettings() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIUserNotificationSettings() } }
     public convenience init(types: UIUserNotificationType, categories: Set<UIUserNotificationCategory>?) { self.init(); _stubValues.set("UIUserNotificationSettings.types", types as UIUserNotificationType); _stubValues.set("UIUserNotificationSettings.categories", categories as Set<UIUserNotificationCategory>?); Behaviour.call("UIKit.UIUserNotificationSettings.init(types:categories:)", [self, types, categories]) }
     open var types: UIUserNotificationType { get { _stubValues.get("UIUserNotificationSettings.types", "UIKit.UIUserNotificationSettings.types", Behaviour.value("UIKit.UIUserNotificationSettings.types", [self])) } }
     open var categories: Set<UIUserNotificationCategory>? { get { _stubValues.get("UIUserNotificationSettings.categories", "UIKit.UIUserNotificationSettings.categories", Behaviour.value("UIKit.UIUserNotificationSettings.categories", [self])) } }
@@ -12613,21 +12613,21 @@ extension UIUserNotificationSettings: _StubMakeable {}
 @preconcurrency @MainActor open class UIUserNotificationCategory: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIUserNotificationCategory() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIUserNotificationCategory() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIUserNotificationCategory.init(coder:)", [self, coder]) }
     open var identifier: String? { get { _stubValues.get("UIUserNotificationCategory.identifier", "UIKit.UIUserNotificationCategory.identifier", Behaviour.value("UIKit.UIUserNotificationCategory.identifier", [self])) } }
     open func actions(for context: UIUserNotificationActionContext) -> [UIUserNotificationAction]? { Stub.answer(Behaviour.value("UIKit.UIUserNotificationCategory.actions(for:)", [self, context]), "UIKit.UIUserNotificationCategory.actions(for:)") }
 }
 extension UIUserNotificationCategory: _StubMakeable {}
 @preconcurrency @MainActor open class UIMutableUserNotificationCategory: UIUserNotificationCategory {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMutableUserNotificationCategory() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIMutableUserNotificationCategory() } }
     open override var identifier: String? { get { _stubValues.get("UIMutableUserNotificationCategory.identifier", "UIKit.UIMutableUserNotificationCategory.identifier", Behaviour.value("UIKit.UIMutableUserNotificationCategory.identifier", [self])) } set { _stubValues.set("UIMutableUserNotificationCategory.identifier", newValue); Behaviour.call("UIKit.UIMutableUserNotificationCategory.identifier=", [self, newValue]) } }
     open func setActions(_ actions: [UIUserNotificationAction]?, for context: UIUserNotificationActionContext) { Behaviour.call("UIKit.UIMutableUserNotificationCategory.setActions(_:for:)", [self, actions, context]) }
 }
 @preconcurrency @MainActor open class UIUserNotificationAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIUserNotificationAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIUserNotificationAction() } }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIUserNotificationAction.init(coder:)", [self, coder]) }
     open var identifier: String? { get { _stubValues.get("UIUserNotificationAction.identifier", "UIKit.UIUserNotificationAction.identifier", Behaviour.value("UIKit.UIUserNotificationAction.identifier", [self])) } }
     open var title: String? { get { _stubValues.get("UIUserNotificationAction.title", "UIKit.UIUserNotificationAction.title", Behaviour.value("UIKit.UIUserNotificationAction.title", [self])) } }
@@ -12639,7 +12639,7 @@ extension UIUserNotificationCategory: _StubMakeable {}
 }
 extension UIUserNotificationAction: _StubMakeable {}
 @preconcurrency @MainActor open class UIMutableUserNotificationAction: UIUserNotificationAction {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIMutableUserNotificationAction() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIMutableUserNotificationAction() } }
     open override var identifier: String? { get { _stubValues.get("UIMutableUserNotificationAction.identifier", "UIKit.UIMutableUserNotificationAction.identifier", Behaviour.value("UIKit.UIMutableUserNotificationAction.identifier", [self])) } set { _stubValues.set("UIMutableUserNotificationAction.identifier", newValue); Behaviour.call("UIKit.UIMutableUserNotificationAction.identifier=", [self, newValue]) } }
     open override var title: String? { get { _stubValues.get("UIMutableUserNotificationAction.title", "UIKit.UIMutableUserNotificationAction.title", Behaviour.value("UIKit.UIMutableUserNotificationAction.title", [self])) } set { _stubValues.set("UIMutableUserNotificationAction.title", newValue); Behaviour.call("UIKit.UIMutableUserNotificationAction.title=", [self, newValue]) } }
     open override var behavior: UIUserNotificationActionBehavior { get { _stubValues.get("UIMutableUserNotificationAction.behavior", "UIKit.UIMutableUserNotificationAction.behavior", Behaviour.value("UIKit.UIMutableUserNotificationAction.behavior", [self])) } set { _stubValues.set("UIMutableUserNotificationAction.behavior", newValue); Behaviour.call("UIKit.UIMutableUserNotificationAction.behavior=", [self, newValue]) } }
@@ -12650,7 +12650,7 @@ extension UIUserNotificationAction: _StubMakeable {}
 }
 @preconcurrency @MainActor open class UIVibrancyEffect: UIVisualEffect {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIVibrancyEffect() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIVibrancyEffect() } }
     public init(blurEffect: UIBlurEffect) { super.init(); Behaviour.call("UIKit.UIVibrancyEffect.init(blurEffect:)", [self, blurEffect]) }
 }
 public enum UIVibrancyEffectStyle: Int, @unchecked Sendable {
@@ -12664,7 +12664,7 @@ public enum UIVibrancyEffectStyle: Int, @unchecked Sendable {
     case separator = 7
 }
 @preconcurrency @MainActor open class UIVideoEditorController: UINavigationController {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIVideoEditorController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIVideoEditorController() } }
     open class func canEditVideo(atPath videoPath: String) -> Bool { Stub.answer(Behaviour.value("UIKit.UIVideoEditorController.canEditVideo(atPath:)", [videoPath]), "UIKit.UIVideoEditorController.canEditVideo(atPath:)") }
     open var videoPath: String { get { _stubValues.get("UIVideoEditorController.videoPath", "UIKit.UIVideoEditorController.videoPath", Behaviour.value("UIKit.UIVideoEditorController.videoPath", [self])) } set { _stubValues.set("UIVideoEditorController.videoPath", newValue); Behaviour.call("UIKit.UIVideoEditorController.videoPath=", [self, newValue]) } }
     open var videoMaximumDuration: TimeInterval { get { _stubValues.get("UIVideoEditorController.videoMaximumDuration", "UIKit.UIVideoEditorController.videoMaximumDuration", Behaviour.value("UIKit.UIVideoEditorController.videoMaximumDuration", [self])) } set { _stubValues.set("UIVideoEditorController.videoMaximumDuration", newValue); Behaviour.call("UIKit.UIVideoEditorController.videoMaximumDuration=", [self, newValue]) } }
@@ -12703,7 +12703,7 @@ extension UICoordinateSpace {
 }
 @preconcurrency @MainActor open class UIView: UIResponder, UIAppearance, UIAppearanceContainer, UIDynamicItem, UITraitEnvironment, UICoordinateSpace, UIFocusItem, UIFocusItemContainer, CALayerDelegate { open func display(_ layer: CALayer) {}; open func draw(_ layer: CALayer, in ctx: CGContext) {}; open func layerWillDraw(_ layer: CALayer) {}; open func layoutSublayers(of layer: CALayer) {}; open func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIView() } }
     open class var layerClass: AnyClass { get { Stub.statics.get("UIView.layerClass", "UIKit.UIView.layerClass", Behaviour.value("UIKit.UIView.layerClass", [])) } }
     public init(frame: CGRect) { super.init(); _stubValues.set("UIView.frame", frame as CGRect); Behaviour.call("UIKit.UIView.init(frame:)", [self, frame]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIView.init(coder:)", [self, coder]) }
@@ -13100,7 +13100,7 @@ extension UIContentContainer {
 }
 @preconcurrency @MainActor open class UIViewController: UIResponder, UIAppearanceContainer, UITraitEnvironment, UIContentContainer, UIFocusEnvironment { open func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {}; open func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {}; open func willTransition(to newCollection: UITraitCollection, with coordinator: any UIViewControllerTransitionCoordinator) {}; open func preferredContentSizeDidChange(forChildContentContainer container: any UIContentContainer) {}
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIViewController() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIViewController() } }
     public init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("UIKit.UIViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
     required public init?(coder: NSCoder) { super.init(); Behaviour.call("UIKit.UIViewController.init(coder:)", [self, coder]) }
     open var view: UIView! { get { _stubValues.get("UIViewController.view", "UIKit.UIViewController.view", Behaviour.value("UIKit.UIViewController.view", [self])) } set { _stubValues.set("UIViewController.view", newValue); Behaviour.call("UIKit.UIViewController.view=", [self, newValue]) } }
@@ -13257,7 +13257,7 @@ extension UIContentContainer {
     open class Transition: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Transition() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Transition() } }
         public static func zoom(options: UIViewController.Transition.ZoomOptions? = nil, sourceViewProvider: @escaping (_ context: UIViewController.Transition.ZoomSourceViewProviderContext) -> UIView?) -> Self { Stub.answer(Behaviour.value("UIKit.UIViewController.Transition.zoom(options:sourceViewProvider:)", [options, sourceViewProvider]), "UIKit.UIViewController.Transition.zoom(options:sourceViewProvider:)") }
         public static var coverVertical: Self { get { Stub.statics.get("UIViewController.Transition.coverVertical", "UIKit.UIViewController.Transition.coverVertical", Behaviour.value("UIKit.UIViewController.Transition.coverVertical", [])) } }
         public static var flipHorizontal: Self { get { Stub.statics.get("UIViewController.Transition.flipHorizontal", "UIKit.UIViewController.Transition.flipHorizontal", Behaviour.value("UIKit.UIViewController.Transition.flipHorizontal", [])) } }
@@ -13266,14 +13266,14 @@ extension UIContentContainer {
         open class ZoomSourceViewProviderContext: NSObject {
             public let _stubValues = StubValues()
             public override init() { super.init() }
-            nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ZoomSourceViewProviderContext() } }
+            nonisolated open class func _stubMake() -> Any { Stub.made { ZoomSourceViewProviderContext() } }
             open var sourceViewController: UIViewController { get { _stubValues.get("UIViewController.Transition.ZoomSourceViewProviderContext.sourceViewController", "UIKit.UIViewController.Transition.ZoomSourceViewProviderContext.sourceViewController", Behaviour.value("UIKit.UIViewController.Transition.ZoomSourceViewProviderContext.sourceViewController", [self])) } }
             open var zoomedViewController: UIViewController { get { _stubValues.get("UIViewController.Transition.ZoomSourceViewProviderContext.zoomedViewController", "UIKit.UIViewController.Transition.ZoomSourceViewProviderContext.zoomedViewController", Behaviour.value("UIKit.UIViewController.Transition.ZoomSourceViewProviderContext.zoomedViewController", [self])) } }
         }
         open class ZoomOptions: NSObject {
             public let _stubValues = StubValues()
             public override init() { super.init() }
-            nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ZoomOptions() } }
+            nonisolated open class func _stubMake() -> Any { Stub.made { ZoomOptions() } }
             open var interactiveDismissShouldBegin: ((UIViewController.Transition.ZoomOptions.InteractionContext) -> Bool)? { get { _stubValues.get("UIViewController.Transition.ZoomOptions.interactiveDismissShouldBegin", "UIKit.UIViewController.Transition.ZoomOptions.interactiveDismissShouldBegin", Behaviour.value("UIKit.UIViewController.Transition.ZoomOptions.interactiveDismissShouldBegin", [self])) } set { _stubValues.set("UIViewController.Transition.ZoomOptions.interactiveDismissShouldBegin", newValue); Behaviour.call("UIKit.UIViewController.Transition.ZoomOptions.interactiveDismissShouldBegin=", [self, newValue]) } }
             open var dimmingColor: UIColor? { get { _stubValues.get("UIViewController.Transition.ZoomOptions.dimmingColor", "UIKit.UIViewController.Transition.ZoomOptions.dimmingColor", Behaviour.value("UIKit.UIViewController.Transition.ZoomOptions.dimmingColor", [self])) } set { _stubValues.set("UIViewController.Transition.ZoomOptions.dimmingColor", newValue); Behaviour.call("UIKit.UIViewController.Transition.ZoomOptions.dimmingColor=", [self, newValue]) } }
             open var dimmingVisualEffect: UIBlurEffect? { get { _stubValues.get("UIViewController.Transition.ZoomOptions.dimmingVisualEffect", "UIKit.UIViewController.Transition.ZoomOptions.dimmingVisualEffect", Behaviour.value("UIKit.UIViewController.Transition.ZoomOptions.dimmingVisualEffect", [self])) } set { _stubValues.set("UIViewController.Transition.ZoomOptions.dimmingVisualEffect", newValue); Behaviour.call("UIKit.UIViewController.Transition.ZoomOptions.dimmingVisualEffect=", [self, newValue]) } }
@@ -13281,7 +13281,7 @@ extension UIContentContainer {
             open class InteractionContext: NSObject {
                 public let _stubValues = StubValues()
                 public override init() { super.init() }
-                nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { InteractionContext() } }
+                nonisolated open class func _stubMake() -> Any { Stub.made { InteractionContext() } }
                 open var location: CGPoint { get { _stubValues.get("UIViewController.Transition.ZoomOptions.InteractionContext.location", "UIKit.UIViewController.Transition.ZoomOptions.InteractionContext.location", Behaviour.value("UIKit.UIViewController.Transition.ZoomOptions.InteractionContext.location", [self])) } }
                 open var velocity: CGVector { get { _stubValues.get("UIViewController.Transition.ZoomOptions.InteractionContext.velocity", "UIKit.UIViewController.Transition.ZoomOptions.InteractionContext.velocity", Behaviour.value("UIKit.UIViewController.Transition.ZoomOptions.InteractionContext.velocity", [self])) } }
                 open var willBegin: Bool { get { _stubValues.get("UIViewController.Transition.ZoomOptions.InteractionContext.willBegin", "UIKit.UIViewController.Transition.ZoomOptions.InteractionContext.willBegin", Behaviour.value("UIKit.UIViewController.Transition.ZoomOptions.InteractionContext.willBegin", [self])) } }
@@ -13289,7 +13289,7 @@ extension UIContentContainer {
             open class AlignmentRectContext: NSObject {
                 public let _stubValues = StubValues()
                 public override init() { super.init() }
-                nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AlignmentRectContext() } }
+                nonisolated open class func _stubMake() -> Any { Stub.made { AlignmentRectContext() } }
                 open var sourceView: UIView { get { _stubValues.get("UIViewController.Transition.ZoomOptions.AlignmentRectContext.sourceView", "UIKit.UIViewController.Transition.ZoomOptions.AlignmentRectContext.sourceView", Behaviour.value("UIKit.UIViewController.Transition.ZoomOptions.AlignmentRectContext.sourceView", [self])) } }
                 open var zoomedViewController: UIViewController { get { _stubValues.get("UIViewController.Transition.ZoomOptions.AlignmentRectContext.zoomedViewController", "UIKit.UIViewController.Transition.ZoomOptions.AlignmentRectContext.zoomedViewController", Behaviour.value("UIKit.UIViewController.Transition.ZoomOptions.AlignmentRectContext.zoomedViewController", [self])) } }
             }
@@ -13330,7 +13330,7 @@ extension UIPreviewActionItem {
 @preconcurrency @MainActor open class UIPreviewAction: NSObject, UIPreviewActionItem {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPreviewAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPreviewAction() } }
     open var handler: (any UIPreviewActionItem, UIViewController) -> Void { get { _stubValues.get("UIPreviewAction.handler", "UIKit.UIPreviewAction.handler", Behaviour.value("UIKit.UIPreviewAction.handler", [self])) } }
     public convenience init(title: String, style: UIPreviewAction.Style, handler: @escaping (UIPreviewAction, UIViewController) -> Void) { self.init(); Behaviour.call("UIKit.UIPreviewAction.init(title:style:handler:)", [self, title, style, handler]) }
     public enum Style: Int, @unchecked Sendable {
@@ -13343,7 +13343,7 @@ extension UIPreviewAction: _StubMakeable {}
 @preconcurrency @MainActor open class UIPreviewActionGroup: NSObject, UIPreviewActionItem {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPreviewActionGroup() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPreviewActionGroup() } }
     public convenience init(title: String, style: UIPreviewAction.Style, actions: [UIPreviewAction]) { self.init(); Behaviour.call("UIKit.UIPreviewActionGroup.init(title:style:actions:)", [self, title, style, actions]) }
 }
 extension UIPreviewActionGroup: _StubMakeable {}
@@ -13474,7 +13474,7 @@ extension UIViewControllerTransitioningDelegate {
 @preconcurrency @MainActor open class UIPercentDrivenInteractiveTransition: NSObject, UIViewControllerInteractiveTransitioning {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIPercentDrivenInteractiveTransition() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIPercentDrivenInteractiveTransition() } }
     open var duration: CGFloat { get { _stubValues.get("UIPercentDrivenInteractiveTransition.duration", "UIKit.UIPercentDrivenInteractiveTransition.duration", Behaviour.value("UIKit.UIPercentDrivenInteractiveTransition.duration", [self])) } }
     open var percentComplete: CGFloat { get { _stubValues.get("UIPercentDrivenInteractiveTransition.percentComplete", "UIKit.UIPercentDrivenInteractiveTransition.percentComplete", Behaviour.value("UIKit.UIPercentDrivenInteractiveTransition.percentComplete", [self])) } }
     open var completionSpeed: CGFloat { get { _stubValues.get("UIPercentDrivenInteractiveTransition.completionSpeed", "UIKit.UIPercentDrivenInteractiveTransition.completionSpeed", Behaviour.value("UIKit.UIPercentDrivenInteractiveTransition.completionSpeed", [self])) } set { _stubValues.set("UIPercentDrivenInteractiveTransition.completionSpeed", newValue); Behaviour.call("UIKit.UIPercentDrivenInteractiveTransition.completionSpeed=", [self, newValue]) } }
@@ -13490,7 +13490,7 @@ extension UIPercentDrivenInteractiveTransition: _StubMakeable {}
 @preconcurrency @MainActor open class UIViewPropertyAnimator: NSObject, UIViewImplicitlyAnimating {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIViewPropertyAnimator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIViewPropertyAnimator() } }
     open var timingParameters: (any UITimingCurveProvider)? { get { _stubValues.get("UIViewPropertyAnimator.timingParameters", "UIKit.UIViewPropertyAnimator.timingParameters", Behaviour.value("UIKit.UIViewPropertyAnimator.timingParameters", [self])) } }
     open var duration: TimeInterval { get { _stubValues.get("UIViewPropertyAnimator.duration", "UIKit.UIViewPropertyAnimator.duration", Behaviour.value("UIKit.UIViewPropertyAnimator.duration", [self])) } }
     open var delay: TimeInterval { get { _stubValues.get("UIViewPropertyAnimator.delay", "UIKit.UIViewPropertyAnimator.delay", Behaviour.value("UIKit.UIViewPropertyAnimator.delay", [self])) } }
@@ -13514,12 +13514,12 @@ extension UIViewPropertyAnimator: _StubMakeable {}
 @preconcurrency @MainActor open class UIVisualEffect: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIVisualEffect() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIVisualEffect() } }
 }
 extension UIVisualEffect: _StubMakeable {}
 @preconcurrency @MainActor open class UIVisualEffectView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIVisualEffectView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIVisualEffectView() } }
     open var contentView: UIView { get { _stubValues.get("UIVisualEffectView.contentView", "UIKit.UIVisualEffectView.contentView", Behaviour.value("UIKit.UIVisualEffectView.contentView", [self])) } }
     open var effect: UIVisualEffect? { get { _stubValues.get("UIVisualEffectView.effect", "UIKit.UIVisualEffectView.effect", Behaviour.value("UIKit.UIVisualEffectView.effect", [self])) } set { _stubValues.set("UIVisualEffectView.effect", newValue); Behaviour.call("UIKit.UIVisualEffectView.effect=", [self, newValue]) } }
     public init(effect: UIVisualEffect?) { super.init(); _stubValues.set("UIVisualEffectView.effect", effect as UIVisualEffect?); Behaviour.call("UIKit.UIVisualEffectView.init(effect:)", [self, effect]) }
@@ -13527,7 +13527,7 @@ extension UIVisualEffect: _StubMakeable {}
     public override init(frame: CGRect) { super.init(frame: frame) }
 }
 @preconcurrency @MainActor open class UIWebView: UIView, UIScrollViewDelegate {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIWebView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIWebView() } }
     open var delegate: (any UIWebViewDelegate)? { get { _stubValues.get("UIWebView.delegate", "UIKit.UIWebView.delegate", Behaviour.value("UIKit.UIWebView.delegate", [self])) } set { _stubValues.set("UIWebView.delegate", newValue); Behaviour.call("UIKit.UIWebView.delegate=", [self, newValue]) } }
     open var scrollView: UIScrollView { get { _stubValues.get("UIWebView.scrollView", "UIKit.UIWebView.scrollView", Behaviour.value("UIKit.UIWebView.scrollView", [self])) } }
     open func loadRequest(_ request: URLRequest) { Behaviour.call("UIKit.UIWebView.loadRequest(_:)", [self, request]) }
@@ -13590,7 +13590,7 @@ extension UIWebViewDelegate {
 }
 @preconcurrency @MainActor open class UIWindow: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIWindow() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIWindow() } }
     public init(windowScene: UIWindowScene) { super.init(); _stubValues.set("UIWindow.windowScene", windowScene as UIWindowScene?); Behaviour.call("UIKit.UIWindow.init(windowScene:)", [self, windowScene]) }
     open var windowScene: UIWindowScene? { get { _stubValues.get("UIWindow.windowScene", "UIKit.UIWindow.windowScene", Behaviour.value("UIKit.UIWindow.windowScene", [self])) } set { _stubValues.set("UIWindow.windowScene", newValue); Behaviour.call("UIKit.UIWindow.windowScene=", [self, newValue]) } }
     open var canResizeToFitContent: Bool { get { _stubValues.get("UIWindow.canResizeToFitContent", "UIKit.UIWindow.canResizeToFitContent", Behaviour.value("UIKit.UIWindow.canResizeToFitContent", [self])) } set { _stubValues.set("UIWindow.canResizeToFitContent", newValue); Behaviour.call("UIKit.UIWindow.canResizeToFitContent=", [self, newValue]) } }
@@ -13624,7 +13624,7 @@ extension UILayoutGuideAspectFitting {
     public var aspectRatio: CGFloat { get { Stub.answer(Behaviour.value("UIKit.UILayoutGuideAspectFitting.aspectRatio", [self]), "UIKit.UILayoutGuideAspectFitting.aspectRatio") } set { Behaviour.call("UIKit.UILayoutGuideAspectFitting.aspectRatio=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UIWindowScene: UIScene {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIWindowScene() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIWindowScene() } }
     open var screen: UIScreen { get { _stubValues.get("UIWindowScene.screen", "UIKit.UIWindowScene.screen", Behaviour.value("UIKit.UIWindowScene.screen", [self])) } }
     open var interfaceOrientation: UIInterfaceOrientation { get { _stubValues.get("UIWindowScene.interfaceOrientation", "UIKit.UIWindowScene.interfaceOrientation", Behaviour.value("UIKit.UIWindowScene.interfaceOrientation", [self])) } }
     open var coordinateSpace: any UICoordinateSpace { get { _stubValues.get("UIWindowScene.coordinateSpace", "UIKit.UIWindowScene.coordinateSpace", Behaviour.value("UIKit.UIWindowScene.coordinateSpace", [self])) } }
@@ -13651,12 +13651,12 @@ extension UILayoutGuideAspectFitting {
         case decline = 3
     }
     open class ActivationAction: UIAction {
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ActivationAction() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { ActivationAction() } }
     }
     open class ActivationConfiguration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ActivationConfiguration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ActivationConfiguration() } }
         open var userActivity: NSUserActivity { get { _stubValues.get("UIWindowScene.ActivationConfiguration.userActivity", "UIKit.UIWindowScene.ActivationConfiguration.userActivity", Behaviour.value("UIKit.UIWindowScene.ActivationConfiguration.userActivity", [self])) } }
         open var options: UIWindowScene.ActivationRequestOptions? { get { _stubValues.get("UIWindowScene.ActivationConfiguration.options", "UIKit.UIWindowScene.ActivationConfiguration.options", Behaviour.value("UIKit.UIWindowScene.ActivationConfiguration.options", [self])) } set { _stubValues.set("UIWindowScene.ActivationConfiguration.options", newValue); Behaviour.call("UIKit.UIWindowScene.ActivationConfiguration.options=", [self, newValue]) } }
         open var preview: UITargetedPreview? { get { _stubValues.get("UIWindowScene.ActivationConfiguration.preview", "UIKit.UIWindowScene.ActivationConfiguration.preview", Behaviour.value("UIKit.UIWindowScene.ActivationConfiguration.preview", [self])) } set { _stubValues.set("UIWindowScene.ActivationConfiguration.preview", newValue); Behaviour.call("UIKit.UIWindowScene.ActivationConfiguration.preview=", [self, newValue]) } }
@@ -13664,7 +13664,7 @@ extension UILayoutGuideAspectFitting {
     open class ActivationInteraction: NSObject, UIInteraction {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ActivationInteraction() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { ActivationInteraction() } }
         public init(_ configurationProvider: @escaping UIWindowScene.ActivationInteraction.ConfigurationProvider, errorHandler: @escaping (any Error) -> Void) { super.init(); Behaviour.call("UIKit.UIWindowScene.ActivationInteraction.init(_:errorHandler:)", [self, configurationProvider, errorHandler]) }
     }
     public enum PresentationStyle: UInt, @unchecked Sendable {
@@ -13673,27 +13673,27 @@ extension UILayoutGuideAspectFitting {
         case prominent = 2
     }
     open class ActivationRequestOptions: UIScene.ActivationRequestOptions {
-        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ActivationRequestOptions() } }
+        nonisolated open override class func _stubMake() -> Any { Stub.made { ActivationRequestOptions() } }
         open var preferredPresentationStyle: UIWindowScene.PresentationStyle { get { _stubValues.get("UIWindowScene.ActivationRequestOptions.preferredPresentationStyle", "UIKit.UIWindowScene.ActivationRequestOptions.preferredPresentationStyle", Behaviour.value("UIKit.UIWindowScene.ActivationRequestOptions.preferredPresentationStyle", [self])) } set { _stubValues.set("UIWindowScene.ActivationRequestOptions.preferredPresentationStyle", newValue); Behaviour.call("UIKit.UIWindowScene.ActivationRequestOptions.preferredPresentationStyle=", [self, newValue]) } }
         @MainActor @preconcurrency public var placement: (any UIWindowScenePlacement)? { get { _stubValues.get("UIWindowScene.ActivationRequestOptions.placement", "UIKit.UIWindowScene.ActivationRequestOptions.placement", Behaviour.value("UIKit.UIWindowScene.ActivationRequestOptions.placement", [self])) } set { _stubValues.set("UIWindowScene.ActivationRequestOptions.placement", newValue); Behaviour.call("UIKit.UIWindowScene.ActivationRequestOptions.placement=", [self, newValue]) } }
     }
     open class Geometry: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Geometry() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Geometry() } }
         open var interfaceOrientation: UIInterfaceOrientation { get { _stubValues.get("UIWindowScene.Geometry.interfaceOrientation", "UIKit.UIWindowScene.Geometry.interfaceOrientation", Behaviour.value("UIKit.UIWindowScene.Geometry.interfaceOrientation", [self])) } }
     }
     open class GeometryPreferences: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { GeometryPreferences() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { GeometryPreferences() } }
         open class iOS: UIWindowScene.GeometryPreferences {
-            nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { iOS() } }
+            nonisolated open override class func _stubMake() -> Any { Stub.made { iOS() } }
             public convenience init(interfaceOrientations: UIInterfaceOrientationMask) { self.init(); _stubValues.set("UIWindowScene.GeometryPreferences.iOS.interfaceOrientations", interfaceOrientations as UIInterfaceOrientationMask?); Behaviour.call("UIKit.UIWindowScene.GeometryPreferences.iOS.init(interfaceOrientations:)", [self, interfaceOrientations]) }
             public var interfaceOrientations: UIInterfaceOrientationMask? { get { _stubValues.get("UIWindowScene.GeometryPreferences.iOS.interfaceOrientations", "UIKit.UIWindowScene.GeometryPreferences.iOS.interfaceOrientations", Behaviour.value("UIKit.UIWindowScene.GeometryPreferences.iOS.interfaceOrientations", [self])) } set { _stubValues.set("UIWindowScene.GeometryPreferences.iOS.interfaceOrientations", newValue); Behaviour.call("UIKit.UIWindowScene.GeometryPreferences.iOS.interfaceOrientations=", [self, newValue]) } }
         }
         open class Mac: UIWindowScene.GeometryPreferences {
-            nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { Mac() } }
+            nonisolated open override class func _stubMake() -> Any { Stub.made { Mac() } }
             public convenience init(systemFrame: CGRect) { self.init(); _stubValues.set("UIWindowScene.GeometryPreferences.Mac.systemFrame", systemFrame as CGRect?); Behaviour.call("UIKit.UIWindowScene.GeometryPreferences.Mac.init(systemFrame:)", [self, systemFrame]) }
             public var systemFrame: CGRect? { get { _stubValues.get("UIWindowScene.GeometryPreferences.Mac.systemFrame", "UIKit.UIWindowScene.GeometryPreferences.Mac.systemFrame", Behaviour.value("UIKit.UIWindowScene.GeometryPreferences.Mac.systemFrame", [self])) } set { _stubValues.set("UIWindowScene.GeometryPreferences.Mac.systemFrame", newValue); Behaviour.call("UIKit.UIWindowScene.GeometryPreferences.Mac.systemFrame=", [self, newValue]) } }
         }
@@ -13716,13 +13716,13 @@ extension UIWindowSceneDelegate {
     public func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool { Stub.answer(Behaviour.value("UIKit.UIWindowSceneDelegate.windowScene(_:performActionFor:)", [windowScene, shortcutItem]), "UIKit.UIWindowSceneDelegate.windowScene(_:performActionFor:)") }
 }
 @preconcurrency @MainActor open class UIWindowSceneDestructionRequestOptions: UISceneDestructionRequestOptions {
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { UIWindowSceneDestructionRequestOptions() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { UIWindowSceneDestructionRequestOptions() } }
     open var windowDismissalAnimation: UIWindowScene.DismissalAnimation { get { _stubValues.get("UIWindowSceneDestructionRequestOptions.windowDismissalAnimation", "UIKit.UIWindowSceneDestructionRequestOptions.windowDismissalAnimation", Behaviour.value("UIKit.UIWindowSceneDestructionRequestOptions.windowDismissalAnimation", [self])) } set { _stubValues.set("UIWindowSceneDestructionRequestOptions.windowDismissalAnimation", newValue); Behaviour.call("UIKit.UIWindowSceneDestructionRequestOptions.windowDismissalAnimation=", [self, newValue]) } }
 }
 @preconcurrency @MainActor open class UISceneSizeRestrictions: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UISceneSizeRestrictions() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UISceneSizeRestrictions() } }
     open var minimumSize: CGSize { get { _stubValues.get("UISceneSizeRestrictions.minimumSize", "UIKit.UISceneSizeRestrictions.minimumSize", Behaviour.value("UIKit.UISceneSizeRestrictions.minimumSize", [self])) } set { _stubValues.set("UISceneSizeRestrictions.minimumSize", newValue); Behaviour.call("UIKit.UISceneSizeRestrictions.minimumSize=", [self, newValue]) } }
     open var maximumSize: CGSize { get { _stubValues.get("UISceneSizeRestrictions.maximumSize", "UIKit.UISceneSizeRestrictions.maximumSize", Behaviour.value("UIKit.UISceneSizeRestrictions.maximumSize", [self])) } set { _stubValues.set("UISceneSizeRestrictions.maximumSize", newValue); Behaviour.call("UIKit.UISceneSizeRestrictions.maximumSize=", [self, newValue]) } }
     open var allowsFullScreen: Bool { get { _stubValues.get("UISceneSizeRestrictions.allowsFullScreen", "UIKit.UISceneSizeRestrictions.allowsFullScreen", Behaviour.value("UIKit.UISceneSizeRestrictions.allowsFullScreen", [self])) } set { _stubValues.set("UISceneSizeRestrictions.allowsFullScreen", newValue); Behaviour.call("UIKit.UISceneSizeRestrictions.allowsFullScreen=", [self, newValue]) } }
@@ -13731,14 +13731,14 @@ extension UISceneSizeRestrictions: _StubMakeable {}
 @preconcurrency @MainActor open class UIWindowSceneDragInteraction: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIWindowSceneDragInteraction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIWindowSceneDragInteraction() } }
     open var gestureForFailureRelationships: UIGestureRecognizer { get { _stubValues.get("UIWindowSceneDragInteraction.gestureForFailureRelationships", "UIKit.UIWindowSceneDragInteraction.gestureForFailureRelationships", Behaviour.value("UIKit.UIWindowSceneDragInteraction.gestureForFailureRelationships", [self])) } }
 }
 extension UIWindowSceneDragInteraction: _StubMakeable {}
 @preconcurrency @MainActor open class UIWritingToolsCoordinator: NSObject, UIInteraction {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { UIWritingToolsCoordinator() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { UIWritingToolsCoordinator() } }
     open class var isWritingToolsAvailable: Bool { get { Stub.statics.get("UIWritingToolsCoordinator.isWritingToolsAvailable", "UIKit.UIWritingToolsCoordinator.isWritingToolsAvailable", Behaviour.value("UIKit.UIWritingToolsCoordinator.isWritingToolsAvailable", [])) } }
     open var effectContainerView: UIView? { get { _stubValues.get("UIWritingToolsCoordinator.effectContainerView", "UIKit.UIWritingToolsCoordinator.effectContainerView", Behaviour.value("UIKit.UIWritingToolsCoordinator.effectContainerView", [self])) } set { _stubValues.set("UIWritingToolsCoordinator.effectContainerView", newValue); Behaviour.call("UIKit.UIWritingToolsCoordinator.effectContainerView=", [self, newValue]) } }
     open var decorationContainerView: UIView? { get { _stubValues.get("UIWritingToolsCoordinator.decorationContainerView", "UIKit.UIWritingToolsCoordinator.decorationContainerView", Behaviour.value("UIKit.UIWritingToolsCoordinator.decorationContainerView", [self])) } set { _stubValues.set("UIWritingToolsCoordinator.decorationContainerView", newValue); Behaviour.call("UIKit.UIWritingToolsCoordinator.decorationContainerView=", [self, newValue]) } }
@@ -13777,7 +13777,7 @@ extension UIWindowSceneDragInteraction: _StubMakeable {}
     open class AnimationParameters: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { AnimationParameters() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { AnimationParameters() } }
         open var duration: CGFloat { get { _stubValues.get("UIWritingToolsCoordinator.AnimationParameters.duration", "UIKit.UIWritingToolsCoordinator.AnimationParameters.duration", Behaviour.value("UIKit.UIWritingToolsCoordinator.AnimationParameters.duration", [self])) } }
         open var delay: CGFloat { get { _stubValues.get("UIWritingToolsCoordinator.AnimationParameters.delay", "UIKit.UIWritingToolsCoordinator.AnimationParameters.delay", Behaviour.value("UIKit.UIWritingToolsCoordinator.AnimationParameters.delay", [self])) } }
         open var progressHandler: ((Float) -> Void)? { get { _stubValues.get("UIWritingToolsCoordinator.AnimationParameters.progressHandler", "UIKit.UIWritingToolsCoordinator.AnimationParameters.progressHandler", Behaviour.value("UIKit.UIWritingToolsCoordinator.AnimationParameters.progressHandler", [self])) } set { _stubValues.set("UIWritingToolsCoordinator.AnimationParameters.progressHandler", newValue); Behaviour.call("UIKit.UIWritingToolsCoordinator.AnimationParameters.progressHandler=", [self, newValue]) } }
@@ -13786,7 +13786,7 @@ extension UIWindowSceneDragInteraction: _StubMakeable {}
     open class Context: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Context() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Context() } }
         public init(attributedString: NSAttributedString, range: NSRange) { super.init(); _stubValues.set("UIWritingToolsCoordinator.Context.attributedString", attributedString as NSAttributedString); _stubValues.set("UIWritingToolsCoordinator.Context.range", range as NSRange); Behaviour.call("UIKit.UIWritingToolsCoordinator.Context.init(attributedString:range:)", [self, attributedString, range]) }
         open var attributedString: NSAttributedString { get { _stubValues.get("UIWritingToolsCoordinator.Context.attributedString", "UIKit.UIWritingToolsCoordinator.Context.attributedString", Behaviour.value("UIKit.UIWritingToolsCoordinator.Context.attributedString", [self])) } }
         open var range: NSRange { get { _stubValues.get("UIWritingToolsCoordinator.Context.range", "UIKit.UIWritingToolsCoordinator.Context.range", Behaviour.value("UIKit.UIWritingToolsCoordinator.Context.range", [self])) } }

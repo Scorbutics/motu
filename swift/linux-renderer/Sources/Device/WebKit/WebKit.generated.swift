@@ -28,7 +28,7 @@ import FoundationNetworking
 @preconcurrency @MainActor open class WKBackForwardList: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKBackForwardList() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKBackForwardList() } }
     open var currentItem: WKBackForwardListItem? { get { _stubValues.get("WKBackForwardList.currentItem", "WebKit.WKBackForwardList.currentItem", Behaviour.value("WebKit.WKBackForwardList.currentItem", [self])) } }
     open var backItem: WKBackForwardListItem? { get { _stubValues.get("WKBackForwardList.backItem", "WebKit.WKBackForwardList.backItem", Behaviour.value("WebKit.WKBackForwardList.backItem", [self])) } }
     open var forwardItem: WKBackForwardListItem? { get { _stubValues.get("WKBackForwardList.forwardItem", "WebKit.WKBackForwardList.forwardItem", Behaviour.value("WebKit.WKBackForwardList.forwardItem", [self])) } }
@@ -40,7 +40,7 @@ extension WKBackForwardList: _StubMakeable {}
 @preconcurrency @MainActor open class WKBackForwardListItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKBackForwardListItem() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKBackForwardListItem() } }
     open var url: URL { get { _stubValues.get("WKBackForwardListItem.url", "WebKit.WKBackForwardListItem.url", Behaviour.value("WebKit.WKBackForwardListItem.url", [self])) } }
     open var title: String? { get { _stubValues.get("WKBackForwardListItem.title", "WebKit.WKBackForwardListItem.title", Behaviour.value("WebKit.WKBackForwardListItem.title", [self])) } }
     open var initialURL: URL { get { _stubValues.get("WKBackForwardListItem.initialURL", "WebKit.WKBackForwardListItem.initialURL", Behaviour.value("WebKit.WKBackForwardListItem.initialURL", [self])) } }
@@ -49,14 +49,14 @@ extension WKBackForwardListItem: _StubMakeable {}
 @preconcurrency @MainActor open class WKContentRuleList: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKContentRuleList() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKContentRuleList() } }
     open var identifier: String! { get { _stubValues.get("WKContentRuleList.identifier", "WebKit.WKContentRuleList.identifier", Behaviour.value("WebKit.WKContentRuleList.identifier", [self])) } }
 }
 extension WKContentRuleList: _StubMakeable {}
 @preconcurrency @MainActor open class WKContentRuleListStore: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKContentRuleListStore() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKContentRuleListStore() } }
     open class func `default`() -> Self! { Stub.answer(Behaviour.value("WebKit.WKContentRuleListStore.`default`()", []), "WebKit.WKContentRuleListStore.`default`()") }
     public convenience init!(url: URL!) { self.init(); Behaviour.call("WebKit.WKContentRuleListStore.init(url:)", [self, url]) }
     open func compileContentRuleList(forIdentifier identifier: String!, encodedContentRuleList: String!, completionHandler: ((WKContentRuleList?, (any Error)?) -> Void)!) { Behaviour.call("WebKit.WKContentRuleListStore.compileContentRuleList(forIdentifier:encodedContentRuleList:completionHandler:)", [self, identifier, encodedContentRuleList, "<closure>"]) }
@@ -72,7 +72,7 @@ extension WKContentRuleListStore: _StubMakeable {}
 @preconcurrency @MainActor open class WKContentWorld: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKContentWorld() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKContentWorld() } }
     open class var page: WKContentWorld { get { Stub.statics.get("WKContentWorld.page", "WebKit.WKContentWorld.page", Behaviour.value("WebKit.WKContentWorld.page", [])) } }
     open class var defaultClient: WKContentWorld { get { Stub.statics.get("WKContentWorld.defaultClient", "WebKit.WKContentWorld.defaultClient", Behaviour.value("WebKit.WKContentWorld.defaultClient", [])) } }
     open class func world(name: String) -> WKContentWorld { Stub.answer(Behaviour.value("WebKit.WKContentWorld.world(name:)", [name]), "WebKit.WKContentWorld.world(name:)") }
@@ -82,7 +82,7 @@ extension WKContentWorld: _StubMakeable {}
 @preconcurrency @MainActor open class WKContextMenuElementInfo: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKContextMenuElementInfo() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKContextMenuElementInfo() } }
     open var linkURL: URL? { get { _stubValues.get("WKContextMenuElementInfo.linkURL", "WebKit.WKContextMenuElementInfo.linkURL", Behaviour.value("WebKit.WKContextMenuElementInfo.linkURL", [self])) } }
 }
 extension WKContextMenuElementInfo: _StubMakeable {}
@@ -102,7 +102,7 @@ public struct WKDataDetectorTypes: OptionSet, @unchecked Sendable {
 @preconcurrency @MainActor open class WKDownload: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKDownload() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKDownload() } }
     open var originalRequest: URLRequest? { get { _stubValues.get("WKDownload.originalRequest", "WebKit.WKDownload.originalRequest", Behaviour.value("WebKit.WKDownload.originalRequest", [self])) } }
     open var webView: WKWebView? { get { _stubValues.get("WKDownload.webView", "WebKit.WKDownload.webView", Behaviour.value("WebKit.WKDownload.webView", [self])) } }
     open var delegate: (any WKDownloadDelegate)? { get { _stubValues.get("WKDownload.delegate", "WebKit.WKDownload.delegate", Behaviour.value("WebKit.WKDownload.delegate", [self])) } set { _stubValues.set("WKDownload.delegate", newValue); Behaviour.call("WebKit.WKDownload.delegate=", [self, newValue]) } }
@@ -195,7 +195,7 @@ extension WKError: StubDefault { public static var stubDefault: WKError { WKErro
 @preconcurrency @MainActor open class WKFindConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKFindConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKFindConfiguration() } }
     open var backwards: Bool { get { _stubValues.get("WKFindConfiguration.backwards", "WebKit.WKFindConfiguration.backwards", Behaviour.value("WebKit.WKFindConfiguration.backwards", [self])) } set { _stubValues.set("WKFindConfiguration.backwards", newValue); Behaviour.call("WebKit.WKFindConfiguration.backwards=", [self, newValue]) } }
     open var caseSensitive: Bool { get { _stubValues.get("WKFindConfiguration.caseSensitive", "WebKit.WKFindConfiguration.caseSensitive", Behaviour.value("WebKit.WKFindConfiguration.caseSensitive", [self])) } set { _stubValues.set("WKFindConfiguration.caseSensitive", newValue); Behaviour.call("WebKit.WKFindConfiguration.caseSensitive=", [self, newValue]) } }
     open var wraps: Bool { get { _stubValues.get("WKFindConfiguration.wraps", "WebKit.WKFindConfiguration.wraps", Behaviour.value("WebKit.WKFindConfiguration.wraps", [self])) } set { _stubValues.set("WKFindConfiguration.wraps", newValue); Behaviour.call("WebKit.WKFindConfiguration.wraps=", [self, newValue]) } }
@@ -204,14 +204,14 @@ extension WKFindConfiguration: _StubMakeable {}
 @preconcurrency @MainActor open class WKFindResult: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKFindResult() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKFindResult() } }
     open var matchFound: Bool { get { _stubValues.get("WKFindResult.matchFound", "WebKit.WKFindResult.matchFound", Behaviour.value("WebKit.WKFindResult.matchFound", [self])) } }
 }
 extension WKFindResult: _StubMakeable {}
 @preconcurrency @MainActor open class WKFrameInfo: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKFrameInfo() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKFrameInfo() } }
     open var isMainFrame: Bool { get { _stubValues.get("WKFrameInfo.isMainFrame", "WebKit.WKFrameInfo.isMainFrame", Behaviour.value("WebKit.WKFrameInfo.isMainFrame", [self])) } }
     open var request: URLRequest { get { _stubValues.get("WKFrameInfo.request", "WebKit.WKFrameInfo.request", Behaviour.value("WebKit.WKFrameInfo.request", [self])) } }
     open var securityOrigin: WKSecurityOrigin { get { _stubValues.get("WKFrameInfo.securityOrigin", "WebKit.WKFrameInfo.securityOrigin", Behaviour.value("WebKit.WKFrameInfo.securityOrigin", [self])) } }
@@ -227,7 +227,7 @@ extension WKHTTPCookieStoreObserver {
 @preconcurrency @MainActor open class WKHTTPCookieStore: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKHTTPCookieStore() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKHTTPCookieStore() } }
     open func getAllCookies(_ completionHandler: @escaping @MainActor @Sendable ([HTTPCookie]) -> Void) { Behaviour.call("WebKit.WKHTTPCookieStore.getAllCookies(_:)", [self, completionHandler]) }
     open func allCookies() async -> [HTTPCookie] { Stub.answer(Behaviour.value("WebKit.WKHTTPCookieStore.allCookies()", [self]), "WebKit.WKHTTPCookieStore.allCookies()") }
     open func setCookie(_ cookie: HTTPCookie, completionHandler: (@MainActor @Sendable () -> Void)? = nil) { Behaviour.call("WebKit.WKHTTPCookieStore.setCookie(_:completionHandler:)", [self, cookie, completionHandler]) }
@@ -249,7 +249,7 @@ extension WKHTTPCookieStore: _StubMakeable {}
 @preconcurrency @MainActor open class WKNavigation: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKNavigation() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKNavigation() } }
     open var effectiveContentMode: WKWebpagePreferences.ContentMode { get { _stubValues.get("WKNavigation.effectiveContentMode", "WebKit.WKNavigation.effectiveContentMode", Behaviour.value("WebKit.WKNavigation.effectiveContentMode", [self])) } }
 }
 extension WKNavigation: _StubMakeable {}
@@ -264,7 +264,7 @@ public enum WKNavigationType: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class WKNavigationAction: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKNavigationAction() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKNavigationAction() } }
     open var sourceFrame: WKFrameInfo { get { _stubValues.get("WKNavigationAction.sourceFrame", "WebKit.WKNavigationAction.sourceFrame", Behaviour.value("WebKit.WKNavigationAction.sourceFrame", [self])) } }
     open var targetFrame: WKFrameInfo? { get { _stubValues.get("WKNavigationAction.targetFrame", "WebKit.WKNavigationAction.targetFrame", Behaviour.value("WebKit.WKNavigationAction.targetFrame", [self])) } }
     open var navigationType: WKNavigationType { get { _stubValues.get("WKNavigationAction.navigationType", "WebKit.WKNavigationAction.navigationType", Behaviour.value("WebKit.WKNavigationAction.navigationType", [self])) } }
@@ -333,7 +333,7 @@ extension WKNavigationDelegate {
 @preconcurrency @MainActor open class WKNavigationResponse: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKNavigationResponse() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKNavigationResponse() } }
     open var isForMainFrame: Bool { get { _stubValues.get("WKNavigationResponse.isForMainFrame", "WebKit.WKNavigationResponse.isForMainFrame", Behaviour.value("WebKit.WKNavigationResponse.isForMainFrame", [self])) } }
     open var response: URLResponse { get { _stubValues.get("WKNavigationResponse.response", "WebKit.WKNavigationResponse.response", Behaviour.value("WebKit.WKNavigationResponse.response", [self])) } }
     open var canShowMIMEType: Bool { get { _stubValues.get("WKNavigationResponse.canShowMIMEType", "WebKit.WKNavigationResponse.canShowMIMEType", Behaviour.value("WebKit.WKNavigationResponse.canShowMIMEType", [self])) } }
@@ -342,7 +342,7 @@ extension WKNavigationResponse: _StubMakeable {}
 @preconcurrency @MainActor open class WKOpenPanelParameters: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKOpenPanelParameters() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKOpenPanelParameters() } }
     open var allowsMultipleSelection: Bool { get { _stubValues.get("WKOpenPanelParameters.allowsMultipleSelection", "WebKit.WKOpenPanelParameters.allowsMultipleSelection", Behaviour.value("WebKit.WKOpenPanelParameters.allowsMultipleSelection", [self])) } }
     open var allowsDirectories: Bool { get { _stubValues.get("WKOpenPanelParameters.allowsDirectories", "WebKit.WKOpenPanelParameters.allowsDirectories", Behaviour.value("WebKit.WKOpenPanelParameters.allowsDirectories", [self])) } }
 }
@@ -350,7 +350,7 @@ extension WKOpenPanelParameters: _StubMakeable {}
 @preconcurrency @MainActor open class WKPDFConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKPDFConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKPDFConfiguration() } }
     open var allowTransparentBackground: Bool { get { _stubValues.get("WKPDFConfiguration.allowTransparentBackground", "WebKit.WKPDFConfiguration.allowTransparentBackground", Behaviour.value("WebKit.WKPDFConfiguration.allowTransparentBackground", [self])) } set { _stubValues.set("WKPDFConfiguration.allowTransparentBackground", newValue); Behaviour.call("WebKit.WKPDFConfiguration.allowTransparentBackground=", [self, newValue]) } }
     @MainActor @preconcurrency public var rect: CGRect? { get { _stubValues.get("WKPDFConfiguration.rect", "WebKit.WKPDFConfiguration.rect", Behaviour.value("WebKit.WKPDFConfiguration.rect", [self])) } set { _stubValues.set("WKPDFConfiguration.rect", newValue); Behaviour.call("WebKit.WKPDFConfiguration.rect=", [self, newValue]) } }
 }
@@ -358,7 +358,7 @@ extension WKPDFConfiguration: _StubMakeable {}
 @preconcurrency @MainActor open class WKPreferences: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKPreferences() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKPreferences() } }
     open var minimumFontSize: CGFloat { get { _stubValues.get("WKPreferences.minimumFontSize", "WebKit.WKPreferences.minimumFontSize", Behaviour.value("WebKit.WKPreferences.minimumFontSize", [self])) } set { _stubValues.set("WKPreferences.minimumFontSize", newValue); Behaviour.call("WebKit.WKPreferences.minimumFontSize=", [self, newValue]) } }
     open var javaScriptCanOpenWindowsAutomatically: Bool { get { _stubValues.get("WKPreferences.javaScriptCanOpenWindowsAutomatically", "WebKit.WKPreferences.javaScriptCanOpenWindowsAutomatically", Behaviour.value("WebKit.WKPreferences.javaScriptCanOpenWindowsAutomatically", [self])) } set { _stubValues.set("WKPreferences.javaScriptCanOpenWindowsAutomatically", newValue); Behaviour.call("WebKit.WKPreferences.javaScriptCanOpenWindowsAutomatically=", [self, newValue]) } }
     open var isFraudulentWebsiteWarningEnabled: Bool { get { _stubValues.get("WKPreferences.isFraudulentWebsiteWarningEnabled", "WebKit.WKPreferences.isFraudulentWebsiteWarningEnabled", Behaviour.value("WebKit.WKPreferences.isFraudulentWebsiteWarningEnabled", [self])) } set { _stubValues.set("WKPreferences.isFraudulentWebsiteWarningEnabled", newValue); Behaviour.call("WebKit.WKPreferences.isFraudulentWebsiteWarningEnabled=", [self, newValue]) } }
@@ -384,20 +384,20 @@ extension WKPreviewActionItem {
 open class WKPreviewElementInfo: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKPreviewElementInfo() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKPreviewElementInfo() } }
     open var linkURL: URL? { get { _stubValues.get("WKPreviewElementInfo.linkURL", "WebKit.WKPreviewElementInfo.linkURL", Behaviour.value("WebKit.WKPreviewElementInfo.linkURL", [self])) } }
 }
 extension WKPreviewElementInfo: _StubMakeable {}
 @preconcurrency @MainActor open class WKProcessPool: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKProcessPool() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKProcessPool() } }
 }
 extension WKProcessPool: _StubMakeable {}
 @preconcurrency @MainActor open class WKScriptMessage: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKScriptMessage() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKScriptMessage() } }
     open var body: Any { get { _stubValues.get("WKScriptMessage.body", "WebKit.WKScriptMessage.body", Behaviour.value("WebKit.WKScriptMessage.body", [self])) } }
     open var webView: WKWebView? { get { _stubValues.get("WKScriptMessage.webView", "WebKit.WKScriptMessage.webView", Behaviour.value("WebKit.WKScriptMessage.webView", [self])) } }
     open var frameInfo: WKFrameInfo { get { _stubValues.get("WKScriptMessage.frameInfo", "WebKit.WKScriptMessage.frameInfo", Behaviour.value("WebKit.WKScriptMessage.frameInfo", [self])) } }
@@ -422,7 +422,7 @@ extension WKScriptMessageHandlerWithReply {
 @preconcurrency @MainActor open class WKSecurityOrigin: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKSecurityOrigin() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKSecurityOrigin() } }
     open var `protocol`: String { get { _stubValues.get("WKSecurityOrigin.`protocol`", "WebKit.WKSecurityOrigin.`protocol`", Behaviour.value("WebKit.WKSecurityOrigin.`protocol`", [self])) } }
     open var host: String { get { _stubValues.get("WKSecurityOrigin.host", "WebKit.WKSecurityOrigin.host", Behaviour.value("WebKit.WKSecurityOrigin.host", [self])) } }
     open var port: Int { get { _stubValues.get("WKSecurityOrigin.port", "WebKit.WKSecurityOrigin.port", Behaviour.value("WebKit.WKSecurityOrigin.port", [self])) } }
@@ -431,7 +431,7 @@ extension WKSecurityOrigin: _StubMakeable {}
 @preconcurrency @MainActor open class WKSnapshotConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKSnapshotConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKSnapshotConfiguration() } }
     open var rect: CGRect { get { _stubValues.get("WKSnapshotConfiguration.rect", "WebKit.WKSnapshotConfiguration.rect", Behaviour.value("WebKit.WKSnapshotConfiguration.rect", [self])) } set { _stubValues.set("WKSnapshotConfiguration.rect", newValue); Behaviour.call("WebKit.WKSnapshotConfiguration.rect=", [self, newValue]) } }
     open var snapshotWidth: NSNumber? { get { _stubValues.get("WKSnapshotConfiguration.snapshotWidth", "WebKit.WKSnapshotConfiguration.snapshotWidth", Behaviour.value("WebKit.WKSnapshotConfiguration.snapshotWidth", [self])) } set { _stubValues.set("WKSnapshotConfiguration.snapshotWidth", newValue); Behaviour.call("WebKit.WKSnapshotConfiguration.snapshotWidth=", [self, newValue]) } }
     open var afterScreenUpdates: Bool { get { _stubValues.get("WKSnapshotConfiguration.afterScreenUpdates", "WebKit.WKSnapshotConfiguration.afterScreenUpdates", Behaviour.value("WebKit.WKSnapshotConfiguration.afterScreenUpdates", [self])) } set { _stubValues.set("WKSnapshotConfiguration.afterScreenUpdates", newValue); Behaviour.call("WebKit.WKSnapshotConfiguration.afterScreenUpdates=", [self, newValue]) } }
@@ -531,7 +531,7 @@ extension WKURLSchemeTask {
 @preconcurrency @MainActor open class WKUserContentController: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKUserContentController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKUserContentController() } }
     open var userScripts: [WKUserScript] { get { _stubValues.get("WKUserContentController.userScripts", "WebKit.WKUserContentController.userScripts", Behaviour.value("WebKit.WKUserContentController.userScripts", [self])) } }
     open func addUserScript(_ userScript: WKUserScript) { Behaviour.call("WebKit.WKUserContentController.addUserScript(_:)", [self, userScript]) }
     open func removeAllUserScripts() { Behaviour.call("WebKit.WKUserContentController.removeAllUserScripts()", [self]) }
@@ -554,7 +554,7 @@ public enum WKUserScriptInjectionTime: Int, @unchecked Sendable {
 @preconcurrency @MainActor open class WKUserScript: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKUserScript() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKUserScript() } }
     open var source: String { get { _stubValues.get("WKUserScript.source", "WebKit.WKUserScript.source", Behaviour.value("WebKit.WKUserScript.source", [self])) } }
     open var injectionTime: WKUserScriptInjectionTime { get { _stubValues.get("WKUserScript.injectionTime", "WebKit.WKUserScript.injectionTime", Behaviour.value("WebKit.WKUserScript.injectionTime", [self])) } }
     open var isForMainFrameOnly: Bool { get { _stubValues.get("WKUserScript.isForMainFrameOnly", "WebKit.WKUserScript.isForMainFrameOnly", Behaviour.value("WebKit.WKUserScript.isForMainFrameOnly", [self])) } }
@@ -565,7 +565,7 @@ extension WKUserScript: _StubMakeable {}
 @preconcurrency @MainActor open class WKWebExtension: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKWebExtension() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKWebExtension() } }
     open var manifest: [String : Any] { get { _stubValues.get("WKWebExtension.manifest", "WebKit.WKWebExtension.manifest", Behaviour.value("WebKit.WKWebExtension.manifest", [self])) } }
     open var manifestVersion: Double { get { _stubValues.get("WKWebExtension.manifestVersion", "WebKit.WKWebExtension.manifestVersion", Behaviour.value("WebKit.WKWebExtension.manifestVersion", [self])) } }
     open func supportsManifestVersion(_ manifestVersion: Double) -> Bool { Stub.answer(Behaviour.value("WebKit.WKWebExtension.supportsManifestVersion(_:)", [self, manifestVersion]), "WebKit.WKWebExtension.supportsManifestVersion(_:)") }
@@ -619,7 +619,7 @@ extension WKUserScript: _StubMakeable {}
     @preconcurrency @MainActor open class Action: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Action() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Action() } }
         open var webExtensionContext: WKWebExtensionContext? { get { _stubValues.get("WKWebExtension.Action.webExtensionContext", "WebKit.WKWebExtension.Action.webExtensionContext", Behaviour.value("WebKit.WKWebExtension.Action.webExtensionContext", [self])) } }
         open var associatedTab: (any WKWebExtensionTab)? { get { _stubValues.get("WKWebExtension.Action.associatedTab", "WebKit.WKWebExtension.Action.associatedTab", Behaviour.value("WebKit.WKWebExtension.Action.associatedTab", [self])) } }
         open func icon(for size: CGSize) -> UIImage? { Stub.answer(Behaviour.value("WebKit.WKWebExtension.Action.icon(for:)", [self, size]), "WebKit.WKWebExtension.Action.icon(for:)") }
@@ -637,7 +637,7 @@ extension WKUserScript: _StubMakeable {}
     @preconcurrency @MainActor open class Command: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Command() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Command() } }
         open var webExtensionContext: WKWebExtensionContext? { get { _stubValues.get("WKWebExtension.Command.webExtensionContext", "WebKit.WKWebExtension.Command.webExtensionContext", Behaviour.value("WebKit.WKWebExtension.Command.webExtensionContext", [self])) } }
         open var id: String { get { _stubValues.get("WKWebExtension.Command.id", "WebKit.WKWebExtension.Command.id", Behaviour.value("WebKit.WKWebExtension.Command.id", [self])) } }
         open var title: String { get { _stubValues.get("WKWebExtension.Command.title", "WebKit.WKWebExtension.Command.title", Behaviour.value("WebKit.WKWebExtension.Command.title", [self])) } }
@@ -649,7 +649,7 @@ extension WKUserScript: _StubMakeable {}
     @preconcurrency @MainActor open class DataRecord: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { DataRecord() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { DataRecord() } }
         open var displayName: String { get { _stubValues.get("WKWebExtension.DataRecord.displayName", "WebKit.WKWebExtension.DataRecord.displayName", Behaviour.value("WebKit.WKWebExtension.DataRecord.displayName", [self])) } }
         open var uniqueIdentifier: String { get { _stubValues.get("WKWebExtension.DataRecord.uniqueIdentifier", "WebKit.WKWebExtension.DataRecord.uniqueIdentifier", Behaviour.value("WebKit.WKWebExtension.DataRecord.uniqueIdentifier", [self])) } }
         open var containedDataTypes: Set<WKWebExtension.DataType> { get { _stubValues.get("WKWebExtension.DataRecord.containedDataTypes", "WebKit.WKWebExtension.DataRecord.containedDataTypes", Behaviour.value("WebKit.WKWebExtension.DataRecord.containedDataTypes", [self])) } }
@@ -679,7 +679,7 @@ extension WKUserScript: _StubMakeable {}
     @preconcurrency @MainActor open class MatchPattern: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MatchPattern() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { MatchPattern() } }
         open class func registerCustomURLScheme(_ urlScheme: String) { Behaviour.call("WebKit.WKWebExtension.MatchPattern.registerCustomURLScheme(_:)", [urlScheme]) }
         open class func allURLs() -> Self { Stub.answer(Behaviour.value("WebKit.WKWebExtension.MatchPattern.allURLs()", []), "WebKit.WKWebExtension.MatchPattern.allURLs()") }
         open class func allHostsAndSchemes() -> Self { Stub.answer(Behaviour.value("WebKit.WKWebExtension.MatchPattern.allHostsAndSchemes()", []), "WebKit.WKWebExtension.MatchPattern.allHostsAndSchemes()") }
@@ -722,7 +722,7 @@ extension WKUserScript: _StubMakeable {}
     @preconcurrency @MainActor open class MessagePort: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MessagePort() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { MessagePort() } }
         open var applicationIdentifier: String? { get { _stubValues.get("WKWebExtension.MessagePort.applicationIdentifier", "WebKit.WKWebExtension.MessagePort.applicationIdentifier", Behaviour.value("WebKit.WKWebExtension.MessagePort.applicationIdentifier", [self])) } }
         open var isDisconnected: Bool { get { _stubValues.get("WKWebExtension.MessagePort.isDisconnected", "WebKit.WKWebExtension.MessagePort.isDisconnected", Behaviour.value("WebKit.WKWebExtension.MessagePort.isDisconnected", [self])) } }
         open func sendMessage(_ message: Any?) async throws { Behaviour.call("WebKit.WKWebExtension.MessagePort.sendMessage(_:)", [self, message]) }
@@ -763,7 +763,7 @@ extension WKUserScript: _StubMakeable {}
     @preconcurrency @MainActor open class TabConfiguration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { TabConfiguration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { TabConfiguration() } }
         open var window: (any WKWebExtensionWindow)? { get { _stubValues.get("WKWebExtension.TabConfiguration.window", "WebKit.WKWebExtension.TabConfiguration.window", Behaviour.value("WebKit.WKWebExtension.TabConfiguration.window", [self])) } }
         open var index: Int { get { _stubValues.get("WKWebExtension.TabConfiguration.index", "WebKit.WKWebExtension.TabConfiguration.index", Behaviour.value("WebKit.WKWebExtension.TabConfiguration.index", [self])) } }
         open var parentTab: (any WKWebExtensionTab)? { get { _stubValues.get("WKWebExtension.TabConfiguration.parentTab", "WebKit.WKWebExtension.TabConfiguration.parentTab", Behaviour.value("WebKit.WKWebExtension.TabConfiguration.parentTab", [self])) } }
@@ -787,7 +787,7 @@ extension WKUserScript: _StubMakeable {}
     @preconcurrency @MainActor open class WindowConfiguration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WindowConfiguration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { WindowConfiguration() } }
         open var windowType: WKWebExtension.WindowType { get { _stubValues.get("WKWebExtension.WindowConfiguration.windowType", "WebKit.WKWebExtension.WindowConfiguration.windowType", Behaviour.value("WebKit.WKWebExtension.WindowConfiguration.windowType", [self])) } }
         open var windowState: WKWebExtension.WindowState { get { _stubValues.get("WKWebExtension.WindowConfiguration.windowState", "WebKit.WKWebExtension.WindowConfiguration.windowState", Behaviour.value("WebKit.WKWebExtension.WindowConfiguration.windowState", [self])) } }
         open var frame: CGRect { get { _stubValues.get("WKWebExtension.WindowConfiguration.frame", "WebKit.WKWebExtension.WindowConfiguration.frame", Behaviour.value("WebKit.WKWebExtension.WindowConfiguration.frame", [self])) } }
@@ -812,7 +812,7 @@ extension WKWebExtension: _StubMakeable {}
 @preconcurrency @MainActor open class WKWebExtensionContext: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKWebExtensionContext() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKWebExtensionContext() } }
     open var webExtension: WKWebExtension { get { _stubValues.get("WKWebExtensionContext.webExtension", "WebKit.WKWebExtensionContext.webExtension", Behaviour.value("WebKit.WKWebExtensionContext.webExtension", [self])) } }
     open var webExtensionController: WKWebExtensionController? { get { _stubValues.get("WKWebExtensionContext.webExtensionController", "WebKit.WKWebExtensionContext.webExtensionController", Behaviour.value("WebKit.WKWebExtensionContext.webExtensionController", [self])) } }
     open var isLoaded: Bool { get { _stubValues.get("WKWebExtensionContext.isLoaded", "WebKit.WKWebExtensionContext.isLoaded", Behaviour.value("WebKit.WKWebExtensionContext.isLoaded", [self])) } }
@@ -926,7 +926,7 @@ extension WKWebExtensionContext: _StubMakeable {}
 @preconcurrency @MainActor open class WKWebExtensionController: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKWebExtensionController() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKWebExtensionController() } }
     public init(configuration: WKWebExtensionController.Configuration) { super.init(); _stubValues.set("WKWebExtensionController.configuration", configuration as WKWebExtensionController.Configuration); Behaviour.call("WebKit.WKWebExtensionController.init(configuration:)", [self, configuration]) }
     open var delegate: (any WKWebExtensionControllerDelegate)? { get { _stubValues.get("WKWebExtensionController.delegate", "WebKit.WKWebExtensionController.delegate", Behaviour.value("WebKit.WKWebExtensionController.delegate", [self])) } set { _stubValues.set("WKWebExtensionController.delegate", newValue); Behaviour.call("WebKit.WKWebExtensionController.delegate=", [self, newValue]) } }
     open var configuration: WKWebExtensionController.Configuration { get { _stubValues.get("WKWebExtensionController.configuration", "WebKit.WKWebExtensionController.configuration", Behaviour.value("WebKit.WKWebExtensionController.configuration", [self])) } }
@@ -955,7 +955,7 @@ extension WKWebExtensionContext: _StubMakeable {}
     @preconcurrency @MainActor open class Configuration: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
-        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Configuration() } }
+        nonisolated open class func _stubMake() -> Any { Stub.made { Configuration() } }
         open class func `default`() -> Self { Stub.answer(Behaviour.value("WebKit.WKWebExtensionController.Configuration.`default`()", []), "WebKit.WKWebExtensionController.Configuration.`default`()") }
         open class func nonPersistent() -> Self { Stub.answer(Behaviour.value("WebKit.WKWebExtensionController.Configuration.nonPersistent()", []), "WebKit.WKWebExtensionController.Configuration.nonPersistent()") }
         public convenience init(identifier: UUID) { self.init(); _stubValues.set("WKWebExtensionController.Configuration.identifier", identifier as UUID?); Behaviour.call("WebKit.WKWebExtensionController.Configuration.init(identifier:)", [self, identifier]) }
@@ -1147,7 +1147,7 @@ extension WKWebExtensionWindow {
 }
 @preconcurrency @MainActor open class WKWebView: UIView {
     public override init() { super.init() }
-    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { WKWebView() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { WKWebView() } }
     open var configuration: WKWebViewConfiguration { get { _stubValues.get("WKWebView.configuration", "WebKit.WKWebView.configuration", Behaviour.value("WebKit.WKWebView.configuration", [self])) } }
     open var navigationDelegate: (any WKNavigationDelegate)? { get { _stubValues.get("WKWebView.navigationDelegate", "WebKit.WKWebView.navigationDelegate", Behaviour.value("WebKit.WKWebView.navigationDelegate", [self])) } set { _stubValues.set("WKWebView.navigationDelegate", newValue); Behaviour.call("WebKit.WKWebView.navigationDelegate=", [self, newValue]) } }
     open var uiDelegate: (any WKUIDelegate)? { get { _stubValues.get("WKWebView.uiDelegate", "WebKit.WKWebView.uiDelegate", Behaviour.value("WebKit.WKWebView.uiDelegate", [self])) } set { _stubValues.set("WKWebView.uiDelegate", newValue); Behaviour.call("WebKit.WKWebView.uiDelegate=", [self, newValue]) } }
@@ -1258,7 +1258,7 @@ public struct WKAudiovisualMediaTypes: OptionSet, @unchecked Sendable {
 @preconcurrency @MainActor open class WKWebViewConfiguration: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKWebViewConfiguration() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKWebViewConfiguration() } }
     open var processPool: WKProcessPool { get { _stubValues.get("WKWebViewConfiguration.processPool", "WebKit.WKWebViewConfiguration.processPool", Behaviour.value("WebKit.WKWebViewConfiguration.processPool", [self])) } set { _stubValues.set("WKWebViewConfiguration.processPool", newValue); Behaviour.call("WebKit.WKWebViewConfiguration.processPool=", [self, newValue]) } }
     open var preferences: WKPreferences { get { _stubValues.get("WKWebViewConfiguration.preferences", "WebKit.WKWebViewConfiguration.preferences", Behaviour.value("WebKit.WKWebViewConfiguration.preferences", [self])) } set { _stubValues.set("WKWebViewConfiguration.preferences", newValue); Behaviour.call("WebKit.WKWebViewConfiguration.preferences=", [self, newValue]) } }
     open var userContentController: WKUserContentController { get { _stubValues.get("WKWebViewConfiguration.userContentController", "WebKit.WKWebViewConfiguration.userContentController", Behaviour.value("WebKit.WKWebViewConfiguration.userContentController", [self])) } set { _stubValues.set("WKWebViewConfiguration.userContentController", newValue); Behaviour.call("WebKit.WKWebViewConfiguration.userContentController=", [self, newValue]) } }
@@ -1289,7 +1289,7 @@ extension WKWebViewConfiguration: _StubMakeable {}
 @preconcurrency @MainActor open class WKWebpagePreferences: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKWebpagePreferences() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKWebpagePreferences() } }
     open var preferredContentMode: WKWebpagePreferences.ContentMode { get { _stubValues.get("WKWebpagePreferences.preferredContentMode", "WebKit.WKWebpagePreferences.preferredContentMode", Behaviour.value("WebKit.WKWebpagePreferences.preferredContentMode", [self])) } set { _stubValues.set("WKWebpagePreferences.preferredContentMode", newValue); Behaviour.call("WebKit.WKWebpagePreferences.preferredContentMode=", [self, newValue]) } }
     open var allowsContentJavaScript: Bool { get { _stubValues.get("WKWebpagePreferences.allowsContentJavaScript", "WebKit.WKWebpagePreferences.allowsContentJavaScript", Behaviour.value("WebKit.WKWebpagePreferences.allowsContentJavaScript", [self])) } set { _stubValues.set("WKWebpagePreferences.allowsContentJavaScript", newValue); Behaviour.call("WebKit.WKWebpagePreferences.allowsContentJavaScript=", [self, newValue]) } }
     open var isLockdownModeEnabled: Bool { get { _stubValues.get("WKWebpagePreferences.isLockdownModeEnabled", "WebKit.WKWebpagePreferences.isLockdownModeEnabled", Behaviour.value("WebKit.WKWebpagePreferences.isLockdownModeEnabled", [self])) } set { _stubValues.set("WKWebpagePreferences.isLockdownModeEnabled", newValue); Behaviour.call("WebKit.WKWebpagePreferences.isLockdownModeEnabled=", [self, newValue]) } }
@@ -1310,7 +1310,7 @@ extension WKWebpagePreferences: _StubMakeable {}
 @preconcurrency @MainActor open class WKWebsiteDataRecord: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKWebsiteDataRecord() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKWebsiteDataRecord() } }
     open var displayName: String { get { _stubValues.get("WKWebsiteDataRecord.displayName", "WebKit.WKWebsiteDataRecord.displayName", Behaviour.value("WebKit.WKWebsiteDataRecord.displayName", [self])) } }
     open var dataTypes: Set<String> { get { _stubValues.get("WKWebsiteDataRecord.dataTypes", "WebKit.WKWebsiteDataRecord.dataTypes", Behaviour.value("WebKit.WKWebsiteDataRecord.dataTypes", [self])) } }
 }
@@ -1318,7 +1318,7 @@ extension WKWebsiteDataRecord: _StubMakeable {}
 @preconcurrency @MainActor open class WKWebsiteDataStore: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKWebsiteDataStore() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKWebsiteDataStore() } }
     open class func `default`() -> WKWebsiteDataStore { Stub.answer(Behaviour.value("WebKit.WKWebsiteDataStore.`default`()", []), "WebKit.WKWebsiteDataStore.`default`()") }
     open class func nonPersistent() -> WKWebsiteDataStore { Stub.answer(Behaviour.value("WebKit.WKWebsiteDataStore.nonPersistent()", []), "WebKit.WKWebsiteDataStore.nonPersistent()") }
     open var isPersistent: Bool { get { _stubValues.get("WKWebsiteDataStore.isPersistent", "WebKit.WKWebsiteDataStore.isPersistent", Behaviour.value("WebKit.WKWebsiteDataStore.isPersistent", [self])) } }
@@ -1341,7 +1341,7 @@ extension WKWebsiteDataStore: _StubMakeable {}
 @preconcurrency @MainActor open class WKWindowFeatures: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { WKWindowFeatures() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { WKWindowFeatures() } }
     open var menuBarVisibility: NSNumber? { get { _stubValues.get("WKWindowFeatures.menuBarVisibility", "WebKit.WKWindowFeatures.menuBarVisibility", Behaviour.value("WebKit.WKWindowFeatures.menuBarVisibility", [self])) } }
     open var statusBarVisibility: NSNumber? { get { _stubValues.get("WKWindowFeatures.statusBarVisibility", "WebKit.WKWindowFeatures.statusBarVisibility", Behaviour.value("WebKit.WKWindowFeatures.statusBarVisibility", [self])) } }
     open var toolbarsVisibility: NSNumber? { get { _stubValues.get("WKWindowFeatures.toolbarsVisibility", "WebKit.WKWindowFeatures.toolbarsVisibility", Behaviour.value("WebKit.WKWindowFeatures.toolbarsVisibility", [self])) } }

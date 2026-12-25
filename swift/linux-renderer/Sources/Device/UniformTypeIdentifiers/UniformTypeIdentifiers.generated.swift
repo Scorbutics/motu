@@ -26,7 +26,7 @@ import FoundationNetworking
 public class UTTypeReference: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { UTTypeReference() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { UTTypeReference() } }
     public convenience init?(_ identifier: String) { self.init(); _stubValues.set("UTTypeReference.identifier", identifier as String); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(_:)", [self, identifier]) }
     public convenience init?(filenameExtension: String) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(filenameExtension:)", [self, filenameExtension]) }
     public convenience init?(filenameExtension: String, conformingTo supertype: UTType) { self.init(); Behaviour.call("UniformTypeIdentifiers.UTTypeReference.init(filenameExtension:conformingTo:)", [self, filenameExtension, supertype]) }

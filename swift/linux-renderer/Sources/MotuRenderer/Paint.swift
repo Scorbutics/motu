@@ -11,7 +11,16 @@ enum Paint {
         while let item = rest.first {
             guard let blur = item.blur else {
                 rest.removeFirst()
-                canvas.clipped(to: paths(item.clips)) { draw(item, on: canvas, fonts: fonts) }
+                guard let projection = item.projection else {
+                    canvas.clipped(to: paths(item.clips)) { draw(item, on: canvas, fonts: fonts) }
+                    continue
+                }
+                // Drawn in the clips that are seen in perspective with it, in those that are not.
+                canvas.clipped(to: paths(item.clips.map { Array($0.prefix(projection.around)) })) {
+                    canvas.projected(by: projection.matrix.map { Double($0) }) {
+                        canvas.clipped(to: paths(item.clips.map { Array($0.dropFirst(projection.around)) })) { draw(item, on: canvas, fonts: fonts) }
+                    }
+                }
                 continue
             }
             // What one blur holds is drawn together, in the clips inside it, then blurred, in those around it.
@@ -20,11 +29,15 @@ enum Paint {
             let inside = group.map { item in
                 var item = item
                 item.blur = nil
+                if let around = item.projection?.around { item.projection?.around = max(0, around - blur.around) }
                 item.clips = item.clips.map { Array($0.dropFirst(blur.around)) }
                 return item
             }
             canvas.clipped(to: paths(item.clips.map { Array($0.prefix(blur.around)) })) {
-                canvas.blurred(radius: Double(blur.radius)) { layer in draw(inside, on: layer, fonts: fonts) }
+                // Where that is: what each item may touch, the blur's own spread aside.
+                let reach = inside.map { LiveStream.reach($0, scale: 1) }.reduce(CGRect.null) { $0.union($1) }
+                let bounds = reach.isNull ? nil : (Double(reach.minX), Double(reach.minY), Double(reach.width), Double(reach.height))
+                canvas.blurred(radius: Double(blur.radius), bounds: bounds) { layer in draw(inside, on: layer, fonts: fonts) }
             }
         }
     }
@@ -108,7 +121,7 @@ enum Paint {
             guard let file = item.image else { return }
             canvas.image(
                 file: file, x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height),
-                tint: item.color.map(rgba), opacity: Double(item.opacity)
+                tint: item.color.map(rgba), opacity: Double(item.opacity), tone: item.tone, smooth: item.isUnsmoothed != true
             )
         case .backdrop:
             guard let backdrop = item.backdrop else { return }
@@ -136,6 +149,7 @@ enum Paint {
             // A system symbol's stand-in: its box is the symbol's, its drawing an open icon's.
             if let s = item.symbol { j["symbol"] = s }
             if let s = item.shadow { j["shadow"] = ["radius": Double(s.radius), "offset": s.offset.map { Double($0) }] }
+            if let p = item.projection { j["projection"] = p.matrix.map { Double($0) } }
             if let file = item.image { j["image"] = (file as NSString).lastPathComponent }
             if (item.kind == .image && item.image == nil) || (item.outline == .path && item.path == nil) { j["drawn"] = false }
             return j

@@ -333,6 +333,15 @@ final class Renderer {
     /// A tap, as VoiceOver's double tap: the node's own action. By the node's index in the tree last
     /// answered, or by its text (exact first, then contained).
     func tap(_ slot: Slot, node: Int?, text: String?) throws {
+        // `@x,y`: a finger at that point, for a control whose words say too little.
+        if let point = text.flatMap(Self.point), node == nil {
+            guard let renderer = slot.screen?.renderer ?? slot.renderer else { throw Contradicted("\(slot.target) is not drawn yet") }
+            let taken = renderer.touch(.began, id: 0, at: point)
+            _ = renderer.renderFrame(after: 0.05)
+            renderer.touch(.ended, id: 0, at: point)
+            guard taken else { throw Contradicted("nothing takes a touch at \(text ?? "")") }
+            return
+        }
         let (target, renderer) = try find(slot, node: node, text: text, "tap")
         if renderer.performAccessibilityAction(on: target.engineID) { return }
         // An element with no action of its own: VoiceOver touches the screen at its middle, which an app
@@ -346,6 +355,11 @@ final class Renderer {
         _ = renderer.renderFrame(after: 0.05)
         renderer.touch(.ended, id: 0, at: middle)
         guard taken else { throw Contradicted("'\(target.text)' has no action, and nothing takes a touch at its middle") }
+    }
+
+    private static func point(_ text: String) -> CGPoint? {
+        let parts = text.dropFirst().split(separator: ",").compactMap { Double($0) }
+        return text.hasPrefix("@") && parts.count == 2 ? CGPoint(x: parts[0], y: parts[1]) : nil
     }
 
     /// A finger that goes down most of the screen in half a second.

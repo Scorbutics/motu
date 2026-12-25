@@ -23,7 +23,7 @@ public enum ActivityStyle {
 public class Activity<Attributes>: Identifiable where Attributes : ActivityAttributes {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Activity() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { Activity() } }
     public typealias ContentState = Attributes.ContentState
     public static func request(attributes: Attributes, contentState: Activity<Attributes>.ContentState, pushType: PushType? = nil) throws -> Activity<Attributes> { Stub.answer(Behaviour.value("ActivityKit.Activity.request(attributes:contentState:pushType:)", [attributes, contentState, pushType]), "ActivityKit.Activity.request(attributes:contentState:pushType:)") }
     public static func request(attributes: Attributes, content: ActivityContent<Activity<Attributes>.ContentState>, pushType: PushType? = nil) throws -> Activity<Attributes> { Stub.answer(Behaviour.value("ActivityKit.Activity.request(attributes:content:pushType:)", [attributes, content, pushType]), "ActivityKit.Activity.request(attributes:content:pushType:)") }
@@ -153,7 +153,7 @@ extension ActivityUIDismissalPolicy: StubDefault { public static var stubDefault
 final public class ActivityAuthorizationInfo {
     public let _stubValues = StubValues()
     public init() {}
-    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ActivityAuthorizationInfo() } }
+    nonisolated public class func _stubMake() -> Any { Stub.made { ActivityAuthorizationInfo() } }
     public var frequentPushesEnabled: Bool { get { _stubValues.get("ActivityAuthorizationInfo.frequentPushesEnabled", "ActivityKit.ActivityAuthorizationInfo.frequentPushesEnabled", Behaviour.value("ActivityKit.ActivityAuthorizationInfo.frequentPushesEnabled", [self])) } }
     public var areActivitiesEnabled: Bool { get { _stubValues.get("ActivityAuthorizationInfo.areActivitiesEnabled", "ActivityKit.ActivityAuthorizationInfo.areActivitiesEnabled", Behaviour.value("ActivityKit.ActivityAuthorizationInfo.areActivitiesEnabled", [self])) } }
     public var activityEnablementUpdates: ActivityAuthorizationInfo.ActivityEnablementUpdates { get { _stubValues.get("ActivityAuthorizationInfo.activityEnablementUpdates", "ActivityKit.ActivityAuthorizationInfo.activityEnablementUpdates", Behaviour.value("ActivityKit.ActivityAuthorizationInfo.activityEnablementUpdates", [self])) } }

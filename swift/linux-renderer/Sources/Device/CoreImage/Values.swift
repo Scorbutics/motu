@@ -17,3 +17,8 @@ extension UIImage {
     /// No image is made of a filter's here.
     public var ciImage: CIImage? { nil }
 }
+extension CIImage {
+    /// The pixels of an image are not read here.
+    public convenience init?(image: UIImage) { return nil }
+    public convenience init?(image: UIImage, options: [CIImageOption: Any]? = nil) { return nil }
+}

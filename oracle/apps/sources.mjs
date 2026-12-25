@@ -27,6 +27,10 @@ export function linuxSource(text) {
   text = text.replace(/(?<![\w.?!)\]])([a-z]\w*)\?\.responds\(to:/g, '($1 as? NSObject)?.responds(to:');
   // TipKit's macros, as a property wrapper and a call: `@Parameter static var x = false`, `#Rule(Self.$x) { $0 }`.
   if (/^\s*import\s+TipKit\b/m.test(text)) text = text.replace(/@Parameter\b/g, '@Tips.Parameter').replace(/#Rule\(/g, 'Tips.Rule(');
+  // An Objective-C class's empty initializer, which Linux's NSError has none of: an error of no domain.
+  text = text.replace(/(?<![\w.])NSError\(\)/g, 'NSError(domain: "", code: 0)');
+  // A formatter's reading of a text, by Objective-C's out parameter: Linux's formatter has none to override.
+  text = text.replace(/\boverride\s+(func\s+getObjectValue\()/g, '$1');
   // A framework's submodule (`import os.log`, `import UIKit.UIDevice`): the framework.
   text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.[\w.]+[ \t]*$/gm, '$1');
   // Progress() is NSObject's on iOS, and Linux's Progress has none (an app's own Progress is another).
@@ -36,7 +40,7 @@ export function linuxSource(text) {
   // Linux's CGFloat has a static abs, which hides Swift's in an extension of it.
   if (/\bextension\s+CGFloat\b/.test(text)) text = text.replace(/(?<![\w.])abs\(/g, 'Swift.abs(');
   // A scoped import does not win over an overload: these are called by their module.
-  text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFURLCreateWithString|sysctlbyname)(?=\s*\()/g, 'AppleAdditions.$1');
+  text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFURLCreateWithString|sysctlbyname)(?=\s*\()/g, 'AppleAdditions.$1').replace(/(?<![\w.])NSURLAuthenticationMethodClientCertificate\b/g, 'AppleAdditions.$&');
   // Declared by LinkPresentation, which UIKit is not made with here: only the share sheet calls it.
   text = text.replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+activityViewControllerLinkMetadata\b)/g, '$1');
   // Foundation's networking is a module of its own on Linux.
@@ -46,14 +50,16 @@ export function linuxSource(text) {
   // An Objective-C protocol's optional method, asked for as such (`delegate?.scene?(scene, openURLContexts: urls)`):
   // the stand-ins give each a default. What is called with a label is a method, never an optional closure.
   text = text.replace(/(\.\w+)\?(?=\((?:\w+:|[^()]*,\s*\w+:))/g, '$1');
-  const ios = text.replace(/^(\s*#(?:else)?if\b.*)$/gm, (l) => l.replace(/\bos\(iOS\)/g, 'canImport(UIKit)').replace(/\btargetEnvironment\(simulator\)/g, 'canImport(UIKit)'));
+  // `os(Linux)` is not so where the app believes it is on iOS, but for what Linux's own URLSession does not do either
+  // way: it gathers no metrics of a task, and Alamofire waits for them for ever.
+  const ios = text.replace(/^(\s*#(?:else)?if\b.*)$/gm, (l) => l.replace(/\bos\(iOS\)/g, 'canImport(UIKit)').replace(/\btargetEnvironment\(simulator\)/g, 'canImport(UIKit)').replace(/\bos\(Linux\)/g, /\bmetrics\b/.test(l) ? '$&' : '(!canImport(UIKit))'));
   // Core Foundation's names as Foundation's classes (AppleAdditions says why), on the first line: lines keep
   // their numbers.
   const cf = coreFoundation.filter(([, n]) => new RegExp(`\\b${n}\\b`).test(ios)).map(([k, n]) => `import ${k} AppleAdditions.${n}; `).join('');
   // UIKit brings CoreImage, ImageIO and Security on iOS; here CoreImage is made with UIKit.
   // (UserNotifications too; CoreSpotlight brings UniformTypeIdentifiers, and TipKit SwiftUI.)
   const imports = (names) => new RegExp(`^\\s*(?:@\\w+\\s+)*import\\s+(?:${names})\\b`, 'm').test(ios);
-  const also = [['UserNotifications', 'UIKit', /\bUN[A-Z]\w+/], ['UniformTypeIdentifiers', 'CoreSpotlight|SwiftUI', /\bUTType\b/], ['SwiftUI', 'TipKit', /\bView\b/], ['Security', 'Foundation', /\bSec[A-Z]\w+\(/]].filter(([m, by, r]) => imports(by) && !imports(m) && r.test(ios)).map(([m]) => `import ${m}; `).join('');
+  const also = [['CoreText', 'UIKit', /\bk?CT(?:Font|Line|Frame|Run|Paragraph)[A-Z]?/], ['CoreGraphics', 'Foundation', /\bCG(?:AffineTransform|Color|ColorSpace|Image|Path|MutablePath|Context)\b/], ['UserNotifications', 'UIKit', /\bUN[A-Z]\w+/], ['UniformTypeIdentifiers', 'CoreSpotlight|SwiftUI', /\bUTType\b/], ['SwiftUI', 'TipKit', /\bView\b/], ['Security', 'Foundation|CommonCrypto|CryptoKit', /\bSec[A-Z]\w+\(|\bkSec[A-Z]|\bSec(?:Trust|Policy|Certificate|Key|Identity)\b/]].filter(([m, by, r]) => imports(by) && !imports(m) && r.test(ios)).map(([m]) => `import ${m}; `).join('');
   const brought = also + (imports('SwiftUI|UIKit') ? [['CoreImage', /\bCI(?:Image|Filter|Context|Color|Vector)\b/], ['ImageIO', /\bk?CGImage(?:Source|Destination|Property)/], ['Security', /\bSec[A-Z]\w+\(|\bkSec[A-Z]/]].filter(([m]) => !also.includes(`import ${m};`)).filter(([, r]) => r.test(ios)).map(([m]) => `import ${m}; `).join('') : '');
   const head = brought + cf;
   if (head) return { text: head + (/^\s*#/.test(ios) ? '\n' : '') + ios, objc, osIOS: ios !== text };

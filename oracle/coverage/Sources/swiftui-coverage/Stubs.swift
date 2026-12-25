@@ -670,6 +670,27 @@ final class StubWriter {
         }
     }
 
+    /// An Objective-C class keeps its superclasses' initializers though it adds its own (MKPolylineRenderer(overlay:) is
+    /// MKOverlayRenderer's); a Swift one does not: they are written again, for the classes of this framework.
+    func writeInheritedInits(_ id: String, depth: Int) {
+        var written = Set(members(of: id).filter { kept.contains($0.id) && !dropped.contains($0.id) }.map { String($0.id.dropFirst(id.count)) })
+        written.formUnion([".init()", ".init(coder:)"])
+        var ancestor = superclass(of: id)
+        while let sup = ancestor, !index.external.contains(sup) {
+            for m in index.types[sup]?.members ?? [] {
+                guard let i = m.node.as(InitializerDeclSyntax.self), kept.contains(m.id), !dropped.contains(m.id), i.optionalMark == nil,
+                      i.genericParameterClause == nil, i.signature.effectSpecifiers == nil, !hasModifier(m.node, "convenience"), !hasModifier(m.node, "required"),
+                      !i.attributes.trimmedDescription.contains("unavailable"), !i.signature.trimmedDescription.contains("->"),
+                      written.insert(String(m.id.dropFirst(sup.count))).inserted else { continue }
+                let passed = i.signature.parameterClause.parameters.map { p in
+                    (p.firstName.text == "_" ? "" : "\(p.firstName.text): ") + (p.secondName?.text ?? p.firstName.text)
+                }
+                emit("\(attributes(i.attributes))public override init\(i.signature.trimmedDescription) { super.init(\(passed.joined(separator: ", "))) }", depth)
+            }
+            ancestor = superclass(of: sup)
+        }
+    }
+
     /// How a class's initializer calls its superclass's designated one.
     func superInit(_ id: String) -> String {
         (superclass(of: id).map(ownInit) ?? false) ? "super.init(_stub: ())" : "super.init()"
@@ -863,6 +884,7 @@ final class StubWriter {
         if keyword == "class", !inheritsInits(id), !entry.members.contains(where: { $0.id == "\(id).init(coder:)" && kept.contains($0.id) }), let coding = codingAncestor(of: id) {
             emit("public required init\(coding.optionalMark?.text ?? "")(coder: NSCoder) { \(superInit(id)) }", depth + 1)
         }
+        if keyword == "class", !inheritsInits(id) { writeInheritedInits(id, depth: depth + 1) }
         for nested in index.typeOrder where index.types[nested]?.owner == id { writeType(nested, depth: depth + 1) }
         emit("}", depth)
         if keyword == "class", isRootClass(id) { fileScope.append("extension \(id): _StubMakeable {}") }

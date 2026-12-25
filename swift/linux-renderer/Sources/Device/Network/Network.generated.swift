@@ -23,6 +23,87 @@ import FoundationNetworking
 #endif
 @_exported import MotuCoreGraphics
 
+public class NWProtocolWebSocket: NWProtocol {
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolWebSocket() } }
+    public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolWebSocket.definition", "Network.NWProtocolWebSocket.definition", Behaviour.value("Network.NWProtocolWebSocket.definition", [])) } }
+    public enum Version: Sendable {
+        case version13
+        public static func ==(a: NWProtocolWebSocket.Version, b: NWProtocolWebSocket.Version) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolWebSocket.Version.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWProtocolWebSocket.Version.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.Version.hashValue", [self]), "Network.NWProtocolWebSocket.Version.hashValue") } }
+    }
+    public enum Opcode: UInt8, Sendable {
+        case cont
+        case text
+        case binary
+        case close
+        case ping
+        case pong
+        public init?(rawValue: UInt8) { self = Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.Opcode.init(rawValue:)", [rawValue]), "Network.NWProtocolWebSocket.Opcode.init(rawValue:)") }
+        public typealias RawValue = UInt8
+        public var rawValue: UInt8 { get { Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.Opcode.rawValue", [self]), "Network.NWProtocolWebSocket.Opcode.rawValue") } }
+    }
+    public enum CloseCode: Equatable, Sendable {
+        case protocolCode(NWProtocolWebSocket.CloseCode.Defined)
+        case applicationCode(UInt16)
+        case privateCode(UInt16)
+        public init(rawValue: UInt16) throws { self = Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.CloseCode.init(rawValue:)", [rawValue]), "Network.NWProtocolWebSocket.CloseCode.init(rawValue:)") }
+        public static func ==(a: NWProtocolWebSocket.CloseCode, b: NWProtocolWebSocket.CloseCode) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolWebSocket.CloseCode.==(a:b:)", [a, b]), [a, b]) }
+        public enum Defined: UInt16, Sendable {
+            case normalClosure
+            case goingAway
+            case protocolError
+            case unsupportedData
+            case noStatusReceived
+            case abnormalClosure
+            case invalidFramePayloadData
+            case policyViolation
+            case messageTooBig
+            case mandatoryExtension
+            case internalServerError
+            case tlsHandshake
+            public init?(rawValue: UInt16) { self = Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.CloseCode.Defined.init(rawValue:)", [rawValue]), "Network.NWProtocolWebSocket.CloseCode.Defined.init(rawValue:)") }
+            public typealias RawValue = UInt16
+            public var rawValue: UInt16 { get { Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.CloseCode.Defined.rawValue", [self]), "Network.NWProtocolWebSocket.CloseCode.Defined.rawValue") } }
+        }
+    }
+    public class Options: NWProtocolOptions {
+        public override init() { super.init() }
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        public var autoReplyPing: Bool { get { _stubValues.get("NWProtocolWebSocket.Options.autoReplyPing", "Network.NWProtocolWebSocket.Options.autoReplyPing", Behaviour.value("Network.NWProtocolWebSocket.Options.autoReplyPing", [self])) } set { _stubValues.set("NWProtocolWebSocket.Options.autoReplyPing", newValue); Behaviour.call("Network.NWProtocolWebSocket.Options.autoReplyPing=", [self, newValue]) } }
+        public var maximumMessageSize: Int { get { _stubValues.get("NWProtocolWebSocket.Options.maximumMessageSize", "Network.NWProtocolWebSocket.Options.maximumMessageSize", Behaviour.value("Network.NWProtocolWebSocket.Options.maximumMessageSize", [self])) } set { _stubValues.set("NWProtocolWebSocket.Options.maximumMessageSize", newValue); Behaviour.call("Network.NWProtocolWebSocket.Options.maximumMessageSize=", [self, newValue]) } }
+        public var skipHandshake: Bool { get { _stubValues.get("NWProtocolWebSocket.Options.skipHandshake", "Network.NWProtocolWebSocket.Options.skipHandshake", Behaviour.value("Network.NWProtocolWebSocket.Options.skipHandshake", [self])) } set { _stubValues.set("NWProtocolWebSocket.Options.skipHandshake", newValue); Behaviour.call("Network.NWProtocolWebSocket.Options.skipHandshake=", [self, newValue]) } }
+        public init(_ version: NWProtocolWebSocket.Version = .version13) { super.init(); Behaviour.call("Network.NWProtocolWebSocket.Options.init(_:)", [self, version]) }
+        public func setAdditionalHeaders(_ headers: [(name: String, value: String)]) { Behaviour.call("Network.NWProtocolWebSocket.Options.setAdditionalHeaders(_:)", [self, headers]) }
+        public func setSubprotocols(_ subprotocols: [String]) { Behaviour.call("Network.NWProtocolWebSocket.Options.setSubprotocols(_:)", [self, subprotocols]) }
+        @preconcurrency public func setClientRequestHandler(_ queue: DispatchQueue, handler: @escaping @Sendable (_ subprotocols: [String], _ additionalHeaders: [(name: String, value: String)]) -> NWProtocolWebSocket.Response) { Behaviour.call("Network.NWProtocolWebSocket.Options.setClientRequestHandler(_:handler:)", [self, queue, handler]) }
+    }
+    public class Metadata: NWProtocolMetadata {
+        public override init() { super.init() }
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        public var opcode: NWProtocolWebSocket.Opcode { get { _stubValues.get("NWProtocolWebSocket.Metadata.opcode", "Network.NWProtocolWebSocket.Metadata.opcode", Behaviour.value("Network.NWProtocolWebSocket.Metadata.opcode", [self])) } }
+        public init(opcode: NWProtocolWebSocket.Opcode) { super.init(); _stubValues.set("NWProtocolWebSocket.Metadata.opcode", opcode as NWProtocolWebSocket.Opcode); Behaviour.call("Network.NWProtocolWebSocket.Metadata.init(opcode:)", [self, opcode]) }
+        public var closeCode: NWProtocolWebSocket.CloseCode { get { _stubValues.get("NWProtocolWebSocket.Metadata.closeCode", "Network.NWProtocolWebSocket.Metadata.closeCode", Behaviour.value("Network.NWProtocolWebSocket.Metadata.closeCode", [self])) } set { _stubValues.set("NWProtocolWebSocket.Metadata.closeCode", newValue); Behaviour.call("Network.NWProtocolWebSocket.Metadata.closeCode=", [self, newValue]) } }
+        @preconcurrency public func setPongHandler(_ queue: DispatchQueue, handler: @escaping @Sendable (NWError?) -> Void) { Behaviour.call("Network.NWProtocolWebSocket.Metadata.setPongHandler(_:handler:)", [self, queue, handler]) }
+        public var selectedSubprotocol: String? { get { _stubValues.get("NWProtocolWebSocket.Metadata.selectedSubprotocol", "Network.NWProtocolWebSocket.Metadata.selectedSubprotocol", Behaviour.value("Network.NWProtocolWebSocket.Metadata.selectedSubprotocol", [self])) } }
+        public var additionalServerHeaders: [(String, String)]? { get { _stubValues.get("NWProtocolWebSocket.Metadata.additionalServerHeaders", "Network.NWProtocolWebSocket.Metadata.additionalServerHeaders", Behaviour.value("Network.NWProtocolWebSocket.Metadata.additionalServerHeaders", [self])) } }
+    }
+    public struct Response: Sendable {
+        public init() {}
+        public var status: NWProtocolWebSocket.Response.Status = Stub.value("Network.NWProtocolWebSocket.Response.status")
+        public var subprotocol: String? = Stub.value("Network.NWProtocolWebSocket.Response.subprotocol")
+        public var additionalHeaders: [(name: String, value: String)]? = Stub.value("Network.NWProtocolWebSocket.Response.additionalHeaders")
+        public init(status: NWProtocolWebSocket.Response.Status, subprotocol: String?, additionalHeaders: [(name: String, value: String)]? = nil) { self.status = status ; self.subprotocol = subprotocol ; self.additionalHeaders = additionalHeaders }
+        public enum Status: Sendable {
+            case accept
+            case reject
+            public static func ==(a: NWProtocolWebSocket.Response.Status, b: NWProtocolWebSocket.Response.Status) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolWebSocket.Response.Status.==(a:b:)", [a, b]), [a, b]) }
+            public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWProtocolWebSocket.Response.Status.hash(into:)", [self, hasher]) }
+            public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolWebSocket.Response.Status.hashValue", [self]), "Network.NWProtocolWebSocket.Response.Status.hashValue") } }
+        }
+    }
+}
+extension NWProtocolWebSocket.Response: StubDefault { public static var stubDefault: NWProtocolWebSocket.Response { NWProtocolWebSocket.Response() } }
 public class NWProtocolTLS: NWProtocol {
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolTLS() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolTLS.definition", "Network.NWProtocolTLS.definition", Behaviour.value("Network.NWProtocolTLS.definition", [])) } }
@@ -33,6 +114,73 @@ public class NWProtocolTLS: NWProtocol {
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
     }
 }
+final public class NWBrowser: CustomDebugStringConvertible {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWBrowser() } }
+    public var debugDescription: String { get { _stubValues.get("NWBrowser.debugDescription", "Network.NWBrowser.debugDescription", Behaviour.value("Network.NWBrowser.debugDescription", [self])) } }
+    public var descriptor: NWBrowser.Descriptor { get { _stubValues.get("NWBrowser.descriptor", "Network.NWBrowser.descriptor", Behaviour.value("Network.NWBrowser.descriptor", [self])) } }
+    public var parameters: NWParameters { get { _stubValues.get("NWBrowser.parameters", "Network.NWBrowser.parameters", Behaviour.value("Network.NWBrowser.parameters", [self])) } }
+    public var state: NWBrowser.State { get { _stubValues.get("NWBrowser.state", "Network.NWBrowser.state", Behaviour.value("Network.NWBrowser.state", [self])) } }
+    public var browseResults: Set<NWBrowser.Result> { get { _stubValues.get("NWBrowser.browseResults", "Network.NWBrowser.browseResults", Behaviour.value("Network.NWBrowser.browseResults", [self])) } }
+    public var queue: DispatchQueue? { get { _stubValues.get("NWBrowser.queue", "Network.NWBrowser.queue", Behaviour.value("Network.NWBrowser.queue", [self])) } }
+    @preconcurrency public var stateUpdateHandler: (@Sendable (_ newState: NWBrowser.State) -> Void)? { get { _stubValues.get("NWBrowser.stateUpdateHandler", "Network.NWBrowser.stateUpdateHandler", Behaviour.value("Network.NWBrowser.stateUpdateHandler", [self])) } set { _stubValues.set("NWBrowser.stateUpdateHandler", newValue); Behaviour.call("Network.NWBrowser.stateUpdateHandler=", [self, newValue]) } }
+    @preconcurrency public var browseResultsChangedHandler: (@Sendable (_ newResults: Set<NWBrowser.Result>, _ changes: Set<NWBrowser.Result.Change>) -> Void)? { get { _stubValues.get("NWBrowser.browseResultsChangedHandler", "Network.NWBrowser.browseResultsChangedHandler", Behaviour.value("Network.NWBrowser.browseResultsChangedHandler", [self])) } set { _stubValues.set("NWBrowser.browseResultsChangedHandler", newValue); Behaviour.call("Network.NWBrowser.browseResultsChangedHandler=", [self, newValue]) } }
+    public init(for descriptor: NWBrowser.Descriptor, using parameters: NWParameters) { Behaviour.call("Network.NWBrowser.init(for:using:)", [self, descriptor, parameters]) }
+    final public func start(queue: DispatchQueue) { Behaviour.call("Network.NWBrowser.start(queue:)", [self, queue]) }
+    final public func cancel() { Behaviour.call("Network.NWBrowser.cancel()", [self]) }
+    public enum Descriptor: Sendable {
+        case bonjour(type: String, domain: String?)
+        case bonjourWithTXTRecord(type: String, domain: String?)
+        case applicationService(name: String)
+    }
+    public struct Result: Hashable, Sendable {
+        public init() {}
+        public var endpoint: NWEndpoint = Stub.value("Network.NWBrowser.Result.endpoint")
+        public var interfaces: [NWInterface] = Stub.value("Network.NWBrowser.Result.interfaces")
+        public var metadata: NWBrowser.Result.Metadata = Stub.value("Network.NWBrowser.Result.metadata")
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWBrowser.Result.hash(into:)", [self, hasher]) }
+        public static func ==(lhs: NWBrowser.Result, rhs: NWBrowser.Result) -> Bool { Stub.equal(Behaviour.value("Network.NWBrowser.Result.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWBrowser.Result.hashValue", [self]), "Network.NWBrowser.Result.hashValue") } }
+        public enum Metadata: Equatable, CustomDebugStringConvertible, Sendable {
+            case none
+            case bonjour(NWTXTRecord)
+            public static func ==(lhs: NWBrowser.Result.Metadata, rhs: NWBrowser.Result.Metadata) -> Bool { Stub.equal(Behaviour.value("Network.NWBrowser.Result.Metadata.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+            public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWBrowser.Result.Metadata.debugDescription", [self]), "Network.NWBrowser.Result.Metadata.debugDescription") } }
+        }
+        public enum Change: Hashable, Sendable {
+            case identical
+            case added(NWBrowser.Result)
+            case removed(NWBrowser.Result)
+            case changed(old: NWBrowser.Result, new: NWBrowser.Result, flags: NWBrowser.Result.Change.Flags)
+            public static func ==(lhs: NWBrowser.Result.Change, rhs: NWBrowser.Result.Change) -> Bool { Stub.equal(Behaviour.value("Network.NWBrowser.Result.Change.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+            public init(between old: NWBrowser.Result?, _ new: NWBrowser.Result?) { self = Stub.answer(Behaviour.value("Network.NWBrowser.Result.Change.init(between:_:)", [old, new]), "Network.NWBrowser.Result.Change.init(between:_:)") }
+            public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWBrowser.Result.Change.hash(into:)", [self, hasher]) }
+            public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWBrowser.Result.Change.hashValue", [self]), "Network.NWBrowser.Result.Change.hashValue") } }
+            public struct Flags: OptionSet, Hashable, Sendable {
+                public let rawValue: UInt8
+                public init(rawValue: UInt8) { self.rawValue = rawValue }
+                public static var identical: NWBrowser.Result.Change.Flags { NWBrowser.Result.Change.Flags(rawValue: 1 << 0) }
+                public static var interfaceAdded: NWBrowser.Result.Change.Flags { NWBrowser.Result.Change.Flags(rawValue: 1 << 1) }
+                public static var interfaceRemoved: NWBrowser.Result.Change.Flags { NWBrowser.Result.Change.Flags(rawValue: 1 << 2) }
+                public static var metadataChanged: NWBrowser.Result.Change.Flags { NWBrowser.Result.Change.Flags(rawValue: 1 << 3) }
+                public typealias ArrayLiteralElement = NWBrowser.Result.Change.Flags
+                public typealias Element = NWBrowser.Result.Change.Flags
+                public typealias RawValue = UInt8
+            }
+        }
+    }
+    public enum State: Equatable, Sendable {
+        case setup
+        case ready
+        case failed(NWError)
+        case cancelled
+        case waiting(NWError)
+        public static func ==(a: NWBrowser.State, b: NWBrowser.State) -> Bool { Stub.equal(Behaviour.value("Network.NWBrowser.State.==(a:b:)", [a, b]), [a, b]) }
+    }
+}
+extension NWBrowser.Result: StubDefault { public static var stubDefault: NWBrowser.Result { NWBrowser.Result() } }
+extension NWBrowser: _StubMakeable {}
 public protocol IPAddress: Sendable {
     var rawValue: Data { get }
     init?(_ rawValue: Data, _ interface: NWInterface?)
@@ -44,8 +192,8 @@ public protocol IPAddress: Sendable {
 }
 extension IPAddress {
     public var rawValue: Data { get { Stub.answer(Behaviour.value("Network.IPAddress.rawValue", [self]), "Network.IPAddress.rawValue") } }
-    public init?(_ rawValue: Data, _ interface: NWInterface?) { self = Stub.value("Network.IPAddress.init(_:_:)") }
-    public init?(_ string: String) { self = Stub.value("Network.IPAddress.init(_:)") }
+    public init?(_ rawValue: Data, _ interface: NWInterface?) { self = Stub.answer(Behaviour.value("Network.IPAddress.init(_:_:)", [rawValue, interface]), "Network.IPAddress.init(_:_:)") }
+    public init?(_ string: String) { self = Stub.answer(Behaviour.value("Network.IPAddress.init(_:)", [string]), "Network.IPAddress.init(_:)") }
     public var interface: NWInterface? { get { Stub.answer(Behaviour.value("Network.IPAddress.interface", [self]), "Network.IPAddress.interface") } }
     public var isLoopback: Bool { get { Stub.answer(Behaviour.value("Network.IPAddress.isLoopback", [self]), "Network.IPAddress.isLoopback") } }
     public var isLinkLocal: Bool { get { Stub.answer(Behaviour.value("Network.IPAddress.isLinkLocal", [self]), "Network.IPAddress.isLinkLocal") } }
@@ -83,8 +231,14 @@ public struct IPv6Address: IPAddress, Hashable, CustomDebugStringConvertible {
     public static var linkLocalRouters: IPv6Address { get { Stub.statics.get("IPv6Address.linkLocalRouters", "Network.IPv6Address.linkLocalRouters", Behaviour.value("Network.IPv6Address.linkLocalRouters", [])) } }
     public var isAny: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isAny", [self]), "Network.IPv6Address.isAny") } }
     public var isLoopback: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isLoopback", [self]), "Network.IPv6Address.isLoopback") } }
+    public var isIPv4Compatabile: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isIPv4Compatabile", [self]), "Network.IPv6Address.isIPv4Compatabile") } }
+    public var isIPv4Mapped: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isIPv4Mapped", [self]), "Network.IPv6Address.isIPv4Mapped") } }
+    public var asIPv4: IPv4Address? { get { Stub.answer(Behaviour.value("Network.IPv6Address.asIPv4", [self]), "Network.IPv6Address.asIPv4") } }
+    public var is6to4: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.is6to4", [self]), "Network.IPv6Address.is6to4") } }
     public var isLinkLocal: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isLinkLocal", [self]), "Network.IPv6Address.isLinkLocal") } }
     public var isMulticast: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isMulticast", [self]), "Network.IPv6Address.isMulticast") } }
+    public var multicastScope: IPv6Address.Scope? { get { Stub.answer(Behaviour.value("Network.IPv6Address.multicastScope", [self]), "Network.IPv6Address.multicastScope") } }
+    public var isUniqueLocal: Bool { get { Stub.answer(Behaviour.value("Network.IPv6Address.isUniqueLocal", [self]), "Network.IPv6Address.isUniqueLocal") } }
     public init?(_ rawValue: Data, _ interface: NWInterface? = nil) {}
     public init?(_ string: String) {}
     public var interface: NWInterface? = Stub.value("Network.IPv6Address.interface")
@@ -99,7 +253,7 @@ public struct IPv6Address: IPAddress, Hashable, CustomDebugStringConvertible {
         case siteLocal
         case organizationLocal
         case global
-        public init?(rawValue: UInt8) { self = Stub.value("Network.IPv6Address.Scope.init(rawValue:)") }
+        public init?(rawValue: UInt8) { self = Stub.answer(Behaviour.value("Network.IPv6Address.Scope.init(rawValue:)", [rawValue]), "Network.IPv6Address.Scope.init(rawValue:)") }
         public typealias RawValue = UInt8
         public var rawValue: UInt8 { get { Stub.answer(Behaviour.value("Network.IPv6Address.Scope.rawValue", [self]), "Network.IPv6Address.Scope.rawValue") } }
     }
@@ -112,6 +266,7 @@ public enum NWEndpoint: Hashable, CustomDebugStringConvertible, Sendable {
     case url(URL)
     case opaque(nw_endpoint_t)
     public var interface: NWInterface? { get { Stub.answer(Behaviour.value("Network.NWEndpoint.interface", [self]), "Network.NWEndpoint.interface") } }
+    public var txtRecord: NWTXTRecord? { get { Stub.answer(Behaviour.value("Network.NWEndpoint.txtRecord", [self]), "Network.NWEndpoint.txtRecord") } }
     public static func ==(lhs: NWEndpoint, rhs: NWEndpoint) -> Bool { Stub.equal(Behaviour.value("Network.NWEndpoint.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWEndpoint.hash(into:)", [self, hasher]) }
     public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWEndpoint.debugDescription", [self]), "Network.NWEndpoint.debugDescription") } }
@@ -121,11 +276,13 @@ public enum NWEndpoint: Hashable, CustomDebugStringConvertible, Sendable {
         case name(String, NWInterface?)
         case ipv4(IPv4Address)
         case ipv6(IPv6Address)
-        public init(stringLiteral: NWEndpoint.Host.StringLiteralType) { self = Stub.value("Network.NWEndpoint.Host.init(stringLiteral:)") }
-        public init(_ string: String) { self = Stub.value("Network.NWEndpoint.Host.init(_:)") }
+        public init(stringLiteral: NWEndpoint.Host.StringLiteralType) { self = Stub.answer(Behaviour.value("Network.NWEndpoint.Host.init(stringLiteral:)", [stringLiteral]), "Network.NWEndpoint.Host.init(stringLiteral:)") }
+        public init(_ string: String) { self = Stub.answer(Behaviour.value("Network.NWEndpoint.Host.init(_:)", [string]), "Network.NWEndpoint.Host.init(_:)") }
         public var interface: NWInterface? { get { Stub.answer(Behaviour.value("Network.NWEndpoint.Host.interface", [self]), "Network.NWEndpoint.Host.interface") } }
         public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWEndpoint.Host.debugDescription", [self]), "Network.NWEndpoint.Host.debugDescription") } }
         public static func ==(a: NWEndpoint.Host, b: NWEndpoint.Host) -> Bool { Stub.equal(Behaviour.value("Network.NWEndpoint.Host.==(a:b:)", [a, b]), [a, b]) }
+        public typealias ExtendedGraphemeClusterLiteralType = NWEndpoint.Host.StringLiteralType
+        public typealias UnicodeScalarLiteralType = NWEndpoint.Host.StringLiteralType
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWEndpoint.Host.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWEndpoint.Host.hashValue", [self]), "Network.NWEndpoint.Host.hashValue") } }
     }
@@ -148,6 +305,61 @@ public enum NWEndpoint: Hashable, CustomDebugStringConvertible, Sendable {
         public typealias RawValue = UInt16
     }
 }
+public class NWProtocolQUIC: NWProtocol {
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolQUIC() } }
+    public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolQUIC.definition", "Network.NWProtocolQUIC.definition", Behaviour.value("Network.NWProtocolQUIC.definition", [])) } }
+    public class Options: NWProtocolOptions {
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        public convenience init(alpn: [String]) { self.init(); _stubValues.set("NWProtocolQUIC.Options.alpn", alpn as [String]); Behaviour.call("Network.NWProtocolQUIC.Options.init(alpn:)", [self, alpn]) }
+        public var alpn: [String] { get { _stubValues.get("NWProtocolQUIC.Options.alpn", "Network.NWProtocolQUIC.Options.alpn", Behaviour.value("Network.NWProtocolQUIC.Options.alpn", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.alpn", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.alpn=", [self, newValue]) } }
+        public var direction: NWProtocolQUIC.Options.Direction { get { _stubValues.get("NWProtocolQUIC.Options.direction", "Network.NWProtocolQUIC.Options.direction", Behaviour.value("Network.NWProtocolQUIC.Options.direction", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.direction", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.direction=", [self, newValue]) } }
+        public var isDatagram: Bool { get { _stubValues.get("NWProtocolQUIC.Options.isDatagram", "Network.NWProtocolQUIC.Options.isDatagram", Behaviour.value("Network.NWProtocolQUIC.Options.isDatagram", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.isDatagram", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.isDatagram=", [self, newValue]) } }
+        public var idleTimeout: Int { get { _stubValues.get("NWProtocolQUIC.Options.idleTimeout", "Network.NWProtocolQUIC.Options.idleTimeout", Behaviour.value("Network.NWProtocolQUIC.Options.idleTimeout", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.idleTimeout", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.idleTimeout=", [self, newValue]) } }
+        public var maxUDPPayloadSize: Int { get { _stubValues.get("NWProtocolQUIC.Options.maxUDPPayloadSize", "Network.NWProtocolQUIC.Options.maxUDPPayloadSize", Behaviour.value("Network.NWProtocolQUIC.Options.maxUDPPayloadSize", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.maxUDPPayloadSize", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.maxUDPPayloadSize=", [self, newValue]) } }
+        public var initialMaxData: Int { get { _stubValues.get("NWProtocolQUIC.Options.initialMaxData", "Network.NWProtocolQUIC.Options.initialMaxData", Behaviour.value("Network.NWProtocolQUIC.Options.initialMaxData", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.initialMaxData", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.initialMaxData=", [self, newValue]) } }
+        public var initialMaxStreamDataBidirectionalRemote: Int { get { _stubValues.get("NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalRemote", "Network.NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalRemote", Behaviour.value("Network.NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalRemote", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalRemote", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalRemote=", [self, newValue]) } }
+        public var initialMaxStreamDataBidirectionalLocal: Int { get { _stubValues.get("NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalLocal", "Network.NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalLocal", Behaviour.value("Network.NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalLocal", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalLocal", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.initialMaxStreamDataBidirectionalLocal=", [self, newValue]) } }
+        public var initialMaxStreamDataUnidirectional: Int { get { _stubValues.get("NWProtocolQUIC.Options.initialMaxStreamDataUnidirectional", "Network.NWProtocolQUIC.Options.initialMaxStreamDataUnidirectional", Behaviour.value("Network.NWProtocolQUIC.Options.initialMaxStreamDataUnidirectional", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.initialMaxStreamDataUnidirectional", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.initialMaxStreamDataUnidirectional=", [self, newValue]) } }
+        public var initialMaxStreamsBidirectional: Int { get { _stubValues.get("NWProtocolQUIC.Options.initialMaxStreamsBidirectional", "Network.NWProtocolQUIC.Options.initialMaxStreamsBidirectional", Behaviour.value("Network.NWProtocolQUIC.Options.initialMaxStreamsBidirectional", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.initialMaxStreamsBidirectional", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.initialMaxStreamsBidirectional=", [self, newValue]) } }
+        public var initialMaxStreamsUnidirectional: Int { get { _stubValues.get("NWProtocolQUIC.Options.initialMaxStreamsUnidirectional", "Network.NWProtocolQUIC.Options.initialMaxStreamsUnidirectional", Behaviour.value("Network.NWProtocolQUIC.Options.initialMaxStreamsUnidirectional", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.initialMaxStreamsUnidirectional", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.initialMaxStreamsUnidirectional=", [self, newValue]) } }
+        public var maxDatagramFrameSize: Int { get { _stubValues.get("NWProtocolQUIC.Options.maxDatagramFrameSize", "Network.NWProtocolQUIC.Options.maxDatagramFrameSize", Behaviour.value("Network.NWProtocolQUIC.Options.maxDatagramFrameSize", [self])) } set { _stubValues.set("NWProtocolQUIC.Options.maxDatagramFrameSize", newValue); Behaviour.call("Network.NWProtocolQUIC.Options.maxDatagramFrameSize=", [self, newValue]) } }
+        public enum Direction: Sendable {
+            case bidirectional
+            case unidirectional
+            public static func ==(a: NWProtocolQUIC.Options.Direction, b: NWProtocolQUIC.Options.Direction) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolQUIC.Options.Direction.==(a:b:)", [a, b]), [a, b]) }
+            public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWProtocolQUIC.Options.Direction.hash(into:)", [self, hasher]) }
+            public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolQUIC.Options.Direction.hashValue", [self]), "Network.NWProtocolQUIC.Options.Direction.hashValue") } }
+        }
+    }
+    public struct ApplicationError: ExpressibleByIntegerLiteral, Sendable {
+        public init() {}
+        public var code: UInt64 = Stub.value("Network.NWProtocolQUIC.ApplicationError.code")
+        public var reason: String? = Stub.value("Network.NWProtocolQUIC.ApplicationError.reason")
+        public init(integerLiteral code: UInt64) {}
+        public init(code: UInt64, reason: String? = nil) { self.code = code ; self.reason = reason }
+        public typealias IntegerLiteralType = UInt64
+    }
+    public class Metadata: NWProtocolMetadata {
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        public var negotiatedALPN: String? { get { _stubValues.get("NWProtocolQUIC.Metadata.negotiatedALPN", "Network.NWProtocolQUIC.Metadata.negotiatedALPN", Behaviour.value("Network.NWProtocolQUIC.Metadata.negotiatedALPN", [self])) } }
+        public var streamIdentifier: UInt64 { get { _stubValues.get("NWProtocolQUIC.Metadata.streamIdentifier", "Network.NWProtocolQUIC.Metadata.streamIdentifier", Behaviour.value("Network.NWProtocolQUIC.Metadata.streamIdentifier", [self])) } }
+        public var remoteIdleTimeout: Int { get { _stubValues.get("NWProtocolQUIC.Metadata.remoteIdleTimeout", "Network.NWProtocolQUIC.Metadata.remoteIdleTimeout", Behaviour.value("Network.NWProtocolQUIC.Metadata.remoteIdleTimeout", [self])) } }
+        public var applicationError: NWProtocolQUIC.ApplicationError { get { _stubValues.get("NWProtocolQUIC.Metadata.applicationError", "Network.NWProtocolQUIC.Metadata.applicationError", Behaviour.value("Network.NWProtocolQUIC.Metadata.applicationError", [self])) } set { _stubValues.set("NWProtocolQUIC.Metadata.applicationError", newValue); Behaviour.call("Network.NWProtocolQUIC.Metadata.applicationError=", [self, newValue]) } }
+        public var streamApplicationErrorCode: UInt64 { get { _stubValues.get("NWProtocolQUIC.Metadata.streamApplicationErrorCode", "Network.NWProtocolQUIC.Metadata.streamApplicationErrorCode", Behaviour.value("Network.NWProtocolQUIC.Metadata.streamApplicationErrorCode", [self])) } set { _stubValues.set("NWProtocolQUIC.Metadata.streamApplicationErrorCode", newValue); Behaviour.call("Network.NWProtocolQUIC.Metadata.streamApplicationErrorCode=", [self, newValue]) } }
+        public var localMaxStreamsUnidirectional: Int { get { _stubValues.get("NWProtocolQUIC.Metadata.localMaxStreamsUnidirectional", "Network.NWProtocolQUIC.Metadata.localMaxStreamsUnidirectional", Behaviour.value("Network.NWProtocolQUIC.Metadata.localMaxStreamsUnidirectional", [self])) } set { _stubValues.set("NWProtocolQUIC.Metadata.localMaxStreamsUnidirectional", newValue); Behaviour.call("Network.NWProtocolQUIC.Metadata.localMaxStreamsUnidirectional=", [self, newValue]) } }
+        public var remoteMaxStreamsUnidirectional: Int { get { _stubValues.get("NWProtocolQUIC.Metadata.remoteMaxStreamsUnidirectional", "Network.NWProtocolQUIC.Metadata.remoteMaxStreamsUnidirectional", Behaviour.value("Network.NWProtocolQUIC.Metadata.remoteMaxStreamsUnidirectional", [self])) } }
+        public var localMaxStreamsBidirectional: Int { get { _stubValues.get("NWProtocolQUIC.Metadata.localMaxStreamsBidirectional", "Network.NWProtocolQUIC.Metadata.localMaxStreamsBidirectional", Behaviour.value("Network.NWProtocolQUIC.Metadata.localMaxStreamsBidirectional", [self])) } set { _stubValues.set("NWProtocolQUIC.Metadata.localMaxStreamsBidirectional", newValue); Behaviour.call("Network.NWProtocolQUIC.Metadata.localMaxStreamsBidirectional=", [self, newValue]) } }
+        public var remoteMaxStreamsBidirectional: Int { get { _stubValues.get("NWProtocolQUIC.Metadata.remoteMaxStreamsBidirectional", "Network.NWProtocolQUIC.Metadata.remoteMaxStreamsBidirectional", Behaviour.value("Network.NWProtocolQUIC.Metadata.remoteMaxStreamsBidirectional", [self])) } }
+        public var usableDatagramFrameSize: Int { get { _stubValues.get("NWProtocolQUIC.Metadata.usableDatagramFrameSize", "Network.NWProtocolQUIC.Metadata.usableDatagramFrameSize", Behaviour.value("Network.NWProtocolQUIC.Metadata.usableDatagramFrameSize", [self])) } }
+        public var keepAlive: NWProtocolQUIC.Metadata.KeepAliveBehavior { get { _stubValues.get("NWProtocolQUIC.Metadata.keepAlive", "Network.NWProtocolQUIC.Metadata.keepAlive", Behaviour.value("Network.NWProtocolQUIC.Metadata.keepAlive", [self])) } set { _stubValues.set("NWProtocolQUIC.Metadata.keepAlive", newValue); Behaviour.call("Network.NWProtocolQUIC.Metadata.keepAlive=", [self, newValue]) } }
+        public enum KeepAliveBehavior: Sendable {
+            case on
+            case off
+            case seconds(Int)
+        }
+    }
+}
+extension NWProtocolQUIC.ApplicationError: StubDefault { public static var stubDefault: NWProtocolQUIC.ApplicationError { NWProtocolQUIC.ApplicationError() } }
 public enum NWError: Swift.Error, CustomDebugStringConvertible, Equatable {
     case posix(POSIXErrorCode)
     case tls(OSStatus)
@@ -160,12 +372,17 @@ final public class NWListener: CustomDebugStringConvertible {
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWListener() } }
     public var debugDescription: String { get { _stubValues.get("NWListener.debugDescription", "Network.NWListener.debugDescription", Behaviour.value("Network.NWListener.debugDescription", [self])) } }
     @preconcurrency public var newConnectionHandler: (@Sendable (_ connection: NWConnection) -> Void)? { get { _stubValues.get("NWListener.newConnectionHandler", "Network.NWListener.newConnectionHandler", Behaviour.value("Network.NWListener.newConnectionHandler", [self])) } set { _stubValues.set("NWListener.newConnectionHandler", newValue); Behaviour.call("Network.NWListener.newConnectionHandler=", [self, newValue]) } }
+    @preconcurrency public var newConnectionGroupHandler: (@Sendable (_ group: NWConnectionGroup) -> Void)? { get { _stubValues.get("NWListener.newConnectionGroupHandler", "Network.NWListener.newConnectionGroupHandler", Behaviour.value("Network.NWListener.newConnectionGroupHandler", [self])) } set { _stubValues.set("NWListener.newConnectionGroupHandler", newValue); Behaviour.call("Network.NWListener.newConnectionGroupHandler=", [self, newValue]) } }
     public var state: NWListener.State { get { _stubValues.get("NWListener.state", "Network.NWListener.state", Behaviour.value("Network.NWListener.state", [self])) } }
     @preconcurrency public var stateUpdateHandler: (@Sendable (_ newState: NWListener.State) -> Void)? { get { _stubValues.get("NWListener.stateUpdateHandler", "Network.NWListener.stateUpdateHandler", Behaviour.value("Network.NWListener.stateUpdateHandler", [self])) } set { _stubValues.set("NWListener.stateUpdateHandler", newValue); Behaviour.call("Network.NWListener.stateUpdateHandler=", [self, newValue]) } }
     public var parameters: NWParameters { get { _stubValues.get("NWListener.parameters", "Network.NWListener.parameters", Behaviour.value("Network.NWListener.parameters", [self])) } }
     public var service: NWListener.Service? { get { _stubValues.get("NWListener.service", "Network.NWListener.service", Behaviour.value("Network.NWListener.service", [self])) } set { _stubValues.set("NWListener.service", newValue); Behaviour.call("Network.NWListener.service=", [self, newValue]) } }
+    public static var InfiniteConnectionLimit: Int { get { Stub.statics.get("NWListener.InfiniteConnectionLimit", "Network.NWListener.InfiniteConnectionLimit", Behaviour.value("Network.NWListener.InfiniteConnectionLimit", [])) } }
+    public var newConnectionLimit: Int { get { _stubValues.get("NWListener.newConnectionLimit", "Network.NWListener.newConnectionLimit", Behaviour.value("Network.NWListener.newConnectionLimit", [self])) } set { _stubValues.set("NWListener.newConnectionLimit", newValue); Behaviour.call("Network.NWListener.newConnectionLimit=", [self, newValue]) } }
     public var port: NWEndpoint.Port? { get { _stubValues.get("NWListener.port", "Network.NWListener.port", Behaviour.value("Network.NWListener.port", [self])) } }
+    @preconcurrency public var serviceRegistrationUpdateHandler: (@Sendable (_ change: NWListener.ServiceRegistrationChange) -> Void)? { get { _stubValues.get("NWListener.serviceRegistrationUpdateHandler", "Network.NWListener.serviceRegistrationUpdateHandler", Behaviour.value("Network.NWListener.serviceRegistrationUpdateHandler", [self])) } set { _stubValues.set("NWListener.serviceRegistrationUpdateHandler", newValue); Behaviour.call("Network.NWListener.serviceRegistrationUpdateHandler=", [self, newValue]) } }
     public init(using: NWParameters, on: NWEndpoint.Port = .any) throws { Behaviour.call("Network.NWListener.init(using:on:)", [self, using, on]) }
+    public convenience init(applicationService name: String, using parameters: NWParameters = .applicationService) throws { self.init(); Behaviour.call("Network.NWListener.init(applicationService:using:)", [self, name, parameters]) }
     public convenience init(service: NWListener.Service, using parameters: NWParameters) throws { self.init(); _stubValues.set("NWListener.service", service as NWListener.Service?); Behaviour.call("Network.NWListener.init(service:using:)", [self, service, parameters]) }
     final public func start(queue: DispatchQueue) { Behaviour.call("Network.NWListener.start(queue:)", [self, queue]) }
     public var queue: DispatchQueue? { get { _stubValues.get("NWListener.queue", "Network.NWListener.queue", Behaviour.value("Network.NWListener.queue", [self])) } }
@@ -180,6 +397,9 @@ final public class NWListener: CustomDebugStringConvertible {
         public var txtRecordObject: NWTXTRecord? = Stub.value("Network.NWListener.Service.txtRecordObject")
         public var txtRecord: Data? = Stub.value("Network.NWListener.Service.txtRecord")
         public var noAutoRename: Bool = Stub.value("Network.NWListener.Service.noAutoRename")
+        public init(name: String? = nil, type: String, domain: String? = nil, txtRecord: Data? = nil) { self.name = name ; self.type = type ; self.domain = domain ; self.txtRecord = txtRecord }
+        public init(name: String? = nil, type: String, domain: String? = nil, txtRecord: NWTXTRecord) { self.name = name ; self.type = type ; self.domain = domain }
+        public init(applicationService: String) {}
     }
     public enum State: Equatable, Sendable {
         case setup
@@ -215,19 +435,54 @@ public struct NWInterface: Hashable, CustomDebugStringConvertible, Sendable {
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWInterface.InterfaceType.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWInterface.InterfaceType.hashValue", [self]), "Network.NWInterface.InterfaceType.hashValue") } }
     }
+    public enum RadioType: Sendable {
+        case wifi(NWInterface.RadioType.WiFi)
+        case cell(NWInterface.RadioType.Cellular)
+        public enum WiFi: Sendable {
+            case b
+            case a
+            case g
+            case n
+            case ac
+            case ax
+            public static func ==(a: NWInterface.RadioType.WiFi, b: NWInterface.RadioType.WiFi) -> Bool { Stub.equal(Behaviour.value("Network.NWInterface.RadioType.WiFi.==(a:b:)", [a, b]), [a, b]) }
+            public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWInterface.RadioType.WiFi.hash(into:)", [self, hasher]) }
+            public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWInterface.RadioType.WiFi.hashValue", [self]), "Network.NWInterface.RadioType.WiFi.hashValue") } }
+        }
+        public enum Cellular: Sendable {
+            case lte
+            case dualConnectivity5G(NWInterface.RadioType.Cellular.NewRadio5GVariant)
+            case standalone5G(NWInterface.RadioType.Cellular.NewRadio5GVariant)
+            case wcdma
+            case gsm
+            case cdma
+            case evdo
+            public enum NewRadio5GVariant: Sendable {
+                case sub6GHz
+                case mmWave
+                public static func ==(a: NWInterface.RadioType.Cellular.NewRadio5GVariant, b: NWInterface.RadioType.Cellular.NewRadio5GVariant) -> Bool { Stub.equal(Behaviour.value("Network.NWInterface.RadioType.Cellular.NewRadio5GVariant.==(a:b:)", [a, b]), [a, b]) }
+                public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWInterface.RadioType.Cellular.NewRadio5GVariant.hash(into:)", [self, hasher]) }
+                public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWInterface.RadioType.Cellular.NewRadio5GVariant.hashValue", [self]), "Network.NWInterface.RadioType.Cellular.NewRadio5GVariant.hashValue") } }
+            }
+        }
+    }
 }
 extension NWInterface: StubDefault { public static var stubDefault: NWInterface { NWInterface() } }
 public struct NWPath: Equatable, CustomDebugStringConvertible, Sendable {
     public init() {}
     public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWPath.debugDescription", [self]), "Network.NWPath.debugDescription") } }
     public var status: NWPath.Status = Stub.value("Network.NWPath.status")
+    public var unsatisfiedReason: NWPath.UnsatisfiedReason { get { Stub.answer(Behaviour.value("Network.NWPath.unsatisfiedReason", [self]), "Network.NWPath.unsatisfiedReason") } }
     public var availableInterfaces: [NWInterface] = Stub.value("Network.NWPath.availableInterfaces")
     public var isExpensive: Bool = Stub.value("Network.NWPath.isExpensive")
+    public var isConstrained: Bool { get { Stub.answer(Behaviour.value("Network.NWPath.isConstrained", [self]), "Network.NWPath.isConstrained") } }
     public var supportsIPv4: Bool = Stub.value("Network.NWPath.supportsIPv4")
     public var supportsIPv6: Bool = Stub.value("Network.NWPath.supportsIPv6")
     public var supportsDNS: Bool = Stub.value("Network.NWPath.supportsDNS")
+    public var gateways: [NWEndpoint] { get { Stub.answer(Behaviour.value("Network.NWPath.gateways", [self]), "Network.NWPath.gateways") } }
     public var localEndpoint: NWEndpoint? = Stub.value("Network.NWPath.localEndpoint")
     public var remoteEndpoint: NWEndpoint? = Stub.value("Network.NWPath.remoteEndpoint")
+    public func usesInterfaceType(_ type: NWInterface.InterfaceType) -> Bool { Stub.answer(Behaviour.value("Network.NWPath.usesInterfaceType(_:)", [self, type]), "Network.NWPath.usesInterfaceType(_:)") }
     public static func ==(lhs: NWPath, rhs: NWPath) -> Bool { Stub.equal(Behaviour.value("Network.NWPath.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
     public enum Status: Sendable {
         case satisfied
@@ -258,6 +513,8 @@ final public class NWPathMonitor {
     final public func start(queue: DispatchQueue) { Behaviour.call("Network.NWPathMonitor.start(queue:)", [self, queue]) }
     final public func cancel() { Behaviour.call("Network.NWPathMonitor.cancel()", [self]) }
     public var queue: DispatchQueue? { get { _stubValues.get("NWPathMonitor.queue", "Network.NWPathMonitor.queue", Behaviour.value("Network.NWPathMonitor.queue", [self])) } }
+    public init(requiredInterfaceType: NWInterface.InterfaceType) { Behaviour.call("Network.NWPathMonitor.init(requiredInterfaceType:)", [self, requiredInterfaceType]) }
+    public init(prohibitedInterfaceTypes: [NWInterface.InterfaceType]) { Behaviour.call("Network.NWPathMonitor.init(prohibitedInterfaceTypes:)", [self, prohibitedInterfaceTypes]) }
     public var debugDescription: String { get { _stubValues.get("NWPathMonitor.debugDescription", "Network.NWPathMonitor.debugDescription", Behaviour.value("Network.NWPathMonitor.debugDescription", [self])) } }
     final public func makeAsyncIterator() -> NWPathMonitor.Iterator { Stub.answer(Behaviour.value("Network.NWPathMonitor.makeAsyncIterator()", [self]), "Network.NWPathMonitor.makeAsyncIterator()") }
     public struct Iterator {
@@ -268,6 +525,90 @@ final public class NWPathMonitor {
 }
 extension NWPathMonitor.Iterator: StubDefault { public static var stubDefault: NWPathMonitor.Iterator { NWPathMonitor.Iterator() } }
 extension NWPathMonitor: _StubMakeable {}
+final public class NWEthernetChannel: Swift.CustomDebugStringConvertible {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWEthernetChannel() } }
+    public var debugDescription: Swift.String { get { _stubValues.get("NWEthernetChannel.debugDescription", "Network.NWEthernetChannel.debugDescription", Behaviour.value("Network.NWEthernetChannel.debugDescription", [self])) } }
+    public var state: Network.NWEthernetChannel.State { get { _stubValues.get("NWEthernetChannel.state", "Network.NWEthernetChannel.state", Behaviour.value("Network.NWEthernetChannel.state", [self])) } }
+    @preconcurrency public var stateUpdateHandler: (@Sendable (_ state: Network.NWEthernetChannel.State) -> Swift.Void)? { get { _stubValues.get("NWEthernetChannel.stateUpdateHandler", "Network.NWEthernetChannel.stateUpdateHandler", Behaviour.value("Network.NWEthernetChannel.stateUpdateHandler", [self])) } set { _stubValues.set("NWEthernetChannel.stateUpdateHandler", newValue); Behaviour.call("Network.NWEthernetChannel.stateUpdateHandler=", [self, newValue]) } }
+    public var etherType: Swift.UInt16 { get { _stubValues.get("NWEthernetChannel.etherType", "Network.NWEthernetChannel.etherType", Behaviour.value("Network.NWEthernetChannel.etherType", [self])) } }
+    public var interface: Network.NWInterface { get { _stubValues.get("NWEthernetChannel.interface", "Network.NWEthernetChannel.interface", Behaviour.value("Network.NWEthernetChannel.interface", [self])) } }
+    public init(on interface: Network.NWInterface, etherType: Swift.UInt16) { _stubValues.set("NWEthernetChannel.etherType", etherType as Swift.UInt16); Behaviour.call("Network.NWEthernetChannel.init(on:etherType:)", [self, interface, etherType]) }
+    public init(on interface: Network.NWInterface, etherType: Swift.UInt16, parameters: Network.NWParameters) { _stubValues.set("NWEthernetChannel.etherType", etherType as Swift.UInt16); Behaviour.call("Network.NWEthernetChannel.init(on:etherType:parameters:)", [self, interface, etherType, parameters]) }
+    public var maximumPayloadSize: Swift.Int { get { _stubValues.get("NWEthernetChannel.maximumPayloadSize", "Network.NWEthernetChannel.maximumPayloadSize", Behaviour.value("Network.NWEthernetChannel.maximumPayloadSize", [self])) } }
+    final public func start(queue: Dispatch.DispatchQueue) { Behaviour.call("Network.NWEthernetChannel.start(queue:)", [self, queue]) }
+    public var queue: Dispatch.DispatchQueue? { get { _stubValues.get("NWEthernetChannel.queue", "Network.NWEthernetChannel.queue", Behaviour.value("Network.NWEthernetChannel.queue", [self])) } }
+    final public func cancel() { Behaviour.call("Network.NWEthernetChannel.cancel()", [self]) }
+    @preconcurrency final public func send(content: Foundation.Data, to remoteAddress: Network.NWEthernetChannel.EthernetAddress, vlanTag: Swift.UInt16, completion: @escaping @Sendable (_ error: Network.NWError?) -> Swift.Void) { Behaviour.call("Network.NWEthernetChannel.send(content:to:vlanTag:completion:)", [self, content, remoteAddress, vlanTag, completion]) }
+    @preconcurrency public var receiveHandler: (@Sendable (_ content: Foundation.Data, _ vlanTag: Swift.UInt16, _ localAddress: Network.NWEthernetChannel.EthernetAddress, _ remoteAddress: Network.NWEthernetChannel.EthernetAddress) -> Swift.Void)? { get { _stubValues.get("NWEthernetChannel.receiveHandler", "Network.NWEthernetChannel.receiveHandler", Behaviour.value("Network.NWEthernetChannel.receiveHandler", [self])) } set { _stubValues.set("NWEthernetChannel.receiveHandler", newValue); Behaviour.call("Network.NWEthernetChannel.receiveHandler=", [self, newValue]) } }
+    public enum State: Swift.Equatable, Swift.Sendable {
+        case setup
+        case waiting(Network.NWError)
+        case preparing
+        case ready
+        case failed(Network.NWError)
+        case cancelled
+        public static func ==(a: Network.NWEthernetChannel.State, b: Network.NWEthernetChannel.State) -> Swift.Bool { Stub.equal(Behaviour.value("Network.NWEthernetChannel.State.==(a:b:)", [a, b]), [a, b]) }
+    }
+    public struct EthernetAddress: Swift.Hashable, Swift.CustomDebugStringConvertible, Swift.Sendable {
+        public init() {}
+        public init?(_ rawValue: Foundation.Data) {}
+        public init?(_ string: Swift.String) {}
+        public var debugDescription: Swift.String { get { Stub.answer(Behaviour.value("Network.NWEthernetChannel.EthernetAddress.debugDescription", [self]), "Network.NWEthernetChannel.EthernetAddress.debugDescription") } }
+        public var rawValue: Foundation.Data { get { Stub.answer(Behaviour.value("Network.NWEthernetChannel.EthernetAddress.rawValue", [self]), "Network.NWEthernetChannel.EthernetAddress.rawValue") } }
+        public static func ==(a: Network.NWEthernetChannel.EthernetAddress, b: Network.NWEthernetChannel.EthernetAddress) -> Swift.Bool { Stub.equal(Behaviour.value("Network.NWEthernetChannel.EthernetAddress.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("Network.NWEthernetChannel.EthernetAddress.hash(into:)", [self, hasher]) }
+        public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("Network.NWEthernetChannel.EthernetAddress.hashValue", [self]), "Network.NWEthernetChannel.EthernetAddress.hashValue") } }
+    }
+}
+extension NWEthernetChannel.EthernetAddress: StubDefault { public static var stubDefault: NWEthernetChannel.EthernetAddress { NWEthernetChannel.EthernetAddress() } }
+extension NWEthernetChannel: _StubMakeable {}
+public class NWProtocolIP: NWProtocol {
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolIP() } }
+    public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolIP.definition", "Network.NWProtocolIP.definition", Behaviour.value("Network.NWProtocolIP.definition", [])) } }
+    public class Options: NWProtocolOptions {
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        public var version: NWProtocolIP.Options.Version { get { _stubValues.get("NWProtocolIP.Options.version", "Network.NWProtocolIP.Options.version", Behaviour.value("Network.NWProtocolIP.Options.version", [self])) } set { _stubValues.set("NWProtocolIP.Options.version", newValue); Behaviour.call("Network.NWProtocolIP.Options.version=", [self, newValue]) } }
+        public var hopLimit: UInt8 { get { _stubValues.get("NWProtocolIP.Options.hopLimit", "Network.NWProtocolIP.Options.hopLimit", Behaviour.value("Network.NWProtocolIP.Options.hopLimit", [self])) } set { _stubValues.set("NWProtocolIP.Options.hopLimit", newValue); Behaviour.call("Network.NWProtocolIP.Options.hopLimit=", [self, newValue]) } }
+        public var useMinimumMTU: Bool { get { _stubValues.get("NWProtocolIP.Options.useMinimumMTU", "Network.NWProtocolIP.Options.useMinimumMTU", Behaviour.value("Network.NWProtocolIP.Options.useMinimumMTU", [self])) } set { _stubValues.set("NWProtocolIP.Options.useMinimumMTU", newValue); Behaviour.call("Network.NWProtocolIP.Options.useMinimumMTU=", [self, newValue]) } }
+        public var disableFragmentation: Bool { get { _stubValues.get("NWProtocolIP.Options.disableFragmentation", "Network.NWProtocolIP.Options.disableFragmentation", Behaviour.value("Network.NWProtocolIP.Options.disableFragmentation", [self])) } set { _stubValues.set("NWProtocolIP.Options.disableFragmentation", newValue); Behaviour.call("Network.NWProtocolIP.Options.disableFragmentation=", [self, newValue]) } }
+        public var shouldCalculateReceiveTime: Bool { get { _stubValues.get("NWProtocolIP.Options.shouldCalculateReceiveTime", "Network.NWProtocolIP.Options.shouldCalculateReceiveTime", Behaviour.value("Network.NWProtocolIP.Options.shouldCalculateReceiveTime", [self])) } set { _stubValues.set("NWProtocolIP.Options.shouldCalculateReceiveTime", newValue); Behaviour.call("Network.NWProtocolIP.Options.shouldCalculateReceiveTime=", [self, newValue]) } }
+        public var localAddressPreference: NWProtocolIP.Options.AddressPreference { get { _stubValues.get("NWProtocolIP.Options.localAddressPreference", "Network.NWProtocolIP.Options.localAddressPreference", Behaviour.value("Network.NWProtocolIP.Options.localAddressPreference", [self])) } set { _stubValues.set("NWProtocolIP.Options.localAddressPreference", newValue); Behaviour.call("Network.NWProtocolIP.Options.localAddressPreference=", [self, newValue]) } }
+        public var disableMulticastLoopback: Bool { get { _stubValues.get("NWProtocolIP.Options.disableMulticastLoopback", "Network.NWProtocolIP.Options.disableMulticastLoopback", Behaviour.value("Network.NWProtocolIP.Options.disableMulticastLoopback", [self])) } set { _stubValues.set("NWProtocolIP.Options.disableMulticastLoopback", newValue); Behaviour.call("Network.NWProtocolIP.Options.disableMulticastLoopback=", [self, newValue]) } }
+        public enum Version {
+            case any
+            case v4
+            case v6
+            public static func ==(a: NWProtocolIP.Options.Version, b: NWProtocolIP.Options.Version) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolIP.Options.Version.==(a:b:)", [a, b]), [a, b]) }
+            public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWProtocolIP.Options.Version.hash(into:)", [self, hasher]) }
+            public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolIP.Options.Version.hashValue", [self]), "Network.NWProtocolIP.Options.Version.hashValue") } }
+        }
+        public enum AddressPreference {
+            case `default`
+            case temporary
+            case stable
+            public static func ==(a: NWProtocolIP.Options.AddressPreference, b: NWProtocolIP.Options.AddressPreference) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolIP.Options.AddressPreference.==(a:b:)", [a, b]), [a, b]) }
+            public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWProtocolIP.Options.AddressPreference.hash(into:)", [self, hasher]) }
+            public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolIP.Options.AddressPreference.hashValue", [self]), "Network.NWProtocolIP.Options.AddressPreference.hashValue") } }
+        }
+    }
+    public enum ECN {
+        case nonECT
+        case ect0
+        case ect1
+        case ce
+        public static func ==(a: NWProtocolIP.ECN, b: NWProtocolIP.ECN) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolIP.ECN.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWProtocolIP.ECN.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolIP.ECN.hashValue", [self]), "Network.NWProtocolIP.ECN.hashValue") } }
+    }
+    public class Metadata: NWProtocolMetadata {
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        public var ecn: NWProtocolIP.ECN { get { _stubValues.get("NWProtocolIP.Metadata.ecn", "Network.NWProtocolIP.Metadata.ecn", Behaviour.value("Network.NWProtocolIP.Metadata.ecn", [self])) } set { _stubValues.set("NWProtocolIP.Metadata.ecn", newValue); Behaviour.call("Network.NWProtocolIP.Metadata.ecn=", [self, newValue]) } }
+        public var serviceClass: NWParameters.ServiceClass { get { _stubValues.get("NWProtocolIP.Metadata.serviceClass", "Network.NWProtocolIP.Metadata.serviceClass", Behaviour.value("Network.NWProtocolIP.Metadata.serviceClass", [self])) } set { _stubValues.set("NWProtocolIP.Metadata.serviceClass", newValue); Behaviour.call("Network.NWProtocolIP.Metadata.serviceClass=", [self, newValue]) } }
+        public var receiveTime: UInt64 { get { _stubValues.get("NWProtocolIP.Metadata.receiveTime", "Network.NWProtocolIP.Metadata.receiveTime", Behaviour.value("Network.NWProtocolIP.Metadata.receiveTime", [self])) } }
+    }
+}
 public class NWProtocolDefinition: Equatable, CustomDebugStringConvertible, @unchecked Sendable {
     public let _stubValues = StubValues()
     public init() {}
@@ -295,14 +636,117 @@ public class NWProtocol: @unchecked Sendable {
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocol() } }
 }
 extension NWProtocol: _StubMakeable {}
+public class NWProtocolFramer: NWProtocol {
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolFramer() } }
+    public class Definition: NWProtocolDefinition {
+        public override init() { super.init() }
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Definition() } }
+        public init(implementation: any NWProtocolFramerImplementation.Type) { super.init(); Behaviour.call("Network.NWProtocolFramer.Definition.init(implementation:)", [self, implementation]) }
+    }
+    public class Options: NWProtocolOptions {
+        public override init() { super.init() }
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        public init(definition: NWProtocolFramer.Definition) { super.init(); Behaviour.call("Network.NWProtocolFramer.Options.init(definition:)", [self, definition]) }
+        public subscript(key: String) -> Any? { get { Stub.value("Network.NWProtocolFramer.Options.subscript(key:)") } }
+    }
+    public class Message: NWProtocolMetadata {
+        public override init() { super.init() }
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Message() } }
+        public init(definition: NWProtocolFramer.Definition) { super.init(); Behaviour.call("Network.NWProtocolFramer.Message.init(definition:)", [self, definition]) }
+        public init(instance: NWProtocolFramer.Instance) { super.init(); Behaviour.call("Network.NWProtocolFramer.Message.init(instance:)", [self, instance]) }
+        public subscript(key: String) -> Any? { get { Stub.value("Network.NWProtocolFramer.Message.subscript(key:)") } }
+    }
+    final public class Instance: CustomDebugStringConvertible, Sendable {
+        public let _stubValues = StubValues()
+        public init() {}
+        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { Instance() } }
+        public var debugDescription: String { get { _stubValues.get("NWProtocolFramer.Instance.debugDescription", "Network.NWProtocolFramer.Instance.debugDescription", Behaviour.value("Network.NWProtocolFramer.Instance.debugDescription", [self])) } }
+        final public func markReady() { Behaviour.call("Network.NWProtocolFramer.Instance.markReady()", [self]) }
+        final public func markFailed(error: NWError?) { Behaviour.call("Network.NWProtocolFramer.Instance.markFailed(error:)", [self, error]) }
+        final public func parseInput(minimumIncompleteLength: Int, maximumLength: Int, parse: (_ buffer: UnsafeMutableRawBufferPointer?, _ isComplete: Bool) -> Int) -> Bool { Stub.answer(Behaviour.value("Network.NWProtocolFramer.Instance.parseInput(minimumIncompleteLength:maximumLength:parse:)", [self, minimumIncompleteLength, maximumLength, "<closure>"]), "Network.NWProtocolFramer.Instance.parseInput(minimumIncompleteLength:maximumLength:parse:)") }
+        final public func deliverInput(data: Data, message: NWProtocolFramer.Message, isComplete: Bool) { Behaviour.call("Network.NWProtocolFramer.Instance.deliverInput(data:message:isComplete:)", [self, data, message, isComplete]) }
+        final public func deliverInputNoCopy(length: Int, message: NWProtocolFramer.Message, isComplete: Bool) -> Bool { Stub.answer(Behaviour.value("Network.NWProtocolFramer.Instance.deliverInputNoCopy(length:message:isComplete:)", [self, length, message, isComplete]), "Network.NWProtocolFramer.Instance.deliverInputNoCopy(length:message:isComplete:)") }
+        final public func passThroughInput() { Behaviour.call("Network.NWProtocolFramer.Instance.passThroughInput()", [self]) }
+        final public func parseOutput(minimumIncompleteLength: Int, maximumLength: Int, parse: (_ buffer: UnsafeMutableRawBufferPointer?, _ isComplete: Bool) -> Int) -> Bool { Stub.answer(Behaviour.value("Network.NWProtocolFramer.Instance.parseOutput(minimumIncompleteLength:maximumLength:parse:)", [self, minimumIncompleteLength, maximumLength, "<closure>"]), "Network.NWProtocolFramer.Instance.parseOutput(minimumIncompleteLength:maximumLength:parse:)") }
+        final public func writeOutput(data: Data) { Behaviour.call("Network.NWProtocolFramer.Instance.writeOutput(data:)", [self, data]) }
+        final public func writeOutput<Output>(data: Output) where Output : DataProtocol { Behaviour.call("Network.NWProtocolFramer.Instance.writeOutput(data:)", [self, data]) }
+        final public func writeOutputNoCopy(length: Int) throws { Behaviour.call("Network.NWProtocolFramer.Instance.writeOutputNoCopy(length:)", [self, length]) }
+        final public func passThroughOutput() { Behaviour.call("Network.NWProtocolFramer.Instance.passThroughOutput()", [self]) }
+        final public func scheduleWakeup(wakeupTime: NWProtocolFramer.Instance.WakeupTime) { Behaviour.call("Network.NWProtocolFramer.Instance.scheduleWakeup(wakeupTime:)", [self, wakeupTime]) }
+        final public func async(execute: @escaping () -> Void) { Behaviour.call("Network.NWProtocolFramer.Instance.async(execute:)", [self, execute]) }
+        public var remote: NWEndpoint? { get { _stubValues.get("NWProtocolFramer.Instance.remote", "Network.NWProtocolFramer.Instance.remote", Behaviour.value("Network.NWProtocolFramer.Instance.remote", [self])) } }
+        public var local: NWEndpoint? { get { _stubValues.get("NWProtocolFramer.Instance.local", "Network.NWProtocolFramer.Instance.local", Behaviour.value("Network.NWProtocolFramer.Instance.local", [self])) } }
+        public var parameters: NWParameters? { get { _stubValues.get("NWProtocolFramer.Instance.parameters", "Network.NWProtocolFramer.Instance.parameters", Behaviour.value("Network.NWProtocolFramer.Instance.parameters", [self])) } }
+        public var options: NWProtocolFramer.Options { get { _stubValues.get("NWProtocolFramer.Instance.options", "Network.NWProtocolFramer.Instance.options", Behaviour.value("Network.NWProtocolFramer.Instance.options", [self])) } }
+        final public func prependApplicationProtocol(options: NWProtocolOptions) throws { Behaviour.call("Network.NWProtocolFramer.Instance.prependApplicationProtocol(options:)", [self, options]) }
+        public enum WakeupTime {
+            case milliseconds(UInt64)
+            case forever
+        }
+    }
+    public enum StartResult {
+        case ready
+        case willMarkReady
+        public static func ==(a: NWProtocolFramer.StartResult, b: NWProtocolFramer.StartResult) -> Bool { Stub.equal(Behaviour.value("Network.NWProtocolFramer.StartResult.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWProtocolFramer.StartResult.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWProtocolFramer.StartResult.hashValue", [self]), "Network.NWProtocolFramer.StartResult.hashValue") } }
+    }
+}
+extension NWProtocolFramer.Instance: _StubMakeable {}
+public protocol NWProtocolFramerImplementation: AnyObject {
+    static var label: String { get }
+    func start(framer: NWProtocolFramer.Instance) -> NWProtocolFramer.StartResult
+    func handleInput(framer: NWProtocolFramer.Instance) -> Int
+    func handleOutput(framer: NWProtocolFramer.Instance, message: NWProtocolFramer.Message, messageLength: Int, isComplete: Bool)
+    func wakeup(framer: NWProtocolFramer.Instance)
+    func stop(framer: NWProtocolFramer.Instance) -> Bool
+    func cleanup(framer: NWProtocolFramer.Instance)
+}
+extension NWProtocolFramerImplementation {
+    public static var label: String { get { Stub.statics.get("NWProtocolFramerImplementation.label", "Network.NWProtocolFramerImplementation.label", Behaviour.value("Network.NWProtocolFramerImplementation.label", [])) } }
+    public func start(framer: NWProtocolFramer.Instance) -> NWProtocolFramer.StartResult { Stub.answer(Behaviour.value("Network.NWProtocolFramerImplementation.start(framer:)", [framer]), "Network.NWProtocolFramerImplementation.start(framer:)") }
+    public func handleInput(framer: NWProtocolFramer.Instance) -> Int { Stub.answer(Behaviour.value("Network.NWProtocolFramerImplementation.handleInput(framer:)", [framer]), "Network.NWProtocolFramerImplementation.handleInput(framer:)") }
+    public func handleOutput(framer: NWProtocolFramer.Instance, message: NWProtocolFramer.Message, messageLength: Int, isComplete: Bool) { Behaviour.call("Network.NWProtocolFramerImplementation.handleOutput(framer:message:messageLength:isComplete:)", [framer, message, messageLength, isComplete]) }
+    public func wakeup(framer: NWProtocolFramer.Instance) { Behaviour.call("Network.NWProtocolFramerImplementation.wakeup(framer:)", [framer]) }
+    public func stop(framer: NWProtocolFramer.Instance) -> Bool { Stub.answer(Behaviour.value("Network.NWProtocolFramerImplementation.stop(framer:)", [framer]), "Network.NWProtocolFramerImplementation.stop(framer:)") }
+    public func cleanup(framer: NWProtocolFramer.Instance) { Behaviour.call("Network.NWProtocolFramerImplementation.cleanup(framer:)", [framer]) }
+}
+public class NWProtocolUDP: NWProtocol {
+    nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolUDP() } }
+    public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolUDP.definition", "Network.NWProtocolUDP.definition", Behaviour.value("Network.NWProtocolUDP.definition", [])) } }
+    public class Options: NWProtocolOptions {
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        public var preferNoChecksum: Bool { get { _stubValues.get("NWProtocolUDP.Options.preferNoChecksum", "Network.NWProtocolUDP.Options.preferNoChecksum", Behaviour.value("Network.NWProtocolUDP.Options.preferNoChecksum", [self])) } set { _stubValues.set("NWProtocolUDP.Options.preferNoChecksum", newValue); Behaviour.call("Network.NWProtocolUDP.Options.preferNoChecksum=", [self, newValue]) } }
+    }
+    public class Metadata: NWProtocolMetadata {
+        nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+    }
+}
 public class NWProtocolTCP: NWProtocol {
     nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { NWProtocolTCP() } }
     public static var definition: NWProtocolDefinition { get { Stub.statics.get("NWProtocolTCP.definition", "Network.NWProtocolTCP.definition", Behaviour.value("Network.NWProtocolTCP.definition", [])) } }
     public class Options: NWProtocolOptions {
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        public var noDelay: Bool { get { _stubValues.get("NWProtocolTCP.Options.noDelay", "Network.NWProtocolTCP.Options.noDelay", Behaviour.value("Network.NWProtocolTCP.Options.noDelay", [self])) } set { _stubValues.set("NWProtocolTCP.Options.noDelay", newValue); Behaviour.call("Network.NWProtocolTCP.Options.noDelay=", [self, newValue]) } }
+        public var noPush: Bool { get { _stubValues.get("NWProtocolTCP.Options.noPush", "Network.NWProtocolTCP.Options.noPush", Behaviour.value("Network.NWProtocolTCP.Options.noPush", [self])) } set { _stubValues.set("NWProtocolTCP.Options.noPush", newValue); Behaviour.call("Network.NWProtocolTCP.Options.noPush=", [self, newValue]) } }
+        public var noOptions: Bool { get { _stubValues.get("NWProtocolTCP.Options.noOptions", "Network.NWProtocolTCP.Options.noOptions", Behaviour.value("Network.NWProtocolTCP.Options.noOptions", [self])) } set { _stubValues.set("NWProtocolTCP.Options.noOptions", newValue); Behaviour.call("Network.NWProtocolTCP.Options.noOptions=", [self, newValue]) } }
+        public var enableKeepalive: Bool { get { _stubValues.get("NWProtocolTCP.Options.enableKeepalive", "Network.NWProtocolTCP.Options.enableKeepalive", Behaviour.value("Network.NWProtocolTCP.Options.enableKeepalive", [self])) } set { _stubValues.set("NWProtocolTCP.Options.enableKeepalive", newValue); Behaviour.call("Network.NWProtocolTCP.Options.enableKeepalive=", [self, newValue]) } }
+        public var keepaliveCount: Int { get { _stubValues.get("NWProtocolTCP.Options.keepaliveCount", "Network.NWProtocolTCP.Options.keepaliveCount", Behaviour.value("Network.NWProtocolTCP.Options.keepaliveCount", [self])) } set { _stubValues.set("NWProtocolTCP.Options.keepaliveCount", newValue); Behaviour.call("Network.NWProtocolTCP.Options.keepaliveCount=", [self, newValue]) } }
+        public var keepaliveIdle: Int { get { _stubValues.get("NWProtocolTCP.Options.keepaliveIdle", "Network.NWProtocolTCP.Options.keepaliveIdle", Behaviour.value("Network.NWProtocolTCP.Options.keepaliveIdle", [self])) } set { _stubValues.set("NWProtocolTCP.Options.keepaliveIdle", newValue); Behaviour.call("Network.NWProtocolTCP.Options.keepaliveIdle=", [self, newValue]) } }
+        public var keepaliveInterval: Int { get { _stubValues.get("NWProtocolTCP.Options.keepaliveInterval", "Network.NWProtocolTCP.Options.keepaliveInterval", Behaviour.value("Network.NWProtocolTCP.Options.keepaliveInterval", [self])) } set { _stubValues.set("NWProtocolTCP.Options.keepaliveInterval", newValue); Behaviour.call("Network.NWProtocolTCP.Options.keepaliveInterval=", [self, newValue]) } }
+        public var maximumSegmentSize: Int { get { _stubValues.get("NWProtocolTCP.Options.maximumSegmentSize", "Network.NWProtocolTCP.Options.maximumSegmentSize", Behaviour.value("Network.NWProtocolTCP.Options.maximumSegmentSize", [self])) } set { _stubValues.set("NWProtocolTCP.Options.maximumSegmentSize", newValue); Behaviour.call("Network.NWProtocolTCP.Options.maximumSegmentSize=", [self, newValue]) } }
+        public var connectionTimeout: Int { get { _stubValues.get("NWProtocolTCP.Options.connectionTimeout", "Network.NWProtocolTCP.Options.connectionTimeout", Behaviour.value("Network.NWProtocolTCP.Options.connectionTimeout", [self])) } set { _stubValues.set("NWProtocolTCP.Options.connectionTimeout", newValue); Behaviour.call("Network.NWProtocolTCP.Options.connectionTimeout=", [self, newValue]) } }
+        public var persistTimeout: Int { get { _stubValues.get("NWProtocolTCP.Options.persistTimeout", "Network.NWProtocolTCP.Options.persistTimeout", Behaviour.value("Network.NWProtocolTCP.Options.persistTimeout", [self])) } set { _stubValues.set("NWProtocolTCP.Options.persistTimeout", newValue); Behaviour.call("Network.NWProtocolTCP.Options.persistTimeout=", [self, newValue]) } }
+        public var connectionDropTime: Int { get { _stubValues.get("NWProtocolTCP.Options.connectionDropTime", "Network.NWProtocolTCP.Options.connectionDropTime", Behaviour.value("Network.NWProtocolTCP.Options.connectionDropTime", [self])) } set { _stubValues.set("NWProtocolTCP.Options.connectionDropTime", newValue); Behaviour.call("Network.NWProtocolTCP.Options.connectionDropTime=", [self, newValue]) } }
+        public var retransmitFinDrop: Bool { get { _stubValues.get("NWProtocolTCP.Options.retransmitFinDrop", "Network.NWProtocolTCP.Options.retransmitFinDrop", Behaviour.value("Network.NWProtocolTCP.Options.retransmitFinDrop", [self])) } set { _stubValues.set("NWProtocolTCP.Options.retransmitFinDrop", newValue); Behaviour.call("Network.NWProtocolTCP.Options.retransmitFinDrop=", [self, newValue]) } }
+        public var disableAckStretching: Bool { get { _stubValues.get("NWProtocolTCP.Options.disableAckStretching", "Network.NWProtocolTCP.Options.disableAckStretching", Behaviour.value("Network.NWProtocolTCP.Options.disableAckStretching", [self])) } set { _stubValues.set("NWProtocolTCP.Options.disableAckStretching", newValue); Behaviour.call("Network.NWProtocolTCP.Options.disableAckStretching=", [self, newValue]) } }
+        public var enableFastOpen: Bool { get { _stubValues.get("NWProtocolTCP.Options.enableFastOpen", "Network.NWProtocolTCP.Options.enableFastOpen", Behaviour.value("Network.NWProtocolTCP.Options.enableFastOpen", [self])) } set { _stubValues.set("NWProtocolTCP.Options.enableFastOpen", newValue); Behaviour.call("Network.NWProtocolTCP.Options.enableFastOpen=", [self, newValue]) } }
+        public var disableECN: Bool { get { _stubValues.get("NWProtocolTCP.Options.disableECN", "Network.NWProtocolTCP.Options.disableECN", Behaviour.value("Network.NWProtocolTCP.Options.disableECN", [self])) } set { _stubValues.set("NWProtocolTCP.Options.disableECN", newValue); Behaviour.call("Network.NWProtocolTCP.Options.disableECN=", [self, newValue]) } }
     }
     public class Metadata: NWProtocolMetadata {
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Metadata() } }
+        public var availableReceiveBuffer: UInt32 { get { _stubValues.get("NWProtocolTCP.Metadata.availableReceiveBuffer", "Network.NWProtocolTCP.Metadata.availableReceiveBuffer", Behaviour.value("Network.NWProtocolTCP.Metadata.availableReceiveBuffer", [self])) } }
+        public var availableSendBuffer: UInt32 { get { _stubValues.get("NWProtocolTCP.Metadata.availableSendBuffer", "Network.NWProtocolTCP.Metadata.availableSendBuffer", Behaviour.value("Network.NWProtocolTCP.Metadata.availableSendBuffer", [self])) } }
     }
 }
 final public class NWConnection: CustomDebugStringConvertible {
@@ -312,8 +756,11 @@ final public class NWConnection: CustomDebugStringConvertible {
     public var debugDescription: String { get { _stubValues.get("NWConnection.debugDescription", "Network.NWConnection.debugDescription", Behaviour.value("Network.NWConnection.debugDescription", [self])) } }
     public var state: NWConnection.State { get { _stubValues.get("NWConnection.state", "Network.NWConnection.state", Behaviour.value("Network.NWConnection.state", [self])) } }
     @preconcurrency public var stateUpdateHandler: (@Sendable (_ state: NWConnection.State) -> Void)? { get { _stubValues.get("NWConnection.stateUpdateHandler", "Network.NWConnection.stateUpdateHandler", Behaviour.value("Network.NWConnection.stateUpdateHandler", [self])) } set { _stubValues.set("NWConnection.stateUpdateHandler", newValue); Behaviour.call("Network.NWConnection.stateUpdateHandler=", [self, newValue]) } }
+    public var maximumDatagramSize: Int { get { _stubValues.get("NWConnection.maximumDatagramSize", "Network.NWConnection.maximumDatagramSize", Behaviour.value("Network.NWConnection.maximumDatagramSize", [self])) } }
     public var currentPath: NWPath? { get { _stubValues.get("NWConnection.currentPath", "Network.NWConnection.currentPath", Behaviour.value("Network.NWConnection.currentPath", [self])) } }
     @preconcurrency public var pathUpdateHandler: (@Sendable (_ newPath: NWPath) -> Void)? { get { _stubValues.get("NWConnection.pathUpdateHandler", "Network.NWConnection.pathUpdateHandler", Behaviour.value("Network.NWConnection.pathUpdateHandler", [self])) } set { _stubValues.set("NWConnection.pathUpdateHandler", newValue); Behaviour.call("Network.NWConnection.pathUpdateHandler=", [self, newValue]) } }
+    @preconcurrency public var viabilityUpdateHandler: (@Sendable (_ newIsViable: Bool) -> Void)? { get { _stubValues.get("NWConnection.viabilityUpdateHandler", "Network.NWConnection.viabilityUpdateHandler", Behaviour.value("Network.NWConnection.viabilityUpdateHandler", [self])) } set { _stubValues.set("NWConnection.viabilityUpdateHandler", newValue); Behaviour.call("Network.NWConnection.viabilityUpdateHandler=", [self, newValue]) } }
+    @preconcurrency public var betterPathUpdateHandler: (@Sendable (_ newHasBetterPath: Bool) -> Void)? { get { _stubValues.get("NWConnection.betterPathUpdateHandler", "Network.NWConnection.betterPathUpdateHandler", Behaviour.value("Network.NWConnection.betterPathUpdateHandler", [self])) } set { _stubValues.set("NWConnection.betterPathUpdateHandler", newValue); Behaviour.call("Network.NWConnection.betterPathUpdateHandler=", [self, newValue]) } }
     public var endpoint: NWEndpoint { get { _stubValues.get("NWConnection.endpoint", "Network.NWConnection.endpoint", Behaviour.value("Network.NWConnection.endpoint", [self])) } }
     public var parameters: NWParameters { get { _stubValues.get("NWConnection.parameters", "Network.NWConnection.parameters", Behaviour.value("Network.NWConnection.parameters", [self])) } }
     public init(to: NWEndpoint, using: NWParameters) { Behaviour.call("Network.NWConnection.init(to:using:)", [self, to, using]) }
@@ -322,9 +769,18 @@ final public class NWConnection: CustomDebugStringConvertible {
     public var queue: DispatchQueue? { get { _stubValues.get("NWConnection.queue", "Network.NWConnection.queue", Behaviour.value("Network.NWConnection.queue", [self])) } }
     final public func cancel() { Behaviour.call("Network.NWConnection.cancel()", [self]) }
     final public func forceCancel() { Behaviour.call("Network.NWConnection.forceCancel()", [self]) }
+    final public func cancelCurrentEndpoint() { Behaviour.call("Network.NWConnection.cancelCurrentEndpoint()", [self]) }
     final public func restart() { Behaviour.call("Network.NWConnection.restart()", [self]) }
     @preconcurrency final public func receive(minimumIncompleteLength: Int, maximumLength: Int, completion: @escaping @Sendable (_ content: Data?, _ contentContext: NWConnection.ContentContext?, _ isComplete: Bool, _ error: NWError?) -> Void) { Behaviour.call("Network.NWConnection.receive(minimumIncompleteLength:maximumLength:completion:)", [self, minimumIncompleteLength, maximumLength, completion]) }
+    @preconcurrency final public func receiveDiscontiguous(minimumIncompleteLength: Int, maximumLength: Int, completion: @escaping @Sendable (_ content: DispatchData?, _ contentContext: NWConnection.ContentContext?, _ isComplete: Bool, _ error: NWError?) -> Void) { Behaviour.call("Network.NWConnection.receiveDiscontiguous(minimumIncompleteLength:maximumLength:completion:)", [self, minimumIncompleteLength, maximumLength, completion]) }
+    @preconcurrency final public func receiveMessage(completion: @escaping @Sendable (_ content: Data?, _ contentContext: NWConnection.ContentContext?, _ isComplete: Bool, _ error: NWError?) -> Void) { Behaviour.call("Network.NWConnection.receiveMessage(completion:)", [self, completion]) }
+    @preconcurrency final public func receiveMessageDiscontiguous(completion: @escaping @Sendable (_ content: DispatchData?, _ contentContext: NWConnection.ContentContext?, _ isComplete: Bool, _ error: NWError?) -> Void) { Behaviour.call("Network.NWConnection.receiveMessageDiscontiguous(completion:)", [self, completion]) }
+    @preconcurrency final public func send(content: Data?, contentContext: NWConnection.ContentContext = .defaultMessage, isComplete: Bool = true, completion: NWConnection.SendCompletion) { Behaviour.call("Network.NWConnection.send(content:contentContext:isComplete:completion:)", [self, content, contentContext, isComplete, completion]) }
+    @preconcurrency final public func send<Content>(content: Content?, contentContext: NWConnection.ContentContext = .defaultMessage, isComplete: Bool = true, completion: NWConnection.SendCompletion) where Content : DataProtocol { Behaviour.call("Network.NWConnection.send(content:contentContext:isComplete:completion:)", [self, content, contentContext, isComplete, completion]) }
     final public func batch(_ block: () -> Void) { Behaviour.call("Network.NWConnection.batch(_:)", [self, "<closure>"]) }
+    final public func metadata(definition: NWProtocolDefinition) -> NWProtocolMetadata? { Stub.answer(Behaviour.value("Network.NWConnection.metadata(definition:)", [self, definition]), "Network.NWConnection.metadata(definition:)") }
+    @preconcurrency final public func requestEstablishmentReport(queue: DispatchQueue, completion: @escaping @Sendable (_ report: NWConnection.EstablishmentReport?) -> Void) { Behaviour.call("Network.NWConnection.requestEstablishmentReport(queue:completion:)", [self, queue, completion]) }
+    final public func startDataTransferReport() -> NWConnection.PendingDataTransferReport { Stub.answer(Behaviour.value("Network.NWConnection.startDataTransferReport()", [self]), "Network.NWConnection.startDataTransferReport()") }
     public enum State: Equatable, Sendable {
         case setup
         case waiting(NWError)
@@ -339,7 +795,13 @@ final public class NWConnection: CustomDebugStringConvertible {
         public init() {}
         nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ContentContext() } }
         public var identifier: String { get { _stubValues.get("NWConnection.ContentContext.identifier", "Network.NWConnection.ContentContext.identifier", Behaviour.value("Network.NWConnection.ContentContext.identifier", [self])) } }
+        public var expirationMilliseconds: UInt64 { get { _stubValues.get("NWConnection.ContentContext.expirationMilliseconds", "Network.NWConnection.ContentContext.expirationMilliseconds", Behaviour.value("Network.NWConnection.ContentContext.expirationMilliseconds", [self])) } }
+        public var relativePriority: Double { get { _stubValues.get("NWConnection.ContentContext.relativePriority", "Network.NWConnection.ContentContext.relativePriority", Behaviour.value("Network.NWConnection.ContentContext.relativePriority", [self])) } }
+        public var antecedent: NWConnection.ContentContext? { get { _stubValues.get("NWConnection.ContentContext.antecedent", "Network.NWConnection.ContentContext.antecedent", Behaviour.value("Network.NWConnection.ContentContext.antecedent", [self])) } }
         public var isFinal: Bool { get { _stubValues.get("NWConnection.ContentContext.isFinal", "Network.NWConnection.ContentContext.isFinal", Behaviour.value("Network.NWConnection.ContentContext.isFinal", [self])) } }
+        public var protocolMetadata: [NWProtocolMetadata] { get { _stubValues.get("NWConnection.ContentContext.protocolMetadata", "Network.NWConnection.ContentContext.protocolMetadata", Behaviour.value("Network.NWConnection.ContentContext.protocolMetadata", [self])) } }
+        public func protocolMetadata(definition: NWProtocolDefinition) -> NWProtocolMetadata? { Stub.answer(Behaviour.value("Network.NWConnection.ContentContext.protocolMetadata(definition:)", [self, definition]), "Network.NWConnection.ContentContext.protocolMetadata(definition:)") }
+        public init(identifier: String, expiration: UInt64 = 0, priority: Double = 0.5, isFinal: Bool = false, antecedent: NWConnection.ContentContext? = nil, metadata: [NWProtocolMetadata]? = []) { _stubValues.set("NWConnection.ContentContext.identifier", identifier as String); _stubValues.set("NWConnection.ContentContext.isFinal", isFinal as Bool); _stubValues.set("NWConnection.ContentContext.antecedent", antecedent as NWConnection.ContentContext?); Behaviour.call("Network.NWConnection.ContentContext.init(identifier:expiration:priority:isFinal:antecedent:metadata:)", [self, identifier, expiration, priority, isFinal, antecedent, metadata]) }
         public static var defaultMessage: NWConnection.ContentContext { get { Stub.statics.get("NWConnection.ContentContext.defaultMessage", "Network.NWConnection.ContentContext.defaultMessage", Behaviour.value("Network.NWConnection.ContentContext.defaultMessage", [])) } }
         public static var finalMessage: NWConnection.ContentContext { get { Stub.statics.get("NWConnection.ContentContext.finalMessage", "Network.NWConnection.ContentContext.finalMessage", Behaviour.value("Network.NWConnection.ContentContext.finalMessage", [])) } }
         public static var defaultStream: NWConnection.ContentContext { get { Stub.statics.get("NWConnection.ContentContext.defaultStream", "Network.NWConnection.ContentContext.defaultStream", Behaviour.value("Network.NWConnection.ContentContext.defaultStream", [])) } }
@@ -366,6 +828,7 @@ final public class NWConnection: CustomDebugStringConvertible {
             public var endpointCount: Int = Stub.value("Network.NWConnection.EstablishmentReport.Resolution.endpointCount")
             public var successfulEndpoint: NWEndpoint = Stub.value("Network.NWConnection.EstablishmentReport.Resolution.successfulEndpoint")
             public var preferredEndpoint: NWEndpoint = Stub.value("Network.NWConnection.EstablishmentReport.Resolution.preferredEndpoint")
+            public var dnsProtocol: NWConnection.EstablishmentReport.Resolution.DNSProtocol { get { Stub.answer(Behaviour.value("Network.NWConnection.EstablishmentReport.Resolution.dnsProtocol", [self]), "Network.NWConnection.EstablishmentReport.Resolution.dnsProtocol") } }
             public enum Source: Sendable {
                 case query
                 case cache
@@ -401,6 +864,7 @@ final public class NWConnection: CustomDebugStringConvertible {
         public struct PathReport: Sendable {
             public init() {}
             public var interface: NWInterface = Stub.value("Network.NWConnection.DataTransferReport.PathReport.interface")
+            public var radioType: NWInterface.RadioType? { get { Stub.answer(Behaviour.value("Network.NWConnection.DataTransferReport.PathReport.radioType", [self]), "Network.NWConnection.DataTransferReport.PathReport.radioType") } }
             public var receivedIPPacketCount: UInt64 = Stub.value("Network.NWConnection.DataTransferReport.PathReport.receivedIPPacketCount")
             public var sentIPPacketCount: UInt64 = Stub.value("Network.NWConnection.DataTransferReport.PathReport.sentIPPacketCount")
             public var receivedTransportByteCount: UInt64 = Stub.value("Network.NWConnection.DataTransferReport.PathReport.receivedTransportByteCount")
@@ -436,6 +900,24 @@ public protocol NWGroupDescriptor: AnyObject, Sendable {
 extension NWGroupDescriptor {
     public var members: [NWEndpoint] { get { Stub.answer(Behaviour.value("Network.NWGroupDescriptor.members", [self]), "Network.NWGroupDescriptor.members") } }
 }
+public class NWMulticastGroup: NWGroupDescriptor, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWMulticastGroup() } }
+    public var members: [NWEndpoint] { get { _stubValues.get("NWMulticastGroup.members", "Network.NWMulticastGroup.members", Behaviour.value("Network.NWMulticastGroup.members", [self])) } }
+    public var sourceFilter: NWEndpoint? { get { _stubValues.get("NWMulticastGroup.sourceFilter", "Network.NWMulticastGroup.sourceFilter", Behaviour.value("Network.NWMulticastGroup.sourceFilter", [self])) } }
+    public var isUnicastDisabled: Bool { get { _stubValues.get("NWMulticastGroup.isUnicastDisabled", "Network.NWMulticastGroup.isUnicastDisabled", Behaviour.value("Network.NWMulticastGroup.isUnicastDisabled", [self])) } }
+    public init(for groupAddresses: [NWEndpoint], from: NWEndpoint? = nil, disableUnicast: Bool = false) throws { Behaviour.call("Network.NWMulticastGroup.init(for:from:disableUnicast:)", [self, groupAddresses, from, disableUnicast]) }
+}
+extension NWMulticastGroup: _StubMakeable {}
+public class NWMultiplexGroup: NWGroupDescriptor, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWMultiplexGroup() } }
+    public var members: [NWEndpoint] { get { _stubValues.get("NWMultiplexGroup.members", "Network.NWMultiplexGroup.members", Behaviour.value("Network.NWMultiplexGroup.members", [self])) } }
+    public init(to: NWEndpoint) { Behaviour.call("Network.NWMultiplexGroup.init(to:)", [self, to]) }
+}
+extension NWMultiplexGroup: _StubMakeable {}
 final public class NWConnectionGroup: CustomDebugStringConvertible {
     public let _stubValues = StubValues()
     public init() {}
@@ -443,8 +925,11 @@ final public class NWConnectionGroup: CustomDebugStringConvertible {
     public var debugDescription: String { get { _stubValues.get("NWConnectionGroup.debugDescription", "Network.NWConnectionGroup.debugDescription", Behaviour.value("Network.NWConnectionGroup.debugDescription", [self])) } }
     public var state: NWConnectionGroup.State { get { _stubValues.get("NWConnectionGroup.state", "Network.NWConnectionGroup.state", Behaviour.value("Network.NWConnectionGroup.state", [self])) } }
     @preconcurrency public var stateUpdateHandler: (@Sendable (_ state: NWConnectionGroup.State) -> Void)? { get { _stubValues.get("NWConnectionGroup.stateUpdateHandler", "Network.NWConnectionGroup.stateUpdateHandler", Behaviour.value("Network.NWConnectionGroup.stateUpdateHandler", [self])) } set { _stubValues.set("NWConnectionGroup.stateUpdateHandler", newValue); Behaviour.call("Network.NWConnectionGroup.stateUpdateHandler=", [self, newValue]) } }
+    final public func metadata(definition: NWProtocolDefinition) -> NWProtocolMetadata? { Stub.answer(Behaviour.value("Network.NWConnectionGroup.metadata(definition:)", [self, definition]), "Network.NWConnectionGroup.metadata(definition:)") }
+    @preconcurrency final public func setReceiveHandler(maximumMessageSize: Int = Int.max, rejectOversizedMessages: Bool = true, handler: (@Sendable (_ message: NWConnectionGroup.Message, _ content: Data?, _ isComplete: Bool) -> Void)?) { Behaviour.call("Network.NWConnectionGroup.setReceiveHandler(maximumMessageSize:rejectOversizedMessages:handler:)", [self, maximumMessageSize, rejectOversizedMessages, handler]) }
     @preconcurrency final public func send(content: Data?, to: NWEndpoint? = nil, message: NWConnectionGroup.Message = .default, completion: @escaping (_ error: NWError?) -> Void) { Behaviour.call("Network.NWConnectionGroup.send(content:to:message:completion:)", [self, content, to, message, completion]) }
     @preconcurrency public var newConnectionHandler: (@Sendable (_ connection: NWConnection) -> Void)? { get { _stubValues.get("NWConnectionGroup.newConnectionHandler", "Network.NWConnectionGroup.newConnectionHandler", Behaviour.value("Network.NWConnectionGroup.newConnectionHandler", [self])) } set { _stubValues.set("NWConnectionGroup.newConnectionHandler", newValue); Behaviour.call("Network.NWConnectionGroup.newConnectionHandler=", [self, newValue]) } }
+    final public func extract(connectionTo: NWEndpoint? = nil, using: NWProtocolOptions? = nil) -> NWConnection? { Stub.answer(Behaviour.value("Network.NWConnectionGroup.extract(connectionTo:using:)", [self, connectionTo, using]), "Network.NWConnectionGroup.extract(connectionTo:using:)") }
     final public func reinsert(connection: NWConnection) -> Bool { Stub.answer(Behaviour.value("Network.NWConnectionGroup.reinsert(connection:)", [self, connection]), "Network.NWConnectionGroup.reinsert(connection:)") }
     public var descriptor: any NWGroupDescriptor { get { _stubValues.get("NWConnectionGroup.descriptor", "Network.NWConnectionGroup.descriptor", Behaviour.value("Network.NWConnectionGroup.descriptor", [self])) } }
     public var parameters: NWParameters { get { _stubValues.get("NWConnectionGroup.parameters", "Network.NWConnectionGroup.parameters", Behaviour.value("Network.NWConnectionGroup.parameters", [self])) } }
@@ -461,11 +946,16 @@ final public class NWConnectionGroup: CustomDebugStringConvertible {
         public static func ==(a: NWConnectionGroup.State, b: NWConnectionGroup.State) -> Bool { Stub.equal(Behaviour.value("Network.NWConnectionGroup.State.==(a:b:)", [a, b]), [a, b]) }
     }
     public class Message: NWConnection.ContentContext {
+        public override init() { super.init() }
         nonisolated public override class func _stubMake() -> Any { MainActor.assumeIsolated { Message() } }
         public static var `default`: NWConnectionGroup.Message { get { Stub.statics.get("NWConnectionGroup.Message.`default`", "Network.NWConnectionGroup.Message.`default`", Behaviour.value("Network.NWConnectionGroup.Message.`default`", [])) } }
         public var remoteEndpoint: NWEndpoint? { get { _stubValues.get("NWConnectionGroup.Message.remoteEndpoint", "Network.NWConnectionGroup.Message.remoteEndpoint", Behaviour.value("Network.NWConnectionGroup.Message.remoteEndpoint", [self])) } }
+        public var localEndpoint: NWEndpoint? { get { _stubValues.get("NWConnectionGroup.Message.localEndpoint", "Network.NWConnectionGroup.Message.localEndpoint", Behaviour.value("Network.NWConnectionGroup.Message.localEndpoint", [self])) } }
+        public func metadata(definition: NWProtocolDefinition) -> NWProtocolMetadata? { Stub.answer(Behaviour.value("Network.NWConnectionGroup.Message.metadata(definition:)", [self, definition]), "Network.NWConnectionGroup.Message.metadata(definition:)") }
         public var path: NWPath? { get { _stubValues.get("NWConnectionGroup.Message.path", "Network.NWConnectionGroup.Message.path", Behaviour.value("Network.NWConnectionGroup.Message.path", [self])) } }
         public func reply(content: Data?, message: NWConnectionGroup.Message = .default) { Behaviour.call("Network.NWConnectionGroup.Message.reply(content:message:)", [self, content, message]) }
+        public func extractConnection() -> NWConnection? { Stub.answer(Behaviour.value("Network.NWConnectionGroup.Message.extractConnection()", [self]), "Network.NWConnectionGroup.Message.extractConnection()") }
+        public init(nw: nw_content_context_t) { super.init(); Behaviour.call("Network.NWConnectionGroup.Message.init(nw:)", [self, nw]) }
     }
 }
 extension NWConnectionGroup: _StubMakeable {}
@@ -476,6 +966,7 @@ public struct NWTXTRecord: Sendable {
     @discardableResult public mutating func removeEntry(key: String) -> Bool { Stub.answer(Behaviour.value("Network.NWTXTRecord.removeEntry(key:)", [self, key]), "Network.NWTXTRecord.removeEntry(key:)") }
     public func getEntry(for key: String) -> NWTXTRecord.Entry? { Stub.answer(Behaviour.value("Network.NWTXTRecord.getEntry(for:)", [self, key]), "Network.NWTXTRecord.getEntry(for:)") }
     public var data: Data { get { Stub.answer(Behaviour.value("Network.NWTXTRecord.data", [self]), "Network.NWTXTRecord.data") } }
+    @discardableResult public mutating func setEntry(_ entry: NWTXTRecord.Entry, for key: String) -> Bool { Stub.answer(Behaviour.value("Network.NWTXTRecord.setEntry(_:for:)", [self, entry, key]), "Network.NWTXTRecord.setEntry(_:for:)") }
     public subscript(key: String) -> String? { get { Stub.value("Network.NWTXTRecord.subscript(key:)") } }
     public var dictionary: [String : String] { get { Stub.answer(Behaviour.value("Network.NWTXTRecord.dictionary", [self]), "Network.NWTXTRecord.dictionary") } }
     public enum Entry: Hashable, CustomDebugStringConvertible, Sendable {
@@ -484,7 +975,7 @@ public struct NWTXTRecord: Sendable {
         case string(String)
         case data(Data)
         public var data: Data? { get { Stub.answer(Behaviour.value("Network.NWTXTRecord.Entry.data", [self]), "Network.NWTXTRecord.Entry.data") } }
-        public init(_ data: Data?) { self = Stub.value("Network.NWTXTRecord.Entry.init(_:)") }
+        public init(_ data: Data?) { self = Stub.answer(Behaviour.value("Network.NWTXTRecord.Entry.init(_:)", [data]), "Network.NWTXTRecord.Entry.init(_:)") }
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWTXTRecord.Entry.hash(into:)", [self, hasher]) }
         public static func ==(lhs: NWTXTRecord.Entry, rhs: NWTXTRecord.Entry) -> Bool { Stub.equal(Behaviour.value("Network.NWTXTRecord.Entry.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
         public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWTXTRecord.Entry.debugDescription", [self]), "Network.NWTXTRecord.Entry.debugDescription") } }
@@ -504,11 +995,33 @@ final public class NWParameters: CustomDebugStringConvertible {
     nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { NWParameters() } }
     public var debugDescription: String { get { _stubValues.get("NWParameters.debugDescription", "Network.NWParameters.debugDescription", Behaviour.value("Network.NWParameters.debugDescription", [self])) } }
     public convenience init(tls: NWProtocolTLS.Options?, tcp: NWProtocolTCP.Options = NWProtocolTCP.Options()) { self.init(); Behaviour.call("Network.NWParameters.init(tls:tcp:)", [self, tls, tcp]) }
+    public convenience init(dtls: NWProtocolTLS.Options?, udp: NWProtocolUDP.Options = NWProtocolUDP.Options()) { self.init(); Behaviour.call("Network.NWParameters.init(dtls:udp:)", [self, dtls, udp]) }
+    public convenience init(quic: NWProtocolQUIC.Options) { self.init(); Behaviour.call("Network.NWParameters.init(quic:)", [self, quic]) }
     public class var applicationService: NWParameters { get { Stub.statics.get("NWParameters.applicationService", "Network.NWParameters.applicationService", Behaviour.value("Network.NWParameters.applicationService", [])) } }
+    final public class func quic(alpn: [String]) -> NWParameters { Stub.answer(Behaviour.value("Network.NWParameters.quic(alpn:)", [alpn]), "Network.NWParameters.quic(alpn:)") }
+    final public class func quicDatagram(alpn: [String]) -> NWParameters { Stub.answer(Behaviour.value("Network.NWParameters.quicDatagram(alpn:)", [alpn]), "Network.NWParameters.quicDatagram(alpn:)") }
     public class var tls: NWParameters { get { Stub.statics.get("NWParameters.tls", "Network.NWParameters.tls", Behaviour.value("Network.NWParameters.tls", [])) } }
     public class var dtls: NWParameters { get { Stub.statics.get("NWParameters.dtls", "Network.NWParameters.dtls", Behaviour.value("Network.NWParameters.dtls", [])) } }
     public class var tcp: NWParameters { get { Stub.statics.get("NWParameters.tcp", "Network.NWParameters.tcp", Behaviour.value("Network.NWParameters.tcp", [])) } }
     public class var udp: NWParameters { get { Stub.statics.get("NWParameters.udp", "Network.NWParameters.udp", Behaviour.value("Network.NWParameters.udp", [])) } }
+    public var requiredInterface: NWInterface? { get { _stubValues.get("NWParameters.requiredInterface", "Network.NWParameters.requiredInterface", Behaviour.value("Network.NWParameters.requiredInterface", [self])) } set { _stubValues.set("NWParameters.requiredInterface", newValue); Behaviour.call("Network.NWParameters.requiredInterface=", [self, newValue]) } }
+    public var requiredInterfaceType: NWInterface.InterfaceType { get { _stubValues.get("NWParameters.requiredInterfaceType", "Network.NWParameters.requiredInterfaceType", Behaviour.value("Network.NWParameters.requiredInterfaceType", [self])) } set { _stubValues.set("NWParameters.requiredInterfaceType", newValue); Behaviour.call("Network.NWParameters.requiredInterfaceType=", [self, newValue]) } }
+    public var prohibitedInterfaces: [NWInterface]? { get { _stubValues.get("NWParameters.prohibitedInterfaces", "Network.NWParameters.prohibitedInterfaces", Behaviour.value("Network.NWParameters.prohibitedInterfaces", [self])) } set { _stubValues.set("NWParameters.prohibitedInterfaces", newValue); Behaviour.call("Network.NWParameters.prohibitedInterfaces=", [self, newValue]) } }
+    public var prohibitedInterfaceTypes: [NWInterface.InterfaceType]? { get { _stubValues.get("NWParameters.prohibitedInterfaceTypes", "Network.NWParameters.prohibitedInterfaceTypes", Behaviour.value("Network.NWParameters.prohibitedInterfaceTypes", [self])) } set { _stubValues.set("NWParameters.prohibitedInterfaceTypes", newValue); Behaviour.call("Network.NWParameters.prohibitedInterfaceTypes=", [self, newValue]) } }
+    public var prohibitExpensivePaths: Bool { get { _stubValues.get("NWParameters.prohibitExpensivePaths", "Network.NWParameters.prohibitExpensivePaths", Behaviour.value("Network.NWParameters.prohibitExpensivePaths", [self])) } set { _stubValues.set("NWParameters.prohibitExpensivePaths", newValue); Behaviour.call("Network.NWParameters.prohibitExpensivePaths=", [self, newValue]) } }
+    public var prohibitConstrainedPaths: Bool { get { _stubValues.get("NWParameters.prohibitConstrainedPaths", "Network.NWParameters.prohibitConstrainedPaths", Behaviour.value("Network.NWParameters.prohibitConstrainedPaths", [self])) } set { _stubValues.set("NWParameters.prohibitConstrainedPaths", newValue); Behaviour.call("Network.NWParameters.prohibitConstrainedPaths=", [self, newValue]) } }
+    public var preferNoProxies: Bool { get { _stubValues.get("NWParameters.preferNoProxies", "Network.NWParameters.preferNoProxies", Behaviour.value("Network.NWParameters.preferNoProxies", [self])) } set { _stubValues.set("NWParameters.preferNoProxies", newValue); Behaviour.call("Network.NWParameters.preferNoProxies=", [self, newValue]) } }
+    public var requiredLocalEndpoint: NWEndpoint? { get { _stubValues.get("NWParameters.requiredLocalEndpoint", "Network.NWParameters.requiredLocalEndpoint", Behaviour.value("Network.NWParameters.requiredLocalEndpoint", [self])) } set { _stubValues.set("NWParameters.requiredLocalEndpoint", newValue); Behaviour.call("Network.NWParameters.requiredLocalEndpoint=", [self, newValue]) } }
+    public var allowLocalEndpointReuse: Bool { get { _stubValues.get("NWParameters.allowLocalEndpointReuse", "Network.NWParameters.allowLocalEndpointReuse", Behaviour.value("Network.NWParameters.allowLocalEndpointReuse", [self])) } set { _stubValues.set("NWParameters.allowLocalEndpointReuse", newValue); Behaviour.call("Network.NWParameters.allowLocalEndpointReuse=", [self, newValue]) } }
+    public var acceptLocalOnly: Bool { get { _stubValues.get("NWParameters.acceptLocalOnly", "Network.NWParameters.acceptLocalOnly", Behaviour.value("Network.NWParameters.acceptLocalOnly", [self])) } set { _stubValues.set("NWParameters.acceptLocalOnly", newValue); Behaviour.call("Network.NWParameters.acceptLocalOnly=", [self, newValue]) } }
+    public var includePeerToPeer: Bool { get { _stubValues.get("NWParameters.includePeerToPeer", "Network.NWParameters.includePeerToPeer", Behaviour.value("Network.NWParameters.includePeerToPeer", [self])) } set { _stubValues.set("NWParameters.includePeerToPeer", newValue); Behaviour.call("Network.NWParameters.includePeerToPeer=", [self, newValue]) } }
+    public var requiresDNSSECValidation: Bool { get { _stubValues.get("NWParameters.requiresDNSSECValidation", "Network.NWParameters.requiresDNSSECValidation", Behaviour.value("Network.NWParameters.requiresDNSSECValidation", [self])) } set { _stubValues.set("NWParameters.requiresDNSSECValidation", newValue); Behaviour.call("Network.NWParameters.requiresDNSSECValidation=", [self, newValue]) } }
+    public var serviceClass: NWParameters.ServiceClass { get { _stubValues.get("NWParameters.serviceClass", "Network.NWParameters.serviceClass", Behaviour.value("Network.NWParameters.serviceClass", [self])) } set { _stubValues.set("NWParameters.serviceClass", newValue); Behaviour.call("Network.NWParameters.serviceClass=", [self, newValue]) } }
+    public var multipathServiceType: NWParameters.MultipathServiceType { get { _stubValues.get("NWParameters.multipathServiceType", "Network.NWParameters.multipathServiceType", Behaviour.value("Network.NWParameters.multipathServiceType", [self])) } set { _stubValues.set("NWParameters.multipathServiceType", newValue); Behaviour.call("Network.NWParameters.multipathServiceType=", [self, newValue]) } }
+    public var allowFastOpen: Bool { get { _stubValues.get("NWParameters.allowFastOpen", "Network.NWParameters.allowFastOpen", Behaviour.value("Network.NWParameters.allowFastOpen", [self])) } set { _stubValues.set("NWParameters.allowFastOpen", newValue); Behaviour.call("Network.NWParameters.allowFastOpen=", [self, newValue]) } }
+    public var expiredDNSBehavior: NWParameters.ExpiredDNSBehavior { get { _stubValues.get("NWParameters.expiredDNSBehavior", "Network.NWParameters.expiredDNSBehavior", Behaviour.value("Network.NWParameters.expiredDNSBehavior", [self])) } set { _stubValues.set("NWParameters.expiredDNSBehavior", newValue); Behaviour.call("Network.NWParameters.expiredDNSBehavior=", [self, newValue]) } }
+    public var defaultProtocolStack: NWParameters.ProtocolStack { get { _stubValues.get("NWParameters.defaultProtocolStack", "Network.NWParameters.defaultProtocolStack", Behaviour.value("Network.NWParameters.defaultProtocolStack", [self])) } }
+    final public func setPrivacyContext(_ privacyContext: NWParameters.PrivacyContext) { Behaviour.call("Network.NWParameters.setPrivacyContext(_:)", [self, privacyContext]) }
     final public func copy() -> NWParameters { Stub.answer(Behaviour.value("Network.NWParameters.copy()", [self]), "Network.NWParameters.copy()") }
     public var attribution: NWParameters.Attribution { get { _stubValues.get("NWParameters.attribution", "Network.NWParameters.attribution", Behaviour.value("Network.NWParameters.attribution", [self])) } set { _stubValues.set("NWParameters.attribution", newValue); Behaviour.call("Network.NWParameters.attribution=", [self, newValue]) } }
     public enum ServiceClass: Sendable {
@@ -540,6 +1053,14 @@ final public class NWParameters: CustomDebugStringConvertible {
         public func hash(into hasher: inout Hasher) { Behaviour.call("Network.NWParameters.ExpiredDNSBehavior.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWParameters.ExpiredDNSBehavior.hashValue", [self]), "Network.NWParameters.ExpiredDNSBehavior.hashValue") } }
     }
+    public class ProtocolStack {
+        public let _stubValues = StubValues()
+        public init() {}
+        nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ProtocolStack() } }
+        public var applicationProtocols: [NWProtocolOptions] { get { _stubValues.get("NWParameters.ProtocolStack.applicationProtocols", "Network.NWParameters.ProtocolStack.applicationProtocols", Behaviour.value("Network.NWParameters.ProtocolStack.applicationProtocols", [self])) } set { _stubValues.set("NWParameters.ProtocolStack.applicationProtocols", newValue); Behaviour.call("Network.NWParameters.ProtocolStack.applicationProtocols=", [self, newValue]) } }
+        public var transportProtocol: NWProtocolOptions? { get { _stubValues.get("NWParameters.ProtocolStack.transportProtocol", "Network.NWParameters.ProtocolStack.transportProtocol", Behaviour.value("Network.NWParameters.ProtocolStack.transportProtocol", [self])) } set { _stubValues.set("NWParameters.ProtocolStack.transportProtocol", newValue); Behaviour.call("Network.NWParameters.ProtocolStack.transportProtocol=", [self, newValue]) } }
+        public var internetProtocol: NWProtocolOptions? { get { _stubValues.get("NWParameters.ProtocolStack.internetProtocol", "Network.NWParameters.ProtocolStack.internetProtocol", Behaviour.value("Network.NWParameters.ProtocolStack.internetProtocol", [self])) } set { _stubValues.set("NWParameters.ProtocolStack.internetProtocol", newValue); Behaviour.call("Network.NWParameters.ProtocolStack.internetProtocol=", [self, newValue]) } }
+    }
     public class PrivacyContext: CustomDebugStringConvertible, @unchecked Sendable {
         public let _stubValues = StubValues()
         public init() {}
@@ -547,6 +1068,10 @@ final public class NWParameters: CustomDebugStringConvertible {
         public var debugDescription: String { get { _stubValues.get("NWParameters.PrivacyContext.debugDescription", "Network.NWParameters.PrivacyContext.debugDescription", Behaviour.value("Network.NWParameters.PrivacyContext.debugDescription", [self])) } }
         public static var `default`: NWParameters.PrivacyContext { get { Stub.statics.get("NWParameters.PrivacyContext.`default`", "Network.NWParameters.PrivacyContext.`default`", Behaviour.value("Network.NWParameters.PrivacyContext.`default`", [])) } }
         public init(description: String) { Behaviour.call("Network.NWParameters.PrivacyContext.init(description:)", [self, description]) }
+        public func flushCache() { Behaviour.call("Network.NWParameters.PrivacyContext.flushCache()", [self]) }
+        public func disableLogging() { Behaviour.call("Network.NWParameters.PrivacyContext.disableLogging()", [self]) }
+        public func requireEncryptedNameResolution(_ requireEncryption: Bool, fallbackResolver: NWParameters.PrivacyContext.ResolverConfiguration?) { Behaviour.call("Network.NWParameters.PrivacyContext.requireEncryptedNameResolution(_:fallbackResolver:)", [self, requireEncryption, fallbackResolver]) }
+        public var proxyConfigurations: [ProxyConfiguration] { get { _stubValues.get("NWParameters.PrivacyContext.proxyConfigurations", "Network.NWParameters.PrivacyContext.proxyConfigurations", Behaviour.value("Network.NWParameters.PrivacyContext.proxyConfigurations", [self])) } set { _stubValues.set("NWParameters.PrivacyContext.proxyConfigurations", newValue); Behaviour.call("Network.NWParameters.PrivacyContext.proxyConfigurations=", [self, newValue]) } }
         public enum ResolverConfiguration: CustomDebugStringConvertible, Sendable {
             public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.NWParameters.PrivacyContext.ResolverConfiguration.debugDescription", [self]), "Network.NWParameters.PrivacyContext.ResolverConfiguration.debugDescription") } }
             case tls(NWEndpoint, serverAddresses: [NWEndpoint])
@@ -561,9 +1086,231 @@ final public class NWParameters: CustomDebugStringConvertible {
         public var hashValue: Int { get { Stub.answer(Behaviour.value("Network.NWParameters.Attribution.hashValue", [self]), "Network.NWParameters.Attribution.hashValue") } }
     }
 }
+extension NWParameters.ProtocolStack: _StubMakeable {}
 extension NWParameters.PrivacyContext: _StubMakeable {}
 extension NWParameters: _StubMakeable {}
+public struct ProxyConfiguration: CustomDebugStringConvertible, Sendable {
+    public init() {}
+    public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.ProxyConfiguration.debugDescription", [self]), "Network.ProxyConfiguration.debugDescription") } }
+    public var allowFailover: Bool = Stub.value("Network.ProxyConfiguration.allowFailover")
+    public var matchDomains: [String] = Stub.value("Network.ProxyConfiguration.matchDomains")
+    public var excludedDomains: [String] = Stub.value("Network.ProxyConfiguration.excludedDomains")
+    public func applyCredential(username: String, password: String) { Behaviour.call("Network.ProxyConfiguration.applyCredential(username:password:)", [self, username, password]) }
+    public init(socksv5Proxy: NWEndpoint) {}
+    public init(httpCONNECTProxy: NWEndpoint, tlsOptions: NWProtocolTLS.Options? = nil) {}
+    public init(relayHops: [ProxyConfiguration.RelayHop]) {}
+    public init(obliviousHTTPRelay: ProxyConfiguration.RelayHop, relayResourcePath: String, gatewayKeyConfig: Data, matchDomains: [String]) { self.matchDomains = matchDomains }
+    public struct RelayHop: CustomDebugStringConvertible, Sendable {
+        public init() {}
+        public var debugDescription: String { get { Stub.answer(Behaviour.value("Network.ProxyConfiguration.RelayHop.debugDescription", [self]), "Network.ProxyConfiguration.RelayHop.debugDescription") } }
+        public init(http3RelayEndpoint: NWEndpoint, http2RelayEndpoint: NWEndpoint? = nil, tlsOptions: NWProtocolTLS.Options = .init(), additionalHTTPHeaderFields: [String : String] = [:]) {}
+        public init(http2RelayEndpoint: NWEndpoint, tlsOptions: NWProtocolTLS.Options = .init(), additionalHTTPHeaderFields: [String : String] = [:]) {}
+    }
+}
+extension ProxyConfiguration.RelayHop: StubDefault { public static var stubDefault: ProxyConfiguration.RelayHop { ProxyConfiguration.RelayHop() } }
+extension ProxyConfiguration: StubDefault { public static var stubDefault: ProxyConfiguration { ProxyConfiguration() } }
+public protocol OS_nw_object: AnyObject {
+}
+public protocol OS_nw_txt_record: AnyObject {
+}
+public struct nw_txt_record_find_key_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_advertise_descriptor: AnyObject {
+}
+public protocol OS_nw_protocol_definition: AnyObject {
+}
+public protocol OS_nw_protocol_options: AnyObject {
+}
+public protocol OS_nw_protocol_metadata: AnyObject {
+}
+public protocol OS_nw_interface: AnyObject {
+}
+public struct nw_interface_type_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_interface_radio_type_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
 public protocol OS_nw_endpoint: AnyObject, Sendable {
+}
+public struct nw_endpoint_type_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_resolver_config: AnyObject {
+}
+public protocol OS_nw_proxy_config: AnyObject {
+}
+public protocol OS_nw_relay_hop: AnyObject {
+}
+public protocol OS_nw_privacy_context: AnyObject {
+}
+public protocol OS_nw_parameters: AnyObject {
+}
+public protocol OS_nw_protocol_stack: AnyObject {
+}
+public enum nw_parameters_attribution_t: UInt8, @unchecked Sendable {
+    case developer = 1
+    case user = 2
+}
+public struct nw_service_class_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_multipath_service_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_parameters_expired_dns_behavior_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_browse_descriptor: AnyObject {
+}
+public protocol OS_nw_browse_result: AnyObject {
+}
+public protocol OS_nw_error: AnyObject {
+}
+public struct nw_error_domain_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_browser: AnyObject {
+}
+public struct nw_browser_state_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_path: AnyObject {
+}
+public struct nw_path_status_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_path_unsatisfied_reason_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_content_context: AnyObject {
+}
+public protocol OS_nw_connection: AnyObject {
+}
+public struct nw_connection_state_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_group_descriptor: AnyObject {
+}
+public protocol OS_nw_connection_group: AnyObject {
+}
+public struct nw_connection_group_state_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_establishment_report: AnyObject {
+}
+public protocol OS_nw_resolution_report: AnyObject {
+}
+public struct nw_report_resolution_source_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_report_resolution_protocol_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_data_transfer_report: AnyObject {
+}
+public struct nw_data_transfer_report_state_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_ethernet_channel: AnyObject {
+}
+public protocol OS_nw_framer: AnyObject {
+}
+public struct nw_framer_start_result_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_ip_version_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_ip_local_address_preference_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_ip_ecn_flag_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_listener: AnyObject {
+}
+public struct nw_listener_state_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_path_monitor: AnyObject {
+}
+public struct nw_quic_stream_type_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_multipath_version_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: Int32
+    public init(rawValue: Int32) { self.rawValue = rawValue }
+    public init(_ rawValue: Int32) { self.init(rawValue: rawValue) }
+}
+public struct nw_ws_opcode_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: Int32
+    public init(rawValue: Int32) { self.rawValue = rawValue }
+    public init(_ rawValue: Int32) { self.init(rawValue: rawValue) }
+}
+public struct nw_ws_close_code_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public struct nw_ws_version_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
+}
+public protocol OS_nw_ws_request: AnyObject {
+}
+public protocol OS_nw_ws_response: AnyObject {
+}
+public struct nw_ws_response_status_t: Hashable, Equatable, RawRepresentable {
+    public let rawValue: UInt32
+    public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public init(_ rawValue: UInt32) { self.init(rawValue: rawValue) }
 }
 extension NWError {
     public var errorCode: Swift.Int { get { Stub.answer(Behaviour.value("Network.NWError.errorCode", [self]), "Network.NWError.errorCode") } }
@@ -590,4 +1337,634 @@ extension NWTXTRecord {
 extension NWTXTRecord {
     public var debugDescription: Swift.String { get { Stub.answer(Behaviour.value("Network.NWTXTRecord.debugDescription", [self]), "Network.NWTXTRecord.debugDescription") } }
 }
+public typealias nw_object_t = any OS_nw_object
+public typealias nw_txt_record_t = any OS_nw_txt_record
+public var nw_txt_record_find_key_invalid: nw_txt_record_find_key_t { get { Stub.answer(Behaviour.value("Network.nw_txt_record_find_key_invalid", []), "Network.nw_txt_record_find_key_invalid") } }
+public var nw_txt_record_find_key_not_present: nw_txt_record_find_key_t { get { Stub.answer(Behaviour.value("Network.nw_txt_record_find_key_not_present", []), "Network.nw_txt_record_find_key_not_present") } }
+public var nw_txt_record_find_key_no_value: nw_txt_record_find_key_t { get { Stub.answer(Behaviour.value("Network.nw_txt_record_find_key_no_value", []), "Network.nw_txt_record_find_key_no_value") } }
+public var nw_txt_record_find_key_empty_value: nw_txt_record_find_key_t { get { Stub.answer(Behaviour.value("Network.nw_txt_record_find_key_empty_value", []), "Network.nw_txt_record_find_key_empty_value") } }
+public var nw_txt_record_find_key_non_empty_value: nw_txt_record_find_key_t { get { Stub.answer(Behaviour.value("Network.nw_txt_record_find_key_non_empty_value", []), "Network.nw_txt_record_find_key_non_empty_value") } }
+public func nw_txt_record_create_with_bytes(_ txt_bytes: UnsafePointer<UInt8>, _ txt_len: Int) -> nw_txt_record_t { Stub.answer(Behaviour.value("Network.nw_txt_record_create_with_bytes(_:_:)", [txt_bytes, txt_len]), "Network.nw_txt_record_create_with_bytes(_:_:)") }
+public func nw_txt_record_create_dictionary() -> nw_txt_record_t { Stub.answer(Behaviour.value("Network.nw_txt_record_create_dictionary()", []), "Network.nw_txt_record_create_dictionary()") }
+public func nw_txt_record_copy(_ txt_record: nw_txt_record_t?) -> nw_txt_record_t? { Stub.answer(Behaviour.value("Network.nw_txt_record_copy(_:)", [txt_record]), "Network.nw_txt_record_copy(_:)") }
+public func nw_txt_record_find_key(_ txt_record: nw_txt_record_t, _ key: UnsafePointer<CChar>) -> nw_txt_record_find_key_t { Stub.answer(Behaviour.value("Network.nw_txt_record_find_key(_:_:)", [txt_record, key]), "Network.nw_txt_record_find_key(_:_:)") }
+public typealias nw_txt_record_access_key_t = (UnsafePointer<CChar>, nw_txt_record_find_key_t, UnsafePointer<UInt8>?, Int) -> Bool
+public func nw_txt_record_access_key(_ txt_record: nw_txt_record_t, _ key: UnsafePointer<CChar>, _ access_value: @escaping nw_txt_record_access_key_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_txt_record_access_key(_:_:_:)", [txt_record, key, access_value]), "Network.nw_txt_record_access_key(_:_:_:)") }
+public func nw_txt_record_set_key(_ txt_record: nw_txt_record_t, _ key: UnsafePointer<CChar>, _ value: UnsafePointer<UInt8>?, _ value_len: Int) -> Bool { Stub.answer(Behaviour.value("Network.nw_txt_record_set_key(_:_:_:_:)", [txt_record, key, value, value_len]), "Network.nw_txt_record_set_key(_:_:_:_:)") }
+public func nw_txt_record_remove_key(_ txt_record: nw_txt_record_t, _ key: UnsafePointer<CChar>) -> Bool { Stub.answer(Behaviour.value("Network.nw_txt_record_remove_key(_:_:)", [txt_record, key]), "Network.nw_txt_record_remove_key(_:_:)") }
+public func nw_txt_record_get_key_count(_ txt_record: nw_txt_record_t?) -> Int { Stub.answer(Behaviour.value("Network.nw_txt_record_get_key_count(_:)", [txt_record]), "Network.nw_txt_record_get_key_count(_:)") }
+public typealias nw_txt_record_access_bytes_t = (UnsafePointer<UInt8>, Int) -> Bool
+public func nw_txt_record_access_bytes(_ txt_record: nw_txt_record_t, _ access_bytes: @escaping nw_txt_record_access_bytes_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_txt_record_access_bytes(_:_:)", [txt_record, access_bytes]), "Network.nw_txt_record_access_bytes(_:_:)") }
+public typealias nw_txt_record_applier_t = (UnsafePointer<CChar>, nw_txt_record_find_key_t, UnsafePointer<UInt8>, Int) -> Bool
+public func nw_txt_record_apply(_ txt_record: nw_txt_record_t, _ applier: @escaping nw_txt_record_applier_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_txt_record_apply(_:_:)", [txt_record, applier]), "Network.nw_txt_record_apply(_:_:)") }
+public func nw_txt_record_is_equal(_ left: nw_txt_record_t?, _ right: nw_txt_record_t?) -> Bool { Stub.answer(Behaviour.value("Network.nw_txt_record_is_equal(_:_:)", [left, right]), "Network.nw_txt_record_is_equal(_:_:)") }
+public func nw_txt_record_is_dictionary(_ txt_record: nw_txt_record_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_txt_record_is_dictionary(_:)", [txt_record]), "Network.nw_txt_record_is_dictionary(_:)") }
+public typealias nw_advertise_descriptor_t = any OS_nw_advertise_descriptor
+public func nw_advertise_descriptor_create_bonjour_service(_ name: UnsafePointer<CChar>?, _ type: UnsafePointer<CChar>, _ domain: UnsafePointer<CChar>?) -> nw_advertise_descriptor_t? { Stub.answer(Behaviour.value("Network.nw_advertise_descriptor_create_bonjour_service(_:_:_:)", [name, type, domain]), "Network.nw_advertise_descriptor_create_bonjour_service(_:_:_:)") }
+public func nw_advertise_descriptor_set_txt_record(_ advertise_descriptor: nw_advertise_descriptor_t, _ txt_record: UnsafeRawPointer?, _ txt_length: Int) { Behaviour.call("Network.nw_advertise_descriptor_set_txt_record(_:_:_:)", [advertise_descriptor, txt_record, txt_length]) }
+public func nw_advertise_descriptor_set_no_auto_rename(_ advertise_descriptor: nw_advertise_descriptor_t, _ no_auto_rename: Bool) { Behaviour.call("Network.nw_advertise_descriptor_set_no_auto_rename(_:_:)", [advertise_descriptor, no_auto_rename]) }
+public func nw_advertise_descriptor_get_no_auto_rename(_ advertise_descriptor: nw_advertise_descriptor_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_advertise_descriptor_get_no_auto_rename(_:)", [advertise_descriptor]), "Network.nw_advertise_descriptor_get_no_auto_rename(_:)") }
+public func nw_advertise_descriptor_set_txt_record_object(_ advertise_descriptor: nw_advertise_descriptor_t, _ txt_record: nw_txt_record_t?) { Behaviour.call("Network.nw_advertise_descriptor_set_txt_record_object(_:_:)", [advertise_descriptor, txt_record]) }
+public func nw_advertise_descriptor_copy_txt_record_object(_ advertise_descriptor: nw_advertise_descriptor_t) -> nw_txt_record_t? { Stub.answer(Behaviour.value("Network.nw_advertise_descriptor_copy_txt_record_object(_:)", [advertise_descriptor]), "Network.nw_advertise_descriptor_copy_txt_record_object(_:)") }
+public func nw_advertise_descriptor_create_application_service(_ application_service_name: UnsafePointer<CChar>) -> nw_advertise_descriptor_t { Stub.answer(Behaviour.value("Network.nw_advertise_descriptor_create_application_service(_:)", [application_service_name]), "Network.nw_advertise_descriptor_create_application_service(_:)") }
+public func nw_advertise_descriptor_get_application_service_name(_ advertise_descriptor: nw_advertise_descriptor_t) -> UnsafePointer<CChar>? { Stub.answer(Behaviour.value("Network.nw_advertise_descriptor_get_application_service_name(_:)", [advertise_descriptor]), "Network.nw_advertise_descriptor_get_application_service_name(_:)") }
+public typealias nw_protocol_definition_t = any OS_nw_protocol_definition
+public func nw_protocol_definition_is_equal(_ definition1: nw_protocol_definition_t, _ definition2: nw_protocol_definition_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_definition_is_equal(_:_:)", [definition1, definition2]), "Network.nw_protocol_definition_is_equal(_:_:)") }
+public typealias nw_protocol_options_t = any OS_nw_protocol_options
+public func nw_protocol_options_copy_definition(_ options: nw_protocol_options_t) -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_protocol_options_copy_definition(_:)", [options]), "Network.nw_protocol_options_copy_definition(_:)") }
+public typealias nw_protocol_metadata_t = any OS_nw_protocol_metadata
+public func nw_protocol_metadata_copy_definition(_ metadata: nw_protocol_metadata_t) -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_protocol_metadata_copy_definition(_:)", [metadata]), "Network.nw_protocol_metadata_copy_definition(_:)") }
+public typealias nw_interface_t = any OS_nw_interface
+public var nw_interface_type_other: nw_interface_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_type_other", []), "Network.nw_interface_type_other") } }
+public var nw_interface_type_wifi: nw_interface_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_type_wifi", []), "Network.nw_interface_type_wifi") } }
+public var nw_interface_type_cellular: nw_interface_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_type_cellular", []), "Network.nw_interface_type_cellular") } }
+public var nw_interface_type_wired: nw_interface_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_type_wired", []), "Network.nw_interface_type_wired") } }
+public var nw_interface_type_loopback: nw_interface_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_type_loopback", []), "Network.nw_interface_type_loopback") } }
+public func nw_interface_get_type(_ interface: nw_interface_t) -> nw_interface_type_t { Stub.answer(Behaviour.value("Network.nw_interface_get_type(_:)", [interface]), "Network.nw_interface_get_type(_:)") }
+public var nw_interface_radio_type_unknown: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_unknown", []), "Network.nw_interface_radio_type_unknown") } }
+public var nw_interface_radio_type_wifi_b: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_wifi_b", []), "Network.nw_interface_radio_type_wifi_b") } }
+public var nw_interface_radio_type_wifi_a: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_wifi_a", []), "Network.nw_interface_radio_type_wifi_a") } }
+public var nw_interface_radio_type_wifi_g: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_wifi_g", []), "Network.nw_interface_radio_type_wifi_g") } }
+public var nw_interface_radio_type_wifi_n: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_wifi_n", []), "Network.nw_interface_radio_type_wifi_n") } }
+public var nw_interface_radio_type_wifi_ac: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_wifi_ac", []), "Network.nw_interface_radio_type_wifi_ac") } }
+public var nw_interface_radio_type_wifi_ax: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_wifi_ax", []), "Network.nw_interface_radio_type_wifi_ax") } }
+public var nw_interface_radio_type_cell_lte: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_lte", []), "Network.nw_interface_radio_type_cell_lte") } }
+public var nw_interface_radio_type_cell_endc_sub6: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_endc_sub6", []), "Network.nw_interface_radio_type_cell_endc_sub6") } }
+public var nw_interface_radio_type_cell_endc_mmw: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_endc_mmw", []), "Network.nw_interface_radio_type_cell_endc_mmw") } }
+public var nw_interface_radio_type_cell_nr_sa_sub6: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_nr_sa_sub6", []), "Network.nw_interface_radio_type_cell_nr_sa_sub6") } }
+public var nw_interface_radio_type_cell_nr_sa_mmw: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_nr_sa_mmw", []), "Network.nw_interface_radio_type_cell_nr_sa_mmw") } }
+public var nw_interface_radio_type_cell_wcdma: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_wcdma", []), "Network.nw_interface_radio_type_cell_wcdma") } }
+public var nw_interface_radio_type_cell_gsm: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_gsm", []), "Network.nw_interface_radio_type_cell_gsm") } }
+public var nw_interface_radio_type_cell_cdma: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_cdma", []), "Network.nw_interface_radio_type_cell_cdma") } }
+public var nw_interface_radio_type_cell_evdo: nw_interface_radio_type_t { get { Stub.answer(Behaviour.value("Network.nw_interface_radio_type_cell_evdo", []), "Network.nw_interface_radio_type_cell_evdo") } }
+public func nw_interface_get_name(_ interface: nw_interface_t) -> UnsafePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_interface_get_name(_:)", [interface]), "Network.nw_interface_get_name(_:)") }
+public func nw_interface_get_index(_ interface: nw_interface_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_interface_get_index(_:)", [interface]), "Network.nw_interface_get_index(_:)") }
 public typealias nw_endpoint_t = any OS_nw_endpoint
+public var nw_endpoint_type_invalid: nw_endpoint_type_t { get { Stub.answer(Behaviour.value("Network.nw_endpoint_type_invalid", []), "Network.nw_endpoint_type_invalid") } }
+public var nw_endpoint_type_address: nw_endpoint_type_t { get { Stub.answer(Behaviour.value("Network.nw_endpoint_type_address", []), "Network.nw_endpoint_type_address") } }
+public var nw_endpoint_type_host: nw_endpoint_type_t { get { Stub.answer(Behaviour.value("Network.nw_endpoint_type_host", []), "Network.nw_endpoint_type_host") } }
+public var nw_endpoint_type_bonjour_service: nw_endpoint_type_t { get { Stub.answer(Behaviour.value("Network.nw_endpoint_type_bonjour_service", []), "Network.nw_endpoint_type_bonjour_service") } }
+public var nw_endpoint_type_url: nw_endpoint_type_t { get { Stub.answer(Behaviour.value("Network.nw_endpoint_type_url", []), "Network.nw_endpoint_type_url") } }
+public func nw_endpoint_get_type(_ endpoint: nw_endpoint_t) -> nw_endpoint_type_t { Stub.answer(Behaviour.value("Network.nw_endpoint_get_type(_:)", [endpoint]), "Network.nw_endpoint_get_type(_:)") }
+public func nw_endpoint_create_host(_ hostname: UnsafePointer<CChar>, _ port: UnsafePointer<CChar>) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_endpoint_create_host(_:_:)", [hostname, port]), "Network.nw_endpoint_create_host(_:_:)") }
+public func nw_endpoint_get_hostname(_ endpoint: nw_endpoint_t) -> UnsafePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_endpoint_get_hostname(_:)", [endpoint]), "Network.nw_endpoint_get_hostname(_:)") }
+public func nw_endpoint_copy_port_string(_ endpoint: nw_endpoint_t) -> UnsafeMutablePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_endpoint_copy_port_string(_:)", [endpoint]), "Network.nw_endpoint_copy_port_string(_:)") }
+public func nw_endpoint_get_port(_ endpoint: nw_endpoint_t) -> UInt16 { Stub.answer(Behaviour.value("Network.nw_endpoint_get_port(_:)", [endpoint]), "Network.nw_endpoint_get_port(_:)") }
+public func nw_endpoint_create_address(_ address: UnsafePointer<sockaddr>) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_endpoint_create_address(_:)", [address]), "Network.nw_endpoint_create_address(_:)") }
+public func nw_endpoint_copy_address_string(_ endpoint: nw_endpoint_t) -> UnsafeMutablePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_endpoint_copy_address_string(_:)", [endpoint]), "Network.nw_endpoint_copy_address_string(_:)") }
+public func nw_endpoint_get_address(_ endpoint: nw_endpoint_t) -> UnsafePointer<sockaddr> { Stub.answer(Behaviour.value("Network.nw_endpoint_get_address(_:)", [endpoint]), "Network.nw_endpoint_get_address(_:)") }
+public func nw_endpoint_create_bonjour_service(_ name: UnsafePointer<CChar>, _ type: UnsafePointer<CChar>, _ domain: UnsafePointer<CChar>) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_endpoint_create_bonjour_service(_:_:_:)", [name, type, domain]), "Network.nw_endpoint_create_bonjour_service(_:_:_:)") }
+public func nw_endpoint_get_bonjour_service_name(_ endpoint: nw_endpoint_t) -> UnsafePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_endpoint_get_bonjour_service_name(_:)", [endpoint]), "Network.nw_endpoint_get_bonjour_service_name(_:)") }
+public func nw_endpoint_get_bonjour_service_type(_ endpoint: nw_endpoint_t) -> UnsafePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_endpoint_get_bonjour_service_type(_:)", [endpoint]), "Network.nw_endpoint_get_bonjour_service_type(_:)") }
+public func nw_endpoint_get_bonjour_service_domain(_ endpoint: nw_endpoint_t) -> UnsafePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_endpoint_get_bonjour_service_domain(_:)", [endpoint]), "Network.nw_endpoint_get_bonjour_service_domain(_:)") }
+public func nw_endpoint_create_url(_ url: UnsafePointer<CChar>) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_endpoint_create_url(_:)", [url]), "Network.nw_endpoint_create_url(_:)") }
+public func nw_endpoint_get_url(_ endpoint: nw_endpoint_t) -> UnsafePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_endpoint_get_url(_:)", [endpoint]), "Network.nw_endpoint_get_url(_:)") }
+public func nw_endpoint_copy_txt_record(_ endpoint: nw_endpoint_t) -> nw_txt_record_t? { Stub.answer(Behaviour.value("Network.nw_endpoint_copy_txt_record(_:)", [endpoint]), "Network.nw_endpoint_copy_txt_record(_:)") }
+public func nw_endpoint_get_signature(_ endpoint: nw_endpoint_t, _ out_signature_length: UnsafeMutablePointer<Int>) -> UnsafePointer<UInt8>? { Stub.answer(Behaviour.value("Network.nw_endpoint_get_signature(_:_:)", [endpoint, out_signature_length]), "Network.nw_endpoint_get_signature(_:_:)") }
+public typealias nw_resolver_config_t = any OS_nw_resolver_config
+public func nw_resolver_config_create_https(_ url_endpoint: nw_endpoint_t) -> nw_resolver_config_t { Stub.answer(Behaviour.value("Network.nw_resolver_config_create_https(_:)", [url_endpoint]), "Network.nw_resolver_config_create_https(_:)") }
+public func nw_resolver_config_create_tls(_ server_endpoint: nw_endpoint_t) -> nw_resolver_config_t { Stub.answer(Behaviour.value("Network.nw_resolver_config_create_tls(_:)", [server_endpoint]), "Network.nw_resolver_config_create_tls(_:)") }
+public func nw_resolver_config_add_server_address(_ config: nw_resolver_config_t, _ server_address: nw_endpoint_t) { Behaviour.call("Network.nw_resolver_config_add_server_address(_:_:)", [config, server_address]) }
+public typealias nw_proxy_config_t = any OS_nw_proxy_config
+public typealias nw_relay_hop_t = any OS_nw_relay_hop
+public func nw_relay_hop_create(_ http3_relay_endpoint: nw_endpoint_t?, _ http2_relay_endpoint: nw_endpoint_t?, _ relay_tls_options: nw_protocol_options_t?) -> nw_relay_hop_t { Stub.answer(Behaviour.value("Network.nw_relay_hop_create(_:_:_:)", [http3_relay_endpoint, http2_relay_endpoint, relay_tls_options]), "Network.nw_relay_hop_create(_:_:_:)") }
+public func nw_relay_hop_add_additional_http_header_field(_ relay_hop: nw_relay_hop_t, _ field_name: UnsafePointer<CChar>, _ field_value: UnsafePointer<CChar>) { Behaviour.call("Network.nw_relay_hop_add_additional_http_header_field(_:_:_:)", [relay_hop, field_name, field_value]) }
+public func nw_proxy_config_create_relay(_ first_hop: nw_relay_hop_t, _ second_hop: nw_relay_hop_t?) -> nw_proxy_config_t { Stub.answer(Behaviour.value("Network.nw_proxy_config_create_relay(_:_:)", [first_hop, second_hop]), "Network.nw_proxy_config_create_relay(_:_:)") }
+public func nw_proxy_config_create_oblivious_http(_ relay: nw_relay_hop_t, _ relay_resource_path: UnsafePointer<CChar>, _ gateway_key_config: UnsafePointer<UInt8>, _ gateway_key_config_length: Int) -> nw_proxy_config_t { Stub.answer(Behaviour.value("Network.nw_proxy_config_create_oblivious_http(_:_:_:_:)", [relay, relay_resource_path, gateway_key_config, gateway_key_config_length]), "Network.nw_proxy_config_create_oblivious_http(_:_:_:_:)") }
+public func nw_proxy_config_create_http_connect(_ proxy_endpoint: nw_endpoint_t, _ proxy_tls_options: nw_protocol_options_t?) -> nw_proxy_config_t { Stub.answer(Behaviour.value("Network.nw_proxy_config_create_http_connect(_:_:)", [proxy_endpoint, proxy_tls_options]), "Network.nw_proxy_config_create_http_connect(_:_:)") }
+public func nw_proxy_config_create_socksv5(_ proxy_endpoint: nw_endpoint_t) -> nw_proxy_config_t { Stub.answer(Behaviour.value("Network.nw_proxy_config_create_socksv5(_:)", [proxy_endpoint]), "Network.nw_proxy_config_create_socksv5(_:)") }
+public func nw_proxy_config_set_username_and_password(_ proxy_config: nw_proxy_config_t, _ username: UnsafePointer<CChar>, _ password: UnsafePointer<CChar>?) { Behaviour.call("Network.nw_proxy_config_set_username_and_password(_:_:_:)", [proxy_config, username, password]) }
+public func nw_proxy_config_set_failover_allowed(_ proxy_config: nw_proxy_config_t, _ failover_allowed: Bool) { Behaviour.call("Network.nw_proxy_config_set_failover_allowed(_:_:)", [proxy_config, failover_allowed]) }
+public func nw_proxy_config_get_failover_allowed(_ proxy_config: nw_proxy_config_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_proxy_config_get_failover_allowed(_:)", [proxy_config]), "Network.nw_proxy_config_get_failover_allowed(_:)") }
+public func nw_proxy_config_add_match_domain(_ config: nw_proxy_config_t, _ match_domain: UnsafePointer<CChar>) { Behaviour.call("Network.nw_proxy_config_add_match_domain(_:_:)", [config, match_domain]) }
+public func nw_proxy_config_clear_match_domains(_ config: nw_proxy_config_t) { Behaviour.call("Network.nw_proxy_config_clear_match_domains(_:)", [config]) }
+public func nw_proxy_config_add_excluded_domain(_ config: nw_proxy_config_t, _ excluded_domain: UnsafePointer<CChar>) { Behaviour.call("Network.nw_proxy_config_add_excluded_domain(_:_:)", [config, excluded_domain]) }
+public func nw_proxy_config_clear_excluded_domains(_ config: nw_proxy_config_t) { Behaviour.call("Network.nw_proxy_config_clear_excluded_domains(_:)", [config]) }
+public typealias nw_proxy_domain_enumerator_t = (UnsafePointer<CChar>) -> Void
+public func nw_proxy_config_enumerate_match_domains(_ config: nw_proxy_config_t, _ enumerator: (UnsafePointer<CChar>) -> Void) { Behaviour.call("Network.nw_proxy_config_enumerate_match_domains(_:_:)", [config, "<closure>"]) }
+public func nw_proxy_config_enumerate_excluded_domains(_ config: nw_proxy_config_t, _ enumerator: (UnsafePointer<CChar>) -> Void) { Behaviour.call("Network.nw_proxy_config_enumerate_excluded_domains(_:_:)", [config, "<closure>"]) }
+public typealias nw_privacy_context_t = any OS_nw_privacy_context
+public func nw_privacy_context_create(_ description: UnsafePointer<CChar>) -> nw_privacy_context_t { Stub.answer(Behaviour.value("Network.nw_privacy_context_create(_:)", [description]), "Network.nw_privacy_context_create(_:)") }
+public func nw_privacy_context_flush_cache(_ privacy_context: nw_privacy_context_t) { Behaviour.call("Network.nw_privacy_context_flush_cache(_:)", [privacy_context]) }
+public func nw_privacy_context_disable_logging(_ privacy_context: nw_privacy_context_t) { Behaviour.call("Network.nw_privacy_context_disable_logging(_:)", [privacy_context]) }
+public func nw_privacy_context_require_encrypted_name_resolution(_ privacy_context: nw_privacy_context_t, _ require_encrypted_name_resolution: Bool, _ fallback_resolver_config: nw_resolver_config_t?) { Behaviour.call("Network.nw_privacy_context_require_encrypted_name_resolution(_:_:_:)", [privacy_context, require_encrypted_name_resolution, fallback_resolver_config]) }
+public func nw_privacy_context_add_proxy(_ privacy_context: nw_privacy_context_t, _ proxy_config: nw_proxy_config_t) { Behaviour.call("Network.nw_privacy_context_add_proxy(_:_:)", [privacy_context, proxy_config]) }
+public func nw_privacy_context_clear_proxies(_ privacy_context: nw_privacy_context_t) { Behaviour.call("Network.nw_privacy_context_clear_proxies(_:)", [privacy_context]) }
+public typealias nw_parameters_t = any OS_nw_parameters
+public typealias nw_protocol_stack_t = any OS_nw_protocol_stack
+public typealias nw_parameters_configure_protocol_block_t = (nw_protocol_options_t) -> Void
+public func nw_parameters_create_secure_tcp(_ configure_tls: @escaping nw_parameters_configure_protocol_block_t, _ configure_tcp: @escaping nw_parameters_configure_protocol_block_t) -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_parameters_create_secure_tcp(_:_:)", [configure_tls, configure_tcp]), "Network.nw_parameters_create_secure_tcp(_:_:)") }
+public func nw_parameters_create_secure_udp(_ configure_dtls: @escaping nw_parameters_configure_protocol_block_t, _ configure_udp: @escaping nw_parameters_configure_protocol_block_t) -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_parameters_create_secure_udp(_:_:)", [configure_dtls, configure_udp]), "Network.nw_parameters_create_secure_udp(_:_:)") }
+public func nw_parameters_create_quic(_ configure_quic: @escaping nw_parameters_configure_protocol_block_t) -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_parameters_create_quic(_:)", [configure_quic]), "Network.nw_parameters_create_quic(_:)") }
+public func nw_parameters_create_application_service() -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_parameters_create_application_service()", []), "Network.nw_parameters_create_application_service()") }
+public func nw_parameters_create() -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_parameters_create()", []), "Network.nw_parameters_create()") }
+public func nw_parameters_copy(_ parameters: nw_parameters_t) -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_parameters_copy(_:)", [parameters]), "Network.nw_parameters_copy(_:)") }
+public func nw_parameters_set_privacy_context(_ parameters: nw_parameters_t, _ privacy_context: nw_privacy_context_t) { Behaviour.call("Network.nw_parameters_set_privacy_context(_:_:)", [parameters, privacy_context]) }
+public func nw_parameters_set_attribution(_ parameters: nw_parameters_t, _ attribution: nw_parameters_attribution_t) { Behaviour.call("Network.nw_parameters_set_attribution(_:_:)", [parameters, attribution]) }
+public func nw_parameters_get_attribution(_ parameters: nw_parameters_t) -> nw_parameters_attribution_t { Stub.answer(Behaviour.value("Network.nw_parameters_get_attribution(_:)", [parameters]), "Network.nw_parameters_get_attribution(_:)") }
+public func nw_parameters_require_interface(_ parameters: nw_parameters_t, _ interface: nw_interface_t?) { Behaviour.call("Network.nw_parameters_require_interface(_:_:)", [parameters, interface]) }
+public func nw_parameters_copy_required_interface(_ parameters: nw_parameters_t) -> nw_interface_t? { Stub.answer(Behaviour.value("Network.nw_parameters_copy_required_interface(_:)", [parameters]), "Network.nw_parameters_copy_required_interface(_:)") }
+public func nw_parameters_prohibit_interface(_ parameters: nw_parameters_t, _ interface: nw_interface_t) { Behaviour.call("Network.nw_parameters_prohibit_interface(_:_:)", [parameters, interface]) }
+public func nw_parameters_clear_prohibited_interfaces(_ parameters: nw_parameters_t) { Behaviour.call("Network.nw_parameters_clear_prohibited_interfaces(_:)", [parameters]) }
+public typealias nw_parameters_iterate_interfaces_block_t = (nw_interface_t) -> Bool
+public func nw_parameters_iterate_prohibited_interfaces(_ parameters: nw_parameters_t, _ iterate_block: (nw_interface_t) -> Bool) { Behaviour.call("Network.nw_parameters_iterate_prohibited_interfaces(_:_:)", [parameters, "<closure>"]) }
+public func nw_parameters_set_required_interface_type(_ parameters: nw_parameters_t, _ interface_type: nw_interface_type_t) { Behaviour.call("Network.nw_parameters_set_required_interface_type(_:_:)", [parameters, interface_type]) }
+public func nw_parameters_get_required_interface_type(_ parameters: nw_parameters_t) -> nw_interface_type_t { Stub.answer(Behaviour.value("Network.nw_parameters_get_required_interface_type(_:)", [parameters]), "Network.nw_parameters_get_required_interface_type(_:)") }
+public func nw_parameters_prohibit_interface_type(_ parameters: nw_parameters_t, _ interface_type: nw_interface_type_t) { Behaviour.call("Network.nw_parameters_prohibit_interface_type(_:_:)", [parameters, interface_type]) }
+public func nw_parameters_clear_prohibited_interface_types(_ parameters: nw_parameters_t) { Behaviour.call("Network.nw_parameters_clear_prohibited_interface_types(_:)", [parameters]) }
+public typealias nw_parameters_iterate_interface_types_block_t = (nw_interface_type_t) -> Bool
+public func nw_parameters_iterate_prohibited_interface_types(_ parameters: nw_parameters_t, _ iterate_block: (nw_interface_type_t) -> Bool) { Behaviour.call("Network.nw_parameters_iterate_prohibited_interface_types(_:_:)", [parameters, "<closure>"]) }
+public func nw_parameters_set_prohibit_expensive(_ parameters: nw_parameters_t, _ prohibit_expensive: Bool) { Behaviour.call("Network.nw_parameters_set_prohibit_expensive(_:_:)", [parameters, prohibit_expensive]) }
+public func nw_parameters_get_prohibit_expensive(_ parameters: nw_parameters_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_parameters_get_prohibit_expensive(_:)", [parameters]), "Network.nw_parameters_get_prohibit_expensive(_:)") }
+public func nw_parameters_set_prohibit_constrained(_ parameters: nw_parameters_t, _ prohibit_constrained: Bool) { Behaviour.call("Network.nw_parameters_set_prohibit_constrained(_:_:)", [parameters, prohibit_constrained]) }
+public func nw_parameters_get_prohibit_constrained(_ parameters: nw_parameters_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_parameters_get_prohibit_constrained(_:)", [parameters]), "Network.nw_parameters_get_prohibit_constrained(_:)") }
+public func nw_parameters_set_reuse_local_address(_ parameters: nw_parameters_t, _ reuse_local_address: Bool) { Behaviour.call("Network.nw_parameters_set_reuse_local_address(_:_:)", [parameters, reuse_local_address]) }
+public func nw_parameters_get_reuse_local_address(_ parameters: nw_parameters_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_parameters_get_reuse_local_address(_:)", [parameters]), "Network.nw_parameters_get_reuse_local_address(_:)") }
+public func nw_parameters_set_local_endpoint(_ parameters: nw_parameters_t, _ local_endpoint: nw_endpoint_t?) { Behaviour.call("Network.nw_parameters_set_local_endpoint(_:_:)", [parameters, local_endpoint]) }
+public func nw_parameters_copy_local_endpoint(_ parameters: nw_parameters_t) -> nw_endpoint_t? { Stub.answer(Behaviour.value("Network.nw_parameters_copy_local_endpoint(_:)", [parameters]), "Network.nw_parameters_copy_local_endpoint(_:)") }
+public func nw_parameters_set_include_peer_to_peer(_ parameters: nw_parameters_t, _ include_peer_to_peer: Bool) { Behaviour.call("Network.nw_parameters_set_include_peer_to_peer(_:_:)", [parameters, include_peer_to_peer]) }
+public func nw_parameters_get_include_peer_to_peer(_ parameters: nw_parameters_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_parameters_get_include_peer_to_peer(_:)", [parameters]), "Network.nw_parameters_get_include_peer_to_peer(_:)") }
+public func nw_parameters_set_fast_open_enabled(_ parameters: nw_parameters_t, _ fast_open_enabled: Bool) { Behaviour.call("Network.nw_parameters_set_fast_open_enabled(_:_:)", [parameters, fast_open_enabled]) }
+public func nw_parameters_get_fast_open_enabled(_ parameters: nw_parameters_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_parameters_get_fast_open_enabled(_:)", [parameters]), "Network.nw_parameters_get_fast_open_enabled(_:)") }
+public var nw_service_class_best_effort: nw_service_class_t { get { Stub.answer(Behaviour.value("Network.nw_service_class_best_effort", []), "Network.nw_service_class_best_effort") } }
+public var nw_service_class_background: nw_service_class_t { get { Stub.answer(Behaviour.value("Network.nw_service_class_background", []), "Network.nw_service_class_background") } }
+public var nw_service_class_interactive_video: nw_service_class_t { get { Stub.answer(Behaviour.value("Network.nw_service_class_interactive_video", []), "Network.nw_service_class_interactive_video") } }
+public var nw_service_class_interactive_voice: nw_service_class_t { get { Stub.answer(Behaviour.value("Network.nw_service_class_interactive_voice", []), "Network.nw_service_class_interactive_voice") } }
+public var nw_service_class_responsive_data: nw_service_class_t { get { Stub.answer(Behaviour.value("Network.nw_service_class_responsive_data", []), "Network.nw_service_class_responsive_data") } }
+public var nw_service_class_signaling: nw_service_class_t { get { Stub.answer(Behaviour.value("Network.nw_service_class_signaling", []), "Network.nw_service_class_signaling") } }
+public func nw_parameters_set_service_class(_ parameters: nw_parameters_t, _ service_class: nw_service_class_t) { Behaviour.call("Network.nw_parameters_set_service_class(_:_:)", [parameters, service_class]) }
+public func nw_parameters_get_service_class(_ parameters: nw_parameters_t) -> nw_service_class_t { Stub.answer(Behaviour.value("Network.nw_parameters_get_service_class(_:)", [parameters]), "Network.nw_parameters_get_service_class(_:)") }
+public var nw_multipath_service_disabled: nw_multipath_service_t { get { Stub.answer(Behaviour.value("Network.nw_multipath_service_disabled", []), "Network.nw_multipath_service_disabled") } }
+public var nw_multipath_service_handover: nw_multipath_service_t { get { Stub.answer(Behaviour.value("Network.nw_multipath_service_handover", []), "Network.nw_multipath_service_handover") } }
+public var nw_multipath_service_interactive: nw_multipath_service_t { get { Stub.answer(Behaviour.value("Network.nw_multipath_service_interactive", []), "Network.nw_multipath_service_interactive") } }
+public var nw_multipath_service_aggregate: nw_multipath_service_t { get { Stub.answer(Behaviour.value("Network.nw_multipath_service_aggregate", []), "Network.nw_multipath_service_aggregate") } }
+public func nw_parameters_set_multipath_service(_ parameters: nw_parameters_t, _ multipath_service: nw_multipath_service_t) { Behaviour.call("Network.nw_parameters_set_multipath_service(_:_:)", [parameters, multipath_service]) }
+public func nw_parameters_get_multipath_service(_ parameters: nw_parameters_t) -> nw_multipath_service_t { Stub.answer(Behaviour.value("Network.nw_parameters_get_multipath_service(_:)", [parameters]), "Network.nw_parameters_get_multipath_service(_:)") }
+public func nw_parameters_copy_default_protocol_stack(_ parameters: nw_parameters_t) -> nw_protocol_stack_t { Stub.answer(Behaviour.value("Network.nw_parameters_copy_default_protocol_stack(_:)", [parameters]), "Network.nw_parameters_copy_default_protocol_stack(_:)") }
+public func nw_protocol_stack_clear_application_protocols(_ stack: nw_protocol_stack_t) { Behaviour.call("Network.nw_protocol_stack_clear_application_protocols(_:)", [stack]) }
+public typealias nw_protocol_stack_iterate_protocols_block_t = (nw_protocol_options_t) -> Void
+public func nw_protocol_stack_iterate_application_protocols(_ stack: nw_protocol_stack_t, _ iterate_block: (nw_protocol_options_t) -> Void) { Behaviour.call("Network.nw_protocol_stack_iterate_application_protocols(_:_:)", [stack, "<closure>"]) }
+public func nw_protocol_stack_copy_transport_protocol(_ stack: nw_protocol_stack_t) -> nw_protocol_options_t? { Stub.answer(Behaviour.value("Network.nw_protocol_stack_copy_transport_protocol(_:)", [stack]), "Network.nw_protocol_stack_copy_transport_protocol(_:)") }
+public func nw_protocol_stack_copy_internet_protocol(_ stack: nw_protocol_stack_t) -> nw_protocol_options_t? { Stub.answer(Behaviour.value("Network.nw_protocol_stack_copy_internet_protocol(_:)", [stack]), "Network.nw_protocol_stack_copy_internet_protocol(_:)") }
+public func nw_parameters_set_local_only(_ parameters: nw_parameters_t, _ local_only: Bool) { Behaviour.call("Network.nw_parameters_set_local_only(_:_:)", [parameters, local_only]) }
+public func nw_parameters_get_local_only(_ parameters: nw_parameters_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_parameters_get_local_only(_:)", [parameters]), "Network.nw_parameters_get_local_only(_:)") }
+public func nw_parameters_set_prefer_no_proxy(_ parameters: nw_parameters_t, _ prefer_no_proxy: Bool) { Behaviour.call("Network.nw_parameters_set_prefer_no_proxy(_:_:)", [parameters, prefer_no_proxy]) }
+public func nw_parameters_get_prefer_no_proxy(_ parameters: nw_parameters_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_parameters_get_prefer_no_proxy(_:)", [parameters]), "Network.nw_parameters_get_prefer_no_proxy(_:)") }
+public var nw_parameters_expired_dns_behavior_default: nw_parameters_expired_dns_behavior_t { get { Stub.answer(Behaviour.value("Network.nw_parameters_expired_dns_behavior_default", []), "Network.nw_parameters_expired_dns_behavior_default") } }
+public var nw_parameters_expired_dns_behavior_allow: nw_parameters_expired_dns_behavior_t { get { Stub.answer(Behaviour.value("Network.nw_parameters_expired_dns_behavior_allow", []), "Network.nw_parameters_expired_dns_behavior_allow") } }
+public var nw_parameters_expired_dns_behavior_prohibit: nw_parameters_expired_dns_behavior_t { get { Stub.answer(Behaviour.value("Network.nw_parameters_expired_dns_behavior_prohibit", []), "Network.nw_parameters_expired_dns_behavior_prohibit") } }
+public var nw_parameters_expired_dns_behavior_persistent: nw_parameters_expired_dns_behavior_t { get { Stub.answer(Behaviour.value("Network.nw_parameters_expired_dns_behavior_persistent", []), "Network.nw_parameters_expired_dns_behavior_persistent") } }
+public func nw_parameters_set_expired_dns_behavior(_ parameters: nw_parameters_t, _ expired_dns_behavior: nw_parameters_expired_dns_behavior_t) { Behaviour.call("Network.nw_parameters_set_expired_dns_behavior(_:_:)", [parameters, expired_dns_behavior]) }
+public func nw_parameters_get_expired_dns_behavior(_ parameters: nw_parameters_t) -> nw_parameters_expired_dns_behavior_t { Stub.answer(Behaviour.value("Network.nw_parameters_get_expired_dns_behavior(_:)", [parameters]), "Network.nw_parameters_get_expired_dns_behavior(_:)") }
+public func nw_parameters_set_requires_dnssec_validation(_ parameters: nw_parameters_t, _ requires_dnssec_validation: Bool) { Behaviour.call("Network.nw_parameters_set_requires_dnssec_validation(_:_:)", [parameters, requires_dnssec_validation]) }
+public func nw_parameters_requires_dnssec_validation(_ parameters: nw_parameters_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_parameters_requires_dnssec_validation(_:)", [parameters]), "Network.nw_parameters_requires_dnssec_validation(_:)") }
+public typealias nw_browse_descriptor_t = any OS_nw_browse_descriptor
+public func nw_browse_descriptor_create_bonjour_service(_ type: UnsafePointer<CChar>, _ domain: UnsafePointer<CChar>?) -> nw_browse_descriptor_t { Stub.answer(Behaviour.value("Network.nw_browse_descriptor_create_bonjour_service(_:_:)", [type, domain]), "Network.nw_browse_descriptor_create_bonjour_service(_:_:)") }
+public func nw_browse_descriptor_get_bonjour_service_type(_ descriptor: nw_browse_descriptor_t) -> UnsafePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_browse_descriptor_get_bonjour_service_type(_:)", [descriptor]), "Network.nw_browse_descriptor_get_bonjour_service_type(_:)") }
+public func nw_browse_descriptor_get_bonjour_service_domain(_ descriptor: nw_browse_descriptor_t) -> UnsafePointer<CChar>? { Stub.answer(Behaviour.value("Network.nw_browse_descriptor_get_bonjour_service_domain(_:)", [descriptor]), "Network.nw_browse_descriptor_get_bonjour_service_domain(_:)") }
+public func nw_browse_descriptor_set_include_txt_record(_ descriptor: nw_browse_descriptor_t, _ include_txt_record: Bool) { Behaviour.call("Network.nw_browse_descriptor_set_include_txt_record(_:_:)", [descriptor, include_txt_record]) }
+public func nw_browse_descriptor_get_include_txt_record(_ descriptor: nw_browse_descriptor_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_browse_descriptor_get_include_txt_record(_:)", [descriptor]), "Network.nw_browse_descriptor_get_include_txt_record(_:)") }
+public func nw_browse_descriptor_create_application_service(_ application_service_name: UnsafePointer<CChar>) -> nw_browse_descriptor_t { Stub.answer(Behaviour.value("Network.nw_browse_descriptor_create_application_service(_:)", [application_service_name]), "Network.nw_browse_descriptor_create_application_service(_:)") }
+public func nw_browse_descriptor_get_application_service_name(_ descriptor: nw_browse_descriptor_t) -> UnsafePointer<CChar>? { Stub.answer(Behaviour.value("Network.nw_browse_descriptor_get_application_service_name(_:)", [descriptor]), "Network.nw_browse_descriptor_get_application_service_name(_:)") }
+public typealias nw_browse_result_t = any OS_nw_browse_result
+public typealias nw_browse_result_change_t = UInt64
+public var nw_browse_result_change_invalid: Int { get { Stub.answer(Behaviour.value("Network.nw_browse_result_change_invalid", []), "Network.nw_browse_result_change_invalid") } }
+public var nw_browse_result_change_identical: Int { get { Stub.answer(Behaviour.value("Network.nw_browse_result_change_identical", []), "Network.nw_browse_result_change_identical") } }
+public var nw_browse_result_change_result_added: Int { get { Stub.answer(Behaviour.value("Network.nw_browse_result_change_result_added", []), "Network.nw_browse_result_change_result_added") } }
+public var nw_browse_result_change_result_removed: Int { get { Stub.answer(Behaviour.value("Network.nw_browse_result_change_result_removed", []), "Network.nw_browse_result_change_result_removed") } }
+public var nw_browse_result_change_interface_added: Int { get { Stub.answer(Behaviour.value("Network.nw_browse_result_change_interface_added", []), "Network.nw_browse_result_change_interface_added") } }
+public var nw_browse_result_change_interface_removed: Int { get { Stub.answer(Behaviour.value("Network.nw_browse_result_change_interface_removed", []), "Network.nw_browse_result_change_interface_removed") } }
+public var nw_browse_result_change_txt_record_changed: Int { get { Stub.answer(Behaviour.value("Network.nw_browse_result_change_txt_record_changed", []), "Network.nw_browse_result_change_txt_record_changed") } }
+public func nw_browse_result_copy_endpoint(_ result: nw_browse_result_t) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_browse_result_copy_endpoint(_:)", [result]), "Network.nw_browse_result_copy_endpoint(_:)") }
+public func nw_browse_result_get_changes(_ old_result: nw_browse_result_t?, _ new_result: nw_browse_result_t?) -> nw_browse_result_change_t { Stub.answer(Behaviour.value("Network.nw_browse_result_get_changes(_:_:)", [old_result, new_result]), "Network.nw_browse_result_get_changes(_:_:)") }
+public func nw_browse_result_get_interfaces_count(_ result: nw_browse_result_t) -> Int { Stub.answer(Behaviour.value("Network.nw_browse_result_get_interfaces_count(_:)", [result]), "Network.nw_browse_result_get_interfaces_count(_:)") }
+public func nw_browse_result_copy_txt_record_object(_ result: nw_browse_result_t) -> nw_txt_record_t? { Stub.answer(Behaviour.value("Network.nw_browse_result_copy_txt_record_object(_:)", [result]), "Network.nw_browse_result_copy_txt_record_object(_:)") }
+public typealias nw_browse_result_enumerate_interface_t = (nw_interface_t) -> Bool
+public func nw_browse_result_enumerate_interfaces(_ result: nw_browse_result_t, _ enumerator: (nw_interface_t) -> Bool) { Behaviour.call("Network.nw_browse_result_enumerate_interfaces(_:_:)", [result, "<closure>"]) }
+public typealias nw_error_t = any OS_nw_error
+public var nw_error_domain_invalid: nw_error_domain_t { get { Stub.answer(Behaviour.value("Network.nw_error_domain_invalid", []), "Network.nw_error_domain_invalid") } }
+public var nw_error_domain_posix: nw_error_domain_t { get { Stub.answer(Behaviour.value("Network.nw_error_domain_posix", []), "Network.nw_error_domain_posix") } }
+public var nw_error_domain_dns: nw_error_domain_t { get { Stub.answer(Behaviour.value("Network.nw_error_domain_dns", []), "Network.nw_error_domain_dns") } }
+public var nw_error_domain_tls: nw_error_domain_t { get { Stub.answer(Behaviour.value("Network.nw_error_domain_tls", []), "Network.nw_error_domain_tls") } }
+public func nw_error_get_error_domain(_ error: nw_error_t) -> nw_error_domain_t { Stub.answer(Behaviour.value("Network.nw_error_get_error_domain(_:)", [error]), "Network.nw_error_get_error_domain(_:)") }
+public func nw_error_get_error_code(_ error: nw_error_t) -> Int32 { Stub.answer(Behaviour.value("Network.nw_error_get_error_code(_:)", [error]), "Network.nw_error_get_error_code(_:)") }
+public var kNWErrorDomainPOSIX: CFString { get { Stub.answer(Behaviour.value("Network.kNWErrorDomainPOSIX", []), "Network.kNWErrorDomainPOSIX") } }
+public var kNWErrorDomainDNS: CFString { get { Stub.answer(Behaviour.value("Network.kNWErrorDomainDNS", []), "Network.kNWErrorDomainDNS") } }
+public var kNWErrorDomainTLS: CFString { get { Stub.answer(Behaviour.value("Network.kNWErrorDomainTLS", []), "Network.kNWErrorDomainTLS") } }
+public func nw_error_copy_cf_error(_ error: nw_error_t) -> Unmanaged<CFError> { Stub.answer(Behaviour.value("Network.nw_error_copy_cf_error(_:)", [error]), "Network.nw_error_copy_cf_error(_:)") }
+public typealias nw_browser_t = any OS_nw_browser
+public var nw_browser_state_invalid: nw_browser_state_t { get { Stub.answer(Behaviour.value("Network.nw_browser_state_invalid", []), "Network.nw_browser_state_invalid") } }
+public var nw_browser_state_ready: nw_browser_state_t { get { Stub.answer(Behaviour.value("Network.nw_browser_state_ready", []), "Network.nw_browser_state_ready") } }
+public var nw_browser_state_failed: nw_browser_state_t { get { Stub.answer(Behaviour.value("Network.nw_browser_state_failed", []), "Network.nw_browser_state_failed") } }
+public var nw_browser_state_cancelled: nw_browser_state_t { get { Stub.answer(Behaviour.value("Network.nw_browser_state_cancelled", []), "Network.nw_browser_state_cancelled") } }
+public var nw_browser_state_waiting: nw_browser_state_t { get { Stub.answer(Behaviour.value("Network.nw_browser_state_waiting", []), "Network.nw_browser_state_waiting") } }
+public func nw_browser_create(_ descriptor: nw_browse_descriptor_t, _ parameters: nw_parameters_t?) -> nw_browser_t { Stub.answer(Behaviour.value("Network.nw_browser_create(_:_:)", [descriptor, parameters]), "Network.nw_browser_create(_:_:)") }
+public func nw_browser_set_queue(_ browser: nw_browser_t, _ queue: dispatch_queue_t) { Behaviour.call("Network.nw_browser_set_queue(_:_:)", [browser, queue]) }
+public typealias nw_browser_browse_results_changed_handler_t = (nw_browse_result_t, nw_browse_result_t, Bool) -> Void
+public func nw_browser_set_browse_results_changed_handler(_ browser: nw_browser_t, _ handler: nw_browser_browse_results_changed_handler_t?) { Behaviour.call("Network.nw_browser_set_browse_results_changed_handler(_:_:)", [browser, handler]) }
+public typealias nw_browser_state_changed_handler_t = (nw_browser_state_t, nw_error_t?) -> Void
+public func nw_browser_set_state_changed_handler(_ browser: nw_browser_t, _ state_changed_handler: nw_browser_state_changed_handler_t?) { Behaviour.call("Network.nw_browser_set_state_changed_handler(_:_:)", [browser, state_changed_handler]) }
+public func nw_browser_start(_ browser: nw_browser_t) { Behaviour.call("Network.nw_browser_start(_:)", [browser]) }
+public func nw_browser_cancel(_ browser: nw_browser_t) { Behaviour.call("Network.nw_browser_cancel(_:)", [browser]) }
+public func nw_browser_copy_parameters(_ browser: nw_browser_t) -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_browser_copy_parameters(_:)", [browser]), "Network.nw_browser_copy_parameters(_:)") }
+public func nw_browser_copy_browse_descriptor(_ browser: nw_browser_t) -> nw_browse_descriptor_t { Stub.answer(Behaviour.value("Network.nw_browser_copy_browse_descriptor(_:)", [browser]), "Network.nw_browser_copy_browse_descriptor(_:)") }
+public typealias nw_path_t = any OS_nw_path
+public var nw_path_status_invalid: nw_path_status_t { get { Stub.answer(Behaviour.value("Network.nw_path_status_invalid", []), "Network.nw_path_status_invalid") } }
+public var nw_path_status_satisfied: nw_path_status_t { get { Stub.answer(Behaviour.value("Network.nw_path_status_satisfied", []), "Network.nw_path_status_satisfied") } }
+public var nw_path_status_unsatisfied: nw_path_status_t { get { Stub.answer(Behaviour.value("Network.nw_path_status_unsatisfied", []), "Network.nw_path_status_unsatisfied") } }
+public var nw_path_status_satisfiable: nw_path_status_t { get { Stub.answer(Behaviour.value("Network.nw_path_status_satisfiable", []), "Network.nw_path_status_satisfiable") } }
+public func nw_path_get_status(_ path: nw_path_t) -> nw_path_status_t { Stub.answer(Behaviour.value("Network.nw_path_get_status(_:)", [path]), "Network.nw_path_get_status(_:)") }
+public var nw_path_unsatisfied_reason_not_available: nw_path_unsatisfied_reason_t { get { Stub.answer(Behaviour.value("Network.nw_path_unsatisfied_reason_not_available", []), "Network.nw_path_unsatisfied_reason_not_available") } }
+public var nw_path_unsatisfied_reason_cellular_denied: nw_path_unsatisfied_reason_t { get { Stub.answer(Behaviour.value("Network.nw_path_unsatisfied_reason_cellular_denied", []), "Network.nw_path_unsatisfied_reason_cellular_denied") } }
+public var nw_path_unsatisfied_reason_wifi_denied: nw_path_unsatisfied_reason_t { get { Stub.answer(Behaviour.value("Network.nw_path_unsatisfied_reason_wifi_denied", []), "Network.nw_path_unsatisfied_reason_wifi_denied") } }
+public var nw_path_unsatisfied_reason_local_network_denied: nw_path_unsatisfied_reason_t { get { Stub.answer(Behaviour.value("Network.nw_path_unsatisfied_reason_local_network_denied", []), "Network.nw_path_unsatisfied_reason_local_network_denied") } }
+public var nw_path_unsatisfied_reason_vpn_inactive: nw_path_unsatisfied_reason_t { get { Stub.answer(Behaviour.value("Network.nw_path_unsatisfied_reason_vpn_inactive", []), "Network.nw_path_unsatisfied_reason_vpn_inactive") } }
+public func nw_path_get_unsatisfied_reason(_ path: nw_path_t) -> nw_path_unsatisfied_reason_t { Stub.answer(Behaviour.value("Network.nw_path_get_unsatisfied_reason(_:)", [path]), "Network.nw_path_get_unsatisfied_reason(_:)") }
+public typealias nw_path_enumerate_interfaces_block_t = (nw_interface_t) -> Bool
+public func nw_path_enumerate_interfaces(_ path: nw_path_t, _ enumerate_block: (nw_interface_t) -> Bool) { Behaviour.call("Network.nw_path_enumerate_interfaces(_:_:)", [path, "<closure>"]) }
+public func nw_path_is_equal(_ path: nw_path_t, _ other_path: nw_path_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_path_is_equal(_:_:)", [path, other_path]), "Network.nw_path_is_equal(_:_:)") }
+public func nw_path_is_expensive(_ path: nw_path_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_path_is_expensive(_:)", [path]), "Network.nw_path_is_expensive(_:)") }
+public func nw_path_is_constrained(_ path: nw_path_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_path_is_constrained(_:)", [path]), "Network.nw_path_is_constrained(_:)") }
+public func nw_path_has_ipv4(_ path: nw_path_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_path_has_ipv4(_:)", [path]), "Network.nw_path_has_ipv4(_:)") }
+public func nw_path_has_ipv6(_ path: nw_path_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_path_has_ipv6(_:)", [path]), "Network.nw_path_has_ipv6(_:)") }
+public func nw_path_has_dns(_ path: nw_path_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_path_has_dns(_:)", [path]), "Network.nw_path_has_dns(_:)") }
+public func nw_path_uses_interface_type(_ path: nw_path_t, _ interface_type: nw_interface_type_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_path_uses_interface_type(_:_:)", [path, interface_type]), "Network.nw_path_uses_interface_type(_:_:)") }
+public func nw_path_copy_effective_local_endpoint(_ path: nw_path_t) -> nw_endpoint_t? { Stub.answer(Behaviour.value("Network.nw_path_copy_effective_local_endpoint(_:)", [path]), "Network.nw_path_copy_effective_local_endpoint(_:)") }
+public func nw_path_copy_effective_remote_endpoint(_ path: nw_path_t) -> nw_endpoint_t? { Stub.answer(Behaviour.value("Network.nw_path_copy_effective_remote_endpoint(_:)", [path]), "Network.nw_path_copy_effective_remote_endpoint(_:)") }
+public typealias nw_path_enumerate_gateways_block_t = (nw_endpoint_t) -> Bool
+public func nw_path_enumerate_gateways(_ path: nw_path_t, _ enumerate_block: (nw_endpoint_t) -> Bool) { Behaviour.call("Network.nw_path_enumerate_gateways(_:_:)", [path, "<closure>"]) }
+public typealias nw_content_context_t = any OS_nw_content_context
+public func nw_content_context_create(_ context_identifier: UnsafePointer<CChar>) -> nw_content_context_t { Stub.answer(Behaviour.value("Network.nw_content_context_create(_:)", [context_identifier]), "Network.nw_content_context_create(_:)") }
+public func nw_content_context_get_identifier(_ context: nw_content_context_t) -> UnsafePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_content_context_get_identifier(_:)", [context]), "Network.nw_content_context_get_identifier(_:)") }
+public func nw_content_context_get_is_final(_ context: nw_content_context_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_content_context_get_is_final(_:)", [context]), "Network.nw_content_context_get_is_final(_:)") }
+public func nw_content_context_set_is_final(_ context: nw_content_context_t, _ is_final: Bool) { Behaviour.call("Network.nw_content_context_set_is_final(_:_:)", [context, is_final]) }
+public func nw_content_context_get_expiration_milliseconds(_ context: nw_content_context_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_content_context_get_expiration_milliseconds(_:)", [context]), "Network.nw_content_context_get_expiration_milliseconds(_:)") }
+public func nw_content_context_set_expiration_milliseconds(_ context: nw_content_context_t, _ expiration_milliseconds: UInt64) { Behaviour.call("Network.nw_content_context_set_expiration_milliseconds(_:_:)", [context, expiration_milliseconds]) }
+public func nw_content_context_get_relative_priority(_ context: nw_content_context_t) -> Double { Stub.answer(Behaviour.value("Network.nw_content_context_get_relative_priority(_:)", [context]), "Network.nw_content_context_get_relative_priority(_:)") }
+public func nw_content_context_set_relative_priority(_ context: nw_content_context_t, _ relative_priority: Double) { Behaviour.call("Network.nw_content_context_set_relative_priority(_:_:)", [context, relative_priority]) }
+public func nw_content_context_set_antecedent(_ context: nw_content_context_t, _ antecedent_context: nw_content_context_t?) { Behaviour.call("Network.nw_content_context_set_antecedent(_:_:)", [context, antecedent_context]) }
+public func nw_content_context_copy_antecedent(_ context: nw_content_context_t) -> nw_content_context_t? { Stub.answer(Behaviour.value("Network.nw_content_context_copy_antecedent(_:)", [context]), "Network.nw_content_context_copy_antecedent(_:)") }
+public func nw_content_context_set_metadata_for_protocol(_ context: nw_content_context_t, _ protocol_metadata: nw_protocol_metadata_t) { Behaviour.call("Network.nw_content_context_set_metadata_for_protocol(_:_:)", [context, protocol_metadata]) }
+public func nw_content_context_foreach_protocol_metadata(_ context: nw_content_context_t, _ foreach_block: @escaping (nw_protocol_definition_t, nw_protocol_metadata_t) -> Void) { Behaviour.call("Network.nw_content_context_foreach_protocol_metadata(_:_:)", [context, foreach_block]) }
+public typealias nw_connection_t = any OS_nw_connection
+public var nw_connection_state_invalid: nw_connection_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_state_invalid", []), "Network.nw_connection_state_invalid") } }
+public var nw_connection_state_waiting: nw_connection_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_state_waiting", []), "Network.nw_connection_state_waiting") } }
+public var nw_connection_state_preparing: nw_connection_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_state_preparing", []), "Network.nw_connection_state_preparing") } }
+public var nw_connection_state_ready: nw_connection_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_state_ready", []), "Network.nw_connection_state_ready") } }
+public var nw_connection_state_failed: nw_connection_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_state_failed", []), "Network.nw_connection_state_failed") } }
+public var nw_connection_state_cancelled: nw_connection_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_state_cancelled", []), "Network.nw_connection_state_cancelled") } }
+public func nw_connection_create(_ endpoint: nw_endpoint_t, _ parameters: nw_parameters_t) -> nw_connection_t { Stub.answer(Behaviour.value("Network.nw_connection_create(_:_:)", [endpoint, parameters]), "Network.nw_connection_create(_:_:)") }
+public func nw_connection_copy_endpoint(_ connection: nw_connection_t) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_connection_copy_endpoint(_:)", [connection]), "Network.nw_connection_copy_endpoint(_:)") }
+public func nw_connection_copy_parameters(_ connection: nw_connection_t) -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_connection_copy_parameters(_:)", [connection]), "Network.nw_connection_copy_parameters(_:)") }
+public typealias nw_connection_state_changed_handler_t = (nw_connection_state_t, nw_error_t?) -> Void
+public func nw_connection_set_state_changed_handler(_ connection: nw_connection_t, _ handler: nw_connection_state_changed_handler_t?) { Behaviour.call("Network.nw_connection_set_state_changed_handler(_:_:)", [connection, handler]) }
+public typealias nw_connection_boolean_event_handler_t = (Bool) -> Void
+public func nw_connection_set_viability_changed_handler(_ connection: nw_connection_t, _ handler: nw_connection_boolean_event_handler_t?) { Behaviour.call("Network.nw_connection_set_viability_changed_handler(_:_:)", [connection, handler]) }
+public func nw_connection_set_better_path_available_handler(_ connection: nw_connection_t, _ handler: nw_connection_boolean_event_handler_t?) { Behaviour.call("Network.nw_connection_set_better_path_available_handler(_:_:)", [connection, handler]) }
+public typealias nw_connection_path_event_handler_t = (nw_path_t) -> Void
+public func nw_connection_set_path_changed_handler(_ connection: nw_connection_t, _ handler: nw_connection_path_event_handler_t?) { Behaviour.call("Network.nw_connection_set_path_changed_handler(_:_:)", [connection, handler]) }
+public func nw_connection_set_queue(_ connection: nw_connection_t, _ queue: dispatch_queue_t) { Behaviour.call("Network.nw_connection_set_queue(_:_:)", [connection, queue]) }
+public func nw_connection_start(_ connection: nw_connection_t) { Behaviour.call("Network.nw_connection_start(_:)", [connection]) }
+public func nw_connection_restart(_ connection: nw_connection_t) { Behaviour.call("Network.nw_connection_restart(_:)", [connection]) }
+public func nw_connection_cancel(_ connection: nw_connection_t) { Behaviour.call("Network.nw_connection_cancel(_:)", [connection]) }
+public func nw_connection_force_cancel(_ connection: nw_connection_t) { Behaviour.call("Network.nw_connection_force_cancel(_:)", [connection]) }
+public func nw_connection_cancel_current_endpoint(_ connection: nw_connection_t) { Behaviour.call("Network.nw_connection_cancel_current_endpoint(_:)", [connection]) }
+public typealias nw_connection_send_completion_t = (nw_error_t?) -> Void
+public func nw_connection_batch(_ connection: nw_connection_t, _ batch_block: () -> Void) { Behaviour.call("Network.nw_connection_batch(_:_:)", [connection, "<closure>"]) }
+public func nw_connection_copy_description(_ connection: nw_connection_t) -> UnsafeMutablePointer<CChar> { Stub.answer(Behaviour.value("Network.nw_connection_copy_description(_:)", [connection]), "Network.nw_connection_copy_description(_:)") }
+public func nw_connection_copy_current_path(_ connection: nw_connection_t) -> nw_path_t? { Stub.answer(Behaviour.value("Network.nw_connection_copy_current_path(_:)", [connection]), "Network.nw_connection_copy_current_path(_:)") }
+public func nw_connection_copy_protocol_metadata(_ connection: nw_connection_t, _ definition: nw_protocol_definition_t) -> nw_protocol_metadata_t? { Stub.answer(Behaviour.value("Network.nw_connection_copy_protocol_metadata(_:_:)", [connection, definition]), "Network.nw_connection_copy_protocol_metadata(_:_:)") }
+public func nw_connection_get_maximum_datagram_size(_ connection: nw_connection_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_connection_get_maximum_datagram_size(_:)", [connection]), "Network.nw_connection_get_maximum_datagram_size(_:)") }
+public typealias nw_group_descriptor_t = any OS_nw_group_descriptor
+public func nw_group_descriptor_create_multiplex(_ remote_endpoint: nw_endpoint_t) -> nw_group_descriptor_t { Stub.answer(Behaviour.value("Network.nw_group_descriptor_create_multiplex(_:)", [remote_endpoint]), "Network.nw_group_descriptor_create_multiplex(_:)") }
+public func nw_group_descriptor_create_multicast(_ multicast_group: nw_endpoint_t) -> nw_group_descriptor_t { Stub.answer(Behaviour.value("Network.nw_group_descriptor_create_multicast(_:)", [multicast_group]), "Network.nw_group_descriptor_create_multicast(_:)") }
+public func nw_group_descriptor_add_endpoint(_ descriptor: nw_group_descriptor_t, _ endpoint: nw_endpoint_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_group_descriptor_add_endpoint(_:_:)", [descriptor, endpoint]), "Network.nw_group_descriptor_add_endpoint(_:_:)") }
+public typealias nw_group_descriptor_enumerate_endpoints_block_t = (nw_endpoint_t) -> Bool
+public func nw_group_descriptor_enumerate_endpoints(_ descriptor: nw_group_descriptor_t, _ enumerate_block: (nw_endpoint_t) -> Bool) { Behaviour.call("Network.nw_group_descriptor_enumerate_endpoints(_:_:)", [descriptor, "<closure>"]) }
+public func nw_multicast_group_descriptor_set_specific_source(_ multicast_descriptor: nw_group_descriptor_t, _ source: nw_endpoint_t) { Behaviour.call("Network.nw_multicast_group_descriptor_set_specific_source(_:_:)", [multicast_descriptor, source]) }
+public func nw_multicast_group_descriptor_set_disable_unicast_traffic(_ multicast_descriptor: nw_group_descriptor_t, _ disable_unicast_traffic: Bool) { Behaviour.call("Network.nw_multicast_group_descriptor_set_disable_unicast_traffic(_:_:)", [multicast_descriptor, disable_unicast_traffic]) }
+public func nw_multicast_group_descriptor_get_disable_unicast_traffic(_ multicast_descriptor: nw_group_descriptor_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_multicast_group_descriptor_get_disable_unicast_traffic(_:)", [multicast_descriptor]), "Network.nw_multicast_group_descriptor_get_disable_unicast_traffic(_:)") }
+public typealias nw_connection_group_t = any OS_nw_connection_group
+public var nw_connection_group_state_invalid: nw_connection_group_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_group_state_invalid", []), "Network.nw_connection_group_state_invalid") } }
+public var nw_connection_group_state_waiting: nw_connection_group_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_group_state_waiting", []), "Network.nw_connection_group_state_waiting") } }
+public var nw_connection_group_state_ready: nw_connection_group_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_group_state_ready", []), "Network.nw_connection_group_state_ready") } }
+public var nw_connection_group_state_failed: nw_connection_group_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_group_state_failed", []), "Network.nw_connection_group_state_failed") } }
+public var nw_connection_group_state_cancelled: nw_connection_group_state_t { get { Stub.answer(Behaviour.value("Network.nw_connection_group_state_cancelled", []), "Network.nw_connection_group_state_cancelled") } }
+public func nw_connection_group_create(_ group_descriptor: nw_group_descriptor_t, _ parameters: nw_parameters_t) -> nw_connection_group_t { Stub.answer(Behaviour.value("Network.nw_connection_group_create(_:_:)", [group_descriptor, parameters]), "Network.nw_connection_group_create(_:_:)") }
+public func nw_connection_group_copy_descriptor(_ group: nw_connection_group_t) -> nw_group_descriptor_t { Stub.answer(Behaviour.value("Network.nw_connection_group_copy_descriptor(_:)", [group]), "Network.nw_connection_group_copy_descriptor(_:)") }
+public func nw_connection_group_copy_parameters(_ group: nw_connection_group_t) -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_connection_group_copy_parameters(_:)", [group]), "Network.nw_connection_group_copy_parameters(_:)") }
+public func nw_connection_group_set_queue(_ group: nw_connection_group_t, _ queue: dispatch_queue_t) { Behaviour.call("Network.nw_connection_group_set_queue(_:_:)", [group, queue]) }
+public typealias nw_connection_group_state_changed_handler_t = (nw_connection_group_state_t, nw_error_t?) -> Void
+public func nw_connection_group_set_state_changed_handler(_ group: nw_connection_group_t, _ state_changed_handler: nw_connection_group_state_changed_handler_t?) { Behaviour.call("Network.nw_connection_group_set_state_changed_handler(_:_:)", [group, state_changed_handler]) }
+public func nw_connection_group_start(_ group: nw_connection_group_t) { Behaviour.call("Network.nw_connection_group_start(_:)", [group]) }
+public func nw_connection_group_cancel(_ group: nw_connection_group_t) { Behaviour.call("Network.nw_connection_group_cancel(_:)", [group]) }
+public func nw_connection_group_copy_remote_endpoint_for_message(_ group: nw_connection_group_t, _ context: nw_content_context_t) -> nw_endpoint_t? { Stub.answer(Behaviour.value("Network.nw_connection_group_copy_remote_endpoint_for_message(_:_:)", [group, context]), "Network.nw_connection_group_copy_remote_endpoint_for_message(_:_:)") }
+public func nw_connection_group_copy_local_endpoint_for_message(_ group: nw_connection_group_t, _ context: nw_content_context_t) -> nw_endpoint_t? { Stub.answer(Behaviour.value("Network.nw_connection_group_copy_local_endpoint_for_message(_:_:)", [group, context]), "Network.nw_connection_group_copy_local_endpoint_for_message(_:_:)") }
+public func nw_connection_group_copy_path_for_message(_ group: nw_connection_group_t, _ context: nw_content_context_t) -> nw_path_t? { Stub.answer(Behaviour.value("Network.nw_connection_group_copy_path_for_message(_:_:)", [group, context]), "Network.nw_connection_group_copy_path_for_message(_:_:)") }
+public func nw_connection_group_copy_protocol_metadata_for_message(_ group: nw_connection_group_t, _ context: nw_content_context_t, _ definition: nw_protocol_definition_t) -> nw_protocol_metadata_t? { Stub.answer(Behaviour.value("Network.nw_connection_group_copy_protocol_metadata_for_message(_:_:_:)", [group, context, definition]), "Network.nw_connection_group_copy_protocol_metadata_for_message(_:_:_:)") }
+public func nw_connection_group_extract_connection_for_message(_ group: nw_connection_group_t, _ context: nw_content_context_t) -> nw_connection_t? { Stub.answer(Behaviour.value("Network.nw_connection_group_extract_connection_for_message(_:_:)", [group, context]), "Network.nw_connection_group_extract_connection_for_message(_:_:)") }
+public func nw_connection_group_extract_connection(_ group: nw_connection_group_t, _ endpoint: nw_endpoint_t?, _ protocol_options: nw_protocol_options_t?) -> nw_connection_t? { Stub.answer(Behaviour.value("Network.nw_connection_group_extract_connection(_:_:_:)", [group, endpoint, protocol_options]), "Network.nw_connection_group_extract_connection(_:_:_:)") }
+public func nw_connection_group_reinsert_extracted_connection(_ group: nw_connection_group_t, _ connection: nw_connection_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_connection_group_reinsert_extracted_connection(_:_:)", [group, connection]), "Network.nw_connection_group_reinsert_extracted_connection(_:_:)") }
+public typealias nw_connection_group_send_completion_t = (nw_error_t?) -> Void
+public typealias nw_connection_group_new_connection_handler_t = (nw_connection_t) -> Void
+public func nw_connection_group_set_new_connection_handler(_ group: nw_connection_group_t, _ new_connection_handler: nw_connection_group_new_connection_handler_t?) { Behaviour.call("Network.nw_connection_group_set_new_connection_handler(_:_:)", [group, new_connection_handler]) }
+public func nw_connection_group_copy_protocol_metadata(_ group: nw_connection_group_t, _ definition: nw_protocol_definition_t) -> nw_protocol_metadata_t? { Stub.answer(Behaviour.value("Network.nw_connection_group_copy_protocol_metadata(_:_:)", [group, definition]), "Network.nw_connection_group_copy_protocol_metadata(_:_:)") }
+public typealias nw_establishment_report_t = any OS_nw_establishment_report
+public typealias nw_establishment_report_access_block_t = (nw_establishment_report_t?) -> Void
+public func nw_connection_access_establishment_report(_ connection: nw_connection_t, _ queue: dispatch_queue_t, _ access_block: @escaping nw_establishment_report_access_block_t) { Behaviour.call("Network.nw_connection_access_establishment_report(_:_:_:)", [connection, queue, access_block]) }
+public func nw_establishment_report_get_duration_milliseconds(_ report: nw_establishment_report_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_establishment_report_get_duration_milliseconds(_:)", [report]), "Network.nw_establishment_report_get_duration_milliseconds(_:)") }
+public func nw_establishment_report_get_attempt_started_after_milliseconds(_ report: nw_establishment_report_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_establishment_report_get_attempt_started_after_milliseconds(_:)", [report]), "Network.nw_establishment_report_get_attempt_started_after_milliseconds(_:)") }
+public func nw_establishment_report_get_previous_attempt_count(_ report: nw_establishment_report_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_establishment_report_get_previous_attempt_count(_:)", [report]), "Network.nw_establishment_report_get_previous_attempt_count(_:)") }
+public func nw_establishment_report_get_used_proxy(_ report: nw_establishment_report_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_establishment_report_get_used_proxy(_:)", [report]), "Network.nw_establishment_report_get_used_proxy(_:)") }
+public func nw_establishment_report_get_proxy_configured(_ report: nw_establishment_report_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_establishment_report_get_proxy_configured(_:)", [report]), "Network.nw_establishment_report_get_proxy_configured(_:)") }
+public func nw_establishment_report_copy_proxy_endpoint(_ report: nw_establishment_report_t) -> nw_endpoint_t? { Stub.answer(Behaviour.value("Network.nw_establishment_report_copy_proxy_endpoint(_:)", [report]), "Network.nw_establishment_report_copy_proxy_endpoint(_:)") }
+public typealias nw_resolution_report_t = any OS_nw_resolution_report
+public var nw_report_resolution_source_query: nw_report_resolution_source_t { get { Stub.answer(Behaviour.value("Network.nw_report_resolution_source_query", []), "Network.nw_report_resolution_source_query") } }
+public var nw_report_resolution_source_cache: nw_report_resolution_source_t { get { Stub.answer(Behaviour.value("Network.nw_report_resolution_source_cache", []), "Network.nw_report_resolution_source_cache") } }
+public var nw_report_resolution_source_expired_cache: nw_report_resolution_source_t { get { Stub.answer(Behaviour.value("Network.nw_report_resolution_source_expired_cache", []), "Network.nw_report_resolution_source_expired_cache") } }
+public func nw_resolution_report_get_source(_ resolution_report: nw_resolution_report_t) -> nw_report_resolution_source_t { Stub.answer(Behaviour.value("Network.nw_resolution_report_get_source(_:)", [resolution_report]), "Network.nw_resolution_report_get_source(_:)") }
+public func nw_resolution_report_get_milliseconds(_ resolution_report: nw_resolution_report_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_resolution_report_get_milliseconds(_:)", [resolution_report]), "Network.nw_resolution_report_get_milliseconds(_:)") }
+public func nw_resolution_report_get_endpoint_count(_ resolution_report: nw_resolution_report_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_resolution_report_get_endpoint_count(_:)", [resolution_report]), "Network.nw_resolution_report_get_endpoint_count(_:)") }
+public func nw_resolution_report_copy_successful_endpoint(_ resolution_report: nw_resolution_report_t) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_resolution_report_copy_successful_endpoint(_:)", [resolution_report]), "Network.nw_resolution_report_copy_successful_endpoint(_:)") }
+public func nw_resolution_report_copy_preferred_endpoint(_ resolution_report: nw_resolution_report_t) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_resolution_report_copy_preferred_endpoint(_:)", [resolution_report]), "Network.nw_resolution_report_copy_preferred_endpoint(_:)") }
+public var nw_report_resolution_protocol_unknown: nw_report_resolution_protocol_t { get { Stub.answer(Behaviour.value("Network.nw_report_resolution_protocol_unknown", []), "Network.nw_report_resolution_protocol_unknown") } }
+public var nw_report_resolution_protocol_udp: nw_report_resolution_protocol_t { get { Stub.answer(Behaviour.value("Network.nw_report_resolution_protocol_udp", []), "Network.nw_report_resolution_protocol_udp") } }
+public var nw_report_resolution_protocol_tcp: nw_report_resolution_protocol_t { get { Stub.answer(Behaviour.value("Network.nw_report_resolution_protocol_tcp", []), "Network.nw_report_resolution_protocol_tcp") } }
+public var nw_report_resolution_protocol_tls: nw_report_resolution_protocol_t { get { Stub.answer(Behaviour.value("Network.nw_report_resolution_protocol_tls", []), "Network.nw_report_resolution_protocol_tls") } }
+public var nw_report_resolution_protocol_https: nw_report_resolution_protocol_t { get { Stub.answer(Behaviour.value("Network.nw_report_resolution_protocol_https", []), "Network.nw_report_resolution_protocol_https") } }
+public func nw_resolution_report_get_protocol(_ resolution_report: nw_resolution_report_t) -> nw_report_resolution_protocol_t { Stub.answer(Behaviour.value("Network.nw_resolution_report_get_protocol(_:)", [resolution_report]), "Network.nw_resolution_report_get_protocol(_:)") }
+public typealias nw_report_resolution_enumerator_t = (nw_report_resolution_source_t, UInt64, UInt32, nw_endpoint_t, nw_endpoint_t) -> Bool
+public func nw_establishment_report_enumerate_resolutions(_ report: nw_establishment_report_t, _ enumerate_block: (nw_report_resolution_source_t, UInt64, UInt32, nw_endpoint_t, nw_endpoint_t) -> Bool) { Behaviour.call("Network.nw_establishment_report_enumerate_resolutions(_:_:)", [report, "<closure>"]) }
+public typealias nw_report_resolution_report_enumerator_t = (nw_resolution_report_t) -> Bool
+public func nw_establishment_report_enumerate_resolution_reports(_ report: nw_establishment_report_t, _ enumerate_block: (nw_resolution_report_t) -> Bool) { Behaviour.call("Network.nw_establishment_report_enumerate_resolution_reports(_:_:)", [report, "<closure>"]) }
+public typealias nw_report_protocol_enumerator_t = (nw_protocol_definition_t, UInt64, UInt64) -> Bool
+public func nw_establishment_report_enumerate_protocols(_ report: nw_establishment_report_t, _ enumerate_block: (nw_protocol_definition_t, UInt64, UInt64) -> Bool) { Behaviour.call("Network.nw_establishment_report_enumerate_protocols(_:_:)", [report, "<closure>"]) }
+public typealias nw_data_transfer_report_t = any OS_nw_data_transfer_report
+public func nw_connection_create_new_data_transfer_report(_ connection: nw_connection_t) -> nw_data_transfer_report_t { Stub.answer(Behaviour.value("Network.nw_connection_create_new_data_transfer_report(_:)", [connection]), "Network.nw_connection_create_new_data_transfer_report(_:)") }
+public var nw_data_transfer_report_state_collecting: nw_data_transfer_report_state_t { get { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_state_collecting", []), "Network.nw_data_transfer_report_state_collecting") } }
+public var nw_data_transfer_report_state_collected: nw_data_transfer_report_state_t { get { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_state_collected", []), "Network.nw_data_transfer_report_state_collected") } }
+public func nw_data_transfer_report_get_state(_ report: nw_data_transfer_report_t) -> nw_data_transfer_report_state_t { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_state(_:)", [report]), "Network.nw_data_transfer_report_get_state(_:)") }
+public typealias nw_data_transfer_report_collect_block_t = (nw_data_transfer_report_t) -> Void
+public func nw_data_transfer_report_collect(_ report: nw_data_transfer_report_t, _ queue: dispatch_queue_t, _ collect_block: @escaping nw_data_transfer_report_collect_block_t) { Behaviour.call("Network.nw_data_transfer_report_collect(_:_:_:)", [report, queue, collect_block]) }
+public func nw_data_transfer_report_get_duration_milliseconds(_ report: nw_data_transfer_report_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_duration_milliseconds(_:)", [report]), "Network.nw_data_transfer_report_get_duration_milliseconds(_:)") }
+public func nw_data_transfer_report_get_path_count(_ report: nw_data_transfer_report_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_path_count(_:)", [report]), "Network.nw_data_transfer_report_get_path_count(_:)") }
+public func nw_data_transfer_report_get_received_ip_packet_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_received_ip_packet_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_received_ip_packet_count(_:_:)") }
+public func nw_data_transfer_report_get_sent_ip_packet_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_sent_ip_packet_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_sent_ip_packet_count(_:_:)") }
+public func nw_data_transfer_report_get_received_transport_byte_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_received_transport_byte_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_received_transport_byte_count(_:_:)") }
+public func nw_data_transfer_report_get_received_transport_duplicate_byte_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_received_transport_duplicate_byte_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_received_transport_duplicate_byte_count(_:_:)") }
+public func nw_data_transfer_report_get_received_transport_out_of_order_byte_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_received_transport_out_of_order_byte_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_received_transport_out_of_order_byte_count(_:_:)") }
+public func nw_data_transfer_report_get_sent_transport_byte_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_sent_transport_byte_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_sent_transport_byte_count(_:_:)") }
+public func nw_data_transfer_report_get_sent_transport_retransmitted_byte_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_sent_transport_retransmitted_byte_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_sent_transport_retransmitted_byte_count(_:_:)") }
+public func nw_data_transfer_report_get_transport_smoothed_rtt_milliseconds(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_transport_smoothed_rtt_milliseconds(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_transport_smoothed_rtt_milliseconds(_:_:)") }
+public func nw_data_transfer_report_get_transport_minimum_rtt_milliseconds(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_transport_minimum_rtt_milliseconds(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_transport_minimum_rtt_milliseconds(_:_:)") }
+public func nw_data_transfer_report_get_transport_rtt_variance(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_transport_rtt_variance(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_transport_rtt_variance(_:_:)") }
+public func nw_data_transfer_report_get_received_application_byte_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_received_application_byte_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_received_application_byte_count(_:_:)") }
+public func nw_data_transfer_report_get_sent_application_byte_count(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_sent_application_byte_count(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_sent_application_byte_count(_:_:)") }
+public func nw_data_transfer_report_copy_path_interface(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> nw_interface_t { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_copy_path_interface(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_copy_path_interface(_:_:)") }
+public func nw_data_transfer_report_get_path_radio_type(_ report: nw_data_transfer_report_t, _ path_index: UInt32) -> nw_interface_radio_type_t { Stub.answer(Behaviour.value("Network.nw_data_transfer_report_get_path_radio_type(_:_:)", [report, path_index]), "Network.nw_data_transfer_report_get_path_radio_type(_:_:)") }
+public typealias nw_ethernet_channel_t = any OS_nw_ethernet_channel
+public typealias nw_framer_t = any OS_nw_framer
+public typealias nw_framer_message_t = nw_protocol_metadata_t
+public func nw_framer_protocol_create_message(_ definition: nw_protocol_definition_t) -> nw_framer_message_t { Stub.answer(Behaviour.value("Network.nw_framer_protocol_create_message(_:)", [definition]), "Network.nw_framer_protocol_create_message(_:)") }
+public func nw_protocol_metadata_is_framer_message(_ metadata: nw_protocol_metadata_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_metadata_is_framer_message(_:)", [metadata]), "Network.nw_protocol_metadata_is_framer_message(_:)") }
+public func nw_framer_message_create(_ framer: nw_framer_t) -> nw_framer_message_t { Stub.answer(Behaviour.value("Network.nw_framer_message_create(_:)", [framer]), "Network.nw_framer_message_create(_:)") }
+public typealias nw_framer_message_dispose_value_t = (UnsafeMutableRawPointer) -> Void
+public func nw_framer_message_set_value(_ message: nw_framer_message_t, _ key: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ dispose_value: nw_framer_message_dispose_value_t?) { Behaviour.call("Network.nw_framer_message_set_value(_:_:_:_:)", [message, key, value, dispose_value]) }
+public func nw_framer_message_access_value(_ message: nw_framer_message_t, _ key: UnsafePointer<CChar>, _ access_value: (UnsafeRawPointer?) -> Bool) -> Bool { Stub.answer(Behaviour.value("Network.nw_framer_message_access_value(_:_:_:)", [message, key, "<closure>"]), "Network.nw_framer_message_access_value(_:_:_:)") }
+public func nw_framer_message_set_object_value(_ message: nw_framer_message_t, _ key: UnsafePointer<CChar>, _ value: Any?) { Behaviour.call("Network.nw_framer_message_set_object_value(_:_:_:)", [message, key, value]) }
+public func nw_framer_message_copy_object_value(_ message: nw_framer_message_t, _ key: UnsafePointer<CChar>) -> Any? { Stub.answer(Behaviour.value("Network.nw_framer_message_copy_object_value(_:_:)", [message, key]), "Network.nw_framer_message_copy_object_value(_:_:)") }
+public var nw_framer_start_result_ready: nw_framer_start_result_t { get { Stub.answer(Behaviour.value("Network.nw_framer_start_result_ready", []), "Network.nw_framer_start_result_ready") } }
+public var nw_framer_start_result_will_mark_ready: nw_framer_start_result_t { get { Stub.answer(Behaviour.value("Network.nw_framer_start_result_will_mark_ready", []), "Network.nw_framer_start_result_will_mark_ready") } }
+public typealias nw_framer_start_handler_t = (nw_framer_t) -> nw_framer_start_result_t
+public var NW_FRAMER_CREATE_FLAGS_DEFAULT: Int32 { get { Stub.answer(Behaviour.value("Network.NW_FRAMER_CREATE_FLAGS_DEFAULT", []), "Network.NW_FRAMER_CREATE_FLAGS_DEFAULT") } }
+public func nw_framer_create_definition(_ identifier: UnsafePointer<CChar>, _ flags: UInt32, _ start_handler: @escaping nw_framer_start_handler_t) -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_framer_create_definition(_:_:_:)", [identifier, flags, start_handler]), "Network.nw_framer_create_definition(_:_:_:)") }
+public func nw_framer_create_options(_ framer_definition: nw_protocol_definition_t) -> nw_protocol_options_t { Stub.answer(Behaviour.value("Network.nw_framer_create_options(_:)", [framer_definition]), "Network.nw_framer_create_options(_:)") }
+public func nw_framer_options_set_object_value(_ options: nw_protocol_options_t, _ key: UnsafePointer<CChar>, _ value: Any?) { Behaviour.call("Network.nw_framer_options_set_object_value(_:_:_:)", [options, key, value]) }
+public func nw_framer_options_copy_object_value(_ options: nw_protocol_options_t, _ key: UnsafePointer<CChar>) -> Any? { Stub.answer(Behaviour.value("Network.nw_framer_options_copy_object_value(_:_:)", [options, key]), "Network.nw_framer_options_copy_object_value(_:_:)") }
+public typealias nw_framer_input_handler_t = (nw_framer_t) -> Int
+public func nw_framer_set_input_handler(_ framer: nw_framer_t, _ input_handler: @escaping nw_framer_input_handler_t) { Behaviour.call("Network.nw_framer_set_input_handler(_:_:)", [framer, input_handler]) }
+public typealias nw_framer_output_handler_t = (nw_framer_t, nw_framer_message_t, Int, Bool) -> Void
+public func nw_framer_set_output_handler(_ framer: nw_framer_t, _ output_handler: @escaping nw_framer_output_handler_t) { Behaviour.call("Network.nw_framer_set_output_handler(_:_:)", [framer, output_handler]) }
+public typealias nw_framer_wakeup_handler_t = (nw_framer_t) -> Void
+public func nw_framer_set_wakeup_handler(_ framer: nw_framer_t, _ wakeup_handler: @escaping nw_framer_wakeup_handler_t) { Behaviour.call("Network.nw_framer_set_wakeup_handler(_:_:)", [framer, wakeup_handler]) }
+public typealias nw_framer_stop_handler_t = (nw_framer_t) -> Bool
+public func nw_framer_set_stop_handler(_ framer: nw_framer_t, _ stop_handler: @escaping nw_framer_stop_handler_t) { Behaviour.call("Network.nw_framer_set_stop_handler(_:_:)", [framer, stop_handler]) }
+public typealias nw_framer_cleanup_handler_t = (nw_framer_t) -> Void
+public func nw_framer_set_cleanup_handler(_ framer: nw_framer_t, _ cleanup_handler: @escaping nw_framer_cleanup_handler_t) { Behaviour.call("Network.nw_framer_set_cleanup_handler(_:_:)", [framer, cleanup_handler]) }
+public func nw_framer_mark_ready(_ framer: nw_framer_t) { Behaviour.call("Network.nw_framer_mark_ready(_:)", [framer]) }
+public func nw_framer_prepend_application_protocol(_ framer: nw_framer_t, _ protocol_options: nw_protocol_options_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_framer_prepend_application_protocol(_:_:)", [framer, protocol_options]), "Network.nw_framer_prepend_application_protocol(_:_:)") }
+public func nw_framer_mark_failed_with_error(_ framer: nw_framer_t, _ error_code: Int32) { Behaviour.call("Network.nw_framer_mark_failed_with_error(_:_:)", [framer, error_code]) }
+public typealias nw_framer_parse_completion_t = (UnsafeMutablePointer<UInt8>?, Int, Bool) -> Int
+public func nw_framer_parse_input(_ framer: nw_framer_t, _ minimum_incomplete_length: Int, _ maximum_length: Int, _ temp_buffer: UnsafeMutablePointer<UInt8>?, _ parse: (UnsafeMutablePointer<UInt8>?, Int, Bool) -> Int) -> Bool { Stub.answer(Behaviour.value("Network.nw_framer_parse_input(_:_:_:_:_:)", [framer, minimum_incomplete_length, maximum_length, temp_buffer, "<closure>"]), "Network.nw_framer_parse_input(_:_:_:_:_:)") }
+public func nw_framer_deliver_input(_ framer: nw_framer_t, _ input_buffer: UnsafePointer<UInt8>, _ input_length: Int, _ message: nw_framer_message_t, _ is_complete: Bool) { Behaviour.call("Network.nw_framer_deliver_input(_:_:_:_:_:)", [framer, input_buffer, input_length, message, is_complete]) }
+public func nw_framer_deliver_input_no_copy(_ framer: nw_framer_t, _ input_length: Int, _ message: nw_framer_message_t, _ is_complete: Bool) -> Bool { Stub.answer(Behaviour.value("Network.nw_framer_deliver_input_no_copy(_:_:_:_:)", [framer, input_length, message, is_complete]), "Network.nw_framer_deliver_input_no_copy(_:_:_:_:)") }
+public func nw_framer_pass_through_input(_ framer: nw_framer_t) { Behaviour.call("Network.nw_framer_pass_through_input(_:)", [framer]) }
+public func nw_framer_parse_output(_ framer: nw_framer_t, _ minimum_incomplete_length: Int, _ maximum_length: Int, _ temp_buffer: UnsafeMutablePointer<UInt8>?, _ parse: (UnsafeMutablePointer<UInt8>?, Int, Bool) -> Int) -> Bool { Stub.answer(Behaviour.value("Network.nw_framer_parse_output(_:_:_:_:_:)", [framer, minimum_incomplete_length, maximum_length, temp_buffer, "<closure>"]), "Network.nw_framer_parse_output(_:_:_:_:_:)") }
+public func nw_framer_write_output(_ framer: nw_framer_t, _ output_buffer: UnsafePointer<UInt8>, _ output_length: Int) { Behaviour.call("Network.nw_framer_write_output(_:_:_:)", [framer, output_buffer, output_length]) }
+public func nw_framer_write_output_no_copy(_ framer: nw_framer_t, _ output_length: Int) -> Bool { Stub.answer(Behaviour.value("Network.nw_framer_write_output_no_copy(_:_:)", [framer, output_length]), "Network.nw_framer_write_output_no_copy(_:_:)") }
+public func nw_framer_pass_through_output(_ framer: nw_framer_t) { Behaviour.call("Network.nw_framer_pass_through_output(_:)", [framer]) }
+public var NW_FRAMER_WAKEUP_TIME_FOREVER: UInt64 { get { Stub.answer(Behaviour.value("Network.NW_FRAMER_WAKEUP_TIME_FOREVER", []), "Network.NW_FRAMER_WAKEUP_TIME_FOREVER") } }
+public func nw_framer_schedule_wakeup(_ framer: nw_framer_t, _ milliseconds: UInt64) { Behaviour.call("Network.nw_framer_schedule_wakeup(_:_:)", [framer, milliseconds]) }
+public typealias nw_framer_block_t = () -> Void
+public func nw_framer_async(_ framer: nw_framer_t, _ async_block: @escaping nw_framer_block_t) { Behaviour.call("Network.nw_framer_async(_:_:)", [framer, async_block]) }
+public func nw_framer_copy_remote_endpoint(_ framer: nw_framer_t) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_framer_copy_remote_endpoint(_:)", [framer]), "Network.nw_framer_copy_remote_endpoint(_:)") }
+public func nw_framer_copy_local_endpoint(_ framer: nw_framer_t) -> nw_endpoint_t { Stub.answer(Behaviour.value("Network.nw_framer_copy_local_endpoint(_:)", [framer]), "Network.nw_framer_copy_local_endpoint(_:)") }
+public func nw_framer_copy_parameters(_ framer: nw_framer_t) -> nw_parameters_t { Stub.answer(Behaviour.value("Network.nw_framer_copy_parameters(_:)", [framer]), "Network.nw_framer_copy_parameters(_:)") }
+public func nw_framer_copy_options(_ framer: nw_framer_t) -> nw_protocol_options_t { Stub.answer(Behaviour.value("Network.nw_framer_copy_options(_:)", [framer]), "Network.nw_framer_copy_options(_:)") }
+public func nw_protocol_copy_ip_definition() -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_protocol_copy_ip_definition()", []), "Network.nw_protocol_copy_ip_definition()") }
+public var nw_ip_version_any: nw_ip_version_t { get { Stub.answer(Behaviour.value("Network.nw_ip_version_any", []), "Network.nw_ip_version_any") } }
+public var nw_ip_version_4: nw_ip_version_t { get { Stub.answer(Behaviour.value("Network.nw_ip_version_4", []), "Network.nw_ip_version_4") } }
+public var nw_ip_version_6: nw_ip_version_t { get { Stub.answer(Behaviour.value("Network.nw_ip_version_6", []), "Network.nw_ip_version_6") } }
+public func nw_ip_options_set_version(_ options: nw_protocol_options_t, _ version: nw_ip_version_t) { Behaviour.call("Network.nw_ip_options_set_version(_:_:)", [options, version]) }
+public func nw_ip_options_set_hop_limit(_ options: nw_protocol_options_t, _ hop_limit: UInt8) { Behaviour.call("Network.nw_ip_options_set_hop_limit(_:_:)", [options, hop_limit]) }
+public func nw_ip_options_set_use_minimum_mtu(_ options: nw_protocol_options_t, _ use_minimum_mtu: Bool) { Behaviour.call("Network.nw_ip_options_set_use_minimum_mtu(_:_:)", [options, use_minimum_mtu]) }
+public func nw_ip_options_set_disable_fragmentation(_ options: nw_protocol_options_t, _ disable_fragmentation: Bool) { Behaviour.call("Network.nw_ip_options_set_disable_fragmentation(_:_:)", [options, disable_fragmentation]) }
+public func nw_ip_options_set_calculate_receive_time(_ options: nw_protocol_options_t, _ calculate_receive_time: Bool) { Behaviour.call("Network.nw_ip_options_set_calculate_receive_time(_:_:)", [options, calculate_receive_time]) }
+public var nw_ip_local_address_preference_default: nw_ip_local_address_preference_t { get { Stub.answer(Behaviour.value("Network.nw_ip_local_address_preference_default", []), "Network.nw_ip_local_address_preference_default") } }
+public var nw_ip_local_address_preference_temporary: nw_ip_local_address_preference_t { get { Stub.answer(Behaviour.value("Network.nw_ip_local_address_preference_temporary", []), "Network.nw_ip_local_address_preference_temporary") } }
+public var nw_ip_local_address_preference_stable: nw_ip_local_address_preference_t { get { Stub.answer(Behaviour.value("Network.nw_ip_local_address_preference_stable", []), "Network.nw_ip_local_address_preference_stable") } }
+public func nw_ip_options_set_local_address_preference(_ options: nw_protocol_options_t, _ preference: nw_ip_local_address_preference_t) { Behaviour.call("Network.nw_ip_options_set_local_address_preference(_:_:)", [options, preference]) }
+public func nw_ip_options_set_disable_multicast_loopback(_ options: nw_protocol_options_t, _ disable_multicast_loopback: Bool) { Behaviour.call("Network.nw_ip_options_set_disable_multicast_loopback(_:_:)", [options, disable_multicast_loopback]) }
+public func nw_ip_create_metadata() -> nw_protocol_metadata_t { Stub.answer(Behaviour.value("Network.nw_ip_create_metadata()", []), "Network.nw_ip_create_metadata()") }
+public func nw_protocol_metadata_is_ip(_ metadata: nw_protocol_metadata_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_metadata_is_ip(_:)", [metadata]), "Network.nw_protocol_metadata_is_ip(_:)") }
+public var nw_ip_ecn_flag_non_ect: nw_ip_ecn_flag_t { get { Stub.answer(Behaviour.value("Network.nw_ip_ecn_flag_non_ect", []), "Network.nw_ip_ecn_flag_non_ect") } }
+public var nw_ip_ecn_flag_ect_0: nw_ip_ecn_flag_t { get { Stub.answer(Behaviour.value("Network.nw_ip_ecn_flag_ect_0", []), "Network.nw_ip_ecn_flag_ect_0") } }
+public var nw_ip_ecn_flag_ect_1: nw_ip_ecn_flag_t { get { Stub.answer(Behaviour.value("Network.nw_ip_ecn_flag_ect_1", []), "Network.nw_ip_ecn_flag_ect_1") } }
+public var nw_ip_ecn_flag_ce: nw_ip_ecn_flag_t { get { Stub.answer(Behaviour.value("Network.nw_ip_ecn_flag_ce", []), "Network.nw_ip_ecn_flag_ce") } }
+public func nw_ip_metadata_set_ecn_flag(_ metadata: nw_protocol_metadata_t, _ ecn_flag: nw_ip_ecn_flag_t) { Behaviour.call("Network.nw_ip_metadata_set_ecn_flag(_:_:)", [metadata, ecn_flag]) }
+public func nw_ip_metadata_get_ecn_flag(_ metadata: nw_protocol_metadata_t) -> nw_ip_ecn_flag_t { Stub.answer(Behaviour.value("Network.nw_ip_metadata_get_ecn_flag(_:)", [metadata]), "Network.nw_ip_metadata_get_ecn_flag(_:)") }
+public func nw_ip_metadata_set_service_class(_ metadata: nw_protocol_metadata_t, _ service_class: nw_service_class_t) { Behaviour.call("Network.nw_ip_metadata_set_service_class(_:_:)", [metadata, service_class]) }
+public func nw_ip_metadata_get_service_class(_ metadata: nw_protocol_metadata_t) -> nw_service_class_t { Stub.answer(Behaviour.value("Network.nw_ip_metadata_get_service_class(_:)", [metadata]), "Network.nw_ip_metadata_get_service_class(_:)") }
+public func nw_ip_metadata_get_receive_time(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_ip_metadata_get_receive_time(_:)", [metadata]), "Network.nw_ip_metadata_get_receive_time(_:)") }
+public typealias nw_listener_t = any OS_nw_listener
+public var nw_listener_state_invalid: nw_listener_state_t { get { Stub.answer(Behaviour.value("Network.nw_listener_state_invalid", []), "Network.nw_listener_state_invalid") } }
+public var nw_listener_state_waiting: nw_listener_state_t { get { Stub.answer(Behaviour.value("Network.nw_listener_state_waiting", []), "Network.nw_listener_state_waiting") } }
+public var nw_listener_state_ready: nw_listener_state_t { get { Stub.answer(Behaviour.value("Network.nw_listener_state_ready", []), "Network.nw_listener_state_ready") } }
+public var nw_listener_state_failed: nw_listener_state_t { get { Stub.answer(Behaviour.value("Network.nw_listener_state_failed", []), "Network.nw_listener_state_failed") } }
+public var nw_listener_state_cancelled: nw_listener_state_t { get { Stub.answer(Behaviour.value("Network.nw_listener_state_cancelled", []), "Network.nw_listener_state_cancelled") } }
+public func nw_listener_create_with_port(_ port: UnsafePointer<CChar>, _ parameters: nw_parameters_t) -> nw_listener_t? { Stub.answer(Behaviour.value("Network.nw_listener_create_with_port(_:_:)", [port, parameters]), "Network.nw_listener_create_with_port(_:_:)") }
+public func nw_listener_create(_ parameters: nw_parameters_t) -> nw_listener_t? { Stub.answer(Behaviour.value("Network.nw_listener_create(_:)", [parameters]), "Network.nw_listener_create(_:)") }
+public func nw_listener_create_with_connection(_ connection: nw_connection_t, _ parameters: nw_parameters_t) -> nw_listener_t? { Stub.answer(Behaviour.value("Network.nw_listener_create_with_connection(_:_:)", [connection, parameters]), "Network.nw_listener_create_with_connection(_:_:)") }
+public func nw_listener_set_queue(_ listener: nw_listener_t, _ queue: dispatch_queue_t) { Behaviour.call("Network.nw_listener_set_queue(_:_:)", [listener, queue]) }
+public typealias nw_listener_state_changed_handler_t = (nw_listener_state_t, nw_error_t?) -> Void
+public func nw_listener_set_state_changed_handler(_ listener: nw_listener_t, _ handler: nw_listener_state_changed_handler_t?) { Behaviour.call("Network.nw_listener_set_state_changed_handler(_:_:)", [listener, handler]) }
+public typealias nw_listener_new_connection_handler_t = (nw_connection_t) -> Void
+public func nw_listener_set_new_connection_handler(_ listener: nw_listener_t, _ handler: nw_listener_new_connection_handler_t?) { Behaviour.call("Network.nw_listener_set_new_connection_handler(_:_:)", [listener, handler]) }
+public typealias nw_listener_new_connection_group_handler_t = (nw_connection_group_t) -> Void
+public func nw_listener_set_new_connection_group_handler(_ listener: nw_listener_t, _ handler: nw_listener_new_connection_group_handler_t?) { Behaviour.call("Network.nw_listener_set_new_connection_group_handler(_:_:)", [listener, handler]) }
+public var NW_LISTENER_INFINITE_CONNECTION_LIMIT: UInt32 { get { Stub.answer(Behaviour.value("Network.NW_LISTENER_INFINITE_CONNECTION_LIMIT", []), "Network.NW_LISTENER_INFINITE_CONNECTION_LIMIT") } }
+public func nw_listener_get_new_connection_limit(_ listener: nw_listener_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_listener_get_new_connection_limit(_:)", [listener]), "Network.nw_listener_get_new_connection_limit(_:)") }
+public func nw_listener_set_new_connection_limit(_ listener: nw_listener_t, _ new_connection_limit: UInt32) { Behaviour.call("Network.nw_listener_set_new_connection_limit(_:_:)", [listener, new_connection_limit]) }
+public func nw_listener_set_advertise_descriptor(_ listener: nw_listener_t, _ advertise_descriptor: nw_advertise_descriptor_t?) { Behaviour.call("Network.nw_listener_set_advertise_descriptor(_:_:)", [listener, advertise_descriptor]) }
+public typealias nw_listener_advertised_endpoint_changed_handler_t = (nw_endpoint_t, Bool) -> Void
+public func nw_listener_set_advertised_endpoint_changed_handler(_ listener: nw_listener_t, _ handler: nw_listener_advertised_endpoint_changed_handler_t?) { Behaviour.call("Network.nw_listener_set_advertised_endpoint_changed_handler(_:_:)", [listener, handler]) }
+public func nw_listener_get_port(_ listener: nw_listener_t) -> UInt16 { Stub.answer(Behaviour.value("Network.nw_listener_get_port(_:)", [listener]), "Network.nw_listener_get_port(_:)") }
+public func nw_listener_start(_ listener: nw_listener_t) { Behaviour.call("Network.nw_listener_start(_:)", [listener]) }
+public func nw_listener_cancel(_ listener: nw_listener_t) { Behaviour.call("Network.nw_listener_cancel(_:)", [listener]) }
+public typealias nw_path_monitor_t = any OS_nw_path_monitor
+public func nw_path_monitor_create() -> nw_path_monitor_t { Stub.answer(Behaviour.value("Network.nw_path_monitor_create()", []), "Network.nw_path_monitor_create()") }
+public func nw_path_monitor_create_with_type(_ required_interface_type: nw_interface_type_t) -> nw_path_monitor_t { Stub.answer(Behaviour.value("Network.nw_path_monitor_create_with_type(_:)", [required_interface_type]), "Network.nw_path_monitor_create_with_type(_:)") }
+public func nw_path_monitor_prohibit_interface_type(_ monitor: nw_path_monitor_t, _ interface_type: nw_interface_type_t) { Behaviour.call("Network.nw_path_monitor_prohibit_interface_type(_:_:)", [monitor, interface_type]) }
+public typealias nw_path_monitor_cancel_handler_t = () -> Void
+public func nw_path_monitor_set_cancel_handler(_ monitor: nw_path_monitor_t, _ cancel_handler: @escaping nw_path_monitor_cancel_handler_t) { Behaviour.call("Network.nw_path_monitor_set_cancel_handler(_:_:)", [monitor, cancel_handler]) }
+public typealias nw_path_monitor_update_handler_t = (nw_path_t) -> Void
+public func nw_path_monitor_set_update_handler(_ monitor: nw_path_monitor_t, _ update_handler: @escaping nw_path_monitor_update_handler_t) { Behaviour.call("Network.nw_path_monitor_set_update_handler(_:_:)", [monitor, update_handler]) }
+public func nw_path_monitor_set_queue(_ monitor: nw_path_monitor_t, _ queue: dispatch_queue_t) { Behaviour.call("Network.nw_path_monitor_set_queue(_:_:)", [monitor, queue]) }
+public func nw_path_monitor_start(_ monitor: nw_path_monitor_t) { Behaviour.call("Network.nw_path_monitor_start(_:)", [monitor]) }
+public func nw_path_monitor_cancel(_ monitor: nw_path_monitor_t) { Behaviour.call("Network.nw_path_monitor_cancel(_:)", [monitor]) }
+public func nw_protocol_copy_quic_definition() -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_protocol_copy_quic_definition()", []), "Network.nw_protocol_copy_quic_definition()") }
+public func nw_quic_create_options() -> nw_protocol_options_t { Stub.answer(Behaviour.value("Network.nw_quic_create_options()", []), "Network.nw_quic_create_options()") }
+public func nw_protocol_options_is_quic(_ options: nw_protocol_options_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_options_is_quic(_:)", [options]), "Network.nw_protocol_options_is_quic(_:)") }
+public func nw_quic_add_tls_application_protocol(_ options: nw_protocol_options_t, _ application_protocol: UnsafePointer<CChar>) { Behaviour.call("Network.nw_quic_add_tls_application_protocol(_:_:)", [options, application_protocol]) }
+public func nw_quic_get_stream_is_unidirectional(_ options: nw_protocol_options_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_quic_get_stream_is_unidirectional(_:)", [options]), "Network.nw_quic_get_stream_is_unidirectional(_:)") }
+public func nw_quic_set_stream_is_unidirectional(_ options: nw_protocol_options_t, _ is_unidirectional: Bool) { Behaviour.call("Network.nw_quic_set_stream_is_unidirectional(_:_:)", [options, is_unidirectional]) }
+public func nw_quic_get_stream_is_datagram(_ options: nw_protocol_options_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_quic_get_stream_is_datagram(_:)", [options]), "Network.nw_quic_get_stream_is_datagram(_:)") }
+public func nw_quic_set_stream_is_datagram(_ options: nw_protocol_options_t, _ is_datagram: Bool) { Behaviour.call("Network.nw_quic_set_stream_is_datagram(_:_:)", [options, is_datagram]) }
+public func nw_quic_get_initial_max_data(_ options: nw_protocol_options_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_initial_max_data(_:)", [options]), "Network.nw_quic_get_initial_max_data(_:)") }
+public func nw_quic_set_initial_max_data(_ options: nw_protocol_options_t, _ initial_max_data: UInt64) { Behaviour.call("Network.nw_quic_set_initial_max_data(_:_:)", [options, initial_max_data]) }
+public func nw_quic_get_max_udp_payload_size(_ options: nw_protocol_options_t) -> UInt16 { Stub.answer(Behaviour.value("Network.nw_quic_get_max_udp_payload_size(_:)", [options]), "Network.nw_quic_get_max_udp_payload_size(_:)") }
+public func nw_quic_set_max_udp_payload_size(_ options: nw_protocol_options_t, _ max_udp_payload_size: UInt16) { Behaviour.call("Network.nw_quic_set_max_udp_payload_size(_:_:)", [options, max_udp_payload_size]) }
+public func nw_quic_get_idle_timeout(_ options: nw_protocol_options_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_quic_get_idle_timeout(_:)", [options]), "Network.nw_quic_get_idle_timeout(_:)") }
+public func nw_quic_set_idle_timeout(_ options: nw_protocol_options_t, _ idle_timeout: UInt32) { Behaviour.call("Network.nw_quic_set_idle_timeout(_:_:)", [options, idle_timeout]) }
+public func nw_quic_get_initial_max_streams_bidirectional(_ options: nw_protocol_options_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_initial_max_streams_bidirectional(_:)", [options]), "Network.nw_quic_get_initial_max_streams_bidirectional(_:)") }
+public func nw_quic_set_initial_max_streams_bidirectional(_ options: nw_protocol_options_t, _ initial_max_streams_bidirectional: UInt64) { Behaviour.call("Network.nw_quic_set_initial_max_streams_bidirectional(_:_:)", [options, initial_max_streams_bidirectional]) }
+public func nw_quic_get_initial_max_streams_unidirectional(_ options: nw_protocol_options_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_initial_max_streams_unidirectional(_:)", [options]), "Network.nw_quic_get_initial_max_streams_unidirectional(_:)") }
+public func nw_quic_set_initial_max_streams_unidirectional(_ options: nw_protocol_options_t, _ initial_max_streams_unidirectional: UInt64) { Behaviour.call("Network.nw_quic_set_initial_max_streams_unidirectional(_:_:)", [options, initial_max_streams_unidirectional]) }
+public func nw_quic_get_initial_max_stream_data_bidirectional_local(_ options: nw_protocol_options_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_initial_max_stream_data_bidirectional_local(_:)", [options]), "Network.nw_quic_get_initial_max_stream_data_bidirectional_local(_:)") }
+public func nw_quic_set_initial_max_stream_data_bidirectional_local(_ options: nw_protocol_options_t, _ initial_max_stream_data_bidirectional_local: UInt64) { Behaviour.call("Network.nw_quic_set_initial_max_stream_data_bidirectional_local(_:_:)", [options, initial_max_stream_data_bidirectional_local]) }
+public func nw_quic_get_initial_max_stream_data_bidirectional_remote(_ options: nw_protocol_options_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_initial_max_stream_data_bidirectional_remote(_:)", [options]), "Network.nw_quic_get_initial_max_stream_data_bidirectional_remote(_:)") }
+public func nw_quic_set_initial_max_stream_data_bidirectional_remote(_ options: nw_protocol_options_t, _ initial_max_stream_data_bidirectional_remote: UInt64) { Behaviour.call("Network.nw_quic_set_initial_max_stream_data_bidirectional_remote(_:_:)", [options, initial_max_stream_data_bidirectional_remote]) }
+public func nw_quic_get_initial_max_stream_data_unidirectional(_ options: nw_protocol_options_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_initial_max_stream_data_unidirectional(_:)", [options]), "Network.nw_quic_get_initial_max_stream_data_unidirectional(_:)") }
+public func nw_quic_set_initial_max_stream_data_unidirectional(_ options: nw_protocol_options_t, _ initial_max_stream_data_unidirectional: UInt64) { Behaviour.call("Network.nw_quic_set_initial_max_stream_data_unidirectional(_:_:)", [options, initial_max_stream_data_unidirectional]) }
+public func nw_quic_get_max_datagram_frame_size(_ options: nw_protocol_options_t) -> UInt16 { Stub.answer(Behaviour.value("Network.nw_quic_get_max_datagram_frame_size(_:)", [options]), "Network.nw_quic_get_max_datagram_frame_size(_:)") }
+public func nw_quic_set_max_datagram_frame_size(_ options: nw_protocol_options_t, _ max_datagram_frame_size: UInt16) { Behaviour.call("Network.nw_quic_set_max_datagram_frame_size(_:_:)", [options, max_datagram_frame_size]) }
+public var nw_quic_stream_type_unknown: nw_quic_stream_type_t { get { Stub.answer(Behaviour.value("Network.nw_quic_stream_type_unknown", []), "Network.nw_quic_stream_type_unknown") } }
+public var nw_quic_stream_type_bidirectional: nw_quic_stream_type_t { get { Stub.answer(Behaviour.value("Network.nw_quic_stream_type_bidirectional", []), "Network.nw_quic_stream_type_bidirectional") } }
+public var nw_quic_stream_type_unidirectional: nw_quic_stream_type_t { get { Stub.answer(Behaviour.value("Network.nw_quic_stream_type_unidirectional", []), "Network.nw_quic_stream_type_unidirectional") } }
+public var nw_quic_stream_type_datagram: nw_quic_stream_type_t { get { Stub.answer(Behaviour.value("Network.nw_quic_stream_type_datagram", []), "Network.nw_quic_stream_type_datagram") } }
+public func nw_protocol_metadata_is_quic(_ metadata: nw_protocol_metadata_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_metadata_is_quic(_:)", [metadata]), "Network.nw_protocol_metadata_is_quic(_:)") }
+public func nw_quic_get_stream_id(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_stream_id(_:)", [metadata]), "Network.nw_quic_get_stream_id(_:)") }
+public func nw_quic_get_stream_type(_ stream_metadata: nw_protocol_metadata_t) -> UInt8 { Stub.answer(Behaviour.value("Network.nw_quic_get_stream_type(_:)", [stream_metadata]), "Network.nw_quic_get_stream_type(_:)") }
+public func nw_quic_get_stream_application_error(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_stream_application_error(_:)", [metadata]), "Network.nw_quic_get_stream_application_error(_:)") }
+public func nw_quic_set_stream_application_error(_ metadata: nw_protocol_metadata_t, _ application_error: UInt64) { Behaviour.call("Network.nw_quic_set_stream_application_error(_:_:)", [metadata, application_error]) }
+public func nw_quic_get_local_max_streams_bidirectional(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_local_max_streams_bidirectional(_:)", [metadata]), "Network.nw_quic_get_local_max_streams_bidirectional(_:)") }
+public func nw_quic_set_local_max_streams_bidirectional(_ metadata: nw_protocol_metadata_t, _ max_streams_bidirectional: UInt64) { Behaviour.call("Network.nw_quic_set_local_max_streams_bidirectional(_:_:)", [metadata, max_streams_bidirectional]) }
+public func nw_quic_get_local_max_streams_unidirectional(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_local_max_streams_unidirectional(_:)", [metadata]), "Network.nw_quic_get_local_max_streams_unidirectional(_:)") }
+public func nw_quic_set_local_max_streams_unidirectional(_ metadata: nw_protocol_metadata_t, _ max_streams_unidirectional: UInt64) { Behaviour.call("Network.nw_quic_set_local_max_streams_unidirectional(_:_:)", [metadata, max_streams_unidirectional]) }
+public func nw_quic_get_remote_max_streams_bidirectional(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_remote_max_streams_bidirectional(_:)", [metadata]), "Network.nw_quic_get_remote_max_streams_bidirectional(_:)") }
+public func nw_quic_get_remote_max_streams_unidirectional(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_remote_max_streams_unidirectional(_:)", [metadata]), "Network.nw_quic_get_remote_max_streams_unidirectional(_:)") }
+public func nw_quic_get_stream_usable_datagram_frame_size(_ metadata: nw_protocol_metadata_t) -> UInt16 { Stub.answer(Behaviour.value("Network.nw_quic_get_stream_usable_datagram_frame_size(_:)", [metadata]), "Network.nw_quic_get_stream_usable_datagram_frame_size(_:)") }
+public func nw_quic_get_application_error(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_application_error(_:)", [metadata]), "Network.nw_quic_get_application_error(_:)") }
+public func nw_quic_get_application_error_reason(_ metadata: nw_protocol_metadata_t) -> UnsafePointer<CChar>? { Stub.answer(Behaviour.value("Network.nw_quic_get_application_error_reason(_:)", [metadata]), "Network.nw_quic_get_application_error_reason(_:)") }
+public func nw_quic_set_application_error(_ metadata: nw_protocol_metadata_t, _ application_error: UInt64, _ reason: UnsafePointer<CChar>?) { Behaviour.call("Network.nw_quic_set_application_error(_:_:_:)", [metadata, application_error, reason]) }
+public func nw_quic_get_keepalive_interval(_ metadata: nw_protocol_metadata_t) -> UInt16 { Stub.answer(Behaviour.value("Network.nw_quic_get_keepalive_interval(_:)", [metadata]), "Network.nw_quic_get_keepalive_interval(_:)") }
+public var NW_QUIC_CONNECTION_DEFAULT_KEEPALIVE: Int32 { get { Stub.answer(Behaviour.value("Network.NW_QUIC_CONNECTION_DEFAULT_KEEPALIVE", []), "Network.NW_QUIC_CONNECTION_DEFAULT_KEEPALIVE") } }
+public func nw_quic_set_keepalive_interval(_ metadata: nw_protocol_metadata_t, _ keepalive_interval: UInt16) { Behaviour.call("Network.nw_quic_set_keepalive_interval(_:_:)", [metadata, keepalive_interval]) }
+public func nw_quic_get_remote_idle_timeout(_ metadata: nw_protocol_metadata_t) -> UInt64 { Stub.answer(Behaviour.value("Network.nw_quic_get_remote_idle_timeout(_:)", [metadata]), "Network.nw_quic_get_remote_idle_timeout(_:)") }
+public func nw_protocol_copy_tcp_definition() -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_protocol_copy_tcp_definition()", []), "Network.nw_protocol_copy_tcp_definition()") }
+public func nw_tcp_create_options() -> nw_protocol_options_t { Stub.answer(Behaviour.value("Network.nw_tcp_create_options()", []), "Network.nw_tcp_create_options()") }
+public func nw_tcp_options_set_no_delay(_ options: nw_protocol_options_t, _ no_delay: Bool) { Behaviour.call("Network.nw_tcp_options_set_no_delay(_:_:)", [options, no_delay]) }
+public func nw_tcp_options_set_no_push(_ options: nw_protocol_options_t, _ no_push: Bool) { Behaviour.call("Network.nw_tcp_options_set_no_push(_:_:)", [options, no_push]) }
+public func nw_tcp_options_set_no_options(_ options: nw_protocol_options_t, _ no_options: Bool) { Behaviour.call("Network.nw_tcp_options_set_no_options(_:_:)", [options, no_options]) }
+public func nw_tcp_options_set_enable_keepalive(_ options: nw_protocol_options_t, _ enable_keepalive: Bool) { Behaviour.call("Network.nw_tcp_options_set_enable_keepalive(_:_:)", [options, enable_keepalive]) }
+public func nw_tcp_options_set_keepalive_count(_ options: nw_protocol_options_t, _ keepalive_count: UInt32) { Behaviour.call("Network.nw_tcp_options_set_keepalive_count(_:_:)", [options, keepalive_count]) }
+public func nw_tcp_options_set_keepalive_idle_time(_ options: nw_protocol_options_t, _ keepalive_idle_time: UInt32) { Behaviour.call("Network.nw_tcp_options_set_keepalive_idle_time(_:_:)", [options, keepalive_idle_time]) }
+public func nw_tcp_options_set_keepalive_interval(_ options: nw_protocol_options_t, _ keepalive_interval: UInt32) { Behaviour.call("Network.nw_tcp_options_set_keepalive_interval(_:_:)", [options, keepalive_interval]) }
+public func nw_tcp_options_set_maximum_segment_size(_ options: nw_protocol_options_t, _ maximum_segment_size: UInt32) { Behaviour.call("Network.nw_tcp_options_set_maximum_segment_size(_:_:)", [options, maximum_segment_size]) }
+public func nw_tcp_options_set_connection_timeout(_ options: nw_protocol_options_t, _ connection_timeout: UInt32) { Behaviour.call("Network.nw_tcp_options_set_connection_timeout(_:_:)", [options, connection_timeout]) }
+public func nw_tcp_options_set_persist_timeout(_ options: nw_protocol_options_t, _ persist_timeout: UInt32) { Behaviour.call("Network.nw_tcp_options_set_persist_timeout(_:_:)", [options, persist_timeout]) }
+public func nw_tcp_options_set_retransmit_connection_drop_time(_ options: nw_protocol_options_t, _ retransmit_connection_drop_time: UInt32) { Behaviour.call("Network.nw_tcp_options_set_retransmit_connection_drop_time(_:_:)", [options, retransmit_connection_drop_time]) }
+public func nw_tcp_options_set_retransmit_fin_drop(_ options: nw_protocol_options_t, _ retransmit_fin_drop: Bool) { Behaviour.call("Network.nw_tcp_options_set_retransmit_fin_drop(_:_:)", [options, retransmit_fin_drop]) }
+public func nw_tcp_options_set_disable_ack_stretching(_ options: nw_protocol_options_t, _ disable_ack_stretching: Bool) { Behaviour.call("Network.nw_tcp_options_set_disable_ack_stretching(_:_:)", [options, disable_ack_stretching]) }
+public func nw_tcp_options_set_enable_fast_open(_ options: nw_protocol_options_t, _ enable_fast_open: Bool) { Behaviour.call("Network.nw_tcp_options_set_enable_fast_open(_:_:)", [options, enable_fast_open]) }
+public func nw_tcp_options_set_disable_ecn(_ options: nw_protocol_options_t, _ disable_ecn: Bool) { Behaviour.call("Network.nw_tcp_options_set_disable_ecn(_:_:)", [options, disable_ecn]) }
+public var nw_multipath_version_unspecified: nw_multipath_version_t { get { Stub.answer(Behaviour.value("Network.nw_multipath_version_unspecified", []), "Network.nw_multipath_version_unspecified") } }
+public var nw_multipath_version_0: nw_multipath_version_t { get { Stub.answer(Behaviour.value("Network.nw_multipath_version_0", []), "Network.nw_multipath_version_0") } }
+public var nw_multipath_version_1: nw_multipath_version_t { get { Stub.answer(Behaviour.value("Network.nw_multipath_version_1", []), "Network.nw_multipath_version_1") } }
+public func nw_tcp_options_set_multipath_force_version(_ options: nw_protocol_options_t, _ multipath_force_version: nw_multipath_version_t) { Behaviour.call("Network.nw_tcp_options_set_multipath_force_version(_:_:)", [options, multipath_force_version]) }
+public func nw_protocol_metadata_is_tcp(_ metadata: nw_protocol_metadata_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_metadata_is_tcp(_:)", [metadata]), "Network.nw_protocol_metadata_is_tcp(_:)") }
+public func nw_tcp_get_available_receive_buffer(_ metadata: nw_protocol_metadata_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_tcp_get_available_receive_buffer(_:)", [metadata]), "Network.nw_tcp_get_available_receive_buffer(_:)") }
+public func nw_tcp_get_available_send_buffer(_ metadata: nw_protocol_metadata_t) -> UInt32 { Stub.answer(Behaviour.value("Network.nw_tcp_get_available_send_buffer(_:)", [metadata]), "Network.nw_tcp_get_available_send_buffer(_:)") }
+public func nw_protocol_copy_tls_definition() -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_protocol_copy_tls_definition()", []), "Network.nw_protocol_copy_tls_definition()") }
+public func nw_tls_create_options() -> nw_protocol_options_t { Stub.answer(Behaviour.value("Network.nw_tls_create_options()", []), "Network.nw_tls_create_options()") }
+public func nw_protocol_metadata_is_tls(_ metadata: nw_protocol_metadata_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_metadata_is_tls(_:)", [metadata]), "Network.nw_protocol_metadata_is_tls(_:)") }
+public func nw_protocol_copy_udp_definition() -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_protocol_copy_udp_definition()", []), "Network.nw_protocol_copy_udp_definition()") }
+public func nw_udp_create_options() -> nw_protocol_options_t { Stub.answer(Behaviour.value("Network.nw_udp_create_options()", []), "Network.nw_udp_create_options()") }
+public func nw_udp_options_set_prefer_no_checksum(_ options: nw_protocol_options_t, _ prefer_no_checksum: Bool) { Behaviour.call("Network.nw_udp_options_set_prefer_no_checksum(_:_:)", [options, prefer_no_checksum]) }
+public func nw_udp_create_metadata() -> nw_protocol_metadata_t { Stub.answer(Behaviour.value("Network.nw_udp_create_metadata()", []), "Network.nw_udp_create_metadata()") }
+public func nw_protocol_metadata_is_udp(_ metadata: nw_protocol_metadata_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_metadata_is_udp(_:)", [metadata]), "Network.nw_protocol_metadata_is_udp(_:)") }
+public var nw_ws_opcode_invalid: nw_ws_opcode_t { get { Stub.answer(Behaviour.value("Network.nw_ws_opcode_invalid", []), "Network.nw_ws_opcode_invalid") } }
+public var nw_ws_opcode_cont: nw_ws_opcode_t { get { Stub.answer(Behaviour.value("Network.nw_ws_opcode_cont", []), "Network.nw_ws_opcode_cont") } }
+public var nw_ws_opcode_text: nw_ws_opcode_t { get { Stub.answer(Behaviour.value("Network.nw_ws_opcode_text", []), "Network.nw_ws_opcode_text") } }
+public var nw_ws_opcode_binary: nw_ws_opcode_t { get { Stub.answer(Behaviour.value("Network.nw_ws_opcode_binary", []), "Network.nw_ws_opcode_binary") } }
+public var nw_ws_opcode_close: nw_ws_opcode_t { get { Stub.answer(Behaviour.value("Network.nw_ws_opcode_close", []), "Network.nw_ws_opcode_close") } }
+public var nw_ws_opcode_ping: nw_ws_opcode_t { get { Stub.answer(Behaviour.value("Network.nw_ws_opcode_ping", []), "Network.nw_ws_opcode_ping") } }
+public var nw_ws_opcode_pong: nw_ws_opcode_t { get { Stub.answer(Behaviour.value("Network.nw_ws_opcode_pong", []), "Network.nw_ws_opcode_pong") } }
+public var nw_ws_close_code_normal_closure: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_normal_closure", []), "Network.nw_ws_close_code_normal_closure") } }
+public var nw_ws_close_code_going_away: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_going_away", []), "Network.nw_ws_close_code_going_away") } }
+public var nw_ws_close_code_protocol_error: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_protocol_error", []), "Network.nw_ws_close_code_protocol_error") } }
+public var nw_ws_close_code_unsupported_data: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_unsupported_data", []), "Network.nw_ws_close_code_unsupported_data") } }
+public var nw_ws_close_code_no_status_received: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_no_status_received", []), "Network.nw_ws_close_code_no_status_received") } }
+public var nw_ws_close_code_abnormal_closure: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_abnormal_closure", []), "Network.nw_ws_close_code_abnormal_closure") } }
+public var nw_ws_close_code_invalid_frame_payload_data: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_invalid_frame_payload_data", []), "Network.nw_ws_close_code_invalid_frame_payload_data") } }
+public var nw_ws_close_code_policy_violation: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_policy_violation", []), "Network.nw_ws_close_code_policy_violation") } }
+public var nw_ws_close_code_message_too_big: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_message_too_big", []), "Network.nw_ws_close_code_message_too_big") } }
+public var nw_ws_close_code_mandatory_extension: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_mandatory_extension", []), "Network.nw_ws_close_code_mandatory_extension") } }
+public var nw_ws_close_code_internal_server_error: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_internal_server_error", []), "Network.nw_ws_close_code_internal_server_error") } }
+public var nw_ws_close_code_tls_handshake: nw_ws_close_code_t { get { Stub.answer(Behaviour.value("Network.nw_ws_close_code_tls_handshake", []), "Network.nw_ws_close_code_tls_handshake") } }
+public var nw_ws_version_invalid: nw_ws_version_t { get { Stub.answer(Behaviour.value("Network.nw_ws_version_invalid", []), "Network.nw_ws_version_invalid") } }
+public var nw_ws_version_13: nw_ws_version_t { get { Stub.answer(Behaviour.value("Network.nw_ws_version_13", []), "Network.nw_ws_version_13") } }
+public func nw_protocol_copy_ws_definition() -> nw_protocol_definition_t { Stub.answer(Behaviour.value("Network.nw_protocol_copy_ws_definition()", []), "Network.nw_protocol_copy_ws_definition()") }
+public func nw_ws_create_options(_ version: nw_ws_version_t) -> nw_protocol_options_t { Stub.answer(Behaviour.value("Network.nw_ws_create_options(_:)", [version]), "Network.nw_ws_create_options(_:)") }
+public func nw_ws_options_add_additional_header(_ options: nw_protocol_options_t, _ name: UnsafePointer<CChar>, _ value: UnsafePointer<CChar>) { Behaviour.call("Network.nw_ws_options_add_additional_header(_:_:_:)", [options, name, value]) }
+public func nw_ws_options_add_subprotocol(_ options: nw_protocol_options_t, _ subprotocol: UnsafePointer<CChar>) { Behaviour.call("Network.nw_ws_options_add_subprotocol(_:_:)", [options, subprotocol]) }
+public func nw_ws_options_set_auto_reply_ping(_ options: nw_protocol_options_t, _ auto_reply_ping: Bool) { Behaviour.call("Network.nw_ws_options_set_auto_reply_ping(_:_:)", [options, auto_reply_ping]) }
+public func nw_ws_options_set_skip_handshake(_ options: nw_protocol_options_t, _ skip_handshake: Bool) { Behaviour.call("Network.nw_ws_options_set_skip_handshake(_:_:)", [options, skip_handshake]) }
+public func nw_ws_options_set_maximum_message_size(_ options: nw_protocol_options_t, _ maximum_message_size: Int) { Behaviour.call("Network.nw_ws_options_set_maximum_message_size(_:_:)", [options, maximum_message_size]) }
+public func nw_protocol_metadata_is_ws(_ metadata: nw_protocol_metadata_t) -> Bool { Stub.answer(Behaviour.value("Network.nw_protocol_metadata_is_ws(_:)", [metadata]), "Network.nw_protocol_metadata_is_ws(_:)") }
+public func nw_ws_create_metadata(_ opcode: nw_ws_opcode_t) -> nw_protocol_metadata_t { Stub.answer(Behaviour.value("Network.nw_ws_create_metadata(_:)", [opcode]), "Network.nw_ws_create_metadata(_:)") }
+public func nw_ws_metadata_get_opcode(_ metadata: nw_protocol_metadata_t) -> nw_ws_opcode_t { Stub.answer(Behaviour.value("Network.nw_ws_metadata_get_opcode(_:)", [metadata]), "Network.nw_ws_metadata_get_opcode(_:)") }
+public func nw_ws_metadata_set_close_code(_ metadata: nw_protocol_metadata_t, _ close_code: nw_ws_close_code_t) { Behaviour.call("Network.nw_ws_metadata_set_close_code(_:_:)", [metadata, close_code]) }
+public func nw_ws_metadata_get_close_code(_ metadata: nw_protocol_metadata_t) -> nw_ws_close_code_t { Stub.answer(Behaviour.value("Network.nw_ws_metadata_get_close_code(_:)", [metadata]), "Network.nw_ws_metadata_get_close_code(_:)") }
+public typealias nw_ws_pong_handler_t = (nw_error_t?) -> Void
+public func nw_ws_metadata_set_pong_handler(_ metadata: nw_protocol_metadata_t, _ client_queue: dispatch_queue_t, _ pong_handler: @escaping nw_ws_pong_handler_t) { Behaviour.call("Network.nw_ws_metadata_set_pong_handler(_:_:_:)", [metadata, client_queue, pong_handler]) }
+public typealias nw_ws_request_t = any OS_nw_ws_request
+public typealias nw_ws_subprotocol_enumerator_t = (UnsafePointer<CChar>) -> Bool
+public func nw_ws_request_enumerate_subprotocols(_ request: nw_ws_request_t, _ enumerator: (UnsafePointer<CChar>) -> Bool) -> Bool { Stub.answer(Behaviour.value("Network.nw_ws_request_enumerate_subprotocols(_:_:)", [request, "<closure>"]), "Network.nw_ws_request_enumerate_subprotocols(_:_:)") }
+public typealias nw_ws_additional_header_enumerator_t = (UnsafePointer<CChar>, UnsafePointer<CChar>) -> Bool
+public func nw_ws_request_enumerate_additional_headers(_ request: nw_ws_request_t, _ enumerator: (UnsafePointer<CChar>, UnsafePointer<CChar>) -> Bool) -> Bool { Stub.answer(Behaviour.value("Network.nw_ws_request_enumerate_additional_headers(_:_:)", [request, "<closure>"]), "Network.nw_ws_request_enumerate_additional_headers(_:_:)") }
+public typealias nw_ws_response_t = any OS_nw_ws_response
+public var nw_ws_response_status_invalid: nw_ws_response_status_t { get { Stub.answer(Behaviour.value("Network.nw_ws_response_status_invalid", []), "Network.nw_ws_response_status_invalid") } }
+public var nw_ws_response_status_accept: nw_ws_response_status_t { get { Stub.answer(Behaviour.value("Network.nw_ws_response_status_accept", []), "Network.nw_ws_response_status_accept") } }
+public var nw_ws_response_status_reject: nw_ws_response_status_t { get { Stub.answer(Behaviour.value("Network.nw_ws_response_status_reject", []), "Network.nw_ws_response_status_reject") } }
+public func nw_ws_response_create(_ status: nw_ws_response_status_t, _ selected_subprotocol: UnsafePointer<CChar>?) -> nw_ws_response_t { Stub.answer(Behaviour.value("Network.nw_ws_response_create(_:_:)", [status, selected_subprotocol]), "Network.nw_ws_response_create(_:_:)") }
+public func nw_ws_response_get_status(_ response: nw_ws_response_t?) -> nw_ws_response_status_t { Stub.answer(Behaviour.value("Network.nw_ws_response_get_status(_:)", [response]), "Network.nw_ws_response_get_status(_:)") }
+public func nw_ws_response_get_selected_subprotocol(_ response: nw_ws_response_t) -> UnsafePointer<CChar>? { Stub.answer(Behaviour.value("Network.nw_ws_response_get_selected_subprotocol(_:)", [response]), "Network.nw_ws_response_get_selected_subprotocol(_:)") }
+public func nw_ws_response_add_additional_header(_ response: nw_ws_response_t, _ name: UnsafePointer<CChar>, _ value: UnsafePointer<CChar>) { Behaviour.call("Network.nw_ws_response_add_additional_header(_:_:_:)", [response, name, value]) }
+public func nw_ws_metadata_copy_server_response(_ metadata: nw_protocol_metadata_t) -> nw_ws_response_t { Stub.answer(Behaviour.value("Network.nw_ws_metadata_copy_server_response(_:)", [metadata]), "Network.nw_ws_metadata_copy_server_response(_:)") }
+public func nw_ws_response_enumerate_additional_headers(_ response: nw_ws_response_t, _ enumerator: (UnsafePointer<CChar>, UnsafePointer<CChar>) -> Bool) -> Bool { Stub.answer(Behaviour.value("Network.nw_ws_response_enumerate_additional_headers(_:_:)", [response, "<closure>"]), "Network.nw_ws_response_enumerate_additional_headers(_:_:)") }
+public typealias nw_ws_client_request_handler_t = (nw_ws_request_t) -> nw_ws_response_t
+public func nw_ws_options_set_client_request_handler(_ options: nw_protocol_options_t, _ client_queue: dispatch_queue_t, _ handler: @escaping nw_ws_client_request_handler_t) { Behaviour.call("Network.nw_ws_options_set_client_request_handler(_:_:_:)", [options, client_queue, handler]) }
+extension URLSessionConfiguration {
+    public var proxyConfigurations: [ProxyConfiguration] { get { Stub.answer(Behaviour.value("Network.URLSessionConfiguration.proxyConfigurations", [self]), "Network.URLSessionConfiguration.proxyConfigurations") } set { Behaviour.call("Network.URLSessionConfiguration.proxyConfigurations=", [self, newValue]) } }
+}

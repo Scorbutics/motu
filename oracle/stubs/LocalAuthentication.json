@@ -11,7 +11,7 @@
   "LocalAuthentication.swiftinterface",
   "LocalAuthentication.synthesized.swift"
  ],
- "summary": "LocalAuthentication (whole): 26 types, 198 declarations written of 27 types",
+ "summary": "LocalAuthentication (whole): 26 types, 197 declarations written of 27 types",
  "whole": true,
  "used": 1,
  "dropped": {
@@ -21,6 +21,7 @@
   "LAEnvironment.Observer": "declaration is only valid at file scope",
   "LAEnvironment.addObserver(_:)": "'Observer' is not a member type of class 'LocalAuthentication.LAEnvironment'",
   "LAEnvironment.removeObserver(_:)": "'Observer' is not a member type of class 'LocalAuthentication.LAEnvironment'",
+  "LAError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "LAPrivateKey.canDecrypt(using:)": "cannot find type 'SecKeyAlgorithm' in scope",
   "LAPrivateKey.canExchangeKeys(using:)": "cannot find type 'SecKeyAlgorithm' in scope",
   "LAPrivateKey.canSign(using:)": "cannot find type 'SecKeyAlgorithm' in scope",

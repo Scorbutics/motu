@@ -154,6 +154,8 @@ open class UndoManager: NSObject {
         let step = { [weak target] in if let target { handler(target) } }
         if !open.isEmpty { open[open.count - 1].append(step) } else { push([step]) }
     }
+    /// A method is not found by its name here: undoing this does nothing.
+    public func registerUndo(withTarget target: Any, selector: Selector, object anObject: Any?) { if let target = target as? AnyObject { registerUndo(withTarget: target) { (_: AnyObject) in } } }
     private func push(_ group: [() -> Void]) {
         guard !group.isEmpty else { return }
         if isUndoing { redos.append(group); return }

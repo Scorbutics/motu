@@ -14,7 +14,7 @@ import UIKit
 
 // MARK: - UIViewRepresentable
 
-@MainActor
+@MainActor @preconcurrency
 public protocol UIViewRepresentable: View {
     associatedtype UIViewType: UIView
     associatedtype Coordinator = Void
@@ -59,7 +59,7 @@ public struct UIViewRepresentableContext<Representable: UIViewRepresentable> {
 
 // MARK: - UIViewControllerRepresentable
 
-@MainActor
+@MainActor @preconcurrency
 public protocol UIViewControllerRepresentable: View {
     associatedtype UIViewControllerType: UIViewController
     associatedtype Coordinator = Void

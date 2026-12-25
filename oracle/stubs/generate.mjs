@@ -36,8 +36,9 @@ const check = args.includes('--check');
 // `--host <linux package>`: compile in a host's own build (examples/ios-samples/motu/linux), which has the
 // engine built already; for the frameworks built on SwiftUI.
 const hostPackage = opt('--host');
-// Frameworks with at most this many public types are generated whole.
-const WHOLE = 120;
+// Frameworks with at most this many public types are generated whole: all of them. What the mined apps use left most of
+// ten unseen apps short of a member or a type (docs/ios-app-survey.md).
+const WHOLE = 2000;
 mkdirSync(scratch, { recursive: true });
 
 const tool = join(execFileSync('swift', ['build', '-c', 'release', '--package-path', join(repo, 'oracle/coverage'), '--show-bin-path'], { encoding: 'utf8' }).trim(), 'swiftui-coverage');

@@ -152,6 +152,15 @@ enum Behaviour {
 
     static func call(_ symbol: String, _ arguments: [Any]) {
         switch symbol {
+        case "UIKit.UIBarAppearance.configureWithOpaqueBackground()":
+            guard let look = arguments.first as? UIBarAppearance else { return }
+            look._stubValues.set("UIBarAppearance.backgroundColor", UIColor.systemBackground)
+        case "UIKit.UIBarAppearance.configureWithTransparentBackground()":
+            guard let look = arguments.first as? UIBarAppearance else { return }
+            look._stubValues.set("UIBarAppearance.backgroundColor", UIColor.clear)
+        case "UIKit.UIBarAppearance.configureWithDefaultBackground()":
+            guard let look = arguments.first as? UIBarAppearance else { return }
+            look._stubValues.set("UIBarAppearance.backgroundColor", nil as UIColor?)
         case "UIKit.UIView.addSubview(_:)":
             if let parent = Arguments.get(arguments, 0, UIView.self), let child = Arguments.get(arguments, 1, UIView.self) { insert(child, in: parent) { $0.count } }
         case "UIKit.UIView.insertSubview(_:at:)":

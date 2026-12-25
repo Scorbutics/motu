@@ -55,6 +55,8 @@ struct motu_sk_surface {
 
 struct motu_sk_typeface {
     sk_sp<SkTypeface> typeface;
+    /// Bold is asked of a font that has only its regular (the fallback for Chinese): its strokes are thickened.
+    bool embolden = false;
 };
 
 namespace {
@@ -316,6 +318,12 @@ void motu_sk_begin_shadow(motu_sk_surface *s, const float color[4], float sigma,
     canvas(s)->saveLayer(width > 0 && height > 0 ? &bounds : nullptr, &layer);
 }
 
+void motu_sk_begin_blur(motu_sk_surface *s, float sigma) {
+    SkPaint layer;
+    layer.setImageFilter(SkImageFilters::Blur(sigma, sigma, nullptr));
+    canvas(s)->saveLayer(nullptr, &layer);
+}
+
 void motu_sk_end_shadow(motu_sk_surface *s) { canvas(s)->restore(); }
 
 motu_sk_typeface *motu_sk_typeface_file(const char *path, float css_weight) {
@@ -327,7 +335,9 @@ motu_sk_typeface *motu_sk_typeface_file(const char *path, float css_weight) {
     args.setVariationDesignPosition({&weight, 1});
     auto typeface = manager->makeFromStream(std::move(stream), args);
     if (!typeface) return nullptr;
-    return new motu_sk_typeface{typeface};
+    bool lacks = css_weight >= 600 && !typeface->isBold() && typeface->getVariationDesignParameters({}) <= 0
+        && !strstr(path, "Emoji");
+    return new motu_sk_typeface{typeface, lacks};
 }
 
 void motu_sk_typeface_free(motu_sk_typeface *t) { delete t; }
@@ -336,6 +346,7 @@ void motu_sk_draw_glyphs(motu_sk_surface *s, motu_sk_typeface *t, float size, in
                          const float *origins, const float color[4], float opacity) {
     if (count <= 0) return;
     SkFont font(t->typeface, size);
+    font.setEmbolden(t->embolden);
     font.setEdging(SkFont::Edging::kAntiAlias);
     font.setHinting(SkFontHinting::kNone);
     font.setSubpixel(false);

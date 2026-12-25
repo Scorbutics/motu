@@ -264,7 +264,7 @@ final class SkiaTests: XCTestCase {
         for surface in [skia, canvas] as [any Surface] {
             surface.fill(.rect, x: 0, y: 10, width: 20, height: 10, shading: .solid(RGBA(red: 1, green: 0.8, blue: 0)), opacity: 1)
             surface.clipped(to: [(svg: "M0 5L10 5L10 30L0 30Z", evenOdd: false)]) {
-                surface.backdrop(x: 0, y: 5, width: 20, height: 25, blur: 4, saturation: 1.6, opacity: 1)
+                surface.backdrop(x: 0, y: 5, width: 20, height: 25, blur: 4, saturation: 1.6, curve: [], opacity: 1)
             }
         }
         let (a, b) = (skia.rgb(), canvas.rgb())

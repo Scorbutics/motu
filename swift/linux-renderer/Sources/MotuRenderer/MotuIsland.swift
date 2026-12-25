@@ -31,6 +31,11 @@ public struct MotuIsland {
             // Its window is there when its content is made: UIKit code looks for it.
             let root = MainActor.assumeIsolated {
                 _HeadlessTabBar.isHiddenByDefault = { UITabBar.motuIsHidden }
+                _HeadlessNavigationBar.look = { atScrollEdge in
+                    let look = UINavigationBar.motuLook(atScrollEdge: atScrollEdge)
+                    return .init(titleColor: look.title.map { Color(uiColor: $0) }, largeTitleColor: look.largeTitle.map { Color(uiColor: $0) },
+                                 background: look.background.map { Color(uiColor: $0) })
+                }
                 return UIKitWindow.open()
             }
             let delegates = AppDelegates()

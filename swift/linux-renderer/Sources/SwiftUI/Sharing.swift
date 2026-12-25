@@ -1,5 +1,5 @@
-// What an app offers to share, and what it takes from a drop or the clipboard, in the types other frameworks
-// declare (CoreTransferable, UniformTypeIdentifiers). No share sheet opens and nothing is dragged in here.
+// What an app offers to share, and what it takes from the clipboard, in the types other frameworks
+// declare (CoreTransferable, UniformTypeIdentifiers). No share sheet opens in here.
 public import AppleAdditions
 public import CoreTransferable
 public import Foundation
@@ -40,14 +40,6 @@ extension ShareLink where PreviewImage == Never, PreviewIcon == Never {
     public init<I: Transferable, A, B>(item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<A, B>, @ViewBuilder label: () -> Label) where Data == CollectionOfOne<String> {
         self.init(item: "\(item)", subject: subject, message: message, label: label)
     }
-}
-
-// MARK: - Drops
-
-extension View {
-    nonisolated public func onDrop(of supportedContentTypes: [UTType], isTargeted: Binding<Bool>?, perform action: @escaping (_ providers: [NSItemProvider]) -> Bool) -> some View { self }
-    nonisolated public func onDrop(of supportedContentTypes: [UTType], isTargeted: Binding<Bool>?, perform action: @escaping (_ providers: [NSItemProvider], _ location: CGPoint) -> Bool) -> some View { self }
-    nonisolated public func onDrop(of supportedContentTypes: [UTType], delegate: any DropDelegate) -> some View { self }
 }
 
 // MARK: - PasteButton

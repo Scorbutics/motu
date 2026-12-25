@@ -92,26 +92,3 @@ private struct FilePicking: ViewModifier {
         if urls.isEmpty { cancelled() } else { done(.success(urls)) }
     }
 }
-
-// MARK: - Localized resources
-
-// Beside the initializers a literal takes, never in their place: a literal is a LocalizedStringKey.
-extension Text {
-    @_disfavoredOverload
-    public init(_ resource: LocalizedStringResource) { self.init(verbatim: String(localized: resource)) }
-}
-
-extension Label where Title == Text, Icon == Image {
-    @_disfavoredOverload
-    nonisolated public init(_ resource: LocalizedStringResource, systemImage name: String) { self.init(String(localized: resource), systemImage: name) }
-}
-
-extension Button where Label == Text {
-    @_disfavoredOverload
-    nonisolated public init(_ resource: LocalizedStringResource, action: @escaping @MainActor () -> Void) { self.init(String(localized: resource), action: action) }
-}
-
-extension View {
-    @_disfavoredOverload
-    nonisolated public func navigationTitle(_ resource: LocalizedStringResource) -> some View { navigationTitle(String(localized: resource)) }
-}

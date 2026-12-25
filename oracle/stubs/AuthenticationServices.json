@@ -10,11 +10,31 @@
  "interfaces": [
   "AuthenticationServices.synthesized.swift"
  ],
- "summary": "AuthenticationServices: 37 types, 156 declarations written of 150 types",
- "whole": false,
- "used": 97,
+ "summary": "AuthenticationServices (whole): 150 types, 881 declarations written of 150 types",
+ "whole": true,
+ "used": 19,
  "dropped": {
+  "ASAccountAuthenticationModificationViewController.extensionContext": "property 'extensionContext' with type 'ASAccountAuthenticationModificationExtensionContext' cannot override a property with type 'NSExtensionContext?'",
+  "ASAuthorizationError.init(_nsError:)": "return from initializer without initializing all stored properties",
+  "ASAuthorizationErrorDomain": "invalid redeclaration of 'ASAuthorizationErrorDomain'",
+  "ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.prf": "cannot find type '__ASAuthorizationPublicKeyCredentialPRFAssertionInput' in scope",
+  "ASAuthorizationPublicKeyCredentialPRFAssertionOutput.first": "cannot find type 'SymmetricKey' in scope",
+  "ASAuthorizationPublicKeyCredentialPRFAssertionOutput.init(first:second:)": "cannot find type 'SymmetricKey' in scope",
+  "ASAuthorizationPublicKeyCredentialPRFAssertionOutput.second": "cannot find type 'SymmetricKey' in scope",
+  "ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.first": "cannot find type 'SymmetricKey' in scope",
+  "ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.init(first:second:)": "cannot find type 'SymmetricKey' in scope",
+  "ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.second": "cannot find type 'SymmetricKey' in scope",
+  "ASCredentialIdentityStoreError.init(_nsError:)": "return from initializer without initializing all stored properties",
+  "ASCredentialProviderViewController.extensionContext": "property 'extensionContext' with type 'ASCredentialProviderExtensionContext' cannot override a property with type 'NSExtensionContext?'",
+  "ASExtensionError.init(_nsError:)": "return from initializer without initializing all stored properties",
+  "ASWebAuthenticationSessionError.init(_nsError:)": "return from initializer without initializing all stored properties",
+  "ASWebAuthenticationSessionErrorDomain": "invalid redeclaration of 'ASWebAuthenticationSessionErrorDomain'",
   "SignInWithAppleButton.Body": "'some' types are only permitted in properties, subscripts, and functions",
-  "SignInWithAppleButton: View": "type 'SignInWithAppleButton' does not conform to protocol 'View'"
+  "SignInWithAppleButton: View": "type 'SignInWithAppleButton' does not conform to protocol 'View'",
+  "again: ASAuthorizationErrorDomain": "invalid redeclaration of 'ASAuthorizationErrorDomain'",
+  "again: ASCredentialExchangeActivity": "invalid redeclaration of 'ASCredentialExchangeActivity'",
+  "again: ASCredentialImportToken": "invalid redeclaration of 'ASCredentialImportToken'",
+  "again: ASPasskeyCredentialIdentity.init(relyingPartyIdentifier:userName:credentialID:userHandle:recordIdentifier:)": "invalid redeclaration of 'init(relyingPartyIdentifier:userName:credentialID:userHandle:recordIdentifier:)'",
+  "again: ASWebAuthenticationSessionErrorDomain": "invalid redeclaration of 'ASWebAuthenticationSessionErrorDomain'"
  }
 }

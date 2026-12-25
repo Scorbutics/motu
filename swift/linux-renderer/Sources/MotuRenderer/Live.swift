@@ -362,6 +362,7 @@ final class LiveStream {
             let moved = r.offsetBy(dx: shadow.offset.first ?? 0, dy: shadow.offset.dropFirst().first ?? 0)
             r = r.union(moved.insetBy(dx: -spread, dy: -spread))
         }
+        if let blur = item.blur { r = r.insetBy(dx: -3 * blur.radius, dy: -3 * blur.radius) }
         return CGRect(x: r.minX * scale, y: r.minY * scale, width: r.width * scale, height: r.height * scale)
             .insetBy(dx: -2, dy: -2)
     }

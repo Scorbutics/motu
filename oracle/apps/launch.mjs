@@ -61,6 +61,8 @@ async function build(appsDir, work, apps) {
           text = text.replace(/^\s*@(?:UIApplicationMain|NSApplicationMain)\b/gm, '');
           main ??= /@main\s+(?:struct|class|enum)\s+(\w+)[^{]*\bApp\b/.exec(text)?.[1] ?? null;
           text = text.replace(/@main\b(\s+class)/g, '$1');
+          // An app is no package, though it is built as one here.
+          text = text.replace(/^(\s*#(?:if|elseif)\b.*)\bSWIFT_PACKAGE\b/gm, '$1NO_PACKAGE');
           scene ??= /class\s+(\w+)\s*:[^{]*\bUIWindowSceneDelegate\b/.exec(text)?.[1] ?? null;
         }
         writeFileSync(join(dir, basename(f)), text);

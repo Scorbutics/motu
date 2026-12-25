@@ -7,10 +7,30 @@ import MotuRaster
 /// `inspect`.
 enum Paint {
     static func draw(_ items: [_HeadlessSnapshot.Item], on canvas: any Surface, fonts: FontSource) {
-        for item in items {
-            let clips = (item.clips ?? []).map { (svg: $0.path, evenOdd: $0.evenOdd ?? false) }
-            canvas.clipped(to: clips) { draw(item, on: canvas, fonts: fonts) }
+        var rest = items[...]
+        while let item = rest.first {
+            guard let blur = item.blur else {
+                rest.removeFirst()
+                canvas.clipped(to: paths(item.clips)) { draw(item, on: canvas, fonts: fonts) }
+                continue
+            }
+            // What one blur holds is drawn together, in the clips inside it, then blurred, in those around it.
+            let group = rest.prefix { $0.blur == blur }
+            rest.removeFirst(group.count)
+            let inside = group.map { item in
+                var item = item
+                item.blur = nil
+                item.clips = item.clips.map { Array($0.dropFirst(blur.around)) }
+                return item
+            }
+            canvas.clipped(to: paths(item.clips.map { Array($0.prefix(blur.around)) })) {
+                canvas.blurred(radius: Double(blur.radius)) { layer in draw(inside, on: layer, fonts: fonts) }
+            }
         }
+    }
+
+    private static func paths(_ clips: [_HeadlessSnapshot.Clip]?) -> [(svg: String, evenOdd: Bool)] {
+        (clips ?? []).map { (svg: $0.path, evenOdd: $0.evenOdd ?? false) }
     }
 
     private static func draw(_ item: _HeadlessSnapshot.Item, on canvas: any Surface, fonts: FontSource) {
@@ -94,7 +114,8 @@ enum Paint {
             guard let backdrop = item.backdrop else { return }
             canvas.backdrop(
                 x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height),
-                blur: Double(backdrop.blur), saturation: Double(backdrop.saturation), opacity: Double(item.opacity)
+                blur: Double(backdrop.blur), saturation: Double(backdrop.saturation),
+                curve: (backdrop.curve ?? []).map(Double.init), opacity: Double(item.opacity)
             )
         case .other:
             return

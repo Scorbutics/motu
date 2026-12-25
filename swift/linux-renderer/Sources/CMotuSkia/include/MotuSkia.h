@@ -100,6 +100,8 @@ void motu_sk_composite(motu_sk_surface *surface, int x, int y, int width, int he
 void motu_sk_begin_shadow(motu_sk_surface *surface, const float color[4], float sigma, float dx, float dy,
                           float x, float y, float width, float height);
 void motu_sk_end_shadow(motu_sk_surface *surface);
+/// What is drawn until the matching `motu_sk_end_shadow` is drawn blurred by a Gaussian of `sigma` points.
+void motu_sk_begin_blur(motu_sk_surface *surface, float sigma);
 
 /// Draws the image file at `path` (PNG or JPEG, decoded once and kept) stretched to the rect
 /// (points), smoothly sampled, times `opacity`; when `tint` is given, as a template: its alpha in

@@ -27,6 +27,28 @@ import SwiftUI
 @_exported import UniformTypeIdentifiers
 @_exported import MotuCoreGraphics
 
+open class MKAddressFilter: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKAddressFilter() } }
+    open class var includingAll: MKAddressFilter { get { Stub.statics.get("MKAddressFilter.includingAll", "MapKit.MKAddressFilter.includingAll", Behaviour.value("MapKit.MKAddressFilter.includingAll", [])) } }
+    open class var excludingAll: MKAddressFilter { get { Stub.statics.get("MKAddressFilter.excludingAll", "MapKit.MKAddressFilter.excludingAll", Behaviour.value("MapKit.MKAddressFilter.excludingAll", [])) } }
+    public init(including options: MKAddressFilter.Options) { super.init(); Behaviour.call("MapKit.MKAddressFilter.init(including:)", [self, options]) }
+    public init(excluding options: MKAddressFilter.Options) { super.init(); Behaviour.call("MapKit.MKAddressFilter.init(excluding:)", [self, options]) }
+    open func includes(_ options: MKAddressFilter.Options) -> Bool { Stub.answer(Behaviour.value("MapKit.MKAddressFilter.includes(_:)", [self, options]), "MapKit.MKAddressFilter.includes(_:)") }
+    open func excludes(_ options: MKAddressFilter.Options) -> Bool { Stub.answer(Behaviour.value("MapKit.MKAddressFilter.excludes(_:)", [self, options]), "MapKit.MKAddressFilter.excludes(_:)") }
+    public struct Options: OptionSet, @unchecked Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var country: MKAddressFilter.Options { MKAddressFilter.Options(rawValue: 1 << 0) }
+        public static var administrativeArea: MKAddressFilter.Options { MKAddressFilter.Options(rawValue: 1 << 1) }
+        public static var subAdministrativeArea: MKAddressFilter.Options { MKAddressFilter.Options(rawValue: 1 << 2) }
+        public static var locality: MKAddressFilter.Options { MKAddressFilter.Options(rawValue: 1 << 3) }
+        public static var subLocality: MKAddressFilter.Options { MKAddressFilter.Options(rawValue: 1 << 4) }
+        public static var postalCode: MKAddressFilter.Options { MKAddressFilter.Options(rawValue: 1 << 5) }
+    }
+}
+extension MKAddressFilter: _StubMakeable {}
 public protocol MKAnnotation: AnyObject {
     var coordinate: CLLocationCoordinate2D { get }
     var title: String? { get }
@@ -42,6 +64,11 @@ public struct MKFeatureDisplayPriority: Hashable, Equatable, RawRepresentable, @
     public init(rawValue: Float) { self.rawValue = rawValue }
     public init(_ rawValue: Float) { self.init(rawValue: rawValue) }
 }
+public struct MKAnnotationViewZPriority: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: Float
+    public init(rawValue: Float) { self.rawValue = rawValue }
+    public init(_ rawValue: Float) { self.init(rawValue: rawValue) }
+}
 open class MKAnnotationView: UIView {
     public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKAnnotationView() } }
@@ -49,16 +76,29 @@ open class MKAnnotationView: UIView {
     required public init?(coder aDecoder: NSCoder) { super.init(); Behaviour.call("MapKit.MKAnnotationView.init(coder:)", [self, aDecoder]) }
     open var reuseIdentifier: String? { get { _stubValues.get("MKAnnotationView.reuseIdentifier", "MapKit.MKAnnotationView.reuseIdentifier", Behaviour.value("MapKit.MKAnnotationView.reuseIdentifier", [self])) } }
     open func prepareForReuse() { Behaviour.call("MapKit.MKAnnotationView.prepareForReuse()", [self]) }
+    open func prepareForDisplay() { Behaviour.call("MapKit.MKAnnotationView.prepareForDisplay()", [self]) }
     open var annotation: (any MKAnnotation)? { get { _stubValues.get("MKAnnotationView.annotation", "MapKit.MKAnnotationView.annotation", Behaviour.value("MapKit.MKAnnotationView.annotation", [self])) } set { _stubValues.set("MKAnnotationView.annotation", newValue); Behaviour.call("MapKit.MKAnnotationView.annotation=", [self, newValue]) } }
     open var image: UIImage? { get { _stubValues.get("MKAnnotationView.image", "MapKit.MKAnnotationView.image", Behaviour.value("MapKit.MKAnnotationView.image", [self])) } set { _stubValues.set("MKAnnotationView.image", newValue); Behaviour.call("MapKit.MKAnnotationView.image=", [self, newValue]) } }
     open var centerOffset: CGPoint { get { _stubValues.get("MKAnnotationView.centerOffset", "MapKit.MKAnnotationView.centerOffset", Behaviour.value("MapKit.MKAnnotationView.centerOffset", [self])) } set { _stubValues.set("MKAnnotationView.centerOffset", newValue); Behaviour.call("MapKit.MKAnnotationView.centerOffset=", [self, newValue]) } }
+    open var accessoryOffset: CGPoint { get { _stubValues.get("MKAnnotationView.accessoryOffset", "MapKit.MKAnnotationView.accessoryOffset", Behaviour.value("MapKit.MKAnnotationView.accessoryOffset", [self])) } set { _stubValues.set("MKAnnotationView.accessoryOffset", newValue); Behaviour.call("MapKit.MKAnnotationView.accessoryOffset=", [self, newValue]) } }
+    open var calloutOffset: CGPoint { get { _stubValues.get("MKAnnotationView.calloutOffset", "MapKit.MKAnnotationView.calloutOffset", Behaviour.value("MapKit.MKAnnotationView.calloutOffset", [self])) } set { _stubValues.set("MKAnnotationView.calloutOffset", newValue); Behaviour.call("MapKit.MKAnnotationView.calloutOffset=", [self, newValue]) } }
     open var isEnabled: Bool { get { _stubValues.get("MKAnnotationView.isEnabled", "MapKit.MKAnnotationView.isEnabled", Behaviour.value("MapKit.MKAnnotationView.isEnabled", [self])) } set { _stubValues.set("MKAnnotationView.isEnabled", newValue); Behaviour.call("MapKit.MKAnnotationView.isEnabled=", [self, newValue]) } }
     open var isHighlighted: Bool { get { _stubValues.get("MKAnnotationView.isHighlighted", "MapKit.MKAnnotationView.isHighlighted", Behaviour.value("MapKit.MKAnnotationView.isHighlighted", [self])) } set { _stubValues.set("MKAnnotationView.isHighlighted", newValue); Behaviour.call("MapKit.MKAnnotationView.isHighlighted=", [self, newValue]) } }
     open var isSelected: Bool { get { _stubValues.get("MKAnnotationView.isSelected", "MapKit.MKAnnotationView.isSelected", Behaviour.value("MapKit.MKAnnotationView.isSelected", [self])) } set { _stubValues.set("MKAnnotationView.isSelected", newValue); Behaviour.call("MapKit.MKAnnotationView.isSelected=", [self, newValue]) } }
+    open func setSelected(_ selected: Bool, animated: Bool) { Behaviour.call("MapKit.MKAnnotationView.setSelected(_:animated:)", [self, selected, animated]) }
     open var canShowCallout: Bool { get { _stubValues.get("MKAnnotationView.canShowCallout", "MapKit.MKAnnotationView.canShowCallout", Behaviour.value("MapKit.MKAnnotationView.canShowCallout", [self])) } set { _stubValues.set("MKAnnotationView.canShowCallout", newValue); Behaviour.call("MapKit.MKAnnotationView.canShowCallout=", [self, newValue]) } }
+    open var leftCalloutAccessoryView: UIView? { get { _stubValues.get("MKAnnotationView.leftCalloutAccessoryView", "MapKit.MKAnnotationView.leftCalloutAccessoryView", Behaviour.value("MapKit.MKAnnotationView.leftCalloutAccessoryView", [self])) } set { _stubValues.set("MKAnnotationView.leftCalloutAccessoryView", newValue); Behaviour.call("MapKit.MKAnnotationView.leftCalloutAccessoryView=", [self, newValue]) } }
+    open var rightCalloutAccessoryView: UIView? { get { _stubValues.get("MKAnnotationView.rightCalloutAccessoryView", "MapKit.MKAnnotationView.rightCalloutAccessoryView", Behaviour.value("MapKit.MKAnnotationView.rightCalloutAccessoryView", [self])) } set { _stubValues.set("MKAnnotationView.rightCalloutAccessoryView", newValue); Behaviour.call("MapKit.MKAnnotationView.rightCalloutAccessoryView=", [self, newValue]) } }
+    open var detailCalloutAccessoryView: UIView? { get { _stubValues.get("MKAnnotationView.detailCalloutAccessoryView", "MapKit.MKAnnotationView.detailCalloutAccessoryView", Behaviour.value("MapKit.MKAnnotationView.detailCalloutAccessoryView", [self])) } set { _stubValues.set("MKAnnotationView.detailCalloutAccessoryView", newValue); Behaviour.call("MapKit.MKAnnotationView.detailCalloutAccessoryView=", [self, newValue]) } }
     open var isDraggable: Bool { get { _stubValues.get("MKAnnotationView.isDraggable", "MapKit.MKAnnotationView.isDraggable", Behaviour.value("MapKit.MKAnnotationView.isDraggable", [self])) } set { _stubValues.set("MKAnnotationView.isDraggable", newValue); Behaviour.call("MapKit.MKAnnotationView.isDraggable=", [self, newValue]) } }
+    open var dragState: MKAnnotationView.DragState { get { _stubValues.get("MKAnnotationView.dragState", "MapKit.MKAnnotationView.dragState", Behaviour.value("MapKit.MKAnnotationView.dragState", [self])) } set { _stubValues.set("MKAnnotationView.dragState", newValue); Behaviour.call("MapKit.MKAnnotationView.dragState=", [self, newValue]) } }
+    open func setDragState(_ newDragState: MKAnnotationView.DragState, animated: Bool) { Behaviour.call("MapKit.MKAnnotationView.setDragState(_:animated:)", [self, newDragState, animated]) }
+    open var clusteringIdentifier: String? { get { _stubValues.get("MKAnnotationView.clusteringIdentifier", "MapKit.MKAnnotationView.clusteringIdentifier", Behaviour.value("MapKit.MKAnnotationView.clusteringIdentifier", [self])) } set { _stubValues.set("MKAnnotationView.clusteringIdentifier", newValue); Behaviour.call("MapKit.MKAnnotationView.clusteringIdentifier=", [self, newValue]) } }
     open var cluster: MKAnnotationView? { get { _stubValues.get("MKAnnotationView.cluster", "MapKit.MKAnnotationView.cluster", Behaviour.value("MapKit.MKAnnotationView.cluster", [self])) } }
     open var displayPriority: MKFeatureDisplayPriority { get { _stubValues.get("MKAnnotationView.displayPriority", "MapKit.MKAnnotationView.displayPriority", Behaviour.value("MapKit.MKAnnotationView.displayPriority", [self])) } set { _stubValues.set("MKAnnotationView.displayPriority", newValue); Behaviour.call("MapKit.MKAnnotationView.displayPriority=", [self, newValue]) } }
+    open var zPriority: MKAnnotationViewZPriority { get { _stubValues.get("MKAnnotationView.zPriority", "MapKit.MKAnnotationView.zPriority", Behaviour.value("MapKit.MKAnnotationView.zPriority", [self])) } set { _stubValues.set("MKAnnotationView.zPriority", newValue); Behaviour.call("MapKit.MKAnnotationView.zPriority=", [self, newValue]) } }
+    open var selectedZPriority: MKAnnotationViewZPriority { get { _stubValues.get("MKAnnotationView.selectedZPriority", "MapKit.MKAnnotationView.selectedZPriority", Behaviour.value("MapKit.MKAnnotationView.selectedZPriority", [self])) } set { _stubValues.set("MKAnnotationView.selectedZPriority", newValue); Behaviour.call("MapKit.MKAnnotationView.selectedZPriority=", [self, newValue]) } }
+    open var collisionMode: MKAnnotationView.CollisionMode { get { _stubValues.get("MKAnnotationView.collisionMode", "MapKit.MKAnnotationView.collisionMode", Behaviour.value("MapKit.MKAnnotationView.collisionMode", [self])) } set { _stubValues.set("MKAnnotationView.collisionMode", newValue); Behaviour.call("MapKit.MKAnnotationView.collisionMode=", [self, newValue]) } }
     public enum DragState: UInt, @unchecked Sendable {
         case none = 0
         case starting = 1
@@ -72,14 +112,175 @@ open class MKAnnotationView: UIView {
         case none = 2
     }
 }
+open class MKCircle: MKShape, MKOverlay {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKCircle() } }
+    public convenience init(center coord: CLLocationCoordinate2D, radius: CLLocationDistance) { self.init(); _stubValues.set("MKCircle.radius", radius as CLLocationDistance); Behaviour.call("MapKit.MKCircle.init(center:radius:)", [self, coord, radius]) }
+    public convenience init(mapRect: MKMapRect) { self.init(); Behaviour.call("MapKit.MKCircle.init(mapRect:)", [self, mapRect]) }
+    open var coordinate: CLLocationCoordinate2D { get { _stubValues.get("MKCircle.coordinate", "MapKit.MKCircle.coordinate", Behaviour.value("MapKit.MKCircle.coordinate", [self])) } }
+    open var radius: CLLocationDistance { get { _stubValues.get("MKCircle.radius", "MapKit.MKCircle.radius", Behaviour.value("MapKit.MKCircle.radius", [self])) } }
+    open var boundingMapRect: MKMapRect { get { _stubValues.get("MKCircle.boundingMapRect", "MapKit.MKCircle.boundingMapRect", Behaviour.value("MapKit.MKCircle.boundingMapRect", [self])) } }
+}
+open class MKCircleRenderer: MKOverlayPathRenderer {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKCircleRenderer() } }
+    public init(circle: MKCircle) { super.init(); _stubValues.set("MKCircleRenderer.circle", circle as MKCircle); Behaviour.call("MapKit.MKCircleRenderer.init(circle:)", [self, circle]) }
+    open var circle: MKCircle { get { _stubValues.get("MKCircleRenderer.circle", "MapKit.MKCircleRenderer.circle", Behaviour.value("MapKit.MKCircleRenderer.circle", [self])) } }
+    open var strokeStart: CGFloat { get { _stubValues.get("MKCircleRenderer.strokeStart", "MapKit.MKCircleRenderer.strokeStart", Behaviour.value("MapKit.MKCircleRenderer.strokeStart", [self])) } set { _stubValues.set("MKCircleRenderer.strokeStart", newValue); Behaviour.call("MapKit.MKCircleRenderer.strokeStart=", [self, newValue]) } }
+    open var strokeEnd: CGFloat { get { _stubValues.get("MKCircleRenderer.strokeEnd", "MapKit.MKCircleRenderer.strokeEnd", Behaviour.value("MapKit.MKCircleRenderer.strokeEnd", [self])) } set { _stubValues.set("MKCircleRenderer.strokeEnd", newValue); Behaviour.call("MapKit.MKCircleRenderer.strokeEnd=", [self, newValue]) } }
+    public override init(overlay: any MKOverlay) { super.init(overlay: overlay) }
+}
+open class MKCircleView: MKOverlayPathView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKCircleView() } }
+}
 open class MKClusterAnnotation: NSObject, MKAnnotation {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKClusterAnnotation() } }
     open var title: String? { get { _stubValues.get("MKClusterAnnotation.title", "MapKit.MKClusterAnnotation.title", Behaviour.value("MapKit.MKClusterAnnotation.title", [self])) } set { _stubValues.set("MKClusterAnnotation.title", newValue); Behaviour.call("MapKit.MKClusterAnnotation.title=", [self, newValue]) } }
     open var subtitle: String? { get { _stubValues.get("MKClusterAnnotation.subtitle", "MapKit.MKClusterAnnotation.subtitle", Behaviour.value("MapKit.MKClusterAnnotation.subtitle", [self])) } set { _stubValues.set("MKClusterAnnotation.subtitle", newValue); Behaviour.call("MapKit.MKClusterAnnotation.subtitle=", [self, newValue]) } }
+    open var memberAnnotations: [any MKAnnotation] { get { _stubValues.get("MKClusterAnnotation.memberAnnotations", "MapKit.MKClusterAnnotation.memberAnnotations", Behaviour.value("MapKit.MKClusterAnnotation.memberAnnotations", [self])) } }
+    public init(memberAnnotations: [any MKAnnotation]) { super.init(); _stubValues.set("MKClusterAnnotation.memberAnnotations", memberAnnotations as [any MKAnnotation]); Behaviour.call("MapKit.MKClusterAnnotation.init(memberAnnotations:)", [self, memberAnnotations]) }
 }
 extension MKClusterAnnotation: _StubMakeable {}
+open class MKCompassButton: UIView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKCompassButton() } }
+    public convenience init(mapView: MKMapView?) { self.init(); _stubValues.set("MKCompassButton.mapView", mapView as MKMapView?); Behaviour.call("MapKit.MKCompassButton.init(mapView:)", [self, mapView]) }
+    open var mapView: MKMapView? { get { _stubValues.get("MKCompassButton.mapView", "MapKit.MKCompassButton.mapView", Behaviour.value("MapKit.MKCompassButton.mapView", [self])) } set { _stubValues.set("MKCompassButton.mapView", newValue); Behaviour.call("MapKit.MKCompassButton.mapView=", [self, newValue]) } }
+    open var compassVisibility: MKFeatureVisibility { get { _stubValues.get("MKCompassButton.compassVisibility", "MapKit.MKCompassButton.compassVisibility", Behaviour.value("MapKit.MKCompassButton.compassVisibility", [self])) } set { _stubValues.set("MKCompassButton.compassVisibility", newValue); Behaviour.call("MapKit.MKCompassButton.compassVisibility=", [self, newValue]) } }
+}
+open class MKDirections: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKDirections() } }
+    public init(request: MKDirections.Request) { super.init(); Behaviour.call("MapKit.MKDirections.init(request:)", [self, request]) }
+    open func calculate(completionHandler: @escaping MKDirections.DirectionsHandler) { Behaviour.call("MapKit.MKDirections.calculate(completionHandler:)", [self, completionHandler]) }
+    open func calculate() async throws -> MKDirections.Response { Stub.answer(Behaviour.value("MapKit.MKDirections.calculate()", [self]), "MapKit.MKDirections.calculate()") }
+    open func calculateETA(completionHandler: @escaping MKDirections.ETAHandler) { Behaviour.call("MapKit.MKDirections.calculateETA(completionHandler:)", [self, completionHandler]) }
+    open func calculateETA() async throws -> MKDirections.ETAResponse { Stub.answer(Behaviour.value("MapKit.MKDirections.calculateETA()", [self]), "MapKit.MKDirections.calculateETA()") }
+    open func cancel() { Behaviour.call("MapKit.MKDirections.cancel()", [self]) }
+    open var isCalculating: Bool { get { _stubValues.get("MKDirections.isCalculating", "MapKit.MKDirections.isCalculating", Behaviour.value("MapKit.MKDirections.isCalculating", [self])) } }
+    public enum RoutePreference: Int, @unchecked Sendable {
+        case any = 0
+        case avoid = 1
+    }
+    open class Request: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Request() } }
+        open var source: MKMapItem? { get { _stubValues.get("MKDirections.Request.source", "MapKit.MKDirections.Request.source", Behaviour.value("MapKit.MKDirections.Request.source", [self])) } set { _stubValues.set("MKDirections.Request.source", newValue); Behaviour.call("MapKit.MKDirections.Request.source=", [self, newValue]) } }
+        open var destination: MKMapItem? { get { _stubValues.get("MKDirections.Request.destination", "MapKit.MKDirections.Request.destination", Behaviour.value("MapKit.MKDirections.Request.destination", [self])) } set { _stubValues.set("MKDirections.Request.destination", newValue); Behaviour.call("MapKit.MKDirections.Request.destination=", [self, newValue]) } }
+        open var transportType: MKDirectionsTransportType { get { _stubValues.get("MKDirections.Request.transportType", "MapKit.MKDirections.Request.transportType", Behaviour.value("MapKit.MKDirections.Request.transportType", [self])) } set { _stubValues.set("MKDirections.Request.transportType", newValue); Behaviour.call("MapKit.MKDirections.Request.transportType=", [self, newValue]) } }
+        open var requestsAlternateRoutes: Bool { get { _stubValues.get("MKDirections.Request.requestsAlternateRoutes", "MapKit.MKDirections.Request.requestsAlternateRoutes", Behaviour.value("MapKit.MKDirections.Request.requestsAlternateRoutes", [self])) } set { _stubValues.set("MKDirections.Request.requestsAlternateRoutes", newValue); Behaviour.call("MapKit.MKDirections.Request.requestsAlternateRoutes=", [self, newValue]) } }
+        open var departureDate: Date? { get { _stubValues.get("MKDirections.Request.departureDate", "MapKit.MKDirections.Request.departureDate", Behaviour.value("MapKit.MKDirections.Request.departureDate", [self])) } set { _stubValues.set("MKDirections.Request.departureDate", newValue); Behaviour.call("MapKit.MKDirections.Request.departureDate=", [self, newValue]) } }
+        open var arrivalDate: Date? { get { _stubValues.get("MKDirections.Request.arrivalDate", "MapKit.MKDirections.Request.arrivalDate", Behaviour.value("MapKit.MKDirections.Request.arrivalDate", [self])) } set { _stubValues.set("MKDirections.Request.arrivalDate", newValue); Behaviour.call("MapKit.MKDirections.Request.arrivalDate=", [self, newValue]) } }
+        open var tollPreference: MKDirections.RoutePreference { get { _stubValues.get("MKDirections.Request.tollPreference", "MapKit.MKDirections.Request.tollPreference", Behaviour.value("MapKit.MKDirections.Request.tollPreference", [self])) } set { _stubValues.set("MKDirections.Request.tollPreference", newValue); Behaviour.call("MapKit.MKDirections.Request.tollPreference=", [self, newValue]) } }
+        open var highwayPreference: MKDirections.RoutePreference { get { _stubValues.get("MKDirections.Request.highwayPreference", "MapKit.MKDirections.Request.highwayPreference", Behaviour.value("MapKit.MKDirections.Request.highwayPreference", [self])) } set { _stubValues.set("MKDirections.Request.highwayPreference", newValue); Behaviour.call("MapKit.MKDirections.Request.highwayPreference=", [self, newValue]) } }
+        open class func isDirectionsRequest(_ url: URL) -> Bool { Stub.answer(Behaviour.value("MapKit.MKDirections.Request.isDirectionsRequest(_:)", [url]), "MapKit.MKDirections.Request.isDirectionsRequest(_:)") }
+    }
+    open class Response: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Response() } }
+        open var source: MKMapItem { get { _stubValues.get("MKDirections.Response.source", "MapKit.MKDirections.Response.source", Behaviour.value("MapKit.MKDirections.Response.source", [self])) } }
+        open var destination: MKMapItem { get { _stubValues.get("MKDirections.Response.destination", "MapKit.MKDirections.Response.destination", Behaviour.value("MapKit.MKDirections.Response.destination", [self])) } }
+        open var routes: [MKRoute] { get { _stubValues.get("MKDirections.Response.routes", "MapKit.MKDirections.Response.routes", Behaviour.value("MapKit.MKDirections.Response.routes", [self])) } }
+    }
+    open class ETAResponse: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ETAResponse() } }
+        open var source: MKMapItem { get { _stubValues.get("MKDirections.ETAResponse.source", "MapKit.MKDirections.ETAResponse.source", Behaviour.value("MapKit.MKDirections.ETAResponse.source", [self])) } }
+        open var destination: MKMapItem { get { _stubValues.get("MKDirections.ETAResponse.destination", "MapKit.MKDirections.ETAResponse.destination", Behaviour.value("MapKit.MKDirections.ETAResponse.destination", [self])) } }
+        open var expectedTravelTime: TimeInterval { get { _stubValues.get("MKDirections.ETAResponse.expectedTravelTime", "MapKit.MKDirections.ETAResponse.expectedTravelTime", Behaviour.value("MapKit.MKDirections.ETAResponse.expectedTravelTime", [self])) } }
+        open var distance: CLLocationDistance { get { _stubValues.get("MKDirections.ETAResponse.distance", "MapKit.MKDirections.ETAResponse.distance", Behaviour.value("MapKit.MKDirections.ETAResponse.distance", [self])) } }
+        open var expectedArrivalDate: Date { get { _stubValues.get("MKDirections.ETAResponse.expectedArrivalDate", "MapKit.MKDirections.ETAResponse.expectedArrivalDate", Behaviour.value("MapKit.MKDirections.ETAResponse.expectedArrivalDate", [self])) } }
+        open var expectedDepartureDate: Date { get { _stubValues.get("MKDirections.ETAResponse.expectedDepartureDate", "MapKit.MKDirections.ETAResponse.expectedDepartureDate", Behaviour.value("MapKit.MKDirections.ETAResponse.expectedDepartureDate", [self])) } }
+        open var transportType: MKDirectionsTransportType { get { _stubValues.get("MKDirections.ETAResponse.transportType", "MapKit.MKDirections.ETAResponse.transportType", Behaviour.value("MapKit.MKDirections.ETAResponse.transportType", [self])) } }
+    }
+}
+extension MKDirections.Request: _StubMakeable {}
+extension MKDirections.Response: _StubMakeable {}
+extension MKDirections.ETAResponse: _StubMakeable {}
+extension MKDirections: _StubMakeable {}
+open class MKRoute: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKRoute() } }
+    open var name: String { get { _stubValues.get("MKRoute.name", "MapKit.MKRoute.name", Behaviour.value("MapKit.MKRoute.name", [self])) } }
+    open var advisoryNotices: [String] { get { _stubValues.get("MKRoute.advisoryNotices", "MapKit.MKRoute.advisoryNotices", Behaviour.value("MapKit.MKRoute.advisoryNotices", [self])) } }
+    open var distance: CLLocationDistance { get { _stubValues.get("MKRoute.distance", "MapKit.MKRoute.distance", Behaviour.value("MapKit.MKRoute.distance", [self])) } }
+    open var expectedTravelTime: TimeInterval { get { _stubValues.get("MKRoute.expectedTravelTime", "MapKit.MKRoute.expectedTravelTime", Behaviour.value("MapKit.MKRoute.expectedTravelTime", [self])) } }
+    open var transportType: MKDirectionsTransportType { get { _stubValues.get("MKRoute.transportType", "MapKit.MKRoute.transportType", Behaviour.value("MapKit.MKRoute.transportType", [self])) } }
+    open var polyline: MKPolyline { get { _stubValues.get("MKRoute.polyline", "MapKit.MKRoute.polyline", Behaviour.value("MapKit.MKRoute.polyline", [self])) } }
+    open var steps: [MKRoute.Step] { get { _stubValues.get("MKRoute.steps", "MapKit.MKRoute.steps", Behaviour.value("MapKit.MKRoute.steps", [self])) } }
+    open var hasTolls: Bool { get { _stubValues.get("MKRoute.hasTolls", "MapKit.MKRoute.hasTolls", Behaviour.value("MapKit.MKRoute.hasTolls", [self])) } }
+    open var hasHighways: Bool { get { _stubValues.get("MKRoute.hasHighways", "MapKit.MKRoute.hasHighways", Behaviour.value("MapKit.MKRoute.hasHighways", [self])) } }
+    open class Step: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Step() } }
+        open var instructions: String { get { _stubValues.get("MKRoute.Step.instructions", "MapKit.MKRoute.Step.instructions", Behaviour.value("MapKit.MKRoute.Step.instructions", [self])) } }
+        open var notice: String? { get { _stubValues.get("MKRoute.Step.notice", "MapKit.MKRoute.Step.notice", Behaviour.value("MapKit.MKRoute.Step.notice", [self])) } }
+        open var polyline: MKPolyline { get { _stubValues.get("MKRoute.Step.polyline", "MapKit.MKRoute.Step.polyline", Behaviour.value("MapKit.MKRoute.Step.polyline", [self])) } }
+        open var distance: CLLocationDistance { get { _stubValues.get("MKRoute.Step.distance", "MapKit.MKRoute.Step.distance", Behaviour.value("MapKit.MKRoute.Step.distance", [self])) } }
+        open var transportType: MKDirectionsTransportType { get { _stubValues.get("MKRoute.Step.transportType", "MapKit.MKRoute.Step.transportType", Behaviour.value("MapKit.MKRoute.Step.transportType", [self])) } }
+    }
+}
+extension MKRoute.Step: _StubMakeable {}
+extension MKRoute: _StubMakeable {}
+public struct MKDirectionsTransportType: OptionSet, @unchecked Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static var automobile: MKDirectionsTransportType { MKDirectionsTransportType(rawValue: 1 << 0) }
+    public static var walking: MKDirectionsTransportType { MKDirectionsTransportType(rawValue: 1 << 1) }
+    public static var transit: MKDirectionsTransportType { MKDirectionsTransportType(rawValue: 1 << 2) }
+    public static var any: MKDirectionsTransportType { MKDirectionsTransportType(rawValue: 1 << 3) }
+}
+open class MKDistanceFormatter {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKDistanceFormatter() } }
+    open func string(fromDistance distance: CLLocationDistance) -> String { Stub.answer(Behaviour.value("MapKit.MKDistanceFormatter.string(fromDistance:)", [self, distance]), "MapKit.MKDistanceFormatter.string(fromDistance:)") }
+    open func distance(from distance: String) -> CLLocationDistance { Stub.answer(Behaviour.value("MapKit.MKDistanceFormatter.distance(from:)", [self, distance]), "MapKit.MKDistanceFormatter.distance(from:)") }
+    open var locale: Locale! { get { _stubValues.get("MKDistanceFormatter.locale", "MapKit.MKDistanceFormatter.locale", Behaviour.value("MapKit.MKDistanceFormatter.locale", [self])) } set { _stubValues.set("MKDistanceFormatter.locale", newValue); Behaviour.call("MapKit.MKDistanceFormatter.locale=", [self, newValue]) } }
+    open var units: MKDistanceFormatter.Units { get { _stubValues.get("MKDistanceFormatter.units", "MapKit.MKDistanceFormatter.units", Behaviour.value("MapKit.MKDistanceFormatter.units", [self])) } set { _stubValues.set("MKDistanceFormatter.units", newValue); Behaviour.call("MapKit.MKDistanceFormatter.units=", [self, newValue]) } }
+    open var unitStyle: MKDistanceFormatter.DistanceUnitStyle { get { _stubValues.get("MKDistanceFormatter.unitStyle", "MapKit.MKDistanceFormatter.unitStyle", Behaviour.value("MapKit.MKDistanceFormatter.unitStyle", [self])) } set { _stubValues.set("MKDistanceFormatter.unitStyle", newValue); Behaviour.call("MapKit.MKDistanceFormatter.unitStyle=", [self, newValue]) } }
+    public enum Units: UInt, @unchecked Sendable {
+        case `default` = 0
+        case metric = 1
+        case imperial = 2
+        case imperialWithYards = 3
+    }
+    public enum DistanceUnitStyle: UInt, @unchecked Sendable {
+        case `default` = 0
+        case abbreviated = 1
+        case full = 2
+    }
+}
+extension MKDistanceFormatter: _StubMakeable {}
+public protocol MKGeoJSONObject: AnyObject {
+}
+open class MKGeoJSONDecoder: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKGeoJSONDecoder() } }
+    open func decode(_ data: Data) throws -> [any MKGeoJSONObject] { Stub.answer(Behaviour.value("MapKit.MKGeoJSONDecoder.decode(_:)", [self, data]), "MapKit.MKGeoJSONDecoder.decode(_:)") }
+}
+extension MKGeoJSONDecoder: _StubMakeable {}
+open class MKGeoJSONFeature: NSObject, MKGeoJSONObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKGeoJSONFeature() } }
+    open var identifier: String? { get { _stubValues.get("MKGeoJSONFeature.identifier", "MapKit.MKGeoJSONFeature.identifier", Behaviour.value("MapKit.MKGeoJSONFeature.identifier", [self])) } }
+    open var properties: Data? { get { _stubValues.get("MKGeoJSONFeature.properties", "MapKit.MKGeoJSONFeature.properties", Behaviour.value("MapKit.MKGeoJSONFeature.properties", [self])) } }
+    open var geometry: [any MKShape & MKGeoJSONObject] { get { _stubValues.get("MKGeoJSONFeature.geometry", "MapKit.MKGeoJSONFeature.geometry", Behaviour.value("MapKit.MKGeoJSONFeature.geometry", [self])) } }
+}
+extension MKGeoJSONFeature: _StubMakeable {}
+open class MKGeodesicPolyline: MKPolyline {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKGeodesicPolyline() } }
+    public convenience init(points: UnsafePointer<MKMapPoint>, count: Int) { self.init(); Behaviour.call("MapKit.MKGeodesicPolyline.init(points:count:)", [self, points, count]) }
+    public convenience init(coordinates coords: UnsafePointer<CLLocationCoordinate2D>, count: Int) { self.init(); Behaviour.call("MapKit.MKGeodesicPolyline.init(coordinates:count:)", [self, coords, count]) }
+}
 public struct MKCoordinateSpan {
     public init() {}
     public init(latitudeDelta: CLLocationDegrees, longitudeDelta: CLLocationDegrees) { self.latitudeDelta = latitudeDelta ; self.longitudeDelta = longitudeDelta }
@@ -115,24 +316,271 @@ public struct MKMapRect {
     public var size: MKMapSize = Stub.value("MapKit.MKMapRect.size")
 }
 extension MKMapRect: StubDefault { public static var stubDefault: MKMapRect { MKMapRect() } }
+open class MKGradientPolylineRenderer: MKPolylineRenderer {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKGradientPolylineRenderer() } }
+    open var colors: [UIColor] { get { _stubValues.get("MKGradientPolylineRenderer.colors", "MapKit.MKGradientPolylineRenderer.colors", Behaviour.value("MapKit.MKGradientPolylineRenderer.colors", [self])) } }
+    public var locations: [CGFloat] { get { _stubValues.get("MKGradientPolylineRenderer.locations", "MapKit.MKGradientPolylineRenderer.locations", Behaviour.value("MapKit.MKGradientPolylineRenderer.locations", [self])) } }
+    public func setColors(_ colors: [UIColor], locations: [CGFloat]) { Behaviour.call("MapKit.MKGradientPolylineRenderer.setColors(_:locations:)", [self, colors, locations]) }
+}
+open class MKHybridMapConfiguration: MKMapConfiguration {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKHybridMapConfiguration() } }
+    public convenience init(elevationStyle: MKMapConfiguration.ElevationStyle) { self.init(); _stubValues.set("MKMapConfiguration.elevationStyle", elevationStyle as MKMapConfiguration.ElevationStyle); Behaviour.call("MapKit.MKHybridMapConfiguration.init(elevationStyle:)", [self, elevationStyle]) }
+    open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKHybridMapConfiguration.pointOfInterestFilter", "MapKit.MKHybridMapConfiguration.pointOfInterestFilter", Behaviour.value("MapKit.MKHybridMapConfiguration.pointOfInterestFilter", [self])) } set { _stubValues.set("MKHybridMapConfiguration.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKHybridMapConfiguration.pointOfInterestFilter=", [self, newValue]) } }
+    open var showsTraffic: Bool { get { _stubValues.get("MKHybridMapConfiguration.showsTraffic", "MapKit.MKHybridMapConfiguration.showsTraffic", Behaviour.value("MapKit.MKHybridMapConfiguration.showsTraffic", [self])) } set { _stubValues.set("MKHybridMapConfiguration.showsTraffic", newValue); Behaviour.call("MapKit.MKHybridMapConfiguration.showsTraffic=", [self, newValue]) } }
+}
+open class MKIconStyle: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKIconStyle() } }
+    open var backgroundColor: UIColor { get { _stubValues.get("MKIconStyle.backgroundColor", "MapKit.MKIconStyle.backgroundColor", Behaviour.value("MapKit.MKIconStyle.backgroundColor", [self])) } }
+    open var image: UIImage { get { _stubValues.get("MKIconStyle.image", "MapKit.MKIconStyle.image", Behaviour.value("MapKit.MKIconStyle.image", [self])) } }
+}
+extension MKIconStyle: _StubMakeable {}
+open class MKImageryMapConfiguration: MKMapConfiguration {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKImageryMapConfiguration() } }
+    public convenience init(elevationStyle: MKMapConfiguration.ElevationStyle) { self.init(); _stubValues.set("MKMapConfiguration.elevationStyle", elevationStyle as MKMapConfiguration.ElevationStyle); Behaviour.call("MapKit.MKImageryMapConfiguration.init(elevationStyle:)", [self, elevationStyle]) }
+}
+open class MKLocalPointsOfInterestRequest: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKLocalPointsOfInterestRequest() } }
+    public init(center coordinate: CLLocationCoordinate2D, radius: CLLocationDistance) { super.init(); _stubValues.set("MKLocalPointsOfInterestRequest.radius", radius as CLLocationDistance); Behaviour.call("MapKit.MKLocalPointsOfInterestRequest.init(center:radius:)", [self, coordinate, radius]) }
+    public init(coordinateRegion region: MKCoordinateRegion) { super.init(); Behaviour.call("MapKit.MKLocalPointsOfInterestRequest.init(coordinateRegion:)", [self, region]) }
+    open var coordinate: CLLocationCoordinate2D { get { _stubValues.get("MKLocalPointsOfInterestRequest.coordinate", "MapKit.MKLocalPointsOfInterestRequest.coordinate", Behaviour.value("MapKit.MKLocalPointsOfInterestRequest.coordinate", [self])) } }
+    open var radius: CLLocationDistance { get { _stubValues.get("MKLocalPointsOfInterestRequest.radius", "MapKit.MKLocalPointsOfInterestRequest.radius", Behaviour.value("MapKit.MKLocalPointsOfInterestRequest.radius", [self])) } }
+    open var region: MKCoordinateRegion { get { _stubValues.get("MKLocalPointsOfInterestRequest.region", "MapKit.MKLocalPointsOfInterestRequest.region", Behaviour.value("MapKit.MKLocalPointsOfInterestRequest.region", [self])) } }
+    open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKLocalPointsOfInterestRequest.pointOfInterestFilter", "MapKit.MKLocalPointsOfInterestRequest.pointOfInterestFilter", Behaviour.value("MapKit.MKLocalPointsOfInterestRequest.pointOfInterestFilter", [self])) } set { _stubValues.set("MKLocalPointsOfInterestRequest.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKLocalPointsOfInterestRequest.pointOfInterestFilter=", [self, newValue]) } }
+    public class var maxRadius: CLLocationDistance { get { Stub.statics.get("MKLocalPointsOfInterestRequest.maxRadius", "MapKit.MKLocalPointsOfInterestRequest.maxRadius", Behaviour.value("MapKit.MKLocalPointsOfInterestRequest.maxRadius", [])) } }
+}
+extension MKLocalPointsOfInterestRequest: _StubMakeable {}
+open class MKLocalSearch: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKLocalSearch() } }
+    public init(request: MKLocalSearch.Request) { super.init(); Behaviour.call("MapKit.MKLocalSearch.init(request:)", [self, request]) }
+    public init(request: MKLocalPointsOfInterestRequest) { super.init(); Behaviour.call("MapKit.MKLocalSearch.init(request:)", [self, request]) }
+    open func start(completionHandler: @escaping @MainActor @Sendable (MKLocalSearch.Response?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLocalSearch.start(completionHandler:)", [self, completionHandler]) }
+    open func start() async throws -> MKLocalSearch.Response { Stub.answer(Behaviour.value("MapKit.MKLocalSearch.start()", [self]), "MapKit.MKLocalSearch.start()") }
+    open func cancel() { Behaviour.call("MapKit.MKLocalSearch.cancel()", [self]) }
+    open var isSearching: Bool { get { _stubValues.get("MKLocalSearch.isSearching", "MapKit.MKLocalSearch.isSearching", Behaviour.value("MapKit.MKLocalSearch.isSearching", [self])) } }
+    public struct ResultType: OptionSet, @unchecked Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var address: MKLocalSearch.ResultType { MKLocalSearch.ResultType(rawValue: 1 << 0) }
+        public static var pointOfInterest: MKLocalSearch.ResultType { MKLocalSearch.ResultType(rawValue: 1 << 1) }
+        public static var physicalFeature: MKLocalSearch.ResultType { MKLocalSearch.ResultType(rawValue: 1 << 2) }
+    }
+    open class Request: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Request() } }
+        open var naturalLanguageQuery: String? { get { _stubValues.get("MKLocalSearch.Request.naturalLanguageQuery", "MapKit.MKLocalSearch.Request.naturalLanguageQuery", Behaviour.value("MapKit.MKLocalSearch.Request.naturalLanguageQuery", [self])) } set { _stubValues.set("MKLocalSearch.Request.naturalLanguageQuery", newValue); Behaviour.call("MapKit.MKLocalSearch.Request.naturalLanguageQuery=", [self, newValue]) } }
+        open var region: MKCoordinateRegion { get { _stubValues.get("MKLocalSearch.Request.region", "MapKit.MKLocalSearch.Request.region", Behaviour.value("MapKit.MKLocalSearch.Request.region", [self])) } set { _stubValues.set("MKLocalSearch.Request.region", newValue); Behaviour.call("MapKit.MKLocalSearch.Request.region=", [self, newValue]) } }
+        open var regionPriority: MKLocalSearchRegionPriority { get { _stubValues.get("MKLocalSearch.Request.regionPriority", "MapKit.MKLocalSearch.Request.regionPriority", Behaviour.value("MapKit.MKLocalSearch.Request.regionPriority", [self])) } set { _stubValues.set("MKLocalSearch.Request.regionPriority", newValue); Behaviour.call("MapKit.MKLocalSearch.Request.regionPriority=", [self, newValue]) } }
+        open var resultTypes: MKLocalSearch.ResultType { get { _stubValues.get("MKLocalSearch.Request.resultTypes", "MapKit.MKLocalSearch.Request.resultTypes", Behaviour.value("MapKit.MKLocalSearch.Request.resultTypes", [self])) } set { _stubValues.set("MKLocalSearch.Request.resultTypes", newValue); Behaviour.call("MapKit.MKLocalSearch.Request.resultTypes=", [self, newValue]) } }
+        open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKLocalSearch.Request.pointOfInterestFilter", "MapKit.MKLocalSearch.Request.pointOfInterestFilter", Behaviour.value("MapKit.MKLocalSearch.Request.pointOfInterestFilter", [self])) } set { _stubValues.set("MKLocalSearch.Request.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKLocalSearch.Request.pointOfInterestFilter=", [self, newValue]) } }
+        open var addressFilter: MKAddressFilter? { get { _stubValues.get("MKLocalSearch.Request.addressFilter", "MapKit.MKLocalSearch.Request.addressFilter", Behaviour.value("MapKit.MKLocalSearch.Request.addressFilter", [self])) } set { _stubValues.set("MKLocalSearch.Request.addressFilter", newValue); Behaviour.call("MapKit.MKLocalSearch.Request.addressFilter=", [self, newValue]) } }
+    }
+    open class Response: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Response() } }
+        open var mapItems: [MKMapItem] { get { _stubValues.get("MKLocalSearch.Response.mapItems", "MapKit.MKLocalSearch.Response.mapItems", Behaviour.value("MapKit.MKLocalSearch.Response.mapItems", [self])) } }
+        open var boundingRegion: MKCoordinateRegion { get { _stubValues.get("MKLocalSearch.Response.boundingRegion", "MapKit.MKLocalSearch.Response.boundingRegion", Behaviour.value("MapKit.MKLocalSearch.Response.boundingRegion", [self])) } }
+    }
+}
+extension MKLocalSearch.Request: _StubMakeable {}
+extension MKLocalSearch.Response: _StubMakeable {}
+extension MKLocalSearch: _StubMakeable {}
+open class MKLocalSearchCompleter: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKLocalSearchCompleter() } }
+    open var queryFragment: String { get { _stubValues.get("MKLocalSearchCompleter.queryFragment", "MapKit.MKLocalSearchCompleter.queryFragment", Behaviour.value("MapKit.MKLocalSearchCompleter.queryFragment", [self])) } set { _stubValues.set("MKLocalSearchCompleter.queryFragment", newValue); Behaviour.call("MapKit.MKLocalSearchCompleter.queryFragment=", [self, newValue]) } }
+    open var region: MKCoordinateRegion { get { _stubValues.get("MKLocalSearchCompleter.region", "MapKit.MKLocalSearchCompleter.region", Behaviour.value("MapKit.MKLocalSearchCompleter.region", [self])) } set { _stubValues.set("MKLocalSearchCompleter.region", newValue); Behaviour.call("MapKit.MKLocalSearchCompleter.region=", [self, newValue]) } }
+    open var regionPriority: MKLocalSearchRegionPriority { get { _stubValues.get("MKLocalSearchCompleter.regionPriority", "MapKit.MKLocalSearchCompleter.regionPriority", Behaviour.value("MapKit.MKLocalSearchCompleter.regionPriority", [self])) } set { _stubValues.set("MKLocalSearchCompleter.regionPriority", newValue); Behaviour.call("MapKit.MKLocalSearchCompleter.regionPriority=", [self, newValue]) } }
+    open var filterType: MKLocalSearchCompleter.FilterType { get { _stubValues.get("MKLocalSearchCompleter.filterType", "MapKit.MKLocalSearchCompleter.filterType", Behaviour.value("MapKit.MKLocalSearchCompleter.filterType", [self])) } set { _stubValues.set("MKLocalSearchCompleter.filterType", newValue); Behaviour.call("MapKit.MKLocalSearchCompleter.filterType=", [self, newValue]) } }
+    open var resultTypes: MKLocalSearchCompleter.ResultType { get { _stubValues.get("MKLocalSearchCompleter.resultTypes", "MapKit.MKLocalSearchCompleter.resultTypes", Behaviour.value("MapKit.MKLocalSearchCompleter.resultTypes", [self])) } set { _stubValues.set("MKLocalSearchCompleter.resultTypes", newValue); Behaviour.call("MapKit.MKLocalSearchCompleter.resultTypes=", [self, newValue]) } }
+    open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKLocalSearchCompleter.pointOfInterestFilter", "MapKit.MKLocalSearchCompleter.pointOfInterestFilter", Behaviour.value("MapKit.MKLocalSearchCompleter.pointOfInterestFilter", [self])) } set { _stubValues.set("MKLocalSearchCompleter.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKLocalSearchCompleter.pointOfInterestFilter=", [self, newValue]) } }
+    open var addressFilter: MKAddressFilter? { get { _stubValues.get("MKLocalSearchCompleter.addressFilter", "MapKit.MKLocalSearchCompleter.addressFilter", Behaviour.value("MapKit.MKLocalSearchCompleter.addressFilter", [self])) } set { _stubValues.set("MKLocalSearchCompleter.addressFilter", newValue); Behaviour.call("MapKit.MKLocalSearchCompleter.addressFilter=", [self, newValue]) } }
+    open var delegate: (any MKLocalSearchCompleterDelegate)? { get { _stubValues.get("MKLocalSearchCompleter.delegate", "MapKit.MKLocalSearchCompleter.delegate", Behaviour.value("MapKit.MKLocalSearchCompleter.delegate", [self])) } set { _stubValues.set("MKLocalSearchCompleter.delegate", newValue); Behaviour.call("MapKit.MKLocalSearchCompleter.delegate=", [self, newValue]) } }
+    open var results: [MKLocalSearchCompletion] { get { _stubValues.get("MKLocalSearchCompleter.results", "MapKit.MKLocalSearchCompleter.results", Behaviour.value("MapKit.MKLocalSearchCompleter.results", [self])) } }
+    open var isSearching: Bool { get { _stubValues.get("MKLocalSearchCompleter.isSearching", "MapKit.MKLocalSearchCompleter.isSearching", Behaviour.value("MapKit.MKLocalSearchCompleter.isSearching", [self])) } }
+    open func cancel() { Behaviour.call("MapKit.MKLocalSearchCompleter.cancel()", [self]) }
+    public enum FilterType: Int, @unchecked Sendable {
+        case locationsAndQueries = 0
+        case locationsOnly = 1
+    }
+    public struct ResultType: OptionSet, @unchecked Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var address: MKLocalSearchCompleter.ResultType { MKLocalSearchCompleter.ResultType(rawValue: 1 << 0) }
+        public static var pointOfInterest: MKLocalSearchCompleter.ResultType { MKLocalSearchCompleter.ResultType(rawValue: 1 << 1) }
+        public static var query: MKLocalSearchCompleter.ResultType { MKLocalSearchCompleter.ResultType(rawValue: 1 << 2) }
+        public static var physicalFeature: MKLocalSearchCompleter.ResultType { MKLocalSearchCompleter.ResultType(rawValue: 1 << 3) }
+    }
+}
+extension MKLocalSearchCompleter: _StubMakeable {}
+public protocol MKLocalSearchCompleterDelegate: AnyObject {
+    func completerDidUpdateResults(_ completer: MKLocalSearchCompleter)
+    func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: any Error)
+}
+extension MKLocalSearchCompleterDelegate {
+    public func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) { Behaviour.call("MapKit.MKLocalSearchCompleterDelegate.completerDidUpdateResults(_:)", [completer]) }
+    public func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: any Error) { Behaviour.call("MapKit.MKLocalSearchCompleterDelegate.completer(_:didFailWithError:)", [completer, error]) }
+}
+open class MKLocalSearchCompletion: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKLocalSearchCompletion() } }
+    open var title: String { get { _stubValues.get("MKLocalSearchCompletion.title", "MapKit.MKLocalSearchCompletion.title", Behaviour.value("MapKit.MKLocalSearchCompletion.title", [self])) } }
+    open var titleHighlightRanges: [NSValue] { get { _stubValues.get("MKLocalSearchCompletion.titleHighlightRanges", "MapKit.MKLocalSearchCompletion.titleHighlightRanges", Behaviour.value("MapKit.MKLocalSearchCompletion.titleHighlightRanges", [self])) } }
+    open var subtitle: String { get { _stubValues.get("MKLocalSearchCompletion.subtitle", "MapKit.MKLocalSearchCompletion.subtitle", Behaviour.value("MapKit.MKLocalSearchCompletion.subtitle", [self])) } }
+    open var subtitleHighlightRanges: [NSValue] { get { _stubValues.get("MKLocalSearchCompletion.subtitleHighlightRanges", "MapKit.MKLocalSearchCompletion.subtitleHighlightRanges", Behaviour.value("MapKit.MKLocalSearchCompletion.subtitleHighlightRanges", [self])) } }
+}
+extension MKLocalSearchCompletion: _StubMakeable {}
+open class MKLookAroundScene: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKLookAroundScene() } }
+}
+extension MKLookAroundScene: _StubMakeable {}
+open class MKLookAroundSceneRequest: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKLookAroundSceneRequest() } }
+    public init(coordinate: CLLocationCoordinate2D) { super.init(); _stubValues.set("MKLookAroundSceneRequest.coordinate", coordinate as CLLocationCoordinate2D); Behaviour.call("MapKit.MKLookAroundSceneRequest.init(coordinate:)", [self, coordinate]) }
+    public init(mapItem: MKMapItem) { super.init(); _stubValues.set("MKLookAroundSceneRequest.mapItem", mapItem as MKMapItem?); Behaviour.call("MapKit.MKLookAroundSceneRequest.init(mapItem:)", [self, mapItem]) }
+    open var coordinate: CLLocationCoordinate2D { get { _stubValues.get("MKLookAroundSceneRequest.coordinate", "MapKit.MKLookAroundSceneRequest.coordinate", Behaviour.value("MapKit.MKLookAroundSceneRequest.coordinate", [self])) } }
+    open var mapItem: MKMapItem? { get { _stubValues.get("MKLookAroundSceneRequest.mapItem", "MapKit.MKLookAroundSceneRequest.mapItem", Behaviour.value("MapKit.MKLookAroundSceneRequest.mapItem", [self])) } }
+    open var isCancelled: Bool { get { _stubValues.get("MKLookAroundSceneRequest.isCancelled", "MapKit.MKLookAroundSceneRequest.isCancelled", Behaviour.value("MapKit.MKLookAroundSceneRequest.isCancelled", [self])) } }
+    open var isLoading: Bool { get { _stubValues.get("MKLookAroundSceneRequest.isLoading", "MapKit.MKLookAroundSceneRequest.isLoading", Behaviour.value("MapKit.MKLookAroundSceneRequest.isLoading", [self])) } }
+    open func getSceneWithCompletionHandler(_ completionHandler: @escaping @MainActor @Sendable (MKLookAroundScene?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLookAroundSceneRequest.getSceneWithCompletionHandler(_:)", [self, completionHandler]) }
+    open var scene: MKLookAroundScene? { get { _stubValues.get("MKLookAroundSceneRequest.scene", "MapKit.MKLookAroundSceneRequest.scene", Behaviour.value("MapKit.MKLookAroundSceneRequest.scene", [self])) } }
+    open func cancel() { Behaviour.call("MapKit.MKLookAroundSceneRequest.cancel()", [self]) }
+}
+extension MKLookAroundSceneRequest: _StubMakeable {}
+open class MKLookAroundSnapshotter: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKLookAroundSnapshotter() } }
+    public init(scene: MKLookAroundScene, options: MKLookAroundSnapshotter.Options) { super.init(); Behaviour.call("MapKit.MKLookAroundSnapshotter.init(scene:options:)", [self, scene, options]) }
+    open func getSnapshotWithCompletionHandler(_ completionHandler: @escaping @MainActor @Sendable (MKLookAroundSnapshotter.Snapshot?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLookAroundSnapshotter.getSnapshotWithCompletionHandler(_:)", [self, completionHandler]) }
+    open var snapshot: MKLookAroundSnapshotter.Snapshot { get { _stubValues.get("MKLookAroundSnapshotter.snapshot", "MapKit.MKLookAroundSnapshotter.snapshot", Behaviour.value("MapKit.MKLookAroundSnapshotter.snapshot", [self])) } }
+    open func cancel() { Behaviour.call("MapKit.MKLookAroundSnapshotter.cancel()", [self]) }
+    open var isLoading: Bool { get { _stubValues.get("MKLookAroundSnapshotter.isLoading", "MapKit.MKLookAroundSnapshotter.isLoading", Behaviour.value("MapKit.MKLookAroundSnapshotter.isLoading", [self])) } }
+    open class Snapshot: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Snapshot() } }
+        open var image: UIImage { get { _stubValues.get("MKLookAroundSnapshotter.Snapshot.image", "MapKit.MKLookAroundSnapshotter.Snapshot.image", Behaviour.value("MapKit.MKLookAroundSnapshotter.Snapshot.image", [self])) } }
+    }
+    open class Options: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKLookAroundSnapshotter.Options.pointOfInterestFilter", "MapKit.MKLookAroundSnapshotter.Options.pointOfInterestFilter", Behaviour.value("MapKit.MKLookAroundSnapshotter.Options.pointOfInterestFilter", [self])) } set { _stubValues.set("MKLookAroundSnapshotter.Options.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKLookAroundSnapshotter.Options.pointOfInterestFilter=", [self, newValue]) } }
+        open var size: CGSize { get { _stubValues.get("MKLookAroundSnapshotter.Options.size", "MapKit.MKLookAroundSnapshotter.Options.size", Behaviour.value("MapKit.MKLookAroundSnapshotter.Options.size", [self])) } set { _stubValues.set("MKLookAroundSnapshotter.Options.size", newValue); Behaviour.call("MapKit.MKLookAroundSnapshotter.Options.size=", [self, newValue]) } }
+        open var traitCollection: UITraitCollection { get { _stubValues.get("MKLookAroundSnapshotter.Options.traitCollection", "MapKit.MKLookAroundSnapshotter.Options.traitCollection", Behaviour.value("MapKit.MKLookAroundSnapshotter.Options.traitCollection", [self])) } set { _stubValues.set("MKLookAroundSnapshotter.Options.traitCollection", newValue); Behaviour.call("MapKit.MKLookAroundSnapshotter.Options.traitCollection=", [self, newValue]) } }
+    }
+}
+extension MKLookAroundSnapshotter.Snapshot: _StubMakeable {}
+extension MKLookAroundSnapshotter.Options: _StubMakeable {}
+extension MKLookAroundSnapshotter: _StubMakeable {}
+public enum MKLookAroundBadgePosition: Int, @unchecked Sendable {
+    case topLeading = 0
+    case topTrailing = 1
+    case bottomTrailing = 2
+}
+open class MKLookAroundViewController: UIViewController {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKLookAroundViewController() } }
+    public init(scene: MKLookAroundScene) { super.init(); _stubValues.set("MKLookAroundViewController.scene", scene as MKLookAroundScene?); Behaviour.call("MapKit.MKLookAroundViewController.init(scene:)", [self, scene]) }
+    public override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) { super.init(); _stubValues.set("UIViewController.nibName", nibNameOrNil as String?); Behaviour.call("MapKit.MKLookAroundViewController.init(nibName:bundle:)", [self, nibNameOrNil, nibBundleOrNil]) }
+    required public init?(coder: NSCoder) { super.init(); Behaviour.call("MapKit.MKLookAroundViewController.init(coder:)", [self, coder]) }
+    open var delegate: (any MKLookAroundViewControllerDelegate)? { get { _stubValues.get("MKLookAroundViewController.delegate", "MapKit.MKLookAroundViewController.delegate", Behaviour.value("MapKit.MKLookAroundViewController.delegate", [self])) } set { _stubValues.set("MKLookAroundViewController.delegate", newValue); Behaviour.call("MapKit.MKLookAroundViewController.delegate=", [self, newValue]) } }
+    open var scene: MKLookAroundScene? { get { _stubValues.get("MKLookAroundViewController.scene", "MapKit.MKLookAroundViewController.scene", Behaviour.value("MapKit.MKLookAroundViewController.scene", [self])) } set { _stubValues.set("MKLookAroundViewController.scene", newValue); Behaviour.call("MapKit.MKLookAroundViewController.scene=", [self, newValue]) } }
+    open var isNavigationEnabled: Bool { get { _stubValues.get("MKLookAroundViewController.isNavigationEnabled", "MapKit.MKLookAroundViewController.isNavigationEnabled", Behaviour.value("MapKit.MKLookAroundViewController.isNavigationEnabled", [self])) } set { _stubValues.set("MKLookAroundViewController.isNavigationEnabled", newValue); Behaviour.call("MapKit.MKLookAroundViewController.isNavigationEnabled=", [self, newValue]) } }
+    open var showsRoadLabels: Bool { get { _stubValues.get("MKLookAroundViewController.showsRoadLabels", "MapKit.MKLookAroundViewController.showsRoadLabels", Behaviour.value("MapKit.MKLookAroundViewController.showsRoadLabels", [self])) } set { _stubValues.set("MKLookAroundViewController.showsRoadLabels", newValue); Behaviour.call("MapKit.MKLookAroundViewController.showsRoadLabels=", [self, newValue]) } }
+    open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKLookAroundViewController.pointOfInterestFilter", "MapKit.MKLookAroundViewController.pointOfInterestFilter", Behaviour.value("MapKit.MKLookAroundViewController.pointOfInterestFilter", [self])) } set { _stubValues.set("MKLookAroundViewController.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKLookAroundViewController.pointOfInterestFilter=", [self, newValue]) } }
+    open var badgePosition: MKLookAroundBadgePosition { get { _stubValues.get("MKLookAroundViewController.badgePosition", "MapKit.MKLookAroundViewController.badgePosition", Behaviour.value("MapKit.MKLookAroundViewController.badgePosition", [self])) } set { _stubValues.set("MKLookAroundViewController.badgePosition", newValue); Behaviour.call("MapKit.MKLookAroundViewController.badgePosition=", [self, newValue]) } }
+}
+public protocol MKLookAroundViewControllerDelegate: AnyObject {
+    func lookAroundViewControllerWillUpdateScene(_ viewController: MKLookAroundViewController)
+    func lookAroundViewControllerDidUpdateScene(_ viewController: MKLookAroundViewController)
+    func lookAroundViewControllerWillPresentFullScreen(_ viewController: MKLookAroundViewController)
+    func lookAroundViewControllerDidPresentFullScreen(_ viewController: MKLookAroundViewController)
+    func lookAroundViewControllerWillDismissFullScreen(_ viewController: MKLookAroundViewController)
+    func lookAroundViewControllerDidDismissFullScreen(_ viewController: MKLookAroundViewController)
+}
+extension MKLookAroundViewControllerDelegate {
+    public func lookAroundViewControllerWillUpdateScene(_ viewController: MKLookAroundViewController) { Behaviour.call("MapKit.MKLookAroundViewControllerDelegate.lookAroundViewControllerWillUpdateScene(_:)", [viewController]) }
+    public func lookAroundViewControllerDidUpdateScene(_ viewController: MKLookAroundViewController) { Behaviour.call("MapKit.MKLookAroundViewControllerDelegate.lookAroundViewControllerDidUpdateScene(_:)", [viewController]) }
+    public func lookAroundViewControllerWillPresentFullScreen(_ viewController: MKLookAroundViewController) { Behaviour.call("MapKit.MKLookAroundViewControllerDelegate.lookAroundViewControllerWillPresentFullScreen(_:)", [viewController]) }
+    public func lookAroundViewControllerDidPresentFullScreen(_ viewController: MKLookAroundViewController) { Behaviour.call("MapKit.MKLookAroundViewControllerDelegate.lookAroundViewControllerDidPresentFullScreen(_:)", [viewController]) }
+    public func lookAroundViewControllerWillDismissFullScreen(_ viewController: MKLookAroundViewController) { Behaviour.call("MapKit.MKLookAroundViewControllerDelegate.lookAroundViewControllerWillDismissFullScreen(_:)", [viewController]) }
+    public func lookAroundViewControllerDidDismissFullScreen(_ viewController: MKLookAroundViewController) { Behaviour.call("MapKit.MKLookAroundViewControllerDelegate.lookAroundViewControllerDidDismissFullScreen(_:)", [viewController]) }
+}
 open class MKMapCamera: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKMapCamera() } }
+    open var centerCoordinate: CLLocationCoordinate2D { get { _stubValues.get("MKMapCamera.centerCoordinate", "MapKit.MKMapCamera.centerCoordinate", Behaviour.value("MapKit.MKMapCamera.centerCoordinate", [self])) } set { _stubValues.set("MKMapCamera.centerCoordinate", newValue); Behaviour.call("MapKit.MKMapCamera.centerCoordinate=", [self, newValue]) } }
+    open var centerCoordinateDistance: CLLocationDistance { get { _stubValues.get("MKMapCamera.centerCoordinateDistance", "MapKit.MKMapCamera.centerCoordinateDistance", Behaviour.value("MapKit.MKMapCamera.centerCoordinateDistance", [self])) } set { _stubValues.set("MKMapCamera.centerCoordinateDistance", newValue); Behaviour.call("MapKit.MKMapCamera.centerCoordinateDistance=", [self, newValue]) } }
     open var heading: CLLocationDirection { get { _stubValues.get("MKMapCamera.heading", "MapKit.MKMapCamera.heading", Behaviour.value("MapKit.MKMapCamera.heading", [self])) } set { _stubValues.set("MKMapCamera.heading", newValue); Behaviour.call("MapKit.MKMapCamera.heading=", [self, newValue]) } }
     open var pitch: CGFloat { get { _stubValues.get("MKMapCamera.pitch", "MapKit.MKMapCamera.pitch", Behaviour.value("MapKit.MKMapCamera.pitch", [self])) } set { _stubValues.set("MKMapCamera.pitch", newValue); Behaviour.call("MapKit.MKMapCamera.pitch=", [self, newValue]) } }
     open var altitude: CLLocationDistance { get { _stubValues.get("MKMapCamera.altitude", "MapKit.MKMapCamera.altitude", Behaviour.value("MapKit.MKMapCamera.altitude", [self])) } set { _stubValues.set("MKMapCamera.altitude", newValue); Behaviour.call("MapKit.MKMapCamera.altitude=", [self, newValue]) } }
+    public convenience init(lookingAtCenter centerCoordinate: CLLocationCoordinate2D, fromEyeCoordinate eyeCoordinate: CLLocationCoordinate2D, eyeAltitude: CLLocationDistance) { self.init(); Behaviour.call("MapKit.MKMapCamera.init(lookingAtCenter:fromEyeCoordinate:eyeAltitude:)", [self, centerCoordinate, eyeCoordinate, eyeAltitude]) }
+    public convenience init(lookingAtCenter centerCoordinate: CLLocationCoordinate2D, fromDistance distance: CLLocationDistance, pitch: CGFloat, heading: CLLocationDirection) { self.init(); _stubValues.set("MKMapCamera.pitch", pitch as CGFloat); _stubValues.set("MKMapCamera.heading", heading as CLLocationDirection); Behaviour.call("MapKit.MKMapCamera.init(lookingAtCenter:fromDistance:pitch:heading:)", [self, centerCoordinate, distance, pitch, heading]) }
+    public convenience init(lookingAt mapItem: MKMapItem, forViewSize viewSize: CGSize, allowPitch: Bool) { self.init(); Behaviour.call("MapKit.MKMapCamera.init(lookingAt:forViewSize:allowPitch:)", [self, mapItem, viewSize, allowPitch]) }
 }
 extension MKMapCamera: _StubMakeable {}
+open class MKMapConfiguration: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKMapConfiguration() } }
+    open var elevationStyle: MKMapConfiguration.ElevationStyle { get { _stubValues.get("MKMapConfiguration.elevationStyle", "MapKit.MKMapConfiguration.elevationStyle", Behaviour.value("MapKit.MKMapConfiguration.elevationStyle", [self])) } set { _stubValues.set("MKMapConfiguration.elevationStyle", newValue); Behaviour.call("MapKit.MKMapConfiguration.elevationStyle=", [self, newValue]) } }
+    public enum ElevationStyle: Int, @unchecked Sendable {
+        case flat = 0
+        case realistic = 1
+    }
+}
+extension MKMapConfiguration: _StubMakeable {}
+open class MKMapFeatureAnnotation: NSObject, MKAnnotation {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKMapFeatureAnnotation() } }
+    open var featureType: MKMapFeatureAnnotation.FeatureType { get { _stubValues.get("MKMapFeatureAnnotation.featureType", "MapKit.MKMapFeatureAnnotation.featureType", Behaviour.value("MapKit.MKMapFeatureAnnotation.featureType", [self])) } }
+    open var iconStyle: MKIconStyle? { get { _stubValues.get("MKMapFeatureAnnotation.iconStyle", "MapKit.MKMapFeatureAnnotation.iconStyle", Behaviour.value("MapKit.MKMapFeatureAnnotation.iconStyle", [self])) } }
+    open var pointOfInterestCategory: MKPointOfInterestCategory? { get { _stubValues.get("MKMapFeatureAnnotation.pointOfInterestCategory", "MapKit.MKMapFeatureAnnotation.pointOfInterestCategory", Behaviour.value("MapKit.MKMapFeatureAnnotation.pointOfInterestCategory", [self])) } }
+    public enum FeatureType: Int, @unchecked Sendable {
+        case pointOfInterest = 0
+        case territory = 1
+        case physicalFeature = 2
+    }
+}
+extension MKMapFeatureAnnotation: _StubMakeable {}
 open class MKMapItem: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKMapItem() } }
     open var identifier: MKMapItem.Identifier? { get { _stubValues.get("MKMapItem.identifier", "MapKit.MKMapItem.identifier", Behaviour.value("MapKit.MKMapItem.identifier", [self])) } }
+    open var alternateIdentifiers: Set<MKMapItem.Identifier> { get { _stubValues.get("MKMapItem.alternateIdentifiers", "MapKit.MKMapItem.alternateIdentifiers", Behaviour.value("MapKit.MKMapItem.alternateIdentifiers", [self])) } }
+    open var placemark: MKPlacemark { get { _stubValues.get("MKMapItem.placemark", "MapKit.MKMapItem.placemark", Behaviour.value("MapKit.MKMapItem.placemark", [self])) } }
+    open var isCurrentLocation: Bool { get { _stubValues.get("MKMapItem.isCurrentLocation", "MapKit.MKMapItem.isCurrentLocation", Behaviour.value("MapKit.MKMapItem.isCurrentLocation", [self])) } }
     open var name: String? { get { _stubValues.get("MKMapItem.name", "MapKit.MKMapItem.name", Behaviour.value("MapKit.MKMapItem.name", [self])) } set { _stubValues.set("MKMapItem.name", newValue); Behaviour.call("MapKit.MKMapItem.name=", [self, newValue]) } }
     open var phoneNumber: String? { get { _stubValues.get("MKMapItem.phoneNumber", "MapKit.MKMapItem.phoneNumber", Behaviour.value("MapKit.MKMapItem.phoneNumber", [self])) } set { _stubValues.set("MKMapItem.phoneNumber", newValue); Behaviour.call("MapKit.MKMapItem.phoneNumber=", [self, newValue]) } }
     open var url: URL? { get { _stubValues.get("MKMapItem.url", "MapKit.MKMapItem.url", Behaviour.value("MapKit.MKMapItem.url", [self])) } set { _stubValues.set("MKMapItem.url", newValue); Behaviour.call("MapKit.MKMapItem.url=", [self, newValue]) } }
     open var timeZone: TimeZone? { get { _stubValues.get("MKMapItem.timeZone", "MapKit.MKMapItem.timeZone", Behaviour.value("MapKit.MKMapItem.timeZone", [self])) } set { _stubValues.set("MKMapItem.timeZone", newValue); Behaviour.call("MapKit.MKMapItem.timeZone=", [self, newValue]) } }
+    open var pointOfInterestCategory: MKPointOfInterestCategory? { get { _stubValues.get("MKMapItem.pointOfInterestCategory", "MapKit.MKMapItem.pointOfInterestCategory", Behaviour.value("MapKit.MKMapItem.pointOfInterestCategory", [self])) } set { _stubValues.set("MKMapItem.pointOfInterestCategory", newValue); Behaviour.call("MapKit.MKMapItem.pointOfInterestCategory=", [self, newValue]) } }
+    open class func forCurrentLocation() -> MKMapItem { Stub.answer(Behaviour.value("MapKit.MKMapItem.forCurrentLocation()", []), "MapKit.MKMapItem.forCurrentLocation()") }
+    public init(placemark: MKPlacemark) { super.init(); _stubValues.set("MKMapItem.placemark", placemark as MKPlacemark); Behaviour.call("MapKit.MKMapItem.init(placemark:)", [self, placemark]) }
+    open func openInMaps(launchOptions: [String : Any]? = nil) -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapItem.openInMaps(launchOptions:)", [self, launchOptions]), "MapKit.MKMapItem.openInMaps(launchOptions:)") }
+    open class func openMaps(with mapItems: [MKMapItem], launchOptions: [String : Any]? = nil) -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapItem.openMaps(with:launchOptions:)", [mapItems, launchOptions]), "MapKit.MKMapItem.openMaps(with:launchOptions:)") }
+    open func openInMaps(launchOptions: [String : Any]? = nil, from scene: UIScene?, completionHandler completion: ((Bool) -> Void)? = nil) { Behaviour.call("MapKit.MKMapItem.openInMaps(launchOptions:from:completionHandler:)", [self, launchOptions, scene, completion]) }
+    open func openInMaps(launchOptions: [String : Any]? = nil, from scene: UIScene?) async -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapItem.openInMaps(launchOptions:from:)", [self, launchOptions, scene]), "MapKit.MKMapItem.openInMaps(launchOptions:from:)") }
+    open class func openMaps(with mapItems: [MKMapItem], launchOptions: [String : Any]? = nil, from scene: UIScene?, completionHandler completion: ((Bool) -> Void)? = nil) { Behaviour.call("MapKit.MKMapItem.openMaps(with:launchOptions:from:completionHandler:)", [mapItems, launchOptions, scene, completion]) }
+    open class func openMaps(with mapItems: [MKMapItem], launchOptions: [String : Any]? = nil, from scene: UIScene?) async -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapItem.openMaps(with:launchOptions:from:)", [mapItems, launchOptions, scene]), "MapKit.MKMapItem.openMaps(with:launchOptions:from:)") }
     open class Identifier: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
@@ -143,6 +591,47 @@ open class MKMapItem: NSObject {
 }
 extension MKMapItem.Identifier: _StubMakeable {}
 extension MKMapItem: _StubMakeable {}
+open class MKMapItemAnnotation: NSObject, MKAnnotation {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKMapItemAnnotation() } }
+    public init?(mapItem: MKMapItem) { super.init(); _stubValues.set("MKMapItemAnnotation.mapItem", mapItem as MKMapItem); Behaviour.call("MapKit.MKMapItemAnnotation.init(mapItem:)", [self, mapItem]) }
+    open var mapItem: MKMapItem { get { _stubValues.get("MKMapItemAnnotation.mapItem", "MapKit.MKMapItemAnnotation.mapItem", Behaviour.value("MapKit.MKMapItemAnnotation.mapItem", [self])) } }
+}
+extension MKMapItemAnnotation: _StubMakeable {}
+@preconcurrency @MainActor public protocol MKMapItemDetailViewControllerDelegate: AnyObject {
+    func mapItemDetailViewControllerDidFinish(_ detailViewController: MKMapItemDetailViewController)
+}
+extension MKMapItemDetailViewControllerDelegate {
+    public func mapItemDetailViewControllerDidFinish(_ detailViewController: MKMapItemDetailViewController) { Behaviour.call("MapKit.MKMapItemDetailViewControllerDelegate.mapItemDetailViewControllerDidFinish(_:)", [detailViewController]) }
+}
+open class MKMapItemDetailViewController: UIViewController {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKMapItemDetailViewController() } }
+    open var mapItem: MKMapItem? { get { _stubValues.get("MKMapItemDetailViewController.mapItem", "MapKit.MKMapItemDetailViewController.mapItem", Behaviour.value("MapKit.MKMapItemDetailViewController.mapItem", [self])) } set { _stubValues.set("MKMapItemDetailViewController.mapItem", newValue); Behaviour.call("MapKit.MKMapItemDetailViewController.mapItem=", [self, newValue]) } }
+    open var delegate: (any MKMapItemDetailViewControllerDelegate)? { get { _stubValues.get("MKMapItemDetailViewController.delegate", "MapKit.MKMapItemDetailViewController.delegate", Behaviour.value("MapKit.MKMapItemDetailViewController.delegate", [self])) } set { _stubValues.set("MKMapItemDetailViewController.delegate", newValue); Behaviour.call("MapKit.MKMapItemDetailViewController.delegate=", [self, newValue]) } }
+    public init(mapItem: MKMapItem?, displaysMap: Bool) { super.init(); _stubValues.set("MKMapItemDetailViewController.mapItem", mapItem as MKMapItem?); Behaviour.call("MapKit.MKMapItemDetailViewController.init(mapItem:displaysMap:)", [self, mapItem, displaysMap]) }
+    public init(mapItem: MKMapItem?) { super.init(); _stubValues.set("MKMapItemDetailViewController.mapItem", mapItem as MKMapItem?); Behaviour.call("MapKit.MKMapItemDetailViewController.init(mapItem:)", [self, mapItem]) }
+    public required init?(coder: NSCoder) { super.init() }
+}
+open class MKMapItemRequest: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKMapItemRequest() } }
+    public init(mapItemIdentifier identifier: MKMapItem.Identifier) { super.init(); _stubValues.set("MKMapItemRequest.mapItemIdentifier", identifier as MKMapItem.Identifier?); Behaviour.call("MapKit.MKMapItemRequest.init(mapItemIdentifier:)", [self, identifier]) }
+    public init(mapFeatureAnnotation: MKMapFeatureAnnotation) { super.init(); _stubValues.set("MKMapItemRequest.mapFeatureAnnotation", mapFeatureAnnotation as MKMapFeatureAnnotation?); Behaviour.call("MapKit.MKMapItemRequest.init(mapFeatureAnnotation:)", [self, mapFeatureAnnotation]) }
+    open func getMapItem(completionHandler: @escaping @MainActor @Sendable (MKMapItem?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKMapItemRequest.getMapItem(completionHandler:)", [self, completionHandler]) }
+    open var mapItem: MKMapItem { get { _stubValues.get("MKMapItemRequest.mapItem", "MapKit.MKMapItemRequest.mapItem", Behaviour.value("MapKit.MKMapItemRequest.mapItem", [self])) } }
+    open func cancel() { Behaviour.call("MapKit.MKMapItemRequest.cancel()", [self]) }
+    open var mapItemIdentifier: MKMapItem.Identifier? { get { _stubValues.get("MKMapItemRequest.mapItemIdentifier", "MapKit.MKMapItemRequest.mapItemIdentifier", Behaviour.value("MapKit.MKMapItemRequest.mapItemIdentifier", [self])) } }
+    open var mapFeatureAnnotation: MKMapFeatureAnnotation? { get { _stubValues.get("MKMapItemRequest.mapFeatureAnnotation", "MapKit.MKMapItemRequest.mapFeatureAnnotation", Behaviour.value("MapKit.MKMapItemRequest.mapFeatureAnnotation", [self])) } }
+    open var featureAnnotation: MKMapFeatureAnnotation { get { _stubValues.get("MKMapItemRequest.featureAnnotation", "MapKit.MKMapItemRequest.featureAnnotation", Behaviour.value("MapKit.MKMapItemRequest.featureAnnotation", [self])) } }
+    open var isCancelled: Bool { get { _stubValues.get("MKMapItemRequest.isCancelled", "MapKit.MKMapItemRequest.isCancelled", Behaviour.value("MapKit.MKMapItemRequest.isCancelled", [self])) } }
+    open var isLoading: Bool { get { _stubValues.get("MKMapItemRequest.isLoading", "MapKit.MKMapItemRequest.isLoading", Behaviour.value("MapKit.MKMapItemRequest.isLoading", [self])) } }
+    public var feature: MapFeature { get { _stubValues.get("MKMapItemRequest.feature", "MapKit.MKMapItemRequest.feature", Behaviour.value("MapKit.MKMapItemRequest.feature", [self])) } }
+    public var mapFeature: MapFeature? { get { _stubValues.get("MKMapItemRequest.mapFeature", "MapKit.MKMapItemRequest.mapFeature", Behaviour.value("MapKit.MKMapItemRequest.mapFeature", [self])) } }
+}
+extension MKMapItemRequest: _StubMakeable {}
 open class MKMapSnapshotter: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -166,11 +655,14 @@ open class MKMapSnapshotter: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Options() } }
+        open var preferredConfiguration: MKMapConfiguration { get { _stubValues.get("MKMapSnapshotter.Options.preferredConfiguration", "MapKit.MKMapSnapshotter.Options.preferredConfiguration", Behaviour.value("MapKit.MKMapSnapshotter.Options.preferredConfiguration", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.preferredConfiguration", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.preferredConfiguration=", [self, newValue]) } }
         open var camera: MKMapCamera { get { _stubValues.get("MKMapSnapshotter.Options.camera", "MapKit.MKMapSnapshotter.Options.camera", Behaviour.value("MapKit.MKMapSnapshotter.Options.camera", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.camera", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.camera=", [self, newValue]) } }
         open var mapRect: MKMapRect { get { _stubValues.get("MKMapSnapshotter.Options.mapRect", "MapKit.MKMapSnapshotter.Options.mapRect", Behaviour.value("MapKit.MKMapSnapshotter.Options.mapRect", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.mapRect", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.mapRect=", [self, newValue]) } }
         open var region: MKCoordinateRegion { get { _stubValues.get("MKMapSnapshotter.Options.region", "MapKit.MKMapSnapshotter.Options.region", Behaviour.value("MapKit.MKMapSnapshotter.Options.region", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.region", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.region=", [self, newValue]) } }
         open var mapType: MKMapType { get { _stubValues.get("MKMapSnapshotter.Options.mapType", "MapKit.MKMapSnapshotter.Options.mapType", Behaviour.value("MapKit.MKMapSnapshotter.Options.mapType", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.mapType", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.mapType=", [self, newValue]) } }
         open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKMapSnapshotter.Options.pointOfInterestFilter", "MapKit.MKMapSnapshotter.Options.pointOfInterestFilter", Behaviour.value("MapKit.MKMapSnapshotter.Options.pointOfInterestFilter", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.pointOfInterestFilter=", [self, newValue]) } }
+        open var showsPointsOfInterest: Bool { get { _stubValues.get("MKMapSnapshotter.Options.showsPointsOfInterest", "MapKit.MKMapSnapshotter.Options.showsPointsOfInterest", Behaviour.value("MapKit.MKMapSnapshotter.Options.showsPointsOfInterest", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.showsPointsOfInterest", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.showsPointsOfInterest=", [self, newValue]) } }
+        open var showsBuildings: Bool { get { _stubValues.get("MKMapSnapshotter.Options.showsBuildings", "MapKit.MKMapSnapshotter.Options.showsBuildings", Behaviour.value("MapKit.MKMapSnapshotter.Options.showsBuildings", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.showsBuildings", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.showsBuildings=", [self, newValue]) } }
         open var size: CGSize { get { _stubValues.get("MKMapSnapshotter.Options.size", "MapKit.MKMapSnapshotter.Options.size", Behaviour.value("MapKit.MKMapSnapshotter.Options.size", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.size", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.size=", [self, newValue]) } }
         open var scale: CGFloat { get { _stubValues.get("MKMapSnapshotter.Options.scale", "MapKit.MKMapSnapshotter.Options.scale", Behaviour.value("MapKit.MKMapSnapshotter.Options.scale", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.scale", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.scale=", [self, newValue]) } }
         open var traitCollection: UITraitCollection { get { _stubValues.get("MKMapSnapshotter.Options.traitCollection", "MapKit.MKMapSnapshotter.Options.traitCollection", Behaviour.value("MapKit.MKMapSnapshotter.Options.traitCollection", [self])) } set { _stubValues.set("MKMapSnapshotter.Options.traitCollection", newValue); Behaviour.call("MapKit.MKMapSnapshotter.Options.traitCollection=", [self, newValue]) } }
@@ -188,21 +680,52 @@ public enum MKUserTrackingMode: Int, @unchecked Sendable {
     case follow = 1
     case followWithHeading = 2
 }
+public struct MKMapFeatureOptions: OptionSet, @unchecked Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static var pointsOfInterest: MKMapFeatureOptions { MKMapFeatureOptions(rawValue: 1 << 0) }
+    public static var territories: MKMapFeatureOptions { MKMapFeatureOptions(rawValue: 1 << 1) }
+    public static var physicalFeatures: MKMapFeatureOptions { MKMapFeatureOptions(rawValue: 1 << 2) }
+}
 open class MKMapView: UIView {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKMapView() } }
     open var delegate: (any MKMapViewDelegate)? { get { _stubValues.get("MKMapView.delegate", "MapKit.MKMapView.delegate", Behaviour.value("MapKit.MKMapView.delegate", [self])) } set { _stubValues.set("MKMapView.delegate", newValue); Behaviour.call("MapKit.MKMapView.delegate=", [self, newValue]) } }
     open var mapType: MKMapType { get { _stubValues.get("MKMapView.mapType", "MapKit.MKMapView.mapType", Behaviour.value("MapKit.MKMapView.mapType", [self])) } set { _stubValues.set("MKMapView.mapType", newValue); Behaviour.call("MapKit.MKMapView.mapType=", [self, newValue]) } }
+    open var preferredConfiguration: MKMapConfiguration { get { _stubValues.get("MKMapView.preferredConfiguration", "MapKit.MKMapView.preferredConfiguration", Behaviour.value("MapKit.MKMapView.preferredConfiguration", [self])) } set { _stubValues.set("MKMapView.preferredConfiguration", newValue); Behaviour.call("MapKit.MKMapView.preferredConfiguration=", [self, newValue]) } }
+    open var selectableMapFeatures: MKMapFeatureOptions { get { _stubValues.get("MKMapView.selectableMapFeatures", "MapKit.MKMapView.selectableMapFeatures", Behaviour.value("MapKit.MKMapView.selectableMapFeatures", [self])) } set { _stubValues.set("MKMapView.selectableMapFeatures", newValue); Behaviour.call("MapKit.MKMapView.selectableMapFeatures=", [self, newValue]) } }
     open var region: MKCoordinateRegion { get { _stubValues.get("MKMapView.region", "MapKit.MKMapView.region", Behaviour.value("MapKit.MKMapView.region", [self])) } set { _stubValues.set("MKMapView.region", newValue); Behaviour.call("MapKit.MKMapView.region=", [self, newValue]) } }
+    open func regionThatFits(_ region: MKCoordinateRegion) -> MKCoordinateRegion { Stub.answer(Behaviour.value("MapKit.MKMapView.regionThatFits(_:)", [self, region]), "MapKit.MKMapView.regionThatFits(_:)") }
     open func setVisibleMapRect(_ mapRect: MKMapRect, animated animate: Bool) { Behaviour.call("MapKit.MKMapView.setVisibleMapRect(_:animated:)", [self, mapRect, animate]) }
+    open func mapRectThatFits(_ mapRect: MKMapRect) -> MKMapRect { Stub.answer(Behaviour.value("MapKit.MKMapView.mapRectThatFits(_:)", [self, mapRect]), "MapKit.MKMapView.mapRectThatFits(_:)") }
     open func setVisibleMapRect(_ mapRect: MKMapRect, edgePadding insets: UIEdgeInsets, animated animate: Bool) { Behaviour.call("MapKit.MKMapView.setVisibleMapRect(_:edgePadding:animated:)", [self, mapRect, insets, animate]) }
+    open func mapRectThatFits(_ mapRect: MKMapRect, edgePadding insets: UIEdgeInsets) -> MKMapRect { Stub.answer(Behaviour.value("MapKit.MKMapView.mapRectThatFits(_:edgePadding:)", [self, mapRect, insets]), "MapKit.MKMapView.mapRectThatFits(_:edgePadding:)") }
     open var camera: MKMapCamera { get { _stubValues.get("MKMapView.camera", "MapKit.MKMapView.camera", Behaviour.value("MapKit.MKMapView.camera", [self])) } set { _stubValues.set("MKMapView.camera", newValue); Behaviour.call("MapKit.MKMapView.camera=", [self, newValue]) } }
+    open func setCamera(_ camera: MKMapCamera, animated: Bool) { Behaviour.call("MapKit.MKMapView.setCamera(_:animated:)", [self, camera, animated]) }
+    open var cameraZoomRange: MKMapView.CameraZoomRange! { get { _stubValues.get("MKMapView.cameraZoomRange", "MapKit.MKMapView.cameraZoomRange", Behaviour.value("MapKit.MKMapView.cameraZoomRange", [self])) } set { _stubValues.set("MKMapView.cameraZoomRange", newValue); Behaviour.call("MapKit.MKMapView.cameraZoomRange=", [self, newValue]) } }
+    open func setCameraZoomRange(_ cameraZoomRange: MKMapView.CameraZoomRange?, animated: Bool) { Behaviour.call("MapKit.MKMapView.setCameraZoomRange(_:animated:)", [self, cameraZoomRange, animated]) }
+    open var cameraBoundary: MKMapView.CameraBoundary? { get { _stubValues.get("MKMapView.cameraBoundary", "MapKit.MKMapView.cameraBoundary", Behaviour.value("MapKit.MKMapView.cameraBoundary", [self])) } set { _stubValues.set("MKMapView.cameraBoundary", newValue); Behaviour.call("MapKit.MKMapView.cameraBoundary=", [self, newValue]) } }
+    open func setCameraBoundary(_ cameraBoundary: MKMapView.CameraBoundary?, animated: Bool) { Behaviour.call("MapKit.MKMapView.setCameraBoundary(_:animated:)", [self, cameraBoundary, animated]) }
+    open func convert(_ coordinate: CLLocationCoordinate2D, toPointTo view: UIView?) -> CGPoint { Stub.answer(Behaviour.value("MapKit.MKMapView.convert(_:toPointTo:)", [self, coordinate, view]), "MapKit.MKMapView.convert(_:toPointTo:)") }
+    open func convert(_ point: CGPoint, toCoordinateFrom view: UIView?) -> CLLocationCoordinate2D { Stub.answer(Behaviour.value("MapKit.MKMapView.convert(_:toCoordinateFrom:)", [self, point, view]), "MapKit.MKMapView.convert(_:toCoordinateFrom:)") }
+    open func convert(_ region: MKCoordinateRegion, toRectTo view: UIView?) -> CGRect { Stub.answer(Behaviour.value("MapKit.MKMapView.convert(_:toRectTo:)", [self, region, view]), "MapKit.MKMapView.convert(_:toRectTo:)") }
+    open func convert(_ rect: CGRect, toRegionFrom view: UIView?) -> MKCoordinateRegion { Stub.answer(Behaviour.value("MapKit.MKMapView.convert(_:toRegionFrom:)", [self, rect, view]), "MapKit.MKMapView.convert(_:toRegionFrom:)") }
     open var isZoomEnabled: Bool { get { _stubValues.get("MKMapView.isZoomEnabled", "MapKit.MKMapView.isZoomEnabled", Behaviour.value("MapKit.MKMapView.isZoomEnabled", [self])) } set { _stubValues.set("MKMapView.isZoomEnabled", newValue); Behaviour.call("MapKit.MKMapView.isZoomEnabled=", [self, newValue]) } }
     open var isScrollEnabled: Bool { get { _stubValues.get("MKMapView.isScrollEnabled", "MapKit.MKMapView.isScrollEnabled", Behaviour.value("MapKit.MKMapView.isScrollEnabled", [self])) } set { _stubValues.set("MKMapView.isScrollEnabled", newValue); Behaviour.call("MapKit.MKMapView.isScrollEnabled=", [self, newValue]) } }
+    open var isRotateEnabled: Bool { get { _stubValues.get("MKMapView.isRotateEnabled", "MapKit.MKMapView.isRotateEnabled", Behaviour.value("MapKit.MKMapView.isRotateEnabled", [self])) } set { _stubValues.set("MKMapView.isRotateEnabled", newValue); Behaviour.call("MapKit.MKMapView.isRotateEnabled=", [self, newValue]) } }
+    open var isPitchEnabled: Bool { get { _stubValues.get("MKMapView.isPitchEnabled", "MapKit.MKMapView.isPitchEnabled", Behaviour.value("MapKit.MKMapView.isPitchEnabled", [self])) } set { _stubValues.set("MKMapView.isPitchEnabled", newValue); Behaviour.call("MapKit.MKMapView.isPitchEnabled=", [self, newValue]) } }
+    open var showsUserTrackingButton: Bool { get { _stubValues.get("MKMapView.showsUserTrackingButton", "MapKit.MKMapView.showsUserTrackingButton", Behaviour.value("MapKit.MKMapView.showsUserTrackingButton", [self])) } set { _stubValues.set("MKMapView.showsUserTrackingButton", newValue); Behaviour.call("MapKit.MKMapView.showsUserTrackingButton=", [self, newValue]) } }
+    open var pitchButtonVisibility: MKFeatureVisibility { get { _stubValues.get("MKMapView.pitchButtonVisibility", "MapKit.MKMapView.pitchButtonVisibility", Behaviour.value("MapKit.MKMapView.pitchButtonVisibility", [self])) } set { _stubValues.set("MKMapView.pitchButtonVisibility", newValue); Behaviour.call("MapKit.MKMapView.pitchButtonVisibility=", [self, newValue]) } }
     open var showsCompass: Bool { get { _stubValues.get("MKMapView.showsCompass", "MapKit.MKMapView.showsCompass", Behaviour.value("MapKit.MKMapView.showsCompass", [self])) } set { _stubValues.set("MKMapView.showsCompass", newValue); Behaviour.call("MapKit.MKMapView.showsCompass=", [self, newValue]) } }
+    open var showsScale: Bool { get { _stubValues.get("MKMapView.showsScale", "MapKit.MKMapView.showsScale", Behaviour.value("MapKit.MKMapView.showsScale", [self])) } set { _stubValues.set("MKMapView.showsScale", newValue); Behaviour.call("MapKit.MKMapView.showsScale=", [self, newValue]) } }
     open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKMapView.pointOfInterestFilter", "MapKit.MKMapView.pointOfInterestFilter", Behaviour.value("MapKit.MKMapView.pointOfInterestFilter", [self])) } set { _stubValues.set("MKMapView.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKMapView.pointOfInterestFilter=", [self, newValue]) } }
+    open var showsPointsOfInterest: Bool { get { _stubValues.get("MKMapView.showsPointsOfInterest", "MapKit.MKMapView.showsPointsOfInterest", Behaviour.value("MapKit.MKMapView.showsPointsOfInterest", [self])) } set { _stubValues.set("MKMapView.showsPointsOfInterest", newValue); Behaviour.call("MapKit.MKMapView.showsPointsOfInterest=", [self, newValue]) } }
+    open var showsBuildings: Bool { get { _stubValues.get("MKMapView.showsBuildings", "MapKit.MKMapView.showsBuildings", Behaviour.value("MapKit.MKMapView.showsBuildings", [self])) } set { _stubValues.set("MKMapView.showsBuildings", newValue); Behaviour.call("MapKit.MKMapView.showsBuildings=", [self, newValue]) } }
+    open var showsTraffic: Bool { get { _stubValues.get("MKMapView.showsTraffic", "MapKit.MKMapView.showsTraffic", Behaviour.value("MapKit.MKMapView.showsTraffic", [self])) } set { _stubValues.set("MKMapView.showsTraffic", newValue); Behaviour.call("MapKit.MKMapView.showsTraffic=", [self, newValue]) } }
     open var showsUserLocation: Bool { get { _stubValues.get("MKMapView.showsUserLocation", "MapKit.MKMapView.showsUserLocation", Behaviour.value("MapKit.MKMapView.showsUserLocation", [self])) } set { _stubValues.set("MKMapView.showsUserLocation", newValue); Behaviour.call("MapKit.MKMapView.showsUserLocation=", [self, newValue]) } }
+    open var userLocation: MKUserLocation { get { _stubValues.get("MKMapView.userLocation", "MapKit.MKMapView.userLocation", Behaviour.value("MapKit.MKMapView.userLocation", [self])) } }
     open var userTrackingMode: MKUserTrackingMode { get { _stubValues.get("MKMapView.userTrackingMode", "MapKit.MKMapView.userTrackingMode", Behaviour.value("MapKit.MKMapView.userTrackingMode", [self])) } set { _stubValues.set("MKMapView.userTrackingMode", newValue); Behaviour.call("MapKit.MKMapView.userTrackingMode=", [self, newValue]) } }
     open func setUserTrackingMode(_ mode: MKUserTrackingMode, animated: Bool) { Behaviour.call("MapKit.MKMapView.setUserTrackingMode(_:animated:)", [self, mode, animated]) }
+    open var isUserLocationVisible: Bool { get { _stubValues.get("MKMapView.isUserLocationVisible", "MapKit.MKMapView.isUserLocationVisible", Behaviour.value("MapKit.MKMapView.isUserLocationVisible", [self])) } }
     open func addAnnotations(_ annotations: [any MKAnnotation]) { Behaviour.call("MapKit.MKMapView.addAnnotations(_:)", [self, annotations]) }
     open func removeAnnotation(_ annotation: any MKAnnotation) { Behaviour.call("MapKit.MKMapView.removeAnnotation(_:)", [self, annotation]) }
     open func removeAnnotations(_ annotations: [any MKAnnotation]) { Behaviour.call("MapKit.MKMapView.removeAnnotations(_:)", [self, annotations]) }
@@ -211,26 +734,50 @@ open class MKMapView: UIView {
     open func view(for annotation: any MKAnnotation) -> MKAnnotationView? { Stub.answer(Behaviour.value("MapKit.MKMapView.view(for:)", [self, annotation]), "MapKit.MKMapView.view(for:)") }
     open func dequeueReusableAnnotationView(withIdentifier identifier: String) -> MKAnnotationView? { Stub.answer(Behaviour.value("MapKit.MKMapView.dequeueReusableAnnotationView(withIdentifier:)", [self, identifier]), "MapKit.MKMapView.dequeueReusableAnnotationView(withIdentifier:)") }
     open func dequeueReusableAnnotationView(withIdentifier identifier: String, for annotation: any MKAnnotation) -> MKAnnotationView { Stub.answer(Behaviour.value("MapKit.MKMapView.dequeueReusableAnnotationView(withIdentifier:for:)", [self, identifier, annotation]), "MapKit.MKMapView.dequeueReusableAnnotationView(withIdentifier:for:)") }
+    open func register(_ viewClass: AnyClass?, forAnnotationViewWithReuseIdentifier identifier: String) { Behaviour.call("MapKit.MKMapView.register(_:forAnnotationViewWithReuseIdentifier:)", [self, viewClass, identifier]) }
+    open func selectAnnotation(_ annotation: any MKAnnotation, animated: Bool) { Behaviour.call("MapKit.MKMapView.selectAnnotation(_:animated:)", [self, annotation, animated]) }
+    open func deselectAnnotation(_ annotation: (any MKAnnotation)?, animated: Bool) { Behaviour.call("MapKit.MKMapView.deselectAnnotation(_:animated:)", [self, annotation, animated]) }
+    open var selectedAnnotations: [any MKAnnotation] { get { _stubValues.get("MKMapView.selectedAnnotations", "MapKit.MKMapView.selectedAnnotations", Behaviour.value("MapKit.MKMapView.selectedAnnotations", [self])) } set { _stubValues.set("MKMapView.selectedAnnotations", newValue); Behaviour.call("MapKit.MKMapView.selectedAnnotations=", [self, newValue]) } }
+    open var annotationVisibleRect: CGRect { get { _stubValues.get("MKMapView.annotationVisibleRect", "MapKit.MKMapView.annotationVisibleRect", Behaviour.value("MapKit.MKMapView.annotationVisibleRect", [self])) } }
     open func showAnnotations(_ annotations: [any MKAnnotation], animated: Bool) { Behaviour.call("MapKit.MKMapView.showAnnotations(_:animated:)", [self, annotations, animated]) }
     open func addOverlay(_ overlay: any MKOverlay, level: MKOverlayLevel) { Behaviour.call("MapKit.MKMapView.addOverlay(_:level:)", [self, overlay, level]) }
+    open func addOverlays(_ overlays: [any MKOverlay], level: MKOverlayLevel) { Behaviour.call("MapKit.MKMapView.addOverlays(_:level:)", [self, overlays, level]) }
     open func removeOverlay(_ overlay: any MKOverlay) { Behaviour.call("MapKit.MKMapView.removeOverlay(_:)", [self, overlay]) }
     open func removeOverlays(_ overlays: [any MKOverlay]) { Behaviour.call("MapKit.MKMapView.removeOverlays(_:)", [self, overlays]) }
+    open func insertOverlay(_ overlay: any MKOverlay, at index: Int, level: MKOverlayLevel) { Behaviour.call("MapKit.MKMapView.insertOverlay(_:at:level:)", [self, overlay, index, level]) }
+    open func insertOverlay(_ overlay: any MKOverlay, above sibling: any MKOverlay) { Behaviour.call("MapKit.MKMapView.insertOverlay(_:above:)", [self, overlay, sibling]) }
+    open func insertOverlay(_ overlay: any MKOverlay, below sibling: any MKOverlay) { Behaviour.call("MapKit.MKMapView.insertOverlay(_:below:)", [self, overlay, sibling]) }
+    open func exchangeOverlay(_ overlay1: any MKOverlay, with overlay2: any MKOverlay) { Behaviour.call("MapKit.MKMapView.exchangeOverlay(_:with:)", [self, overlay1, overlay2]) }
     open var overlays: [any MKOverlay] { get { _stubValues.get("MKMapView.overlays", "MapKit.MKMapView.overlays", Behaviour.value("MapKit.MKMapView.overlays", [self])) } }
     open func overlays(in level: MKOverlayLevel) -> [any MKOverlay] { Stub.answer(Behaviour.value("MapKit.MKMapView.overlays(in:)", [self, level]), "MapKit.MKMapView.overlays(in:)") }
     open func renderer(for overlay: any MKOverlay) -> MKOverlayRenderer? { Stub.answer(Behaviour.value("MapKit.MKMapView.renderer(for:)", [self, overlay]), "MapKit.MKMapView.renderer(for:)") }
     open func view(for overlay: any MKOverlay) -> MKOverlayView { Stub.answer(Behaviour.value("MapKit.MKMapView.view(for:)", [self, overlay]), "MapKit.MKMapView.view(for:)") }
     open func addOverlay(_ overlay: any MKOverlay) { Behaviour.call("MapKit.MKMapView.addOverlay(_:)", [self, overlay]) }
+    open func insertOverlay(_ overlay: any MKOverlay, at index: Int) { Behaviour.call("MapKit.MKMapView.insertOverlay(_:at:)", [self, overlay, index]) }
+    open func exchangeOverlay(at index1: Int, withOverlayAt index2: Int) { Behaviour.call("MapKit.MKMapView.exchangeOverlay(at:withOverlayAt:)", [self, index1, index2]) }
     open class CameraBoundary: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CameraBoundary() } }
+        public init?(mapRect: MKMapRect) { super.init(); _stubValues.set("MKMapView.CameraBoundary.mapRect", mapRect as MKMapRect); Behaviour.call("MapKit.MKMapView.CameraBoundary.init(mapRect:)", [self, mapRect]) }
         public init?(coordinateRegion region: MKCoordinateRegion) { super.init(); Behaviour.call("MapKit.MKMapView.CameraBoundary.init(coordinateRegion:)", [self, region]) }
         required public init?(coder: NSCoder) { super.init(); Behaviour.call("MapKit.MKMapView.CameraBoundary.init(coder:)", [self, coder]) }
         open var mapRect: MKMapRect { get { _stubValues.get("MKMapView.CameraBoundary.mapRect", "MapKit.MKMapView.CameraBoundary.mapRect", Behaviour.value("MapKit.MKMapView.CameraBoundary.mapRect", [self])) } }
         open var region: MKCoordinateRegion { get { _stubValues.get("MKMapView.CameraBoundary.region", "MapKit.MKMapView.CameraBoundary.region", Behaviour.value("MapKit.MKMapView.CameraBoundary.region", [self])) } }
     }
+    open class CameraZoomRange: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { CameraZoomRange() } }
+        public init?(minCenterCoordinateDistance minDistance: CLLocationDistance, maxCenterCoordinateDistance maxDistance: CLLocationDistance) { super.init(); _stubValues.set("MKMapView.CameraZoomRange.minCenterCoordinateDistance", minDistance as CLLocationDistance); _stubValues.set("MKMapView.CameraZoomRange.maxCenterCoordinateDistance", maxDistance as CLLocationDistance); Behaviour.call("MapKit.MKMapView.CameraZoomRange.init(minCenterCoordinateDistance:maxCenterCoordinateDistance:)", [self, minDistance, maxDistance]) }
+        public convenience init?(minCenterCoordinateDistance minDistance: CLLocationDistance) { self.init(); _stubValues.set("MKMapView.CameraZoomRange.minCenterCoordinateDistance", minDistance as CLLocationDistance); Behaviour.call("MapKit.MKMapView.CameraZoomRange.init(minCenterCoordinateDistance:)", [self, minDistance]) }
+        public convenience init?(maxCenterCoordinateDistance maxDistance: CLLocationDistance) { self.init(); _stubValues.set("MKMapView.CameraZoomRange.maxCenterCoordinateDistance", maxDistance as CLLocationDistance); Behaviour.call("MapKit.MKMapView.CameraZoomRange.init(maxCenterCoordinateDistance:)", [self, maxDistance]) }
+        open var minCenterCoordinateDistance: CLLocationDistance { get { _stubValues.get("MKMapView.CameraZoomRange.minCenterCoordinateDistance", "MapKit.MKMapView.CameraZoomRange.minCenterCoordinateDistance", Behaviour.value("MapKit.MKMapView.CameraZoomRange.minCenterCoordinateDistance", [self])) } }
+        open var maxCenterCoordinateDistance: CLLocationDistance { get { _stubValues.get("MKMapView.CameraZoomRange.maxCenterCoordinateDistance", "MapKit.MKMapView.CameraZoomRange.maxCenterCoordinateDistance", Behaviour.value("MapKit.MKMapView.CameraZoomRange.maxCenterCoordinateDistance", [self])) } }
+    }
 }
 extension MKMapView.CameraBoundary: _StubMakeable {}
+extension MKMapView.CameraZoomRange: _StubMakeable {}
 @preconcurrency @MainActor public protocol MKMapViewDelegate: AnyObject {
     func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool)
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool)
@@ -289,13 +836,52 @@ extension MKMapViewDelegate {
     public func mapView(_ mapView: MKMapView, didAddOverlayViews overlayViews: [Any]) { Behaviour.call("MapKit.MKMapViewDelegate.mapView(_:didAddOverlayViews:)", [mapView, overlayViews]) }
     public func mapView(_ mapView: MKMapView, clusterAnnotationForMemberAnnotations memberAnnotations: [any MKAnnotation]) -> MKClusterAnnotation { Stub.answer(Behaviour.value("MapKit.MKMapViewDelegate.mapView(_:clusterAnnotationForMemberAnnotations:)", [mapView, memberAnnotations]), "MapKit.MKMapViewDelegate.mapView(_:clusterAnnotationForMemberAnnotations:)") }
 }
+open class MKMarkerAnnotationView: MKAnnotationView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKMarkerAnnotationView() } }
+    open var titleVisibility: MKFeatureVisibility { get { _stubValues.get("MKMarkerAnnotationView.titleVisibility", "MapKit.MKMarkerAnnotationView.titleVisibility", Behaviour.value("MapKit.MKMarkerAnnotationView.titleVisibility", [self])) } set { _stubValues.set("MKMarkerAnnotationView.titleVisibility", newValue); Behaviour.call("MapKit.MKMarkerAnnotationView.titleVisibility=", [self, newValue]) } }
+    open var subtitleVisibility: MKFeatureVisibility { get { _stubValues.get("MKMarkerAnnotationView.subtitleVisibility", "MapKit.MKMarkerAnnotationView.subtitleVisibility", Behaviour.value("MapKit.MKMarkerAnnotationView.subtitleVisibility", [self])) } set { _stubValues.set("MKMarkerAnnotationView.subtitleVisibility", newValue); Behaviour.call("MapKit.MKMarkerAnnotationView.subtitleVisibility=", [self, newValue]) } }
+    open var markerTintColor: UIColor? { get { _stubValues.get("MKMarkerAnnotationView.markerTintColor", "MapKit.MKMarkerAnnotationView.markerTintColor", Behaviour.value("MapKit.MKMarkerAnnotationView.markerTintColor", [self])) } set { _stubValues.set("MKMarkerAnnotationView.markerTintColor", newValue); Behaviour.call("MapKit.MKMarkerAnnotationView.markerTintColor=", [self, newValue]) } }
+    open var glyphTintColor: UIColor? { get { _stubValues.get("MKMarkerAnnotationView.glyphTintColor", "MapKit.MKMarkerAnnotationView.glyphTintColor", Behaviour.value("MapKit.MKMarkerAnnotationView.glyphTintColor", [self])) } set { _stubValues.set("MKMarkerAnnotationView.glyphTintColor", newValue); Behaviour.call("MapKit.MKMarkerAnnotationView.glyphTintColor=", [self, newValue]) } }
+    open var glyphText: String? { get { _stubValues.get("MKMarkerAnnotationView.glyphText", "MapKit.MKMarkerAnnotationView.glyphText", Behaviour.value("MapKit.MKMarkerAnnotationView.glyphText", [self])) } set { _stubValues.set("MKMarkerAnnotationView.glyphText", newValue); Behaviour.call("MapKit.MKMarkerAnnotationView.glyphText=", [self, newValue]) } }
+    open var glyphImage: UIImage? { get { _stubValues.get("MKMarkerAnnotationView.glyphImage", "MapKit.MKMarkerAnnotationView.glyphImage", Behaviour.value("MapKit.MKMarkerAnnotationView.glyphImage", [self])) } set { _stubValues.set("MKMarkerAnnotationView.glyphImage", newValue); Behaviour.call("MapKit.MKMarkerAnnotationView.glyphImage=", [self, newValue]) } }
+    open var selectedGlyphImage: UIImage? { get { _stubValues.get("MKMarkerAnnotationView.selectedGlyphImage", "MapKit.MKMarkerAnnotationView.selectedGlyphImage", Behaviour.value("MapKit.MKMarkerAnnotationView.selectedGlyphImage", [self])) } set { _stubValues.set("MKMarkerAnnotationView.selectedGlyphImage", newValue); Behaviour.call("MapKit.MKMarkerAnnotationView.selectedGlyphImage=", [self, newValue]) } }
+    open var animatesWhenAdded: Bool { get { _stubValues.get("MKMarkerAnnotationView.animatesWhenAdded", "MapKit.MKMarkerAnnotationView.animatesWhenAdded", Behaviour.value("MapKit.MKMarkerAnnotationView.animatesWhenAdded", [self])) } set { _stubValues.set("MKMarkerAnnotationView.animatesWhenAdded", newValue); Behaviour.call("MapKit.MKMarkerAnnotationView.animatesWhenAdded=", [self, newValue]) } }
+}
 open class MKMultiPoint: MKShape {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKMultiPoint() } }
     open func points() -> UnsafeMutablePointer<MKMapPoint> { Stub.answer(Behaviour.value("MapKit.MKMultiPoint.points()", [self]), "MapKit.MKMultiPoint.points()") }
     open var pointCount: Int { get { _stubValues.get("MKMultiPoint.pointCount", "MapKit.MKMultiPoint.pointCount", Behaviour.value("MapKit.MKMultiPoint.pointCount", [self])) } }
+    open func getCoordinates(_ coords: UnsafeMutablePointer<CLLocationCoordinate2D>, range: NSRange) { Behaviour.call("MapKit.MKMultiPoint.getCoordinates(_:range:)", [self, coords, range]) }
+    open func location(atPointIndex index: Int) -> CGFloat { Stub.answer(Behaviour.value("MapKit.MKMultiPoint.location(atPointIndex:)", [self, index]), "MapKit.MKMultiPoint.location(atPointIndex:)") }
     public func locations(at indexes: IndexSet) -> [CGFloat] { Stub.answer(Behaviour.value("MapKit.MKMultiPoint.locations(at:)", [self, indexes]), "MapKit.MKMultiPoint.locations(at:)") }
 }
-public protocol MKOverlay: MKAnnotation {
+open class MKMultiPolygon: MKShape, MKOverlay {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKMultiPolygon() } }
+    public init(_ polygons: [MKPolygon]) { super.init(); _stubValues.set("MKMultiPolygon.polygons", polygons as [MKPolygon]); Behaviour.call("MapKit.MKMultiPolygon.init(_:)", [self, polygons]) }
+    open var polygons: [MKPolygon] { get { _stubValues.get("MKMultiPolygon.polygons", "MapKit.MKMultiPolygon.polygons", Behaviour.value("MapKit.MKMultiPolygon.polygons", [self])) } }
+}
+open class MKMultiPolygonRenderer: MKOverlayPathRenderer {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKMultiPolygonRenderer() } }
+    public init(multiPolygon: MKMultiPolygon) { super.init(); _stubValues.set("MKMultiPolygonRenderer.multiPolygon", multiPolygon as MKMultiPolygon); Behaviour.call("MapKit.MKMultiPolygonRenderer.init(multiPolygon:)", [self, multiPolygon]) }
+    open var multiPolygon: MKMultiPolygon { get { _stubValues.get("MKMultiPolygonRenderer.multiPolygon", "MapKit.MKMultiPolygonRenderer.multiPolygon", Behaviour.value("MapKit.MKMultiPolygonRenderer.multiPolygon", [self])) } }
+    public override init(overlay: any MKOverlay) { super.init(overlay: overlay) }
+}
+open class MKMultiPolyline: MKShape, MKOverlay {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKMultiPolyline() } }
+    public init(_ polylines: [MKPolyline]) { super.init(); _stubValues.set("MKMultiPolyline.polylines", polylines as [MKPolyline]); Behaviour.call("MapKit.MKMultiPolyline.init(_:)", [self, polylines]) }
+    open var polylines: [MKPolyline] { get { _stubValues.get("MKMultiPolyline.polylines", "MapKit.MKMultiPolyline.polylines", Behaviour.value("MapKit.MKMultiPolyline.polylines", [self])) } }
+}
+open class MKMultiPolylineRenderer: MKOverlayPathRenderer {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKMultiPolylineRenderer() } }
+    public init(multiPolyline: MKMultiPolyline) { super.init(); _stubValues.set("MKMultiPolylineRenderer.multiPolyline", multiPolyline as MKMultiPolyline); Behaviour.call("MapKit.MKMultiPolylineRenderer.init(multiPolyline:)", [self, multiPolyline]) }
+    open var multiPolyline: MKMultiPolyline { get { _stubValues.get("MKMultiPolylineRenderer.multiPolyline", "MapKit.MKMultiPolylineRenderer.multiPolyline", Behaviour.value("MapKit.MKMultiPolylineRenderer.multiPolyline", [self])) } }
+    public override init(overlay: any MKOverlay) { super.init(overlay: overlay) }
+}
+public protocol MKOverlay: AnyObject, MKAnnotation {
     var coordinate: CLLocationCoordinate2D { get }
     var boundingMapRect: MKMapRect { get }
     func intersects(_ mapRect: MKMapRect) -> Bool
@@ -318,9 +904,16 @@ open class MKOverlayPathRenderer: MKOverlayRenderer {
     open var lineDashPhase: CGFloat { get { _stubValues.get("MKOverlayPathRenderer.lineDashPhase", "MapKit.MKOverlayPathRenderer.lineDashPhase", Behaviour.value("MapKit.MKOverlayPathRenderer.lineDashPhase", [self])) } set { _stubValues.set("MKOverlayPathRenderer.lineDashPhase", newValue); Behaviour.call("MapKit.MKOverlayPathRenderer.lineDashPhase=", [self, newValue]) } }
     open var lineDashPattern: [NSNumber]? { get { _stubValues.get("MKOverlayPathRenderer.lineDashPattern", "MapKit.MKOverlayPathRenderer.lineDashPattern", Behaviour.value("MapKit.MKOverlayPathRenderer.lineDashPattern", [self])) } set { _stubValues.set("MKOverlayPathRenderer.lineDashPattern", newValue); Behaviour.call("MapKit.MKOverlayPathRenderer.lineDashPattern=", [self, newValue]) } }
     open var shouldRasterize: Bool { get { _stubValues.get("MKOverlayPathRenderer.shouldRasterize", "MapKit.MKOverlayPathRenderer.shouldRasterize", Behaviour.value("MapKit.MKOverlayPathRenderer.shouldRasterize", [self])) } set { _stubValues.set("MKOverlayPathRenderer.shouldRasterize", newValue); Behaviour.call("MapKit.MKOverlayPathRenderer.shouldRasterize=", [self, newValue]) } }
+    open func createPath() { Behaviour.call("MapKit.MKOverlayPathRenderer.createPath()", [self]) }
     open var path: CGPath! { get { _stubValues.get("MKOverlayPathRenderer.path", "MapKit.MKOverlayPathRenderer.path", Behaviour.value("MapKit.MKOverlayPathRenderer.path", [self])) } set { _stubValues.set("MKOverlayPathRenderer.path", newValue); Behaviour.call("MapKit.MKOverlayPathRenderer.path=", [self, newValue]) } }
+    open func invalidatePath() { Behaviour.call("MapKit.MKOverlayPathRenderer.invalidatePath()", [self]) }
+    open func applyStrokeProperties(to context: CGContext, atZoomScale zoomScale: MKZoomScale) { Behaviour.call("MapKit.MKOverlayPathRenderer.applyStrokeProperties(to:atZoomScale:)", [self, context, zoomScale]) }
+    open func applyFillProperties(to context: CGContext, atZoomScale zoomScale: MKZoomScale) { Behaviour.call("MapKit.MKOverlayPathRenderer.applyFillProperties(to:atZoomScale:)", [self, context, zoomScale]) }
     open func strokePath(_ path: CGPath, in context: CGContext) { Behaviour.call("MapKit.MKOverlayPathRenderer.strokePath(_:in:)", [self, path, context]) }
     open func fillPath(_ path: CGPath, in context: CGContext) { Behaviour.call("MapKit.MKOverlayPathRenderer.fillPath(_:in:)", [self, path, context]) }
+}
+open class MKOverlayPathView: MKOverlayView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKOverlayPathView() } }
 }
 open class MKOverlayRenderer: NSObject {
     public let _stubValues = StubValues()
@@ -329,17 +922,42 @@ open class MKOverlayRenderer: NSObject {
     public init(overlay: any MKOverlay) { super.init(); _stubValues.set("MKOverlayRenderer.overlay", overlay as any MKOverlay); Behaviour.call("MapKit.MKOverlayRenderer.init(overlay:)", [self, overlay]) }
     open var overlay: any MKOverlay { get { _stubValues.get("MKOverlayRenderer.overlay", "MapKit.MKOverlayRenderer.overlay", Behaviour.value("MapKit.MKOverlayRenderer.overlay", [self])) } }
     open func point(for mapPoint: MKMapPoint) -> CGPoint { Stub.answer(Behaviour.value("MapKit.MKOverlayRenderer.point(for:)", [self, mapPoint]), "MapKit.MKOverlayRenderer.point(for:)") }
+    open func mapPoint(for point: CGPoint) -> MKMapPoint { Stub.answer(Behaviour.value("MapKit.MKOverlayRenderer.mapPoint(for:)", [self, point]), "MapKit.MKOverlayRenderer.mapPoint(for:)") }
     open func rect(for mapRect: MKMapRect) -> CGRect { Stub.answer(Behaviour.value("MapKit.MKOverlayRenderer.rect(for:)", [self, mapRect]), "MapKit.MKOverlayRenderer.rect(for:)") }
     open func mapRect(for rect: CGRect) -> MKMapRect { Stub.answer(Behaviour.value("MapKit.MKOverlayRenderer.mapRect(for:)", [self, rect]), "MapKit.MKOverlayRenderer.mapRect(for:)") }
+    open func canDraw(_ mapRect: MKMapRect, zoomScale: MKZoomScale) -> Bool { Stub.answer(Behaviour.value("MapKit.MKOverlayRenderer.canDraw(_:zoomScale:)", [self, mapRect, zoomScale]), "MapKit.MKOverlayRenderer.canDraw(_:zoomScale:)") }
+    open func draw(_ mapRect: MKMapRect, zoomScale: MKZoomScale, in context: CGContext) { Behaviour.call("MapKit.MKOverlayRenderer.draw(_:zoomScale:in:)", [self, mapRect, zoomScale, context]) }
     open func setNeedsDisplay() { Behaviour.call("MapKit.MKOverlayRenderer.setNeedsDisplay()", [self]) }
     open func setNeedsDisplay(_ mapRect: MKMapRect) { Behaviour.call("MapKit.MKOverlayRenderer.setNeedsDisplay(_:)", [self, mapRect]) }
     open func setNeedsDisplay(_ mapRect: MKMapRect, zoomScale: MKZoomScale) { Behaviour.call("MapKit.MKOverlayRenderer.setNeedsDisplay(_:zoomScale:)", [self, mapRect, zoomScale]) }
     open var alpha: CGFloat { get { _stubValues.get("MKOverlayRenderer.alpha", "MapKit.MKOverlayRenderer.alpha", Behaviour.value("MapKit.MKOverlayRenderer.alpha", [self])) } set { _stubValues.set("MKOverlayRenderer.alpha", newValue); Behaviour.call("MapKit.MKOverlayRenderer.alpha=", [self, newValue]) } }
+    open var contentScaleFactor: CGFloat { get { _stubValues.get("MKOverlayRenderer.contentScaleFactor", "MapKit.MKOverlayRenderer.contentScaleFactor", Behaviour.value("MapKit.MKOverlayRenderer.contentScaleFactor", [self])) } }
     open var blendMode: CGBlendMode { get { _stubValues.get("MKOverlayRenderer.blendMode", "MapKit.MKOverlayRenderer.blendMode", Behaviour.value("MapKit.MKOverlayRenderer.blendMode", [self])) } set { _stubValues.set("MKOverlayRenderer.blendMode", newValue); Behaviour.call("MapKit.MKOverlayRenderer.blendMode=", [self, newValue]) } }
 }
 extension MKOverlayRenderer: _StubMakeable {}
 open class MKOverlayView: UIView {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKOverlayView() } }
+}
+public enum MKPinAnnotationColor: UInt, @unchecked Sendable {
+    case red = 0
+    case green = 1
+    case purple = 2
+}
+open class MKPinAnnotationView: MKAnnotationView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPinAnnotationView() } }
+    open class func redPinColor() -> UIColor { Stub.answer(Behaviour.value("MapKit.MKPinAnnotationView.redPinColor()", []), "MapKit.MKPinAnnotationView.redPinColor()") }
+    open class func greenPinColor() -> UIColor { Stub.answer(Behaviour.value("MapKit.MKPinAnnotationView.greenPinColor()", []), "MapKit.MKPinAnnotationView.greenPinColor()") }
+    open class func purplePinColor() -> UIColor { Stub.answer(Behaviour.value("MapKit.MKPinAnnotationView.purplePinColor()", []), "MapKit.MKPinAnnotationView.purplePinColor()") }
+    open var pinTintColor: UIColor! { get { _stubValues.get("MKPinAnnotationView.pinTintColor", "MapKit.MKPinAnnotationView.pinTintColor", Behaviour.value("MapKit.MKPinAnnotationView.pinTintColor", [self])) } set { _stubValues.set("MKPinAnnotationView.pinTintColor", newValue); Behaviour.call("MapKit.MKPinAnnotationView.pinTintColor=", [self, newValue]) } }
+    open var animatesDrop: Bool { get { _stubValues.get("MKPinAnnotationView.animatesDrop", "MapKit.MKPinAnnotationView.animatesDrop", Behaviour.value("MapKit.MKPinAnnotationView.animatesDrop", [self])) } set { _stubValues.set("MKPinAnnotationView.animatesDrop", newValue); Behaviour.call("MapKit.MKPinAnnotationView.animatesDrop=", [self, newValue]) } }
+    open var pinColor: MKPinAnnotationColor { get { _stubValues.get("MKPinAnnotationView.pinColor", "MapKit.MKPinAnnotationView.pinColor", Behaviour.value("MapKit.MKPinAnnotationView.pinColor", [self])) } set { _stubValues.set("MKPinAnnotationView.pinColor", newValue); Behaviour.call("MapKit.MKPinAnnotationView.pinColor=", [self, newValue]) } }
+}
+open class MKPlacemark: CLPlacemark, MKAnnotation {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPlacemark() } }
+    public init(coordinate: CLLocationCoordinate2D) { super.init(); Behaviour.call("MapKit.MKPlacemark.init(coordinate:)", [self, coordinate]) }
+    public init(coordinate: CLLocationCoordinate2D, addressDictionary: [String : Any]?) { super.init(); Behaviour.call("MapKit.MKPlacemark.init(coordinate:addressDictionary:)", [self, coordinate, addressDictionary]) }
+    open var countryCode: String? { get { _stubValues.get("MKPlacemark.countryCode", "MapKit.MKPlacemark.countryCode", Behaviour.value("MapKit.MKPlacemark.countryCode", [self])) } }
 }
 open class MKPointAnnotation: MKShape {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPointAnnotation() } }
@@ -361,22 +979,76 @@ open class MKPointOfInterestFilter: NSObject {
     open func excludes(_ category: MKPointOfInterestCategory) -> Bool { Stub.answer(Behaviour.value("MapKit.MKPointOfInterestFilter.excludes(_:)", [self, category]), "MapKit.MKPointOfInterestFilter.excludes(_:)") }
 }
 extension MKPointOfInterestFilter: _StubMakeable {}
+open class MKPolygon: MKMultiPoint, MKOverlay {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPolygon() } }
+    public convenience init(points: UnsafePointer<MKMapPoint>, count: Int) { self.init(); Behaviour.call("MapKit.MKPolygon.init(points:count:)", [self, points, count]) }
+    public convenience init(points: UnsafePointer<MKMapPoint>, count: Int, interiorPolygons: [MKPolygon]?) { self.init(); _stubValues.set("MKPolygon.interiorPolygons", interiorPolygons as [MKPolygon]?); Behaviour.call("MapKit.MKPolygon.init(points:count:interiorPolygons:)", [self, points, count, interiorPolygons]) }
+    public convenience init(coordinates coords: UnsafePointer<CLLocationCoordinate2D>, count: Int) { self.init(); Behaviour.call("MapKit.MKPolygon.init(coordinates:count:)", [self, coords, count]) }
+    public convenience init(coordinates coords: UnsafePointer<CLLocationCoordinate2D>, count: Int, interiorPolygons: [MKPolygon]?) { self.init(); _stubValues.set("MKPolygon.interiorPolygons", interiorPolygons as [MKPolygon]?); Behaviour.call("MapKit.MKPolygon.init(coordinates:count:interiorPolygons:)", [self, coords, count, interiorPolygons]) }
+    open var interiorPolygons: [MKPolygon]? { get { _stubValues.get("MKPolygon.interiorPolygons", "MapKit.MKPolygon.interiorPolygons", Behaviour.value("MapKit.MKPolygon.interiorPolygons", [self])) } }
+}
+open class MKPolygonRenderer: MKOverlayPathRenderer {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPolygonRenderer() } }
+    public init(polygon: MKPolygon) { super.init(); _stubValues.set("MKPolygonRenderer.polygon", polygon as MKPolygon); Behaviour.call("MapKit.MKPolygonRenderer.init(polygon:)", [self, polygon]) }
+    open var polygon: MKPolygon { get { _stubValues.get("MKPolygonRenderer.polygon", "MapKit.MKPolygonRenderer.polygon", Behaviour.value("MapKit.MKPolygonRenderer.polygon", [self])) } }
+    open var strokeStart: CGFloat { get { _stubValues.get("MKPolygonRenderer.strokeStart", "MapKit.MKPolygonRenderer.strokeStart", Behaviour.value("MapKit.MKPolygonRenderer.strokeStart", [self])) } set { _stubValues.set("MKPolygonRenderer.strokeStart", newValue); Behaviour.call("MapKit.MKPolygonRenderer.strokeStart=", [self, newValue]) } }
+    open var strokeEnd: CGFloat { get { _stubValues.get("MKPolygonRenderer.strokeEnd", "MapKit.MKPolygonRenderer.strokeEnd", Behaviour.value("MapKit.MKPolygonRenderer.strokeEnd", [self])) } set { _stubValues.set("MKPolygonRenderer.strokeEnd", newValue); Behaviour.call("MapKit.MKPolygonRenderer.strokeEnd=", [self, newValue]) } }
+    public override init(overlay: any MKOverlay) { super.init(overlay: overlay) }
+}
+open class MKPolygonView: MKOverlayPathView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPolygonView() } }
+}
 open class MKPolyline: MKMultiPoint, MKOverlay {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPolyline() } }
     public convenience init(points: UnsafePointer<MKMapPoint>, count: Int) { self.init(); Behaviour.call("MapKit.MKPolyline.init(points:count:)", [self, points, count]) }
     public convenience init(coordinates coords: UnsafePointer<CLLocationCoordinate2D>, count: Int) { self.init(); Behaviour.call("MapKit.MKPolyline.init(coordinates:count:)", [self, coords, count]) }
 }
 open class MKPolylineRenderer: MKOverlayPathRenderer {
+    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPolylineRenderer() } }
+    public init(polyline: MKPolyline) { super.init(); _stubValues.set("MKPolylineRenderer.polyline", polyline as MKPolyline); Behaviour.call("MapKit.MKPolylineRenderer.init(polyline:)", [self, polyline]) }
     open var polyline: MKPolyline { get { _stubValues.get("MKPolylineRenderer.polyline", "MapKit.MKPolylineRenderer.polyline", Behaviour.value("MapKit.MKPolylineRenderer.polyline", [self])) } }
     open var strokeStart: CGFloat { get { _stubValues.get("MKPolylineRenderer.strokeStart", "MapKit.MKPolylineRenderer.strokeStart", Behaviour.value("MapKit.MKPolylineRenderer.strokeStart", [self])) } set { _stubValues.set("MKPolylineRenderer.strokeStart", newValue); Behaviour.call("MapKit.MKPolylineRenderer.strokeStart=", [self, newValue]) } }
     open var strokeEnd: CGFloat { get { _stubValues.get("MKPolylineRenderer.strokeEnd", "MapKit.MKPolylineRenderer.strokeEnd", Behaviour.value("MapKit.MKPolylineRenderer.strokeEnd", [self])) } set { _stubValues.set("MKPolylineRenderer.strokeEnd", newValue); Behaviour.call("MapKit.MKPolylineRenderer.strokeEnd=", [self, newValue]) } }
+    public override init(overlay: any MKOverlay) { super.init(overlay: overlay) }
+}
+open class MKPolylineView: MKOverlayPathView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKPolylineView() } }
+}
+open class MKScaleView: UIView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKScaleView() } }
+    public convenience init(mapView: MKMapView?) { self.init(); _stubValues.set("MKScaleView.mapView", mapView as MKMapView?); Behaviour.call("MapKit.MKScaleView.init(mapView:)", [self, mapView]) }
+    open var mapView: MKMapView? { get { _stubValues.get("MKScaleView.mapView", "MapKit.MKScaleView.mapView", Behaviour.value("MapKit.MKScaleView.mapView", [self])) } set { _stubValues.set("MKScaleView.mapView", newValue); Behaviour.call("MapKit.MKScaleView.mapView=", [self, newValue]) } }
+    open var scaleVisibility: MKFeatureVisibility { get { _stubValues.get("MKScaleView.scaleVisibility", "MapKit.MKScaleView.scaleVisibility", Behaviour.value("MapKit.MKScaleView.scaleVisibility", [self])) } set { _stubValues.set("MKScaleView.scaleVisibility", newValue); Behaviour.call("MapKit.MKScaleView.scaleVisibility=", [self, newValue]) } }
+    open var legendAlignment: MKScaleView.Alignment { get { _stubValues.get("MKScaleView.legendAlignment", "MapKit.MKScaleView.legendAlignment", Behaviour.value("MapKit.MKScaleView.legendAlignment", [self])) } set { _stubValues.set("MKScaleView.legendAlignment", newValue); Behaviour.call("MapKit.MKScaleView.legendAlignment=", [self, newValue]) } }
+    public enum Alignment: Int, @unchecked Sendable {
+        case leading = 0
+        case trailing = 1
+    }
 }
 open class MKSelectionAccessory: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKSelectionAccessory() } }
+    open class func mapItemDetail(_ presentationStyle: MKSelectionAccessory.MapItemDetailPresentationStyle) -> MKSelectionAccessory { Stub.answer(Behaviour.value("MapKit.MKSelectionAccessory.mapItemDetail(_:)", [presentationStyle]), "MapKit.MKSelectionAccessory.mapItemDetail(_:)") }
+    open class MapItemDetailPresentationStyle: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MapItemDetailPresentationStyle() } }
+        open class var callout: MKSelectionAccessory.MapItemDetailPresentationStyle { get { Stub.statics.get("MKSelectionAccessory.MapItemDetailPresentationStyle.callout", "MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.callout", Behaviour.value("MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.callout", [])) } }
+        open class func sheet(presentedFrom viewController: UIViewController) -> MKSelectionAccessory.MapItemDetailPresentationStyle { Stub.answer(Behaviour.value("MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.sheet(presentedFrom:)", [viewController]), "MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.sheet(presentedFrom:)") }
+        open class var openInMaps: MKSelectionAccessory.MapItemDetailPresentationStyle { get { Stub.statics.get("MKSelectionAccessory.MapItemDetailPresentationStyle.openInMaps", "MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.openInMaps", Behaviour.value("MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.openInMaps", [])) } }
+        public static func automatic(presentationViewController: UIViewController? = nil) -> MKSelectionAccessory.MapItemDetailPresentationStyle { Stub.answer(Behaviour.value("MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.automatic(presentationViewController:)", [presentationViewController]), "MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.automatic(presentationViewController:)") }
+        public static func callout(_ style: MKSelectionAccessory.MapItemDetailPresentationStyle.CalloutStyle = .automatic) -> MKSelectionAccessory.MapItemDetailPresentationStyle { Stub.answer(Behaviour.value("MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.callout(_:)", [style]), "MapKit.MKSelectionAccessory.MapItemDetailPresentationStyle.callout(_:)") }
+        public enum CalloutStyle: Int, @unchecked Sendable {
+            case automatic = 0
+            case full = 1
+            case compact = 2
+        }
+    }
 }
+extension MKSelectionAccessory.MapItemDetailPresentationStyle: _StubMakeable {}
 extension MKSelectionAccessory: _StubMakeable {}
 open class MKShape: NSObject, MKAnnotation {
     public let _stubValues = StubValues()
@@ -386,6 +1058,51 @@ open class MKShape: NSObject, MKAnnotation {
     open var subtitle: String? { get { _stubValues.get("MKShape.subtitle", "MapKit.MKShape.subtitle", Behaviour.value("MapKit.MKShape.subtitle", [self])) } set { _stubValues.set("MKShape.subtitle", newValue); Behaviour.call("MapKit.MKShape.subtitle=", [self, newValue]) } }
 }
 extension MKShape: _StubMakeable {}
+open class MKStandardMapConfiguration: MKMapConfiguration {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKStandardMapConfiguration() } }
+    public convenience init(elevationStyle: MKMapConfiguration.ElevationStyle) { self.init(); _stubValues.set("MKMapConfiguration.elevationStyle", elevationStyle as MKMapConfiguration.ElevationStyle); Behaviour.call("MapKit.MKStandardMapConfiguration.init(elevationStyle:)", [self, elevationStyle]) }
+    public convenience init(elevationStyle: MKMapConfiguration.ElevationStyle, emphasisStyle: MKStandardMapConfiguration.EmphasisStyle) { self.init(); _stubValues.set("MKMapConfiguration.elevationStyle", elevationStyle as MKMapConfiguration.ElevationStyle); _stubValues.set("MKStandardMapConfiguration.emphasisStyle", emphasisStyle as MKStandardMapConfiguration.EmphasisStyle); Behaviour.call("MapKit.MKStandardMapConfiguration.init(elevationStyle:emphasisStyle:)", [self, elevationStyle, emphasisStyle]) }
+    public convenience init(emphasisStyle: MKStandardMapConfiguration.EmphasisStyle) { self.init(); _stubValues.set("MKStandardMapConfiguration.emphasisStyle", emphasisStyle as MKStandardMapConfiguration.EmphasisStyle); Behaviour.call("MapKit.MKStandardMapConfiguration.init(emphasisStyle:)", [self, emphasisStyle]) }
+    open var emphasisStyle: MKStandardMapConfiguration.EmphasisStyle { get { _stubValues.get("MKStandardMapConfiguration.emphasisStyle", "MapKit.MKStandardMapConfiguration.emphasisStyle", Behaviour.value("MapKit.MKStandardMapConfiguration.emphasisStyle", [self])) } set { _stubValues.set("MKStandardMapConfiguration.emphasisStyle", newValue); Behaviour.call("MapKit.MKStandardMapConfiguration.emphasisStyle=", [self, newValue]) } }
+    open var pointOfInterestFilter: MKPointOfInterestFilter? { get { _stubValues.get("MKStandardMapConfiguration.pointOfInterestFilter", "MapKit.MKStandardMapConfiguration.pointOfInterestFilter", Behaviour.value("MapKit.MKStandardMapConfiguration.pointOfInterestFilter", [self])) } set { _stubValues.set("MKStandardMapConfiguration.pointOfInterestFilter", newValue); Behaviour.call("MapKit.MKStandardMapConfiguration.pointOfInterestFilter=", [self, newValue]) } }
+    open var showsTraffic: Bool { get { _stubValues.get("MKStandardMapConfiguration.showsTraffic", "MapKit.MKStandardMapConfiguration.showsTraffic", Behaviour.value("MapKit.MKStandardMapConfiguration.showsTraffic", [self])) } set { _stubValues.set("MKStandardMapConfiguration.showsTraffic", newValue); Behaviour.call("MapKit.MKStandardMapConfiguration.showsTraffic=", [self, newValue]) } }
+    public enum EmphasisStyle: Int, @unchecked Sendable {
+        case `default` = 0
+        case muted = 1
+    }
+}
+open class MKTileOverlay: NSObject, MKOverlay {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKTileOverlay() } }
+    public init(urlTemplate URLTemplate: String?) { super.init(); _stubValues.set("MKTileOverlay.urlTemplate", URLTemplate as String?); Behaviour.call("MapKit.MKTileOverlay.init(urlTemplate:)", [self, URLTemplate]) }
+    open var tileSize: CGSize { get { _stubValues.get("MKTileOverlay.tileSize", "MapKit.MKTileOverlay.tileSize", Behaviour.value("MapKit.MKTileOverlay.tileSize", [self])) } set { _stubValues.set("MKTileOverlay.tileSize", newValue); Behaviour.call("MapKit.MKTileOverlay.tileSize=", [self, newValue]) } }
+    open var isGeometryFlipped: Bool { get { _stubValues.get("MKTileOverlay.isGeometryFlipped", "MapKit.MKTileOverlay.isGeometryFlipped", Behaviour.value("MapKit.MKTileOverlay.isGeometryFlipped", [self])) } set { _stubValues.set("MKTileOverlay.isGeometryFlipped", newValue); Behaviour.call("MapKit.MKTileOverlay.isGeometryFlipped=", [self, newValue]) } }
+    open var minimumZ: Int { get { _stubValues.get("MKTileOverlay.minimumZ", "MapKit.MKTileOverlay.minimumZ", Behaviour.value("MapKit.MKTileOverlay.minimumZ", [self])) } set { _stubValues.set("MKTileOverlay.minimumZ", newValue); Behaviour.call("MapKit.MKTileOverlay.minimumZ=", [self, newValue]) } }
+    open var maximumZ: Int { get { _stubValues.get("MKTileOverlay.maximumZ", "MapKit.MKTileOverlay.maximumZ", Behaviour.value("MapKit.MKTileOverlay.maximumZ", [self])) } set { _stubValues.set("MKTileOverlay.maximumZ", newValue); Behaviour.call("MapKit.MKTileOverlay.maximumZ=", [self, newValue]) } }
+    open var urlTemplate: String? { get { _stubValues.get("MKTileOverlay.urlTemplate", "MapKit.MKTileOverlay.urlTemplate", Behaviour.value("MapKit.MKTileOverlay.urlTemplate", [self])) } }
+    open var canReplaceMapContent: Bool { get { _stubValues.get("MKTileOverlay.canReplaceMapContent", "MapKit.MKTileOverlay.canReplaceMapContent", Behaviour.value("MapKit.MKTileOverlay.canReplaceMapContent", [self])) } set { _stubValues.set("MKTileOverlay.canReplaceMapContent", newValue); Behaviour.call("MapKit.MKTileOverlay.canReplaceMapContent=", [self, newValue]) } }
+    open func url(forTilePath path: MKTileOverlayPath) -> URL { Stub.answer(Behaviour.value("MapKit.MKTileOverlay.url(forTilePath:)", [self, path]), "MapKit.MKTileOverlay.url(forTilePath:)") }
+    open func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKTileOverlay.loadTile(at:result:)", [self, path, result]) }
+    open func loadTile(at path: MKTileOverlayPath) async throws -> Data { Stub.answer(Behaviour.value("MapKit.MKTileOverlay.loadTile(at:)", [self, path]), "MapKit.MKTileOverlay.loadTile(at:)") }
+}
+extension MKTileOverlay: _StubMakeable {}
+public struct MKTileOverlayPath {
+    public init() {}
+    public init(x: Int, y: Int, z: Int, contentScaleFactor: CGFloat) { self.x = x ; self.y = y ; self.z = z ; self.contentScaleFactor = contentScaleFactor }
+    public var x: Int = Stub.value("MapKit.MKTileOverlayPath.x")
+    public var y: Int = Stub.value("MapKit.MKTileOverlayPath.y")
+    public var z: Int = Stub.value("MapKit.MKTileOverlayPath.z")
+    public var contentScaleFactor: CGFloat = Stub.value("MapKit.MKTileOverlayPath.contentScaleFactor")
+}
+extension MKTileOverlayPath: StubDefault { public static var stubDefault: MKTileOverlayPath { MKTileOverlayPath() } }
+open class MKTileOverlayRenderer: MKOverlayRenderer {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKTileOverlayRenderer() } }
+    public init(tileOverlay overlay: MKTileOverlay) { super.init(); Behaviour.call("MapKit.MKTileOverlayRenderer.init(tileOverlay:)", [self, overlay]) }
+    open func reloadData() { Behaviour.call("MapKit.MKTileOverlayRenderer.reloadData()", [self]) }
+    public override init(overlay: any MKOverlay) { super.init(overlay: overlay) }
+}
 public enum MKMapType: UInt, @unchecked Sendable {
     case standard = 0
     case satellite = 1
@@ -394,79 +1111,62 @@ public enum MKMapType: UInt, @unchecked Sendable {
     case hybridFlyover = 4
     case mutedStandard = 5
 }
+public struct MKError: Hashable, Swift.Error {
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .unknown }
+    public static var errorDomain: String { get { Stub.statics.get("MKError.errorDomain", "MapKit.MKError.errorDomain", Behaviour.value("MapKit.MKError.errorDomain", [])) } }
+    public static var unknown: MKError.Code { get { Stub.statics.get("MKError.unknown", "MapKit.MKError.unknown", Behaviour.value("MapKit.MKError.unknown", [])) } }
+    public static var serverFailure: MKError.Code { get { Stub.statics.get("MKError.serverFailure", "MapKit.MKError.serverFailure", Behaviour.value("MapKit.MKError.serverFailure", [])) } }
+    public static var loadingThrottled: MKError.Code { get { Stub.statics.get("MKError.loadingThrottled", "MapKit.MKError.loadingThrottled", Behaviour.value("MapKit.MKError.loadingThrottled", [])) } }
+    public static var placemarkNotFound: MKError.Code { get { Stub.statics.get("MKError.placemarkNotFound", "MapKit.MKError.placemarkNotFound", Behaviour.value("MapKit.MKError.placemarkNotFound", [])) } }
+    public static var directionsNotFound: MKError.Code { get { Stub.statics.get("MKError.directionsNotFound", "MapKit.MKError.directionsNotFound", Behaviour.value("MapKit.MKError.directionsNotFound", [])) } }
+    public static var decodingFailed: MKError.Code { get { Stub.statics.get("MKError.decodingFailed", "MapKit.MKError.decodingFailed", Behaviour.value("MapKit.MKError.decodingFailed", [])) } }
+    public enum Code: UInt, @unchecked Sendable, Equatable {
+        case unknown = 1
+        case serverFailure = 2
+        case loadingThrottled = 3
+        case placemarkNotFound = 4
+        case directionsNotFound = 5
+        case decodingFailed = 6
+    }
+}
+extension MKError: StubDefault { public static var stubDefault: MKError { MKError() } }
+public enum MKFeatureVisibility: Int, @unchecked Sendable {
+    case adaptive = 0
+    case hidden = 1
+    case visible = 2
+}
+public enum MKLocalSearchRegionPriority: Int, @unchecked Sendable {
+    case `default` = 0
+    case required = 1
+}
 open class MKUserLocation: NSObject, MKAnnotation {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { MKUserLocation() } }
+    open var isUpdating: Bool { get { _stubValues.get("MKUserLocation.isUpdating", "MapKit.MKUserLocation.isUpdating", Behaviour.value("MapKit.MKUserLocation.isUpdating", [self])) } }
     open var location: CLLocation? { get { _stubValues.get("MKUserLocation.location", "MapKit.MKUserLocation.location", Behaviour.value("MapKit.MKUserLocation.location", [self])) } }
     open var heading: CLHeading? { get { _stubValues.get("MKUserLocation.heading", "MapKit.MKUserLocation.heading", Behaviour.value("MapKit.MKUserLocation.heading", [self])) } }
     open var title: String? { get { _stubValues.get("MKUserLocation.title", "MapKit.MKUserLocation.title", Behaviour.value("MapKit.MKUserLocation.title", [self])) } set { _stubValues.set("MKUserLocation.title", newValue); Behaviour.call("MapKit.MKUserLocation.title=", [self, newValue]) } }
     open var subtitle: String? { get { _stubValues.get("MKUserLocation.subtitle", "MapKit.MKUserLocation.subtitle", Behaviour.value("MapKit.MKUserLocation.subtitle", [self])) } set { _stubValues.set("MKUserLocation.subtitle", newValue); Behaviour.call("MapKit.MKUserLocation.subtitle=", [self, newValue]) } }
 }
 extension MKUserLocation: _StubMakeable {}
-@MainActor @preconcurrency public struct EmptyMapContent {
-    @MainActor @preconcurrency public init() {}
-    public typealias Body = Never
+open class MKUserLocationView: MKAnnotationView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKUserLocationView() } }
 }
-extension EmptyMapContent: StubDefault { public static var stubDefault: EmptyMapContent { EmptyMapContent() } }
-public protocol MapAnnotationProtocol {
+open class MKUserTrackingBarButtonItem: UIBarButtonItem {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKUserTrackingBarButtonItem() } }
+    public init(mapView: MKMapView?) { super.init(); _stubValues.set("MKUserTrackingBarButtonItem.mapView", mapView as MKMapView?); Behaviour.call("MapKit.MKUserTrackingBarButtonItem.init(mapView:)", [self, mapView]) }
+    open var mapView: MKMapView? { get { _stubValues.get("MKUserTrackingBarButtonItem.mapView", "MapKit.MKUserTrackingBarButtonItem.mapView", Behaviour.value("MapKit.MKUserTrackingBarButtonItem.mapView", [self])) } set { _stubValues.set("MKUserTrackingBarButtonItem.mapView", newValue); Behaviour.call("MapKit.MKUserTrackingBarButtonItem.mapView=", [self, newValue]) } }
+    public required init?(coder: NSCoder) { super.init() }
 }
-public struct MapCamera: Equatable {
-    public init() {}
-    public var centerCoordinate: CLLocationCoordinate2D = Stub.value("MapKit.MapCamera.centerCoordinate")
-    public var distance: Double = Stub.value("MapKit.MapCamera.distance")
-    public var heading: Double = Stub.value("MapKit.MapCamera.heading")
-    public var pitch: Double = Stub.value("MapKit.MapCamera.pitch")
-    public static func ==(lhs: MapCamera, rhs: MapCamera) -> Bool { Stub.equal(Behaviour.value("MapKit.MapCamera.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
-    public init(_ camera: MKMapCamera) {}
+open class MKUserTrackingButton: UIView {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { MKUserTrackingButton() } }
+    public convenience init(mapView: MKMapView?) { self.init(); _stubValues.set("MKUserTrackingButton.mapView", mapView as MKMapView?); Behaviour.call("MapKit.MKUserTrackingButton.init(mapView:)", [self, mapView]) }
+    open var mapView: MKMapView? { get { _stubValues.get("MKUserTrackingButton.mapView", "MapKit.MKUserTrackingButton.mapView", Behaviour.value("MapKit.MKUserTrackingButton.mapView", [self])) } set { _stubValues.set("MKUserTrackingButton.mapView", newValue); Behaviour.call("MapKit.MKUserTrackingButton.mapView=", [self, newValue]) } }
 }
-extension MapCamera: StubDefault { public static var stubDefault: MapCamera { MapCamera() } }
-public struct MapCameraBounds {
-    public init() {}
-    public init(minimumDistance: Double? = nil, maximumDistance: Double? = nil) {}
-}
-extension MapCameraBounds: StubDefault { public static var stubDefault: MapCameraBounds { MapCameraBounds() } }
-public struct MapCameraPosition: Equatable {
-    public init() {}
-    public static var automatic: MapCameraPosition { get { Stub.statics.get("MapCameraPosition.automatic", "MapKit.MapCameraPosition.automatic", Behaviour.value("MapKit.MapCameraPosition.automatic", [])) } }
-    public static func camera(_ camera: MapCamera) -> MapCameraPosition { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.camera(_:)", [camera]), "MapKit.MapCameraPosition.camera(_:)") }
-    public static func region(_ region: MKCoordinateRegion) -> MapCameraPosition { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.region(_:)", [region]), "MapKit.MapCameraPosition.region(_:)") }
-    public static func rect(_ rect: MKMapRect) -> MapCameraPosition { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.rect(_:)", [rect]), "MapKit.MapCameraPosition.rect(_:)") }
-    public var camera: MapCamera? { get { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.camera", [self]), "MapKit.MapCameraPosition.camera") } }
-    public var region: MKCoordinateRegion? { get { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.region", [self]), "MapKit.MapCameraPosition.region") } }
-    public var rect: MKMapRect? { get { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.rect", [self]), "MapKit.MapCameraPosition.rect") } }
-    public var item: MKMapItem? { get { Stub.answer(Behaviour.value("MapKit.MapCameraPosition.item", [self]), "MapKit.MapCameraPosition.item") } }
-    public static func ==(a: MapCameraPosition, b: MapCameraPosition) -> Bool { Stub.equal(Behaviour.value("MapKit.MapCameraPosition.==(a:b:)", [a, b]), [a, b]) }
-}
-extension MapCameraPosition: StubDefault { public static var stubDefault: MapCameraPosition { MapCameraPosition() } }
-@MainActor @preconcurrency public protocol MapContent {
-    associatedtype Body : MapContent
-    @MainActor @preconcurrency var body: Self.Body { get }
-}
-extension MapContent {
-    @MainActor @preconcurrency public var body: Self.Body { get { Stub.answer(Behaviour.value("MapKit.MapContent.body", [self]), "MapKit.MapContent.body") } }
-}
-@resultBuilder public struct MapContentBuilder {
-    public init() {}
-    public static func buildBlock() -> EmptyMapContent { Stub.answer(Behaviour.value("MapKit.MapContentBuilder.buildBlock()", []), "MapKit.MapContentBuilder.buildBlock()") }
-}
-extension MapContentBuilder: StubDefault { public static var stubDefault: MapContentBuilder { MapContentBuilder() } }
-public struct MapFeature {
-    public init() {}
-    public var coordinate: CLLocationCoordinate2D { get { Stub.answer(Behaviour.value("MapKit.MapFeature.coordinate", [self]), "MapKit.MapFeature.coordinate") } }
-    public var title: String? { get { Stub.answer(Behaviour.value("MapKit.MapFeature.title", [self]), "MapKit.MapFeature.title") } }
-    public var kind: MapFeature.FeatureKind { get { Stub.answer(Behaviour.value("MapKit.MapFeature.kind", [self]), "MapKit.MapFeature.kind") } }
-    public var backgroundColor: Color? { get { Stub.answer(Behaviour.value("MapKit.MapFeature.backgroundColor", [self]), "MapKit.MapFeature.backgroundColor") } }
-    public var image: Image? { get { Stub.answer(Behaviour.value("MapKit.MapFeature.image", [self]), "MapKit.MapFeature.image") } }
-    public struct FeatureKind {
-        public init() {}
-        public static var pointOfInterest: MapFeature.FeatureKind { get { Stub.statics.get("MapFeature.FeatureKind.pointOfInterest", "MapKit.MapFeature.FeatureKind.pointOfInterest", Behaviour.value("MapKit.MapFeature.FeatureKind.pointOfInterest", [])) } }
-        public static var territory: MapFeature.FeatureKind { get { Stub.statics.get("MapFeature.FeatureKind.territory", "MapKit.MapFeature.FeatureKind.territory", Behaviour.value("MapKit.MapFeature.FeatureKind.territory", [])) } }
-        public static var physicalFeature: MapFeature.FeatureKind { get { Stub.statics.get("MapFeature.FeatureKind.physicalFeature", "MapKit.MapFeature.FeatureKind.physicalFeature", Behaviour.value("MapKit.MapFeature.FeatureKind.physicalFeature", [])) } }
-    }
-}
-extension MapFeature.FeatureKind: StubDefault { public static var stubDefault: MapFeature.FeatureKind { MapFeature.FeatureKind() } }
-extension MapFeature: StubDefault { public static var stubDefault: MapFeature { MapFeature() } }
 public struct MapInteractionModes: OptionSet {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -477,14 +1177,22 @@ public struct MapInteractionModes: OptionSet {
     public typealias Element = MapInteractionModes
     public typealias RawValue = Int
 }
-public protocol MapSelectable: Hashable {
-    var feature: MapFeature? { get }
-    init(_ feature: MapFeature?)
+public struct MapItemDetailSelectionAccessoryStyle {
+    public init() {}
+    public static var automatic: MapItemDetailSelectionAccessoryStyle { get { Stub.statics.get("MapItemDetailSelectionAccessoryStyle.automatic", "MapKit.MapItemDetailSelectionAccessoryStyle.automatic", Behaviour.value("MapKit.MapItemDetailSelectionAccessoryStyle.automatic", [])) } }
+    public static var callout: MapItemDetailSelectionAccessoryStyle { get { Stub.statics.get("MapItemDetailSelectionAccessoryStyle.callout", "MapKit.MapItemDetailSelectionAccessoryStyle.callout", Behaviour.value("MapKit.MapItemDetailSelectionAccessoryStyle.callout", [])) } }
+    public static func callout(_ style: MapItemDetailSelectionAccessoryStyle.CalloutStyle = .automatic) -> MapItemDetailSelectionAccessoryStyle { Stub.answer(Behaviour.value("MapKit.MapItemDetailSelectionAccessoryStyle.callout(_:)", [style]), "MapKit.MapItemDetailSelectionAccessoryStyle.callout(_:)") }
+    public static var sheet: MapItemDetailSelectionAccessoryStyle { get { Stub.statics.get("MapItemDetailSelectionAccessoryStyle.sheet", "MapKit.MapItemDetailSelectionAccessoryStyle.sheet", Behaviour.value("MapKit.MapItemDetailSelectionAccessoryStyle.sheet", [])) } }
+    public static var caption: MapItemDetailSelectionAccessoryStyle { get { Stub.statics.get("MapItemDetailSelectionAccessoryStyle.caption", "MapKit.MapItemDetailSelectionAccessoryStyle.caption", Behaviour.value("MapKit.MapItemDetailSelectionAccessoryStyle.caption", [])) } }
+    public struct CalloutStyle {
+        public init() {}
+        public static var automatic: MapItemDetailSelectionAccessoryStyle.CalloutStyle { get { Stub.statics.get("MapItemDetailSelectionAccessoryStyle.CalloutStyle.automatic", "MapKit.MapItemDetailSelectionAccessoryStyle.CalloutStyle.automatic", Behaviour.value("MapKit.MapItemDetailSelectionAccessoryStyle.CalloutStyle.automatic", [])) } }
+        public static var full: MapItemDetailSelectionAccessoryStyle.CalloutStyle { get { Stub.statics.get("MapItemDetailSelectionAccessoryStyle.CalloutStyle.full", "MapKit.MapItemDetailSelectionAccessoryStyle.CalloutStyle.full", Behaviour.value("MapKit.MapItemDetailSelectionAccessoryStyle.CalloutStyle.full", [])) } }
+        public static var compact: MapItemDetailSelectionAccessoryStyle.CalloutStyle { get { Stub.statics.get("MapItemDetailSelectionAccessoryStyle.CalloutStyle.compact", "MapKit.MapItemDetailSelectionAccessoryStyle.CalloutStyle.compact", Behaviour.value("MapKit.MapItemDetailSelectionAccessoryStyle.CalloutStyle.compact", [])) } }
+    }
 }
-extension MapSelectable {
-    public var feature: MapFeature? { get { Stub.answer(Behaviour.value("MapKit.MapSelectable.feature", [self]), "MapKit.MapSelectable.feature") } }
-    public init(_ feature: MapFeature?) { self = Stub.value("MapKit.MapSelectable.init(_:)") }
-}
+extension MapItemDetailSelectionAccessoryStyle.CalloutStyle: StubDefault { public static var stubDefault: MapItemDetailSelectionAccessoryStyle.CalloutStyle { MapItemDetailSelectionAccessoryStyle.CalloutStyle() } }
+extension MapItemDetailSelectionAccessoryStyle: StubDefault { public static var stubDefault: MapItemDetailSelectionAccessoryStyle { MapItemDetailSelectionAccessoryStyle() } }
 public enum MapUserTrackingMode {
     case none
     case follow
@@ -493,12 +1201,29 @@ public enum MapUserTrackingMode {
     public func hash(into hasher: inout Hasher) { Behaviour.call("MapKit.MapUserTrackingMode.hash(into:)", [self, hasher]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("MapKit.MapUserTrackingMode.hashValue", [self]), "MapKit.MapUserTrackingMode.hashValue") } }
 }
+extension NSNotification.Name {
+    public static var MKAnnotationCalloutInfoDidChange: NSNotification.Name { get { Stub.statics.get("NSNotification.Name.MKAnnotationCalloutInfoDidChange", "MapKit.NSNotification.Name.MKAnnotationCalloutInfoDidChange", Behaviour.value("MapKit.NSNotification.Name.MKAnnotationCalloutInfoDidChange", [])) } }
+}
 extension MKFeatureDisplayPriority {
     public static var required: MKFeatureDisplayPriority { MKFeatureDisplayPriority(rawValue: 1) }
     public static var defaultHigh: MKFeatureDisplayPriority { MKFeatureDisplayPriority(rawValue: 2) }
     public static var defaultLow: MKFeatureDisplayPriority { MKFeatureDisplayPriority(rawValue: 3) }
 }
+extension MKAnnotationViewZPriority {
+    public static var max: MKAnnotationViewZPriority { MKAnnotationViewZPriority(rawValue: 1) }
+    public static var defaultSelected: MKAnnotationViewZPriority { MKAnnotationViewZPriority(rawValue: 2) }
+    public static var defaultUnselected: MKAnnotationViewZPriority { MKAnnotationViewZPriority(rawValue: 3) }
+    public static var min: MKAnnotationViewZPriority { MKAnnotationViewZPriority(rawValue: 4) }
+}
+extension MKDirections {
+    public typealias DirectionsHandler = (MKDirections.Response?, (any Error)?) -> Void
+    public typealias ETAHandler = (MKDirections.ETAResponse?, (any Error)?) -> Void
+}
+extension MKDirections.Request {
+    public convenience init(contentsOf url: URL) { self.init(); Behaviour.call("MapKit.MKDirections.Request.init(contentsOf:)", [self, url]) }
+}
 extension MKCoordinateRegion {
+    public init(center centerCoordinate: CLLocationCoordinate2D, latitudinalMeters: CLLocationDistance, longitudinalMeters: CLLocationDistance) { self = Stub.answer(Behaviour.value("MapKit.MKCoordinateRegion.init(center:latitudinalMeters:longitudinalMeters:)", [centerCoordinate, latitudinalMeters, longitudinalMeters]), "MapKit.MKCoordinateRegion.init(center:latitudinalMeters:longitudinalMeters:)") }
     public init(_ rect: MKMapRect) { self = Stub.answer(Behaviour.value("MapKit.MKCoordinateRegion.init(_:)", [rect]), "MapKit.MKCoordinateRegion.init(_:)") }
 }
 public typealias MKZoomScale = CGFloat
@@ -526,6 +1251,7 @@ extension MKMapRect {
     public func contains(_ point: MKMapPoint) -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapRect.contains(_:)", [self, point]), "MapKit.MKMapRect.contains(_:)") }
     public func contains(_ rect2: MKMapRect) -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapRect.contains(_:)", [self, rect2]), "MapKit.MKMapRect.contains(_:)") }
     public func intersects(_ rect2: MKMapRect) -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapRect.intersects(_:)", [self, rect2]), "MapKit.MKMapRect.intersects(_:)") }
+    public var spans180thMeridian: Bool { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.spans180thMeridian", [self]), "MapKit.MKMapRect.spans180thMeridian") } }
     public var remainder: MKMapRect { get { Stub.answer(Behaviour.value("MapKit.MKMapRect.remainder", [self]), "MapKit.MKMapRect.remainder") } }
 }
 extension MKMapPoint {
@@ -533,10 +1259,45 @@ extension MKMapPoint {
     public var coordinate: CLLocationCoordinate2D { get { Stub.answer(Behaviour.value("MapKit.MKMapPoint.coordinate", [self]), "MapKit.MKMapPoint.coordinate") } }
     public func distance(to b: MKMapPoint) -> CLLocationDistance { Stub.answer(Behaviour.value("MapKit.MKMapPoint.distance(to:)", [self, b]), "MapKit.MKMapPoint.distance(to:)") }
 }
+public func MKMetersPerMapPointAtLatitude(_ latitude: CLLocationDegrees) -> CLLocationDistance { Stub.answer(Behaviour.value("MapKit.MKMetersPerMapPointAtLatitude(_:)", [latitude]), "MapKit.MKMetersPerMapPointAtLatitude(_:)") }
 public func MKMapPointsPerMeterAtLatitude(_ latitude: CLLocationDegrees) -> Double { Stub.answer(Behaviour.value("MapKit.MKMapPointsPerMeterAtLatitude(_:)", [latitude]), "MapKit.MKMapPointsPerMeterAtLatitude(_:)") }
+public func MKMapPointEqualToPoint(_ point1: MKMapPoint, _ point2: MKMapPoint) -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapPointEqualToPoint(_:_:)", [point1, point2]), "MapKit.MKMapPointEqualToPoint(_:_:)") }
+public func MKMapSizeEqualToSize(_ size1: MKMapSize, _ size2: MKMapSize) -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapSizeEqualToSize(_:_:)", [size1, size2]), "MapKit.MKMapSizeEqualToSize(_:_:)") }
+public func MKMapRectEqualToRect(_ rect1: MKMapRect, _ rect2: MKMapRect) -> Bool { Stub.answer(Behaviour.value("MapKit.MKMapRectEqualToRect(_:_:)", [rect1, rect2]), "MapKit.MKMapRectEqualToRect(_:_:)") }
+public func MKStringFromMapPoint(_ point: MKMapPoint) -> String { Stub.answer(Behaviour.value("MapKit.MKStringFromMapPoint(_:)", [point]), "MapKit.MKStringFromMapPoint(_:)") }
+public func MKStringFromMapSize(_ size: MKMapSize) -> String { Stub.answer(Behaviour.value("MapKit.MKStringFromMapSize(_:)", [size]), "MapKit.MKStringFromMapSize(_:)") }
+public func MKStringFromMapRect(_ rect: MKMapRect) -> String { Stub.answer(Behaviour.value("MapKit.MKStringFromMapRect(_:)", [rect]), "MapKit.MKStringFromMapRect(_:)") }
+public func MKMapRectDivide(_ rect: MKMapRect, _ slice: UnsafeMutablePointer<MKMapRect>, _ remainder: UnsafeMutablePointer<MKMapRect>, _ amount: Double, _ edge: CGRectEdge) { Behaviour.call("MapKit.MKMapRectDivide(_:_:_:_:_:)", [rect, slice, remainder, amount, edge]) }
+extension NSValue {
+    public convenience init(mkCoordinate coordinate: CLLocationCoordinate2D) { self.init(); Behaviour.call("MapKit.NSValue.init(mkCoordinate:)", [self, coordinate]) }
+    public convenience init(mkCoordinateSpan span: MKCoordinateSpan) { self.init(); Behaviour.call("MapKit.NSValue.init(mkCoordinateSpan:)", [self, span]) }
+    open var mkCoordinateValue: CLLocationCoordinate2D { get { Stub.answer(Behaviour.value("MapKit.NSValue.mkCoordinateValue", [self]), "MapKit.NSValue.mkCoordinateValue") } }
+    open var mkCoordinateSpanValue: MKCoordinateSpan { get { Stub.answer(Behaviour.value("MapKit.NSValue.mkCoordinateSpanValue", [self]), "MapKit.NSValue.mkCoordinateSpanValue") } }
+}
+extension MKLocalSearch {
+    public typealias CompletionHandler = (MKLocalSearch.Response?, (any Error)?) -> Void
+}
+extension MKLocalSearch.Request {
+    public convenience init(completion: MKLocalSearchCompletion) { self.init(); Behaviour.call("MapKit.MKLocalSearch.Request.init(completion:)", [self, completion]) }
+}
+public var MKMapCameraZoomDefault: CLLocationDistance { get { Stub.answer(Behaviour.value("MapKit.MKMapCameraZoomDefault", []), "MapKit.MKMapCameraZoomDefault") } }
+public var MKLaunchOptionsDirectionsModeKey: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsDirectionsModeKey", []), "MapKit.MKLaunchOptionsDirectionsModeKey") } }
+public var MKLaunchOptionsMapTypeKey: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsMapTypeKey", []), "MapKit.MKLaunchOptionsMapTypeKey") } }
+public var MKLaunchOptionsShowsTrafficKey: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsShowsTrafficKey", []), "MapKit.MKLaunchOptionsShowsTrafficKey") } }
+public var MKLaunchOptionsDirectionsModeDefault: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsDirectionsModeDefault", []), "MapKit.MKLaunchOptionsDirectionsModeDefault") } }
+public var MKLaunchOptionsDirectionsModeDriving: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsDirectionsModeDriving", []), "MapKit.MKLaunchOptionsDirectionsModeDriving") } }
+public var MKLaunchOptionsDirectionsModeWalking: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsDirectionsModeWalking", []), "MapKit.MKLaunchOptionsDirectionsModeWalking") } }
+public var MKLaunchOptionsDirectionsModeTransit: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsDirectionsModeTransit", []), "MapKit.MKLaunchOptionsDirectionsModeTransit") } }
+public var MKLaunchOptionsMapCenterKey: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsMapCenterKey", []), "MapKit.MKLaunchOptionsMapCenterKey") } }
+public var MKLaunchOptionsMapSpanKey: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsMapSpanKey", []), "MapKit.MKLaunchOptionsMapSpanKey") } }
+public var MKLaunchOptionsCameraKey: String { get { Stub.answer(Behaviour.value("MapKit.MKLaunchOptionsCameraKey", []), "MapKit.MKLaunchOptionsCameraKey") } }
+public var MKMapItemTypeIdentifier: String { get { Stub.answer(Behaviour.value("MapKit.MKMapItemTypeIdentifier", []), "MapKit.MKMapItemTypeIdentifier") } }
 extension MKMapSnapshotter {
     public typealias CompletionHandler = (MKMapSnapshotter.Snapshot?, (any Error)?) -> Void
 }
+public var MKMapViewDefaultAnnotationViewReuseIdentifier: String { get { Stub.answer(Behaviour.value("MapKit.MKMapViewDefaultAnnotationViewReuseIdentifier", []), "MapKit.MKMapViewDefaultAnnotationViewReuseIdentifier") } }
+public var MKMapViewDefaultClusterAnnotationViewReuseIdentifier: String { get { Stub.answer(Behaviour.value("MapKit.MKMapViewDefaultClusterAnnotationViewReuseIdentifier", []), "MapKit.MKMapViewDefaultClusterAnnotationViewReuseIdentifier") } }
+public func MKRoadWidthAtZoomScale(_ zoomScale: MKZoomScale) -> CGFloat { Stub.answer(Behaviour.value("MapKit.MKRoadWidthAtZoomScale(_:)", [zoomScale]), "MapKit.MKRoadWidthAtZoomScale(_:)") }
 extension MKPointOfInterestCategory {
     public static var animalService: MKPointOfInterestCategory { MKPointOfInterestCategory(rawValue: "animalService") }
     public static var airport: MKPointOfInterestCategory { MKPointOfInterestCategory(rawValue: "airport") }
@@ -612,15 +1373,15 @@ extension MKPointOfInterestCategory {
     public static var volleyball: MKPointOfInterestCategory { MKPointOfInterestCategory(rawValue: "volleyball") }
     public static var zoo: MKPointOfInterestCategory { MKPointOfInterestCategory(rawValue: "zoo") }
 }
+public var MKErrorDomain: String { get { Stub.answer(Behaviour.value("MapKit.MKErrorDomain", []), "MapKit.MKErrorDomain") } }
+extension NSUserActivity {
+    open var mapItem: MKMapItem! { get { Stub.answer(Behaviour.value("MapKit.NSUserActivity.mapItem", [self]), "MapKit.NSUserActivity.mapItem") } set { Behaviour.call("MapKit.NSUserActivity.mapItem=", [self, newValue]) } }
+}
 extension MKMapItem.Identifier {
     public typealias RawValue = String
 }
-extension MapFeature {
-    public static func ==(lhs: MapFeature, rhs: MapFeature) -> Bool { Stub.equal(Behaviour.value("MapKit.MapFeature.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
-}
-extension MapFeature {
-    public func hash(into hasher: inout Hasher) { Behaviour.call("MapKit.MapFeature.hash(into:)", [self, hasher]) }
-    public var hashValue: Int { get { Stub.answer(Behaviour.value("MapKit.MapFeature.hashValue", [self]), "MapKit.MapFeature.hashValue") } }
+extension MKLocalSearch.Request {
+    public typealias ResultType = MKLocalSearch.ResultType
 }
 extension MapFeature.FeatureKind {
     public static func ==(lhs: MapFeature.FeatureKind, rhs: MapFeature.FeatureKind) -> Bool { Stub.equal(Behaviour.value("MapKit.MapFeature.FeatureKind.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
@@ -629,25 +1390,44 @@ extension MapInteractionModes {
     public static var rotate: MapInteractionModes { MapInteractionModes(rawValue: 1 << 3) }
     public static var pitch: MapInteractionModes { MapInteractionModes(rawValue: 1 << 4) }
 }
-extension Group where Content : MapContent {
-    public init(@MapContentBuilder content: () -> Content) { self = Stub.value("MapKit.Group.init(content:)") }
+extension View {
+    @MainActor @preconcurrency public func mapFeatureSelectionContent(@MapContentBuilder content: @escaping (MapFeature) -> some MapContent) -> some View { self }
 }
 extension Optional where Wrapped : MapContent {
     public typealias Body = Never
 }
-extension ForEach where Content : MapContent {
-    @preconcurrency @MainActor public init(_ data: Data, @MapContentBuilder content: @escaping (Data.Element) -> Content) where ID == Data.Element.ID, Data.Element : Identifiable { self = Stub.value("MapKit.ForEach.init(_:content:)") }
-    @preconcurrency @MainActor public init(_ data: Data, id: KeyPath<Data.Element, ID>, @MapContentBuilder content: @escaping (Data.Element) -> Content) { self = Stub.value("MapKit.ForEach.init(_:id:content:)") }
-    @preconcurrency @MainActor public init(_ data: Range<Int>, @MapContentBuilder content: @escaping (Int) -> Content) where Data == Range<Int>, ID == Int { self = Stub.value("MapKit.ForEach.init(_:content:)") }
+extension MKMapItemRequest {
+    public convenience init(feature: MapFeature) { self.init(); _stubValues.set("MKMapItemRequest.feature", feature as MapFeature); Behaviour.call("MapKit.MKMapItemRequest.init(feature:)", [self, feature]) }
+}
+extension View {
+    @MainActor @preconcurrency public func mapCameraKeyframeAnimator(trigger: some Equatable, @KeyframesBuilder<MapCamera> keyframes: @escaping (MapCamera) -> some Keyframes<MapCamera>) -> some View { self }
+}
+extension ModifiedContent where Content : DynamicMapContent, Modifier : _MapContentModifier {
+    public var data: Content.Data { get { Stub.answer(Behaviour.value("MapKit.ModifiedContent.data", [self]), "MapKit.ModifiedContent.data") } }
+    public typealias Data = Content.Data
+}
+extension View {
+    @MainActor @preconcurrency public func mapFeatureSelectionAccessory(_ style: MapItemDetailSelectionAccessoryStyle? = .automatic) -> some View { self }
 }
 extension ForEach where Content : MapContent {
     public typealias Body = Never
 }
 extension Never {
-    public var feature: MapFeature? { get { Stub.answer(Behaviour.value("MapKit.Never.feature", [self]), "MapKit.Never.feature") } set { Behaviour.call("MapKit.Never.feature=", [self, newValue]) } }
-    public init(_ feature: MapFeature?) { self = Stub.value("MapKit.Never.init(_:)") }
+    public typealias MapContentValue = Never
+}
+extension View {
+    @MainActor @preconcurrency public func mapItemDetailSheet(isPresented: Binding<Bool>, item: MKMapItem?, displaysMap: Bool = true) -> some View { self }
+    @MainActor @preconcurrency public func mapItemDetailSheet(item: Binding<MKMapItem?>, displaysMap: Bool = true) -> some View { self }
+    @MainActor @preconcurrency public func mapItemDetailPopover(isPresented: Binding<Bool>, item: MKMapItem?, displaysMap: Bool = true, attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds)) -> some View { self }
+    @MainActor @preconcurrency public func mapItemDetailPopover(isPresented: Binding<Bool>, item: MKMapItem?, displaysMap: Bool = true, attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds), arrowEdge: Edge) -> some View { self }
+    @MainActor @preconcurrency public func mapItemDetailPopover(item: Binding<MKMapItem?>, displaysMap: Bool = true, attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds)) -> some View { self }
+    @MainActor @preconcurrency public func mapItemDetailPopover(item: Binding<MKMapItem?>, displaysMap: Bool = true, attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds), arrowEdge: Edge) -> some View { self }
 }
 extension CLLocationCoordinate2D {
     public var animatableData: AnimatablePair<CLLocationDegrees, CLLocationDegrees> { get { Stub.answer(Behaviour.value("MapKit.CLLocationCoordinate2D.animatableData", [self]), "MapKit.CLLocationCoordinate2D.animatableData") } set { Behaviour.call("MapKit.CLLocationCoordinate2D.animatableData=", [self, newValue]) } }
     public typealias AnimatableData = AnimatablePair<CLLocationDegrees, CLLocationDegrees>
+}
+extension View {
+    @MainActor @preconcurrency public func lookAroundViewer(isPresented: Binding<Bool>, initialScene: MKLookAroundScene?, allowsNavigation: Bool = true, showsRoadLabels: Bool = true, pointsOfInterest: PointOfInterestCategories = .all, onDismiss: (() -> Void)? = nil) -> some View { self }
+    @MainActor @preconcurrency public func lookAroundViewer(isPresented: Binding<Bool>, scene: Binding<MKLookAroundScene?>, allowsNavigation: Bool = true, showsRoadLabels: Bool = true, pointsOfInterest: PointOfInterestCategories = .all, onDismiss: (() -> Void)? = nil) -> some View { self }
 }

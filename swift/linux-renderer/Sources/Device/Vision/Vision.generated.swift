@@ -27,6 +27,100 @@ import FoundationNetworking
 @_exported import MotuImageIO
 @_exported import MotuCoreGraphics
 
+public struct HumanObservation: VisionObservation, BoundingBoxProviding {
+    public init() {}
+    public var isUpperBodyOnly: Bool = Stub.value("Vision.HumanObservation.isUpperBodyOnly")
+    public var boundingBox: NormalizedRect = Stub.value("Vision.HumanObservation.boundingBox")
+    public var uuid: UUID = Stub.value("Vision.HumanObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.HumanObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.HumanObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.HumanObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.HumanObservation.description", [self]), "Vision.HumanObservation.description") } }
+    public static func ==(a: HumanObservation, b: HumanObservation) -> Bool { Stub.equal(Behaviour.value("Vision.HumanObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.HumanObservation.hashValue", [self]), "Vision.HumanObservation.hashValue") } }
+}
+extension HumanObservation: StubDefault { public static var stubDefault: HumanObservation { HumanObservation() } }
+public struct FeaturePrintObservation: VisionObservation {
+    public init() {}
+    public var data: Data = Stub.value("Vision.FeaturePrintObservation.data")
+    public var elementCount: Int = Stub.value("Vision.FeaturePrintObservation.elementCount")
+    public var elementType: ElementType = Stub.value("Vision.FeaturePrintObservation.elementType")
+    public var uuid: UUID = Stub.value("Vision.FeaturePrintObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.FeaturePrintObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.FeaturePrintObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.FeaturePrintObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.FeaturePrintObservation.description", [self]), "Vision.FeaturePrintObservation.description") } }
+    public func distance(to featurePrint: FeaturePrintObservation) throws -> Double { Stub.answer(Behaviour.value("Vision.FeaturePrintObservation.distance(to:)", [self, featurePrint]), "Vision.FeaturePrintObservation.distance(to:)") }
+    public static func ==(a: FeaturePrintObservation, b: FeaturePrintObservation) -> Bool { Stub.equal(Behaviour.value("Vision.FeaturePrintObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.FeaturePrintObservation.hashValue", [self]), "Vision.FeaturePrintObservation.hashValue") } }
+}
+extension FeaturePrintObservation: StubDefault { public static var stubDefault: FeaturePrintObservation { FeaturePrintObservation() } }
+final public class DetectHumanBodyPose3DRequest {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { DetectHumanBodyPose3DRequest() } }
+    public typealias Result = [HumanBodyPose3DObservation]
+    public init(_ revision: DetectHumanBodyPose3DRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.DetectHumanBodyPose3DRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
+    public var supportedJointNames: [HumanBodyPose3DObservation.JointName] { get { _stubValues.get("DetectHumanBodyPose3DRequest.supportedJointNames", "Vision.DetectHumanBodyPose3DRequest.supportedJointNames", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.supportedJointNames", [self])) } }
+    public var supportedJointsGroupNames: [HumanBodyPose3DObservation.JointsGroupName] { get { _stubValues.get("DetectHumanBodyPose3DRequest.supportedJointsGroupNames", "Vision.DetectHumanBodyPose3DRequest.supportedJointsGroupNames", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.supportedJointsGroupNames", [self])) } }
+    public var regionOfInterest: NormalizedRect { get { _stubValues.get("DetectHumanBodyPose3DRequest.regionOfInterest", "Vision.DetectHumanBodyPose3DRequest.regionOfInterest", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.regionOfInterest", [self])) } set { _stubValues.set("DetectHumanBodyPose3DRequest.regionOfInterest", newValue); Behaviour.call("Vision.DetectHumanBodyPose3DRequest.regionOfInterest=", [self, newValue]) } }
+    public var minimumLatencyFrameCount: Int { get { _stubValues.get("DetectHumanBodyPose3DRequest.minimumLatencyFrameCount", "Vision.DetectHumanBodyPose3DRequest.minimumLatencyFrameCount", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.minimumLatencyFrameCount", [self])) } }
+    public var frameAnalysisSpacing: CMTime { get { _stubValues.get("DetectHumanBodyPose3DRequest.frameAnalysisSpacing", "Vision.DetectHumanBodyPose3DRequest.frameAnalysisSpacing", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.frameAnalysisSpacing", [self])) } }
+    public var revision: DetectHumanBodyPose3DRequest.Revision { get { _stubValues.get("DetectHumanBodyPose3DRequest.revision", "Vision.DetectHumanBodyPose3DRequest.revision", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.revision", [self])) } }
+    public static var supportedRevisions: [DetectHumanBodyPose3DRequest.Revision] { get { Stub.statics.get("DetectHumanBodyPose3DRequest.supportedRevisions", "Vision.DetectHumanBodyPose3DRequest.supportedRevisions", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { _stubValues.get("DetectHumanBodyPose3DRequest.descriptor", "Vision.DetectHumanBodyPose3DRequest.descriptor", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.descriptor", [self])) } }
+    public var hashValue: Int { get { _stubValues.get("DetectHumanBodyPose3DRequest.hashValue", "Vision.DetectHumanBodyPose3DRequest.hashValue", Behaviour.value("Vision.DetectHumanBodyPose3DRequest.hashValue", [self])) } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: DetectHumanBodyPose3DRequest.Revision, b: DetectHumanBodyPose3DRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectHumanBodyPose3DRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectHumanBodyPose3DRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectHumanBodyPose3DRequest.Revision, b: DetectHumanBodyPose3DRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHumanBodyPose3DRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectHumanBodyPose3DRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHumanBodyPose3DRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHumanBodyPose3DRequest.Revision.hashValue", [self]), "Vision.DetectHumanBodyPose3DRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHumanBodyPose3DRequest.Revision.init(from:)", [decoder]), "Vision.DetectHumanBodyPose3DRequest.Revision.init(from:)") }
+    }
+}
+extension DetectHumanBodyPose3DRequest: _StubMakeable {}
+public protocol StatefulRequest: VisionRequest {
+    var minimumLatencyFrameCount: Int { get }
+    var frameAnalysisSpacing: CMTime { get }
+}
+extension StatefulRequest {
+    public var minimumLatencyFrameCount: Int { get { Stub.answer(Behaviour.value("Vision.StatefulRequest.minimumLatencyFrameCount", [self]), "Vision.StatefulRequest.minimumLatencyFrameCount") } }
+    public var frameAnalysisSpacing: CMTime { get { Stub.answer(Behaviour.value("Vision.StatefulRequest.frameAnalysisSpacing", [self]), "Vision.StatefulRequest.frameAnalysisSpacing") } }
+}
+public struct DetectDocumentSegmentationRequest {
+    public init() {}
+    public typealias Result = DetectedDocumentObservation?
+    public init(_ revision: DetectDocumentSegmentationRequest.Revision? = nil) {}
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectDocumentSegmentationRequest.regionOfInterest")
+    public var revision: DetectDocumentSegmentationRequest.Revision = Stub.value("Vision.DetectDocumentSegmentationRequest.revision")
+    public static var supportedRevisions: [DetectDocumentSegmentationRequest.Revision] { get { Stub.statics.get("DetectDocumentSegmentationRequest.supportedRevisions", "Vision.DetectDocumentSegmentationRequest.supportedRevisions", Behaviour.value("Vision.DetectDocumentSegmentationRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectDocumentSegmentationRequest.descriptor", [self]), "Vision.DetectDocumentSegmentationRequest.descriptor") } }
+    public static func ==(a: DetectDocumentSegmentationRequest, b: DetectDocumentSegmentationRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectDocumentSegmentationRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectDocumentSegmentationRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectDocumentSegmentationRequest.hashValue", [self]), "Vision.DetectDocumentSegmentationRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: DetectDocumentSegmentationRequest.Revision, b: DetectDocumentSegmentationRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectDocumentSegmentationRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectDocumentSegmentationRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectDocumentSegmentationRequest.Revision, b: DetectDocumentSegmentationRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectDocumentSegmentationRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectDocumentSegmentationRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectDocumentSegmentationRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectDocumentSegmentationRequest.Revision.hashValue", [self]), "Vision.DetectDocumentSegmentationRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectDocumentSegmentationRequest.Revision.init(from:)", [decoder]), "Vision.DetectDocumentSegmentationRequest.Revision.init(from:)") }
+    }
+}
+extension DetectDocumentSegmentationRequest: StubDefault { public static var stubDefault: DetectDocumentSegmentationRequest { DetectDocumentSegmentationRequest() } }
+final public class ImageRequestHandler: @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ImageRequestHandler() } }
+    public convenience init(_ imageURL: URL, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, imageURL, orientation]) }
+    public convenience init(_ image: CGImage, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, image, orientation]) }
+    public convenience init(_ image: CIImage, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, image, orientation]) }
+    public convenience init(_ data: Data, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.ImageRequestHandler.init(_:orientation:)", [self, data, orientation]) }
+}
+extension ImageRequestHandler: _StubMakeable {}
 public struct Joint: Codable, Equatable, Hashable, Sendable, CustomStringConvertible {
     public init() {}
     public var location: NormalizedPoint = Stub.value("Vision.Joint.location")
@@ -41,13 +135,1637 @@ public struct Joint: Codable, Equatable, Hashable, Sendable, CustomStringConvert
     public init(from decoder: any Decoder) throws {}
 }
 extension Joint: StubDefault { public static var stubDefault: Joint { Joint() } }
+public struct TrajectoryObservation: VisionObservation {
+    public init() {}
+    public var detectedPoints: [NormalizedPoint] = Stub.value("Vision.TrajectoryObservation.detectedPoints")
+    public var projectedPoints: [NormalizedPoint] = Stub.value("Vision.TrajectoryObservation.projectedPoints")
+    public var movingAverageRadius: CGFloat = Stub.value("Vision.TrajectoryObservation.movingAverageRadius")
+    public var uuid: UUID = Stub.value("Vision.TrajectoryObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.TrajectoryObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.TrajectoryObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.TrajectoryObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.TrajectoryObservation.description", [self]), "Vision.TrajectoryObservation.description") } }
+    public static func ==(a: TrajectoryObservation, b: TrajectoryObservation) -> Bool { Stub.equal(Behaviour.value("Vision.TrajectoryObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TrajectoryObservation.hashValue", [self]), "Vision.TrajectoryObservation.hashValue") } }
+}
+extension TrajectoryObservation: StubDefault { public static var stubDefault: TrajectoryObservation { TrajectoryObservation() } }
+public struct RectangleObservation: VisionObservation, QuadrilateralProviding {
+    public init() {}
+    public init(topLeft: NormalizedPoint, topRight: NormalizedPoint, bottomRight: NormalizedPoint, bottomLeft: NormalizedPoint) { self.topLeft = topLeft ; self.topRight = topRight ; self.bottomRight = bottomRight ; self.bottomLeft = bottomLeft }
+    public var topLeft: NormalizedPoint = Stub.value("Vision.RectangleObservation.topLeft")
+    public var topRight: NormalizedPoint = Stub.value("Vision.RectangleObservation.topRight")
+    public var bottomRight: NormalizedPoint = Stub.value("Vision.RectangleObservation.bottomRight")
+    public var bottomLeft: NormalizedPoint = Stub.value("Vision.RectangleObservation.bottomLeft")
+    public var uuid: UUID = Stub.value("Vision.RectangleObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.RectangleObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.RectangleObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.RectangleObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.RectangleObservation.description", [self]), "Vision.RectangleObservation.description") } }
+    public static func ==(a: RectangleObservation, b: RectangleObservation) -> Bool { Stub.equal(Behaviour.value("Vision.RectangleObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RectangleObservation.hashValue", [self]), "Vision.RectangleObservation.hashValue") } }
+}
+extension RectangleObservation: StubDefault { public static var stubDefault: RectangleObservation { RectangleObservation() } }
+public struct GeneratePersonInstanceMaskRequest {
+    public init() {}
+    public typealias Result = InstanceMaskObservation?
+    public init(_ revision: GeneratePersonInstanceMaskRequest.Revision? = nil) {}
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.GeneratePersonInstanceMaskRequest.regionOfInterest")
+    public var revision: GeneratePersonInstanceMaskRequest.Revision = Stub.value("Vision.GeneratePersonInstanceMaskRequest.revision")
+    public static var supportedRevisions: [GeneratePersonInstanceMaskRequest.Revision] { get { Stub.statics.get("GeneratePersonInstanceMaskRequest.supportedRevisions", "Vision.GeneratePersonInstanceMaskRequest.supportedRevisions", Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.descriptor", [self]), "Vision.GeneratePersonInstanceMaskRequest.descriptor") } }
+    public static func ==(a: GeneratePersonInstanceMaskRequest, b: GeneratePersonInstanceMaskRequest) -> Bool { Stub.equal(Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GeneratePersonInstanceMaskRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.hashValue", [self]), "Vision.GeneratePersonInstanceMaskRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: GeneratePersonInstanceMaskRequest.Revision, b: GeneratePersonInstanceMaskRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.Revision.<(a:b:)", [a, b]), "Vision.GeneratePersonInstanceMaskRequest.Revision.<(a:b:)") }
+        public static func ==(a: GeneratePersonInstanceMaskRequest.Revision, b: GeneratePersonInstanceMaskRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.GeneratePersonInstanceMaskRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GeneratePersonInstanceMaskRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.Revision.hashValue", [self]), "Vision.GeneratePersonInstanceMaskRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GeneratePersonInstanceMaskRequest.Revision.init(from:)", [decoder]), "Vision.GeneratePersonInstanceMaskRequest.Revision.init(from:)") }
+    }
+}
+extension GeneratePersonInstanceMaskRequest: StubDefault { public static var stubDefault: GeneratePersonInstanceMaskRequest { GeneratePersonInstanceMaskRequest() } }
+public struct RecognizedText: Equatable, Hashable, @unchecked Sendable, CustomStringConvertible {
+    public init() {}
+    public var string: String { get { Stub.answer(Behaviour.value("Vision.RecognizedText.string", [self]), "Vision.RecognizedText.string") } }
+    public var confidence: Float { get { Stub.answer(Behaviour.value("Vision.RecognizedText.confidence", [self]), "Vision.RecognizedText.confidence") } }
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.RecognizedText.description", [self]), "Vision.RecognizedText.description") } }
+    public func boundingBox(for range: Range<String.Index>) -> RectangleObservation? { Stub.answer(Behaviour.value("Vision.RecognizedText.boundingBox(for:)", [self, range]), "Vision.RecognizedText.boundingBox(for:)") }
+    public static func ==(a: RecognizedText, b: RecognizedText) -> Bool { Stub.equal(Behaviour.value("Vision.RecognizedText.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.RecognizedText.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RecognizedText.hashValue", [self]), "Vision.RecognizedText.hashValue") } }
+}
+extension RecognizedText: StubDefault { public static var stubDefault: RecognizedText { RecognizedText() } }
+public struct CalculateImageAestheticsScoresRequest {
+    public init() {}
+    public typealias Result = ImageAestheticsScoresObservation
+    public init(_ revision: CalculateImageAestheticsScoresRequest.Revision? = nil) {}
+    public var cropAndScaleAction: ImageCropAndScaleAction = Stub.value("Vision.CalculateImageAestheticsScoresRequest.cropAndScaleAction")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.CalculateImageAestheticsScoresRequest.regionOfInterest")
+    public var revision: CalculateImageAestheticsScoresRequest.Revision = Stub.value("Vision.CalculateImageAestheticsScoresRequest.revision")
+    public static var supportedRevisions: [CalculateImageAestheticsScoresRequest.Revision] { get { Stub.statics.get("CalculateImageAestheticsScoresRequest.supportedRevisions", "Vision.CalculateImageAestheticsScoresRequest.supportedRevisions", Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.descriptor", [self]), "Vision.CalculateImageAestheticsScoresRequest.descriptor") } }
+    public static func ==(a: CalculateImageAestheticsScoresRequest, b: CalculateImageAestheticsScoresRequest) -> Bool { Stub.equal(Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.CalculateImageAestheticsScoresRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.hashValue", [self]), "Vision.CalculateImageAestheticsScoresRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: CalculateImageAestheticsScoresRequest.Revision, b: CalculateImageAestheticsScoresRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.Revision.<(a:b:)", [a, b]), "Vision.CalculateImageAestheticsScoresRequest.Revision.<(a:b:)") }
+        public static func ==(a: CalculateImageAestheticsScoresRequest.Revision, b: CalculateImageAestheticsScoresRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.CalculateImageAestheticsScoresRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.CalculateImageAestheticsScoresRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.Revision.hashValue", [self]), "Vision.CalculateImageAestheticsScoresRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.CalculateImageAestheticsScoresRequest.Revision.init(from:)", [decoder]), "Vision.CalculateImageAestheticsScoresRequest.Revision.init(from:)") }
+    }
+}
+extension CalculateImageAestheticsScoresRequest: StubDefault { public static var stubDefault: CalculateImageAestheticsScoresRequest { CalculateImageAestheticsScoresRequest() } }
+public enum ComputeStage: Codable, Equatable, Hashable, Sendable {
+    case main
+    case postProcessing
+    public static func ==(a: ComputeStage, b: ComputeStage) -> Bool { Stub.equal(Behaviour.value("Vision.ComputeStage.==(a:b:)", [a, b]), [a, b]) }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.ComputeStage.encode(to:)", [self, encoder]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.ComputeStage.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ComputeStage.hashValue", [self]), "Vision.ComputeStage.hashValue") } }
+    public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ComputeStage.init(from:)", [decoder]), "Vision.ComputeStage.init(from:)") }
+}
+public struct DetectHumanHandPoseRequest {
+    public init() {}
+    public typealias Result = [HumanHandPoseObservation]
+    public init(_ revision: DetectHumanHandPoseRequest.Revision? = nil) {}
+    public var supportedJointNames: [HumanHandPoseObservation.JointName] { get { Stub.answer(Behaviour.value("Vision.DetectHumanHandPoseRequest.supportedJointNames", [self]), "Vision.DetectHumanHandPoseRequest.supportedJointNames") } }
+    public var supportedJointsGroupNames: [HumanHandPoseObservation.JointsGroupName] { get { Stub.answer(Behaviour.value("Vision.DetectHumanHandPoseRequest.supportedJointsGroupNames", [self]), "Vision.DetectHumanHandPoseRequest.supportedJointsGroupNames") } }
+    public var maximumHandCount: Int = Stub.value("Vision.DetectHumanHandPoseRequest.maximumHandCount")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectHumanHandPoseRequest.regionOfInterest")
+    public var revision: DetectHumanHandPoseRequest.Revision = Stub.value("Vision.DetectHumanHandPoseRequest.revision")
+    public static var supportedRevisions: [DetectHumanHandPoseRequest.Revision] { get { Stub.statics.get("DetectHumanHandPoseRequest.supportedRevisions", "Vision.DetectHumanHandPoseRequest.supportedRevisions", Behaviour.value("Vision.DetectHumanHandPoseRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectHumanHandPoseRequest.descriptor", [self]), "Vision.DetectHumanHandPoseRequest.descriptor") } }
+    public static func ==(a: DetectHumanHandPoseRequest, b: DetectHumanHandPoseRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHumanHandPoseRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHumanHandPoseRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHumanHandPoseRequest.hashValue", [self]), "Vision.DetectHumanHandPoseRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: DetectHumanHandPoseRequest.Revision, b: DetectHumanHandPoseRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectHumanHandPoseRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectHumanHandPoseRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectHumanHandPoseRequest.Revision, b: DetectHumanHandPoseRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHumanHandPoseRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectHumanHandPoseRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHumanHandPoseRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHumanHandPoseRequest.Revision.hashValue", [self]), "Vision.DetectHumanHandPoseRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHumanHandPoseRequest.Revision.init(from:)", [decoder]), "Vision.DetectHumanHandPoseRequest.Revision.init(from:)") }
+    }
+}
+extension DetectHumanHandPoseRequest: StubDefault { public static var stubDefault: DetectHumanHandPoseRequest { DetectHumanHandPoseRequest() } }
+public struct ImageCoordinateConversionHelpers {
+    public init() {}
+    public static func imagePointForNormalizedPoint(normalizedPoint: CGPoint, imageSize: CGSize) -> CGPoint { Stub.answer(Behaviour.value("Vision.ImageCoordinateConversionHelpers.imagePointForNormalizedPoint(normalizedPoint:imageSize:)", [normalizedPoint, imageSize]), "Vision.ImageCoordinateConversionHelpers.imagePointForNormalizedPoint(normalizedPoint:imageSize:)") }
+    public static func verticallyFlippedImagePoint(imagePoint: CGPoint, imageHeight: UInt32) -> CGPoint { Stub.answer(Behaviour.value("Vision.ImageCoordinateConversionHelpers.verticallyFlippedImagePoint(imagePoint:imageHeight:)", [imagePoint, imageHeight]), "Vision.ImageCoordinateConversionHelpers.verticallyFlippedImagePoint(imagePoint:imageHeight:)") }
+    public static func verticallyFlippedNormalizedPoint(normalizedPoint: CGPoint) -> CGPoint { Stub.answer(Behaviour.value("Vision.ImageCoordinateConversionHelpers.verticallyFlippedNormalizedPoint(normalizedPoint:)", [normalizedPoint]), "Vision.ImageCoordinateConversionHelpers.verticallyFlippedNormalizedPoint(normalizedPoint:)") }
+    public static func imageRectForNormalizedRect(normalizedRect: CGRect, imageSize: CGSize) -> CGRect { Stub.answer(Behaviour.value("Vision.ImageCoordinateConversionHelpers.imageRectForNormalizedRect(normalizedRect:imageSize:)", [normalizedRect, imageSize]), "Vision.ImageCoordinateConversionHelpers.imageRectForNormalizedRect(normalizedRect:imageSize:)") }
+    public static func verticallyFlippedImageRect(imageRect: CGRect, imageHeight: UInt32) -> CGRect { Stub.answer(Behaviour.value("Vision.ImageCoordinateConversionHelpers.verticallyFlippedImageRect(imageRect:imageHeight:)", [imageRect, imageHeight]), "Vision.ImageCoordinateConversionHelpers.verticallyFlippedImageRect(imageRect:imageHeight:)") }
+    public static func verticallyFlippedNormalizedRect(normalizedRect: CGRect, imageHeight: UInt32) -> CGRect { Stub.answer(Behaviour.value("Vision.ImageCoordinateConversionHelpers.verticallyFlippedNormalizedRect(normalizedRect:imageHeight:)", [normalizedRect, imageHeight]), "Vision.ImageCoordinateConversionHelpers.verticallyFlippedNormalizedRect(normalizedRect:imageHeight:)") }
+}
+extension ImageCoordinateConversionHelpers: StubDefault { public static var stubDefault: ImageCoordinateConversionHelpers { ImageCoordinateConversionHelpers() } }
+public struct NormalizedCircle {
+    public init() {}
+    public init(center: NormalizedPoint, radius: CGFloat) { self.center = center ; self.radius = radius }
+    public var center: NormalizedPoint = Stub.value("Vision.NormalizedCircle.center")
+    public var radius: CGFloat = Stub.value("Vision.NormalizedCircle.radius")
+    public func contains(_ point: NormalizedPoint) -> Bool { Stub.answer(Behaviour.value("Vision.NormalizedCircle.contains(_:)", [self, point]), "Vision.NormalizedCircle.contains(_:)") }
+    public func contains(_ point: NormalizedPoint, inCircumferentialRingOfWidth ringWidth: CGFloat) -> Bool { Stub.answer(Behaviour.value("Vision.NormalizedCircle.contains(_:inCircumferentialRingOfWidth:)", [self, point, ringWidth]), "Vision.NormalizedCircle.contains(_:inCircumferentialRingOfWidth:)") }
+    public static var zero: NormalizedCircle { get { Stub.statics.get("NormalizedCircle.zero", "Vision.NormalizedCircle.zero", Behaviour.value("Vision.NormalizedCircle.zero", [])) } }
+    public static func boundingCircle(for points: [NormalizedPoint]) -> NormalizedCircle { Stub.answer(Behaviour.value("Vision.NormalizedCircle.boundingCircle(for:)", [points]), "Vision.NormalizedCircle.boundingCircle(for:)") }
+}
+extension NormalizedCircle: StubDefault { public static var stubDefault: NormalizedCircle { NormalizedCircle() } }
+public protocol ImageProcessingRequest: VisionRequest {
+    var regionOfInterest: NormalizedRect { get set }
+}
+extension ImageProcessingRequest {
+    public var regionOfInterest: NormalizedRect { get { Stub.answer(Behaviour.value("Vision.ImageProcessingRequest.regionOfInterest", [self]), "Vision.ImageProcessingRequest.regionOfInterest") } set { Behaviour.call("Vision.ImageProcessingRequest.regionOfInterest=", [self, newValue]) } }
+}
+public protocol VisionRequest: CustomStringConvertible, Hashable, Sendable {
+    var descriptor: RequestDescriptor { get }
+    associatedtype Result
+}
+extension VisionRequest {
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.VisionRequest.descriptor", [self]), "Vision.VisionRequest.descriptor") } }
+}
+public struct InstanceMaskObservation: VisionObservation, @unchecked Sendable {
+    public init() {}
+    public var allInstances: IndexSet = Stub.value("Vision.InstanceMaskObservation.allInstances")
+    public var allInstancesMask: PixelBufferObservation = Stub.value("Vision.InstanceMaskObservation.allInstancesMask")
+    public var uuid: UUID = Stub.value("Vision.InstanceMaskObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.InstanceMaskObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.InstanceMaskObservation.timeRange")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.description", [self]), "Vision.InstanceMaskObservation.description") } }
+    public func instanceAtPoint(_ point: NormalizedPoint) -> IndexSet { Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.instanceAtPoint(_:)", [self, point]), "Vision.InstanceMaskObservation.instanceAtPoint(_:)") }
+    public static func ==(lhs: InstanceMaskObservation, rhs: InstanceMaskObservation) -> Bool { Stub.equal(Behaviour.value("Vision.InstanceMaskObservation.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.InstanceMaskObservation.originatingRequestDescriptor")
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.hashValue", [self]), "Vision.InstanceMaskObservation.hashValue") } }
+}
+extension InstanceMaskObservation: StubDefault { public static var stubDefault: InstanceMaskObservation { InstanceMaskObservation() } }
+public enum VisionResult: Sendable {
+    case calculateImageAestheticsScores(CalculateImageAestheticsScoresRequest, ImageAestheticsScoresObservation)
+    case classifyImage(ClassifyImageRequest, [ClassificationObservation])
+    case coreML(CoreMLRequest, [any VisionObservation])
+    case detectAnimalBodyPose(DetectAnimalBodyPoseRequest, [AnimalBodyPoseObservation])
+    case detectBarcodes(DetectBarcodesRequest, [BarcodeObservation])
+    case detectContours(DetectContoursRequest, ContoursObservation)
+    case detectDocumentSegmentation(DetectDocumentSegmentationRequest, DetectedDocumentObservation?)
+    case detectFaceCaptureQuality(DetectFaceCaptureQualityRequest, [FaceObservation])
+    case detectFaceLandmarks(DetectFaceLandmarksRequest, [FaceObservation])
+    case detectHorizon(DetectHorizonRequest, HorizonObservation?)
+    case detectHumanBodyPose(DetectHumanBodyPoseRequest, [HumanBodyPoseObservation])
+    case detectHumanBodyPose3D(DetectHumanBodyPose3DRequest, [HumanBodyPose3DObservation])
+    case detectHumanHandPose(DetectHumanHandPoseRequest, [HumanHandPoseObservation])
+    case detectRectangles(DetectRectanglesRequest, [RectangleObservation])
+    case detectTextRectangles(DetectTextRectanglesRequest, [TextObservation])
+    case detectTrajectories(DetectTrajectoriesRequest, [TrajectoryObservation])
+    case generateAttentionBasedSaliencyImage(GenerateAttentionBasedSaliencyImageRequest, SaliencyImageObservation)
+    case generateImageFeaturePrint(GenerateImageFeaturePrintRequest, FeaturePrintObservation)
+    case generateForegroundInstanceMask(GenerateForegroundInstanceMaskRequest, InstanceMaskObservation?)
+    case generateObjectnessBasedSaliencyImage(GenerateObjectnessBasedSaliencyImageRequest, SaliencyImageObservation)
+    case generatePersonSegmentation(GeneratePersonSegmentationRequest, PixelBufferObservation)
+    case generatePersonInstanceMask(GeneratePersonInstanceMaskRequest, InstanceMaskObservation?)
+    case recognizeAnimals(RecognizeAnimalsRequest, [RecognizedObjectObservation])
+    case recognizeText(RecognizeTextRequest, [RecognizedTextObservation])
+    case trackHomographicImageRegistration(TrackHomographicImageRegistrationRequest, ImageHomographicAlignmentObservation)
+    case trackObject(TrackObjectRequest, DetectedObjectObservation?)
+    case trackOpticalFlow(TrackOpticalFlowRequest, OpticalFlowObservation?)
+    case trackRectangle(TrackRectangleRequest, RectangleObservation?)
+    case trackTranslationalImageRegistration(TrackTranslationalImageRegistrationRequest, ImageTranslationAlignmentObservation)
+    case detectFaceRectangles(DetectFaceRectanglesRequest, [FaceObservation])
+    case detectHumanRectangles(DetectHumanRectanglesRequest, [HumanObservation])
+    case error(any VisionRequest, any Error)
+}
+final public class DetectTrajectoriesRequest {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { DetectTrajectoriesRequest() } }
+    public typealias Result = [TrajectoryObservation]
+    public init(trajectoryLength: Int, _ revision: DetectTrajectoriesRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { _stubValues.set("DetectTrajectoriesRequest.trajectoryLength", trajectoryLength as Int); Behaviour.call("Vision.DetectTrajectoriesRequest.init(trajectoryLength:_:frameAnalysisSpacing:)", [self, trajectoryLength, revision, frameAnalysisSpacing]) }
+    public var targetFrameTime: CMTime { get { _stubValues.get("DetectTrajectoriesRequest.targetFrameTime", "Vision.DetectTrajectoriesRequest.targetFrameTime", Behaviour.value("Vision.DetectTrajectoriesRequest.targetFrameTime", [self])) } set { _stubValues.set("DetectTrajectoriesRequest.targetFrameTime", newValue); Behaviour.call("Vision.DetectTrajectoriesRequest.targetFrameTime=", [self, newValue]) } }
+    public var objectMinimumNormalizedRadius: Float { get { _stubValues.get("DetectTrajectoriesRequest.objectMinimumNormalizedRadius", "Vision.DetectTrajectoriesRequest.objectMinimumNormalizedRadius", Behaviour.value("Vision.DetectTrajectoriesRequest.objectMinimumNormalizedRadius", [self])) } set { _stubValues.set("DetectTrajectoriesRequest.objectMinimumNormalizedRadius", newValue); Behaviour.call("Vision.DetectTrajectoriesRequest.objectMinimumNormalizedRadius=", [self, newValue]) } }
+    public var objectMaximumNormalizedRadius: Float { get { _stubValues.get("DetectTrajectoriesRequest.objectMaximumNormalizedRadius", "Vision.DetectTrajectoriesRequest.objectMaximumNormalizedRadius", Behaviour.value("Vision.DetectTrajectoriesRequest.objectMaximumNormalizedRadius", [self])) } set { _stubValues.set("DetectTrajectoriesRequest.objectMaximumNormalizedRadius", newValue); Behaviour.call("Vision.DetectTrajectoriesRequest.objectMaximumNormalizedRadius=", [self, newValue]) } }
+    public var regionOfInterest: NormalizedRect { get { _stubValues.get("DetectTrajectoriesRequest.regionOfInterest", "Vision.DetectTrajectoriesRequest.regionOfInterest", Behaviour.value("Vision.DetectTrajectoriesRequest.regionOfInterest", [self])) } set { _stubValues.set("DetectTrajectoriesRequest.regionOfInterest", newValue); Behaviour.call("Vision.DetectTrajectoriesRequest.regionOfInterest=", [self, newValue]) } }
+    public var trajectoryLength: Int { get { _stubValues.get("DetectTrajectoriesRequest.trajectoryLength", "Vision.DetectTrajectoriesRequest.trajectoryLength", Behaviour.value("Vision.DetectTrajectoriesRequest.trajectoryLength", [self])) } }
+    public var minimumLatencyFrameCount: Int { get { _stubValues.get("DetectTrajectoriesRequest.minimumLatencyFrameCount", "Vision.DetectTrajectoriesRequest.minimumLatencyFrameCount", Behaviour.value("Vision.DetectTrajectoriesRequest.minimumLatencyFrameCount", [self])) } }
+    public var frameAnalysisSpacing: CMTime { get { _stubValues.get("DetectTrajectoriesRequest.frameAnalysisSpacing", "Vision.DetectTrajectoriesRequest.frameAnalysisSpacing", Behaviour.value("Vision.DetectTrajectoriesRequest.frameAnalysisSpacing", [self])) } }
+    public var revision: DetectTrajectoriesRequest.Revision { get { _stubValues.get("DetectTrajectoriesRequest.revision", "Vision.DetectTrajectoriesRequest.revision", Behaviour.value("Vision.DetectTrajectoriesRequest.revision", [self])) } }
+    public static var supportedRevisions: [DetectTrajectoriesRequest.Revision] { get { Stub.statics.get("DetectTrajectoriesRequest.supportedRevisions", "Vision.DetectTrajectoriesRequest.supportedRevisions", Behaviour.value("Vision.DetectTrajectoriesRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { _stubValues.get("DetectTrajectoriesRequest.descriptor", "Vision.DetectTrajectoriesRequest.descriptor", Behaviour.value("Vision.DetectTrajectoriesRequest.descriptor", [self])) } }
+    public var hashValue: Int { get { _stubValues.get("DetectTrajectoriesRequest.hashValue", "Vision.DetectTrajectoriesRequest.hashValue", Behaviour.value("Vision.DetectTrajectoriesRequest.hashValue", [self])) } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: DetectTrajectoriesRequest.Revision, b: DetectTrajectoriesRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectTrajectoriesRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectTrajectoriesRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectTrajectoriesRequest.Revision, b: DetectTrajectoriesRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectTrajectoriesRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectTrajectoriesRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectTrajectoriesRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectTrajectoriesRequest.Revision.hashValue", [self]), "Vision.DetectTrajectoriesRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectTrajectoriesRequest.Revision.init(from:)", [decoder]), "Vision.DetectTrajectoriesRequest.Revision.init(from:)") }
+    }
+}
+extension DetectTrajectoriesRequest: _StubMakeable {}
+public protocol TargetedRequest: VisionRequest {
+}
+final public class TargetedImageRequestHandler: Sendable {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TargetedImageRequestHandler() } }
+    public convenience init(sourceURL: URL, targetURL: URL, orientation: CGImagePropertyOrientation? = nil) { self.init(); Behaviour.call("Vision.TargetedImageRequestHandler.init(sourceURL:targetURL:orientation:)", [self, sourceURL, targetURL, orientation]) }
+}
+extension TargetedImageRequestHandler: _StubMakeable {}
+final public class TrackObjectRequest {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackObjectRequest() } }
+    public typealias Result = DetectedObjectObservation?
+    public init(detectedObject: any BoundingBoxProviding & VisionObservation, _ revision: TrackObjectRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackObjectRequest.init(detectedObject:_:frameAnalysisSpacing:)", [self, detectedObject, revision, frameAnalysisSpacing]) }
+    public var inputObservation: any BoundingBoxProviding & VisionObservation { get { _stubValues.get("TrackObjectRequest.inputObservation", "Vision.TrackObjectRequest.inputObservation", Behaviour.value("Vision.TrackObjectRequest.inputObservation", [self])) } }
+    public var regionOfInterest: NormalizedRect { get { _stubValues.get("TrackObjectRequest.regionOfInterest", "Vision.TrackObjectRequest.regionOfInterest", Behaviour.value("Vision.TrackObjectRequest.regionOfInterest", [self])) } set { _stubValues.set("TrackObjectRequest.regionOfInterest", newValue); Behaviour.call("Vision.TrackObjectRequest.regionOfInterest=", [self, newValue]) } }
+    public var frameAnalysisSpacing: CMTime { get { _stubValues.get("TrackObjectRequest.frameAnalysisSpacing", "Vision.TrackObjectRequest.frameAnalysisSpacing", Behaviour.value("Vision.TrackObjectRequest.frameAnalysisSpacing", [self])) } }
+    public var revision: TrackObjectRequest.Revision { get { _stubValues.get("TrackObjectRequest.revision", "Vision.TrackObjectRequest.revision", Behaviour.value("Vision.TrackObjectRequest.revision", [self])) } }
+    public static var supportedRevisions: [TrackObjectRequest.Revision] { get { Stub.statics.get("TrackObjectRequest.supportedRevisions", "Vision.TrackObjectRequest.supportedRevisions", Behaviour.value("Vision.TrackObjectRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { _stubValues.get("TrackObjectRequest.descriptor", "Vision.TrackObjectRequest.descriptor", Behaviour.value("Vision.TrackObjectRequest.descriptor", [self])) } }
+    public var hashValue: Int { get { _stubValues.get("TrackObjectRequest.hashValue", "Vision.TrackObjectRequest.hashValue", Behaviour.value("Vision.TrackObjectRequest.hashValue", [self])) } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision2
+        public static func <(a: TrackObjectRequest.Revision, b: TrackObjectRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.TrackObjectRequest.Revision.<(a:b:)", [a, b]), "Vision.TrackObjectRequest.Revision.<(a:b:)") }
+        public static func ==(a: TrackObjectRequest.Revision, b: TrackObjectRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.TrackObjectRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.TrackObjectRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.TrackObjectRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TrackObjectRequest.Revision.hashValue", [self]), "Vision.TrackObjectRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackObjectRequest.Revision.init(from:)", [decoder]), "Vision.TrackObjectRequest.Revision.init(from:)") }
+    }
+}
+extension TrackObjectRequest: _StubMakeable {}
+public struct ImageTranslationAlignmentObservation: VisionObservation {
+    public init() {}
+    public var alignmentTransform: CGAffineTransform = Stub.value("Vision.ImageTranslationAlignmentObservation.alignmentTransform")
+    public var uuid: UUID = Stub.value("Vision.ImageTranslationAlignmentObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.ImageTranslationAlignmentObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.ImageTranslationAlignmentObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.ImageTranslationAlignmentObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.ImageTranslationAlignmentObservation.description", [self]), "Vision.ImageTranslationAlignmentObservation.description") } }
+    public func applyTransform(to ciImage: CIImage) -> CIImage { Stub.answer(Behaviour.value("Vision.ImageTranslationAlignmentObservation.applyTransform(to:)", [self, ciImage]), "Vision.ImageTranslationAlignmentObservation.applyTransform(to:)") }
+    public init(_ observation: VNImageTranslationAlignmentObservation) {}
+    public static func ==(a: ImageTranslationAlignmentObservation, b: ImageTranslationAlignmentObservation) -> Bool { Stub.equal(Behaviour.value("Vision.ImageTranslationAlignmentObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ImageTranslationAlignmentObservation.hashValue", [self]), "Vision.ImageTranslationAlignmentObservation.hashValue") } }
+}
+extension ImageTranslationAlignmentObservation: StubDefault { public static var stubDefault: ImageTranslationAlignmentObservation { ImageTranslationAlignmentObservation() } }
+public struct DetectAnimalBodyPoseRequest {
+    public init() {}
+    public typealias Result = [AnimalBodyPoseObservation]
+    public init(_ revision: DetectAnimalBodyPoseRequest.Revision? = nil) {}
+    public var supportedJointNames: [AnimalBodyPoseObservation.JointName] { get { Stub.answer(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.supportedJointNames", [self]), "Vision.DetectAnimalBodyPoseRequest.supportedJointNames") } }
+    public var supportedJointsGroupNames: [AnimalBodyPoseObservation.JointsGroupName] { get { Stub.answer(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.supportedJointsGroupNames", [self]), "Vision.DetectAnimalBodyPoseRequest.supportedJointsGroupNames") } }
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectAnimalBodyPoseRequest.regionOfInterest")
+    public var revision: DetectAnimalBodyPoseRequest.Revision = Stub.value("Vision.DetectAnimalBodyPoseRequest.revision")
+    public static var supportedRevisions: [DetectAnimalBodyPoseRequest.Revision] { get { Stub.statics.get("DetectAnimalBodyPoseRequest.supportedRevisions", "Vision.DetectAnimalBodyPoseRequest.supportedRevisions", Behaviour.value("Vision.DetectAnimalBodyPoseRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.descriptor", [self]), "Vision.DetectAnimalBodyPoseRequest.descriptor") } }
+    public static func ==(a: DetectAnimalBodyPoseRequest, b: DetectAnimalBodyPoseRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectAnimalBodyPoseRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.hashValue", [self]), "Vision.DetectAnimalBodyPoseRequest.hashValue") } }
+    public enum Revision: Sendable, Equatable, Codable, Hashable, Comparable {
+        case revision1
+        public static func <(a: DetectAnimalBodyPoseRequest.Revision, b: DetectAnimalBodyPoseRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectAnimalBodyPoseRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectAnimalBodyPoseRequest.Revision, b: DetectAnimalBodyPoseRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectAnimalBodyPoseRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectAnimalBodyPoseRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.Revision.hashValue", [self]), "Vision.DetectAnimalBodyPoseRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectAnimalBodyPoseRequest.Revision.init(from:)", [decoder]), "Vision.DetectAnimalBodyPoseRequest.Revision.init(from:)") }
+    }
+}
+extension DetectAnimalBodyPoseRequest: StubDefault { public static var stubDefault: DetectAnimalBodyPoseRequest { DetectAnimalBodyPoseRequest() } }
+public struct DetectFaceCaptureQualityRequest {
+    public init() {}
+    public typealias Result = [FaceObservation]
+    public init(_ revision: DetectFaceCaptureQualityRequest.Revision? = nil) {}
+    public var inputFaceObservations: [FaceObservation]? = Stub.value("Vision.DetectFaceCaptureQualityRequest.inputFaceObservations")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectFaceCaptureQualityRequest.regionOfInterest")
+    public var revision: DetectFaceCaptureQualityRequest.Revision = Stub.value("Vision.DetectFaceCaptureQualityRequest.revision")
+    public static var supportedRevisions: [DetectFaceCaptureQualityRequest.Revision] { get { Stub.statics.get("DetectFaceCaptureQualityRequest.supportedRevisions", "Vision.DetectFaceCaptureQualityRequest.supportedRevisions", Behaviour.value("Vision.DetectFaceCaptureQualityRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectFaceCaptureQualityRequest.descriptor", [self]), "Vision.DetectFaceCaptureQualityRequest.descriptor") } }
+    public static func ==(a: DetectFaceCaptureQualityRequest, b: DetectFaceCaptureQualityRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectFaceCaptureQualityRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectFaceCaptureQualityRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectFaceCaptureQualityRequest.hashValue", [self]), "Vision.DetectFaceCaptureQualityRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision3
+        public static func <(a: DetectFaceCaptureQualityRequest.Revision, b: DetectFaceCaptureQualityRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectFaceCaptureQualityRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectFaceCaptureQualityRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectFaceCaptureQualityRequest.Revision, b: DetectFaceCaptureQualityRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectFaceCaptureQualityRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectFaceCaptureQualityRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectFaceCaptureQualityRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectFaceCaptureQualityRequest.Revision.hashValue", [self]), "Vision.DetectFaceCaptureQualityRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectFaceCaptureQualityRequest.Revision.init(from:)", [decoder]), "Vision.DetectFaceCaptureQualityRequest.Revision.init(from:)") }
+    }
+}
+extension DetectFaceCaptureQualityRequest: StubDefault { public static var stubDefault: DetectFaceCaptureQualityRequest { DetectFaceCaptureQualityRequest() } }
+final public class TrackOpticalFlowRequest {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackOpticalFlowRequest() } }
+    public typealias Result = OpticalFlowObservation?
+    public init(_ revision: TrackOpticalFlowRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackOpticalFlowRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
+    public var computationAccuracy: TrackOpticalFlowRequest.ComputationAccuracy { get { _stubValues.get("TrackOpticalFlowRequest.computationAccuracy", "Vision.TrackOpticalFlowRequest.computationAccuracy", Behaviour.value("Vision.TrackOpticalFlowRequest.computationAccuracy", [self])) } set { _stubValues.set("TrackOpticalFlowRequest.computationAccuracy", newValue); Behaviour.call("Vision.TrackOpticalFlowRequest.computationAccuracy=", [self, newValue]) } }
+    public var supportedOutputPixelFormatTypes: [OSType] { get { _stubValues.get("TrackOpticalFlowRequest.supportedOutputPixelFormatTypes", "Vision.TrackOpticalFlowRequest.supportedOutputPixelFormatTypes", Behaviour.value("Vision.TrackOpticalFlowRequest.supportedOutputPixelFormatTypes", [self])) } }
+    public var outputPixelFormatType: OSType { get { _stubValues.get("TrackOpticalFlowRequest.outputPixelFormatType", "Vision.TrackOpticalFlowRequest.outputPixelFormatType", Behaviour.value("Vision.TrackOpticalFlowRequest.outputPixelFormatType", [self])) } set { _stubValues.set("TrackOpticalFlowRequest.outputPixelFormatType", newValue); Behaviour.call("Vision.TrackOpticalFlowRequest.outputPixelFormatType=", [self, newValue]) } }
+    public var frameAnalysisSpacing: CMTime { get { _stubValues.get("TrackOpticalFlowRequest.frameAnalysisSpacing", "Vision.TrackOpticalFlowRequest.frameAnalysisSpacing", Behaviour.value("Vision.TrackOpticalFlowRequest.frameAnalysisSpacing", [self])) } }
+    public var regionOfInterest: NormalizedRect { get { _stubValues.get("TrackOpticalFlowRequest.regionOfInterest", "Vision.TrackOpticalFlowRequest.regionOfInterest", Behaviour.value("Vision.TrackOpticalFlowRequest.regionOfInterest", [self])) } set { _stubValues.set("TrackOpticalFlowRequest.regionOfInterest", newValue); Behaviour.call("Vision.TrackOpticalFlowRequest.regionOfInterest=", [self, newValue]) } }
+    public var revision: TrackOpticalFlowRequest.Revision { get { _stubValues.get("TrackOpticalFlowRequest.revision", "Vision.TrackOpticalFlowRequest.revision", Behaviour.value("Vision.TrackOpticalFlowRequest.revision", [self])) } }
+    public static var supportedRevisions: [TrackOpticalFlowRequest.Revision] { get { Stub.statics.get("TrackOpticalFlowRequest.supportedRevisions", "Vision.TrackOpticalFlowRequest.supportedRevisions", Behaviour.value("Vision.TrackOpticalFlowRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { _stubValues.get("TrackOpticalFlowRequest.descriptor", "Vision.TrackOpticalFlowRequest.descriptor", Behaviour.value("Vision.TrackOpticalFlowRequest.descriptor", [self])) } }
+    public var hashValue: Int { get { _stubValues.get("TrackOpticalFlowRequest.hashValue", "Vision.TrackOpticalFlowRequest.hashValue", Behaviour.value("Vision.TrackOpticalFlowRequest.hashValue", [self])) } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: TrackOpticalFlowRequest.Revision, b: TrackOpticalFlowRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.TrackOpticalFlowRequest.Revision.<(a:b:)", [a, b]), "Vision.TrackOpticalFlowRequest.Revision.<(a:b:)") }
+        public static func ==(a: TrackOpticalFlowRequest.Revision, b: TrackOpticalFlowRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.TrackOpticalFlowRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.TrackOpticalFlowRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.TrackOpticalFlowRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TrackOpticalFlowRequest.Revision.hashValue", [self]), "Vision.TrackOpticalFlowRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackOpticalFlowRequest.Revision.init(from:)", [decoder]), "Vision.TrackOpticalFlowRequest.Revision.init(from:)") }
+    }
+    public enum ComputationAccuracy: CaseIterable, Sendable, Equatable, Codable, Hashable {
+        case low
+        case medium
+        case high
+        case veryHigh
+        public static func ==(a: TrackOpticalFlowRequest.ComputationAccuracy, b: TrackOpticalFlowRequest.ComputationAccuracy) -> Bool { Stub.equal(Behaviour.value("Vision.TrackOpticalFlowRequest.ComputationAccuracy.==(a:b:)", [a, b]), [a, b]) }
+        public typealias AllCases = [TrackOpticalFlowRequest.ComputationAccuracy]
+        nonisolated public static var allCases: [TrackOpticalFlowRequest.ComputationAccuracy] { get { Stub.statics.get("TrackOpticalFlowRequest.ComputationAccuracy.allCases", "Vision.TrackOpticalFlowRequest.ComputationAccuracy.allCases", Behaviour.value("Vision.TrackOpticalFlowRequest.ComputationAccuracy.allCases", [])) } }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.TrackOpticalFlowRequest.ComputationAccuracy.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.TrackOpticalFlowRequest.ComputationAccuracy.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TrackOpticalFlowRequest.ComputationAccuracy.hashValue", [self]), "Vision.TrackOpticalFlowRequest.ComputationAccuracy.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackOpticalFlowRequest.ComputationAccuracy.init(from:)", [decoder]), "Vision.TrackOpticalFlowRequest.ComputationAccuracy.init(from:)") }
+    }
+}
+extension TrackOpticalFlowRequest: _StubMakeable {}
+public struct ImageAestheticsScoresObservation: VisionObservation {
+    public init() {}
+    public var isUtility: Bool = Stub.value("Vision.ImageAestheticsScoresObservation.isUtility")
+    public var overallScore: Float = Stub.value("Vision.ImageAestheticsScoresObservation.overallScore")
+    public var uuid: UUID = Stub.value("Vision.ImageAestheticsScoresObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.ImageAestheticsScoresObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.ImageAestheticsScoresObservation.timeRange")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.ImageAestheticsScoresObservation.description", [self]), "Vision.ImageAestheticsScoresObservation.description") } }
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.ImageAestheticsScoresObservation.originatingRequestDescriptor")
+    public static func ==(a: ImageAestheticsScoresObservation, b: ImageAestheticsScoresObservation) -> Bool { Stub.equal(Behaviour.value("Vision.ImageAestheticsScoresObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ImageAestheticsScoresObservation.hashValue", [self]), "Vision.ImageAestheticsScoresObservation.hashValue") } }
+}
+extension ImageAestheticsScoresObservation: StubDefault { public static var stubDefault: ImageAestheticsScoresObservation { ImageAestheticsScoresObservation() } }
+public struct DetectedObjectObservation: VisionObservation, BoundingBoxProviding {
+    public init() {}
+    public init(boundingBox: NormalizedRect) { self.boundingBox = boundingBox }
+    public var boundingBox: NormalizedRect = Stub.value("Vision.DetectedObjectObservation.boundingBox")
+    public var uuid: UUID = Stub.value("Vision.DetectedObjectObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.DetectedObjectObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.DetectedObjectObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.DetectedObjectObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.DetectedObjectObservation.description", [self]), "Vision.DetectedObjectObservation.description") } }
+    public static func ==(a: DetectedObjectObservation, b: DetectedObjectObservation) -> Bool { Stub.equal(Behaviour.value("Vision.DetectedObjectObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectedObjectObservation.hashValue", [self]), "Vision.DetectedObjectObservation.hashValue") } }
+}
+extension DetectedObjectObservation: StubDefault { public static var stubDefault: DetectedObjectObservation { DetectedObjectObservation() } }
+final public class VideoProcessor: Sendable {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { VideoProcessor() } }
+    public init(_ videoURL: URL) { Behaviour.call("Vision.VideoProcessor.init(_:)", [self, videoURL]) }
+    final public func removeRequest(_ request: any VisionRequest) async -> Bool { Stub.answer(Behaviour.value("Vision.VideoProcessor.removeRequest(_:)", [self, request]), "Vision.VideoProcessor.removeRequest(_:)") }
+    final public func cancel() async { Behaviour.call("Vision.VideoProcessor.cancel()", [self]) }
+    final public func startAnalysis(of timeRange: CMTimeRange? = nil) { Behaviour.call("Vision.VideoProcessor.startAnalysis(of:)", [self, timeRange]) }
+    public enum Cadence: Sendable, Equatable, Hashable {
+        case timeInterval(CMTime)
+        case frameInterval(Int)
+        public static func ==(a: VideoProcessor.Cadence, b: VideoProcessor.Cadence) -> Bool { Stub.equal(Behaviour.value("Vision.VideoProcessor.Cadence.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.VideoProcessor.Cadence.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.VideoProcessor.Cadence.hashValue", [self]), "Vision.VideoProcessor.Cadence.hashValue") } }
+    }
+}
+extension VideoProcessor: _StubMakeable {}
+public struct HumanBodyPoseObservation: VisionObservation, PoseProviding {
+    public init() {}
+    public func allJoints(in groupName: HumanBodyPoseObservation.PoseJointsGroupName? = nil) -> [HumanBodyPoseObservation.PoseJointName : Joint] { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.allJoints(in:)", [self, groupName]), "Vision.HumanBodyPoseObservation.allJoints(in:)") }
+    public var uuid: UUID = Stub.value("Vision.HumanBodyPoseObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.HumanBodyPoseObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.HumanBodyPoseObservation.timeRange")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.description", [self]), "Vision.HumanBodyPoseObservation.description") } }
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.HumanBodyPoseObservation.originatingRequestDescriptor")
+    public typealias PoseJointName = HumanBodyPoseObservation.JointName
+    public typealias PoseJointsGroupName = HumanBodyPoseObservation.JointsGroupName
+    public var leftHand: HumanHandPoseObservation? = Stub.value("Vision.HumanBodyPoseObservation.leftHand")
+    public var rightHand: HumanHandPoseObservation? = Stub.value("Vision.HumanBodyPoseObservation.rightHand")
+    public static func ==(a: HumanBodyPoseObservation, b: HumanBodyPoseObservation) -> Bool { Stub.equal(Behaviour.value("Vision.HumanBodyPoseObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.hashValue", [self]), "Vision.HumanBodyPoseObservation.hashValue") } }
+    public enum JointName: String, Hashable, Sendable, Codable {
+        case leftEar
+        case leftEye
+        case rightEar
+        case rightEye
+        case neck
+        case nose
+        case leftShoulder
+        case leftElbow
+        case leftWrist
+        case rightShoulder
+        case rightElbow
+        case rightWrist
+        case root
+        case leftHip
+        case leftKnee
+        case leftAnkle
+        case rightHip
+        case rightKnee
+        case rightAnkle
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.JointName.init(rawValue:)", [rawValue]), "Vision.HumanBodyPoseObservation.JointName.init(rawValue:)") }
+        public typealias RawValue = String
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.JointName.rawValue", [self]), "Vision.HumanBodyPoseObservation.JointName.rawValue") } }
+    }
+    public enum JointsGroupName: String, CaseIterable, Hashable, Sendable {
+        case face
+        case torso
+        case leftArm
+        case rightArm
+        case leftLeg
+        case rightLeg
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.JointsGroupName.init(rawValue:)", [rawValue]), "Vision.HumanBodyPoseObservation.JointsGroupName.init(rawValue:)") }
+        public typealias AllCases = [HumanBodyPoseObservation.JointsGroupName]
+        public typealias RawValue = String
+        nonisolated public static var allCases: [HumanBodyPoseObservation.JointsGroupName] { get { Stub.statics.get("HumanBodyPoseObservation.JointsGroupName.allCases", "Vision.HumanBodyPoseObservation.JointsGroupName.allCases", Behaviour.value("Vision.HumanBodyPoseObservation.JointsGroupName.allCases", [])) } }
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.JointsGroupName.rawValue", [self]), "Vision.HumanBodyPoseObservation.JointsGroupName.rawValue") } }
+    }
+}
+extension HumanBodyPoseObservation: StubDefault { public static var stubDefault: HumanBodyPoseObservation { HumanBodyPoseObservation() } }
+public struct RecognizedTextObservation: VisionObservation, QuadrilateralProviding {
+    public init() {}
+    public var topLeft: NormalizedPoint = Stub.value("Vision.RecognizedTextObservation.topLeft")
+    public var topRight: NormalizedPoint = Stub.value("Vision.RecognizedTextObservation.topRight")
+    public var bottomRight: NormalizedPoint = Stub.value("Vision.RecognizedTextObservation.bottomRight")
+    public var bottomLeft: NormalizedPoint = Stub.value("Vision.RecognizedTextObservation.bottomLeft")
+    public var uuid: UUID = Stub.value("Vision.RecognizedTextObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.RecognizedTextObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.RecognizedTextObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.RecognizedTextObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.RecognizedTextObservation.description", [self]), "Vision.RecognizedTextObservation.description") } }
+    public func topCandidates(_ maxCandidateCount: Int) -> [RecognizedText] { Stub.answer(Behaviour.value("Vision.RecognizedTextObservation.topCandidates(_:)", [self, maxCandidateCount]), "Vision.RecognizedTextObservation.topCandidates(_:)") }
+    public static func ==(a: RecognizedTextObservation, b: RecognizedTextObservation) -> Bool { Stub.equal(Behaviour.value("Vision.RecognizedTextObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RecognizedTextObservation.hashValue", [self]), "Vision.RecognizedTextObservation.hashValue") } }
+}
+extension RecognizedTextObservation: StubDefault { public static var stubDefault: RecognizedTextObservation { RecognizedTextObservation() } }
+public struct BarcodeObservation: VisionObservation, QuadrilateralProviding {
+    public init() {}
+    public var payloadString: String? = Stub.value("Vision.BarcodeObservation.payloadString")
+    public var payloadData: Data? = Stub.value("Vision.BarcodeObservation.payloadData")
+    public var supplementalPayloadString: String? = Stub.value("Vision.BarcodeObservation.supplementalPayloadString")
+    public var supplementalPayloadData: Data? = Stub.value("Vision.BarcodeObservation.supplementalPayloadData")
+    public var supplementalCompositeType: BarcodeObservation.CompositeType? = Stub.value("Vision.BarcodeObservation.supplementalCompositeType")
+    public var isGS1DataCarrier: Bool = Stub.value("Vision.BarcodeObservation.isGS1DataCarrier")
+    public var symbology: BarcodeSymbology = Stub.value("Vision.BarcodeObservation.symbology")
+    public var isColorInverted: Bool = Stub.value("Vision.BarcodeObservation.isColorInverted")
+    public var topLeft: NormalizedPoint = Stub.value("Vision.BarcodeObservation.topLeft")
+    public var topRight: NormalizedPoint = Stub.value("Vision.BarcodeObservation.topRight")
+    public var bottomRight: NormalizedPoint = Stub.value("Vision.BarcodeObservation.bottomRight")
+    public var bottomLeft: NormalizedPoint = Stub.value("Vision.BarcodeObservation.bottomLeft")
+    public var uuid: UUID = Stub.value("Vision.BarcodeObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.BarcodeObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.BarcodeObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.BarcodeObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.BarcodeObservation.description", [self]), "Vision.BarcodeObservation.description") } }
+    public static func ==(a: BarcodeObservation, b: BarcodeObservation) -> Bool { Stub.equal(Behaviour.value("Vision.BarcodeObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.BarcodeObservation.hashValue", [self]), "Vision.BarcodeObservation.hashValue") } }
+    public enum CompositeType: Codable, Equatable, Hashable, Sendable {
+        case gs1TypeA
+        case gs1TypeB
+        case gs1TypeC
+        case linked
+        public static func ==(a: BarcodeObservation.CompositeType, b: BarcodeObservation.CompositeType) -> Bool { Stub.equal(Behaviour.value("Vision.BarcodeObservation.CompositeType.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.BarcodeObservation.CompositeType.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.BarcodeObservation.CompositeType.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.BarcodeObservation.CompositeType.hashValue", [self]), "Vision.BarcodeObservation.CompositeType.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.BarcodeObservation.CompositeType.init(from:)", [decoder]), "Vision.BarcodeObservation.CompositeType.init(from:)") }
+    }
+}
+extension BarcodeObservation: StubDefault { public static var stubDefault: BarcodeObservation { BarcodeObservation() } }
+public struct TextObservation: VisionObservation, QuadrilateralProviding {
+    public init() {}
+    public var characterBoxes: [RectangleObservation]? = Stub.value("Vision.TextObservation.characterBoxes")
+    public var boundingBox: NormalizedRect = Stub.value("Vision.TextObservation.boundingBox")
+    public var topLeft: NormalizedPoint = Stub.value("Vision.TextObservation.topLeft")
+    public var topRight: NormalizedPoint = Stub.value("Vision.TextObservation.topRight")
+    public var bottomRight: NormalizedPoint = Stub.value("Vision.TextObservation.bottomRight")
+    public var bottomLeft: NormalizedPoint = Stub.value("Vision.TextObservation.bottomLeft")
+    public var uuid: UUID = Stub.value("Vision.TextObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.TextObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.TextObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.TextObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.TextObservation.description", [self]), "Vision.TextObservation.description") } }
+    public static func ==(a: TextObservation, b: TextObservation) -> Bool { Stub.equal(Behaviour.value("Vision.TextObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TextObservation.hashValue", [self]), "Vision.TextObservation.hashValue") } }
+}
+extension TextObservation: StubDefault { public static var stubDefault: TextObservation { TextObservation() } }
+final public class TrackRectangleRequest {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackRectangleRequest() } }
+    public typealias Result = RectangleObservation?
+    public init(detectedRectangle: any QuadrilateralProviding & VisionObservation, _ revision: TrackRectangleRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackRectangleRequest.init(detectedRectangle:_:frameAnalysisSpacing:)", [self, detectedRectangle, revision, frameAnalysisSpacing]) }
+    public var inputObservation: any QuadrilateralProviding & VisionObservation { get { _stubValues.get("TrackRectangleRequest.inputObservation", "Vision.TrackRectangleRequest.inputObservation", Behaviour.value("Vision.TrackRectangleRequest.inputObservation", [self])) } }
+    public var trackingLevel: TrackRectangleRequest.TrackingLevel { get { _stubValues.get("TrackRectangleRequest.trackingLevel", "Vision.TrackRectangleRequest.trackingLevel", Behaviour.value("Vision.TrackRectangleRequest.trackingLevel", [self])) } set { _stubValues.set("TrackRectangleRequest.trackingLevel", newValue); Behaviour.call("Vision.TrackRectangleRequest.trackingLevel=", [self, newValue]) } }
+    public var regionOfInterest: NormalizedRect { get { _stubValues.get("TrackRectangleRequest.regionOfInterest", "Vision.TrackRectangleRequest.regionOfInterest", Behaviour.value("Vision.TrackRectangleRequest.regionOfInterest", [self])) } set { _stubValues.set("TrackRectangleRequest.regionOfInterest", newValue); Behaviour.call("Vision.TrackRectangleRequest.regionOfInterest=", [self, newValue]) } }
+    public var frameAnalysisSpacing: CMTime { get { _stubValues.get("TrackRectangleRequest.frameAnalysisSpacing", "Vision.TrackRectangleRequest.frameAnalysisSpacing", Behaviour.value("Vision.TrackRectangleRequest.frameAnalysisSpacing", [self])) } }
+    public var revision: TrackRectangleRequest.Revision { get { _stubValues.get("TrackRectangleRequest.revision", "Vision.TrackRectangleRequest.revision", Behaviour.value("Vision.TrackRectangleRequest.revision", [self])) } }
+    public static var supportedRevisions: [TrackRectangleRequest.Revision] { get { Stub.statics.get("TrackRectangleRequest.supportedRevisions", "Vision.TrackRectangleRequest.supportedRevisions", Behaviour.value("Vision.TrackRectangleRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { _stubValues.get("TrackRectangleRequest.descriptor", "Vision.TrackRectangleRequest.descriptor", Behaviour.value("Vision.TrackRectangleRequest.descriptor", [self])) } }
+    public var hashValue: Int { get { _stubValues.get("TrackRectangleRequest.hashValue", "Vision.TrackRectangleRequest.hashValue", Behaviour.value("Vision.TrackRectangleRequest.hashValue", [self])) } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: TrackRectangleRequest.Revision, b: TrackRectangleRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.TrackRectangleRequest.Revision.<(a:b:)", [a, b]), "Vision.TrackRectangleRequest.Revision.<(a:b:)") }
+        public static func ==(a: TrackRectangleRequest.Revision, b: TrackRectangleRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.TrackRectangleRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.TrackRectangleRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.TrackRectangleRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TrackRectangleRequest.Revision.hashValue", [self]), "Vision.TrackRectangleRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackRectangleRequest.Revision.init(from:)", [decoder]), "Vision.TrackRectangleRequest.Revision.init(from:)") }
+    }
+    public enum TrackingLevel: CaseIterable, Sendable, Equatable, Codable, Hashable {
+        case accurate
+        case fast
+        public static func ==(a: TrackRectangleRequest.TrackingLevel, b: TrackRectangleRequest.TrackingLevel) -> Bool { Stub.equal(Behaviour.value("Vision.TrackRectangleRequest.TrackingLevel.==(a:b:)", [a, b]), [a, b]) }
+        public typealias AllCases = [TrackRectangleRequest.TrackingLevel]
+        nonisolated public static var allCases: [TrackRectangleRequest.TrackingLevel] { get { Stub.statics.get("TrackRectangleRequest.TrackingLevel.allCases", "Vision.TrackRectangleRequest.TrackingLevel.allCases", Behaviour.value("Vision.TrackRectangleRequest.TrackingLevel.allCases", [])) } }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.TrackRectangleRequest.TrackingLevel.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.TrackRectangleRequest.TrackingLevel.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TrackRectangleRequest.TrackingLevel.hashValue", [self]), "Vision.TrackRectangleRequest.TrackingLevel.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackRectangleRequest.TrackingLevel.init(from:)", [decoder]), "Vision.TrackRectangleRequest.TrackingLevel.init(from:)") }
+    }
+}
+extension TrackRectangleRequest: _StubMakeable {}
+public struct DetectTextRectanglesRequest {
+    public init() {}
+    public typealias Result = [TextObservation]
+    public init(_ revision: DetectTextRectanglesRequest.Revision? = nil) {}
+    public var reportCharacterBoxes: Bool = Stub.value("Vision.DetectTextRectanglesRequest.reportCharacterBoxes")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectTextRectanglesRequest.regionOfInterest")
+    public var revision: DetectTextRectanglesRequest.Revision = Stub.value("Vision.DetectTextRectanglesRequest.revision")
+    public static var supportedRevisions: [DetectTextRectanglesRequest.Revision] { get { Stub.statics.get("DetectTextRectanglesRequest.supportedRevisions", "Vision.DetectTextRectanglesRequest.supportedRevisions", Behaviour.value("Vision.DetectTextRectanglesRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectTextRectanglesRequest.descriptor", [self]), "Vision.DetectTextRectanglesRequest.descriptor") } }
+    public static func ==(a: DetectTextRectanglesRequest, b: DetectTextRectanglesRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectTextRectanglesRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectTextRectanglesRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectTextRectanglesRequest.hashValue", [self]), "Vision.DetectTextRectanglesRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: DetectTextRectanglesRequest.Revision, b: DetectTextRectanglesRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectTextRectanglesRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectTextRectanglesRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectTextRectanglesRequest.Revision, b: DetectTextRectanglesRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectTextRectanglesRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectTextRectanglesRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectTextRectanglesRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectTextRectanglesRequest.Revision.hashValue", [self]), "Vision.DetectTextRectanglesRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectTextRectanglesRequest.Revision.init(from:)", [decoder]), "Vision.DetectTextRectanglesRequest.Revision.init(from:)") }
+    }
+}
+extension DetectTextRectanglesRequest: StubDefault { public static var stubDefault: DetectTextRectanglesRequest { DetectTextRectanglesRequest() } }
+public struct RecognizedObjectObservation: VisionObservation, BoundingBoxProviding {
+    public init() {}
+    public var labels: [ClassificationObservation] = Stub.value("Vision.RecognizedObjectObservation.labels")
+    public var boundingBox: NormalizedRect = Stub.value("Vision.RecognizedObjectObservation.boundingBox")
+    public var uuid: UUID = Stub.value("Vision.RecognizedObjectObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.RecognizedObjectObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.RecognizedObjectObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.RecognizedObjectObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.RecognizedObjectObservation.description", [self]), "Vision.RecognizedObjectObservation.description") } }
+    public static func ==(a: RecognizedObjectObservation, b: RecognizedObjectObservation) -> Bool { Stub.equal(Behaviour.value("Vision.RecognizedObjectObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RecognizedObjectObservation.hashValue", [self]), "Vision.RecognizedObjectObservation.hashValue") } }
+}
+extension RecognizedObjectObservation: StubDefault { public static var stubDefault: RecognizedObjectObservation { RecognizedObjectObservation() } }
+final public class GeneratePersonSegmentationRequest {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { GeneratePersonSegmentationRequest() } }
+    public typealias Result = PixelBufferObservation
+    public init(_ revision: GeneratePersonSegmentationRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.GeneratePersonSegmentationRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
+    public var qualityLevel: GeneratePersonSegmentationRequest.QualityLevel { get { _stubValues.get("GeneratePersonSegmentationRequest.qualityLevel", "Vision.GeneratePersonSegmentationRequest.qualityLevel", Behaviour.value("Vision.GeneratePersonSegmentationRequest.qualityLevel", [self])) } set { _stubValues.set("GeneratePersonSegmentationRequest.qualityLevel", newValue); Behaviour.call("Vision.GeneratePersonSegmentationRequest.qualityLevel=", [self, newValue]) } }
+    public var outputPixelFormatType: OSType { get { _stubValues.get("GeneratePersonSegmentationRequest.outputPixelFormatType", "Vision.GeneratePersonSegmentationRequest.outputPixelFormatType", Behaviour.value("Vision.GeneratePersonSegmentationRequest.outputPixelFormatType", [self])) } set { _stubValues.set("GeneratePersonSegmentationRequest.outputPixelFormatType", newValue); Behaviour.call("Vision.GeneratePersonSegmentationRequest.outputPixelFormatType=", [self, newValue]) } }
+    public var supportedOutputPixelFormats: [OSType] { get { _stubValues.get("GeneratePersonSegmentationRequest.supportedOutputPixelFormats", "Vision.GeneratePersonSegmentationRequest.supportedOutputPixelFormats", Behaviour.value("Vision.GeneratePersonSegmentationRequest.supportedOutputPixelFormats", [self])) } }
+    public var frameAnalysisSpacing: CMTime { get { _stubValues.get("GeneratePersonSegmentationRequest.frameAnalysisSpacing", "Vision.GeneratePersonSegmentationRequest.frameAnalysisSpacing", Behaviour.value("Vision.GeneratePersonSegmentationRequest.frameAnalysisSpacing", [self])) } }
+    public var regionOfInterest: NormalizedRect { get { _stubValues.get("GeneratePersonSegmentationRequest.regionOfInterest", "Vision.GeneratePersonSegmentationRequest.regionOfInterest", Behaviour.value("Vision.GeneratePersonSegmentationRequest.regionOfInterest", [self])) } set { _stubValues.set("GeneratePersonSegmentationRequest.regionOfInterest", newValue); Behaviour.call("Vision.GeneratePersonSegmentationRequest.regionOfInterest=", [self, newValue]) } }
+    public var revision: GeneratePersonSegmentationRequest.Revision { get { _stubValues.get("GeneratePersonSegmentationRequest.revision", "Vision.GeneratePersonSegmentationRequest.revision", Behaviour.value("Vision.GeneratePersonSegmentationRequest.revision", [self])) } }
+    public static var supportedRevisions: [GeneratePersonSegmentationRequest.Revision] { get { Stub.statics.get("GeneratePersonSegmentationRequest.supportedRevisions", "Vision.GeneratePersonSegmentationRequest.supportedRevisions", Behaviour.value("Vision.GeneratePersonSegmentationRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { _stubValues.get("GeneratePersonSegmentationRequest.descriptor", "Vision.GeneratePersonSegmentationRequest.descriptor", Behaviour.value("Vision.GeneratePersonSegmentationRequest.descriptor", [self])) } }
+    public var hashValue: Int { get { _stubValues.get("GeneratePersonSegmentationRequest.hashValue", "Vision.GeneratePersonSegmentationRequest.hashValue", Behaviour.value("Vision.GeneratePersonSegmentationRequest.hashValue", [self])) } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: GeneratePersonSegmentationRequest.Revision, b: GeneratePersonSegmentationRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.GeneratePersonSegmentationRequest.Revision.<(a:b:)", [a, b]), "Vision.GeneratePersonSegmentationRequest.Revision.<(a:b:)") }
+        public static func ==(a: GeneratePersonSegmentationRequest.Revision, b: GeneratePersonSegmentationRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.GeneratePersonSegmentationRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.GeneratePersonSegmentationRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GeneratePersonSegmentationRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GeneratePersonSegmentationRequest.Revision.hashValue", [self]), "Vision.GeneratePersonSegmentationRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GeneratePersonSegmentationRequest.Revision.init(from:)", [decoder]), "Vision.GeneratePersonSegmentationRequest.Revision.init(from:)") }
+    }
+    public enum QualityLevel: CaseIterable, Sendable, Equatable, Codable, Hashable {
+        case accurate
+        case balanced
+        case fast
+        public static func ==(a: GeneratePersonSegmentationRequest.QualityLevel, b: GeneratePersonSegmentationRequest.QualityLevel) -> Bool { Stub.equal(Behaviour.value("Vision.GeneratePersonSegmentationRequest.QualityLevel.==(a:b:)", [a, b]), [a, b]) }
+        public typealias AllCases = [GeneratePersonSegmentationRequest.QualityLevel]
+        nonisolated public static var allCases: [GeneratePersonSegmentationRequest.QualityLevel] { get { Stub.statics.get("GeneratePersonSegmentationRequest.QualityLevel.allCases", "Vision.GeneratePersonSegmentationRequest.QualityLevel.allCases", Behaviour.value("Vision.GeneratePersonSegmentationRequest.QualityLevel.allCases", [])) } }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.GeneratePersonSegmentationRequest.QualityLevel.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GeneratePersonSegmentationRequest.QualityLevel.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GeneratePersonSegmentationRequest.QualityLevel.hashValue", [self]), "Vision.GeneratePersonSegmentationRequest.QualityLevel.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GeneratePersonSegmentationRequest.QualityLevel.init(from:)", [decoder]), "Vision.GeneratePersonSegmentationRequest.QualityLevel.init(from:)") }
+    }
+}
+extension GeneratePersonSegmentationRequest: _StubMakeable {}
+public struct PixelBufferObservation: @unchecked Sendable {
+    public init() {}
+    public var size: CGSize { get { Stub.answer(Behaviour.value("Vision.PixelBufferObservation.size", [self]), "Vision.PixelBufferObservation.size") } }
+    public var pixelFormat: OSType { get { Stub.answer(Behaviour.value("Vision.PixelBufferObservation.pixelFormat", [self]), "Vision.PixelBufferObservation.pixelFormat") } }
+    public var cgImage: CGImage { get { Stub.answer(Behaviour.value("Vision.PixelBufferObservation.cgImage", [self]), "Vision.PixelBufferObservation.cgImage") } }
+    public var uuid: UUID = Stub.value("Vision.PixelBufferObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.PixelBufferObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.PixelBufferObservation.timeRange")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.PixelBufferObservation.description", [self]), "Vision.PixelBufferObservation.description") } }
+    public func withUnsafePointer<R>(_ body: (UnsafeRawPointer) -> R) -> R { Stub.answer(Behaviour.value("Vision.PixelBufferObservation.withUnsafePointer(_:)", [self, "<closure>"]), "Vision.PixelBufferObservation.withUnsafePointer(_:)") }
+    public func pixel(at point: NormalizedPoint) -> Float { Stub.answer(Behaviour.value("Vision.PixelBufferObservation.pixel(at:)", [self, point]), "Vision.PixelBufferObservation.pixel(at:)") }
+    public static func ==(lhs: PixelBufferObservation, rhs: PixelBufferObservation) -> Bool { Stub.equal(Behaviour.value("Vision.PixelBufferObservation.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.PixelBufferObservation.originatingRequestDescriptor")
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.PixelBufferObservation.hashValue", [self]), "Vision.PixelBufferObservation.hashValue") } }
+}
+extension PixelBufferObservation: StubDefault { public static var stubDefault: PixelBufferObservation { PixelBufferObservation() } }
+public struct SaliencyImageObservation: VisionObservation {
+    public init() {}
+    public var salientObjects: [RectangleObservation] = Stub.value("Vision.SaliencyImageObservation.salientObjects")
+    public var heatMap: PixelBufferObservation = Stub.value("Vision.SaliencyImageObservation.heatMap")
+    public var uuid: UUID = Stub.value("Vision.SaliencyImageObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.SaliencyImageObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.SaliencyImageObservation.timeRange")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.SaliencyImageObservation.description", [self]), "Vision.SaliencyImageObservation.description") } }
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.SaliencyImageObservation.originatingRequestDescriptor")
+    public static func ==(a: SaliencyImageObservation, b: SaliencyImageObservation) -> Bool { Stub.equal(Behaviour.value("Vision.SaliencyImageObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.SaliencyImageObservation.hashValue", [self]), "Vision.SaliencyImageObservation.hashValue") } }
+}
+extension SaliencyImageObservation: StubDefault { public static var stubDefault: SaliencyImageObservation { SaliencyImageObservation() } }
+public struct DetectFaceRectanglesRequest {
+    public init() {}
+    public typealias Result = [FaceObservation]
+    public init(_ revision: DetectFaceRectanglesRequest.Revision? = nil) {}
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectFaceRectanglesRequest.regionOfInterest")
+    public var revision: DetectFaceRectanglesRequest.Revision = Stub.value("Vision.DetectFaceRectanglesRequest.revision")
+    public static var supportedRevisions: [DetectFaceRectanglesRequest.Revision] { get { Stub.statics.get("DetectFaceRectanglesRequest.supportedRevisions", "Vision.DetectFaceRectanglesRequest.supportedRevisions", Behaviour.value("Vision.DetectFaceRectanglesRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectFaceRectanglesRequest.descriptor", [self]), "Vision.DetectFaceRectanglesRequest.descriptor") } }
+    public static func ==(a: DetectFaceRectanglesRequest, b: DetectFaceRectanglesRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectFaceRectanglesRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectFaceRectanglesRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectFaceRectanglesRequest.hashValue", [self]), "Vision.DetectFaceRectanglesRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision3
+        public static func <(a: DetectFaceRectanglesRequest.Revision, b: DetectFaceRectanglesRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectFaceRectanglesRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectFaceRectanglesRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectFaceRectanglesRequest.Revision, b: DetectFaceRectanglesRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectFaceRectanglesRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectFaceRectanglesRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectFaceRectanglesRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectFaceRectanglesRequest.Revision.hashValue", [self]), "Vision.DetectFaceRectanglesRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectFaceRectanglesRequest.Revision.init(from:)", [decoder]), "Vision.DetectFaceRectanglesRequest.Revision.init(from:)") }
+    }
+}
+extension DetectFaceRectanglesRequest: StubDefault { public static var stubDefault: DetectFaceRectanglesRequest { DetectFaceRectanglesRequest() } }
+public struct DetectHumanRectanglesRequest {
+    public init() {}
+    public typealias Result = [HumanObservation]
+    public init(_ revision: DetectHumanRectanglesRequest.Revision? = nil) {}
+    public var upperBodyOnly: Bool = Stub.value("Vision.DetectHumanRectanglesRequest.upperBodyOnly")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectHumanRectanglesRequest.regionOfInterest")
+    public var revision: DetectHumanRectanglesRequest.Revision = Stub.value("Vision.DetectHumanRectanglesRequest.revision")
+    public static var supportedRevisions: [DetectHumanRectanglesRequest.Revision] { get { Stub.statics.get("DetectHumanRectanglesRequest.supportedRevisions", "Vision.DetectHumanRectanglesRequest.supportedRevisions", Behaviour.value("Vision.DetectHumanRectanglesRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectHumanRectanglesRequest.descriptor", [self]), "Vision.DetectHumanRectanglesRequest.descriptor") } }
+    public static func ==(a: DetectHumanRectanglesRequest, b: DetectHumanRectanglesRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHumanRectanglesRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHumanRectanglesRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHumanRectanglesRequest.hashValue", [self]), "Vision.DetectHumanRectanglesRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision2
+        public static func <(a: DetectHumanRectanglesRequest.Revision, b: DetectHumanRectanglesRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectHumanRectanglesRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectHumanRectanglesRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectHumanRectanglesRequest.Revision, b: DetectHumanRectanglesRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHumanRectanglesRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectHumanRectanglesRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHumanRectanglesRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHumanRectanglesRequest.Revision.hashValue", [self]), "Vision.DetectHumanRectanglesRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHumanRectanglesRequest.Revision.init(from:)", [decoder]), "Vision.DetectHumanRectanglesRequest.Revision.init(from:)") }
+    }
+}
+extension DetectHumanRectanglesRequest: StubDefault { public static var stubDefault: DetectHumanRectanglesRequest { DetectHumanRectanglesRequest() } }
+public protocol PoseProviding {
+    associatedtype PoseJointName : Decodable, Encodable, Hashable, RawRepresentable where Self.PoseJointName.RawValue == String
+    associatedtype PoseJointsGroupName : CaseIterable, RawRepresentable where Self.PoseJointsGroupName.RawValue == String
+    var availableJointNames: [Self.PoseJointName] { get }
+    var availableJointsGroupNames: [Self.PoseJointsGroupName] { get }
+    func joint(for jointName: Self.PoseJointName) -> Joint?
+    func allJoints(in groupName: Self.PoseJointsGroupName?) -> [Self.PoseJointName : Joint]
+}
+extension PoseProviding {
+    public var availableJointNames: [Self.PoseJointName] { get { Stub.answer(Behaviour.value("Vision.PoseProviding.availableJointNames", [self]), "Vision.PoseProviding.availableJointNames") } }
+    public var availableJointsGroupNames: [Self.PoseJointsGroupName] { get { Stub.answer(Behaviour.value("Vision.PoseProviding.availableJointsGroupNames", [self]), "Vision.PoseProviding.availableJointsGroupNames") } }
+    public func joint(for jointName: Self.PoseJointName) -> Joint? { Stub.answer(Behaviour.value("Vision.PoseProviding.joint(for:)", [jointName]), "Vision.PoseProviding.joint(for:)") }
+    public func allJoints(in groupName: Self.PoseJointsGroupName?) -> [Self.PoseJointName : Joint] { Stub.answer(Behaviour.value("Vision.PoseProviding.allJoints(in:)", [groupName]), "Vision.PoseProviding.allJoints(in:)") }
+}
+public enum ImageCropAndScaleAction: CaseIterable, Codable, Equatable, Hashable, Sendable {
+    case centerCrop
+    case scaleToFit
+    case scaleToFill
+    case scaleToFitPlus90CCWRotation
+    case scaleToFillPlus90CCWRotation
+    public static func ==(a: ImageCropAndScaleAction, b: ImageCropAndScaleAction) -> Bool { Stub.equal(Behaviour.value("Vision.ImageCropAndScaleAction.==(a:b:)", [a, b]), [a, b]) }
+    public typealias AllCases = [ImageCropAndScaleAction]
+    nonisolated public static var allCases: [ImageCropAndScaleAction] { get { Stub.statics.get("ImageCropAndScaleAction.allCases", "Vision.ImageCropAndScaleAction.allCases", Behaviour.value("Vision.ImageCropAndScaleAction.allCases", [])) } }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.ImageCropAndScaleAction.encode(to:)", [self, encoder]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.ImageCropAndScaleAction.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ImageCropAndScaleAction.hashValue", [self]), "Vision.ImageCropAndScaleAction.hashValue") } }
+    public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ImageCropAndScaleAction.init(from:)", [decoder]), "Vision.ImageCropAndScaleAction.init(from:)") }
+}
+public struct ImagePixelDimensions {
+    public init() {}
+}
+extension ImagePixelDimensions: StubDefault { public static var stubDefault: ImagePixelDimensions { ImagePixelDimensions() } }
+public enum Chirality: Codable, Equatable, Hashable, Sendable {
+    case left
+    case right
+    public static func ==(a: Chirality, b: Chirality) -> Bool { Stub.equal(Behaviour.value("Vision.Chirality.==(a:b:)", [a, b]), [a, b]) }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.Chirality.encode(to:)", [self, encoder]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.Chirality.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.Chirality.hashValue", [self]), "Vision.Chirality.hashValue") } }
+    public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.Chirality.init(from:)", [decoder]), "Vision.Chirality.init(from:)") }
+}
+public enum BarcodeSymbology: CaseIterable, Codable, Equatable, Hashable, Sendable {
+    case aztec
+    case code39
+    case code39Checksum
+    case code39FullASCII
+    case code39FullASCIIChecksum
+    case code93
+    case code93i
+    case code128
+    case dataMatrix
+    case ean8
+    case ean13
+    case i2of5
+    case i2of5Checksum
+    case itf14
+    case pdf417
+    case qr
+    case upce
+    case codabar
+    case gs1DataBar
+    case gs1DataBarExpanded
+    case gs1DataBarLimited
+    case microPDF417
+    case microQR
+    case msiPlessey
+    public static func ==(a: BarcodeSymbology, b: BarcodeSymbology) -> Bool { Stub.equal(Behaviour.value("Vision.BarcodeSymbology.==(a:b:)", [a, b]), [a, b]) }
+    public typealias AllCases = [BarcodeSymbology]
+    nonisolated public static var allCases: [BarcodeSymbology] { get { Stub.statics.get("BarcodeSymbology.allCases", "Vision.BarcodeSymbology.allCases", Behaviour.value("Vision.BarcodeSymbology.allCases", [])) } }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.BarcodeSymbology.encode(to:)", [self, encoder]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.BarcodeSymbology.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.BarcodeSymbology.hashValue", [self]), "Vision.BarcodeSymbology.hashValue") } }
+    public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.BarcodeSymbology.init(from:)", [decoder]), "Vision.BarcodeSymbology.init(from:)") }
+}
+public enum ElementType: Codable, Equatable, Hashable, Sendable {
+    case float
+    case double
+    public static func ==(a: ElementType, b: ElementType) -> Bool { Stub.equal(Behaviour.value("Vision.ElementType.==(a:b:)", [a, b]), [a, b]) }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.ElementType.encode(to:)", [self, encoder]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.ElementType.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ElementType.hashValue", [self]), "Vision.ElementType.hashValue") } }
+    public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ElementType.init(from:)", [decoder]), "Vision.ElementType.init(from:)") }
+}
+public protocol QuadrilateralProviding: BoundingBoxProviding {
+    var topLeft: NormalizedPoint { get }
+    var topRight: NormalizedPoint { get }
+    var bottomRight: NormalizedPoint { get }
+    var bottomLeft: NormalizedPoint { get }
+}
+extension QuadrilateralProviding {
+    public var topLeft: NormalizedPoint { get { Stub.answer(Behaviour.value("Vision.QuadrilateralProviding.topLeft", [self]), "Vision.QuadrilateralProviding.topLeft") } }
+    public var topRight: NormalizedPoint { get { Stub.answer(Behaviour.value("Vision.QuadrilateralProviding.topRight", [self]), "Vision.QuadrilateralProviding.topRight") } }
+    public var bottomRight: NormalizedPoint { get { Stub.answer(Behaviour.value("Vision.QuadrilateralProviding.bottomRight", [self]), "Vision.QuadrilateralProviding.bottomRight") } }
+    public var bottomLeft: NormalizedPoint { get { Stub.answer(Behaviour.value("Vision.QuadrilateralProviding.bottomLeft", [self]), "Vision.QuadrilateralProviding.bottomLeft") } }
+}
+public struct GenerateImageFeaturePrintRequest {
+    public init() {}
+    public typealias Result = FeaturePrintObservation
+    public init(_ revision: GenerateImageFeaturePrintRequest.Revision? = nil) {}
+    public var cropAndScaleAction: ImageCropAndScaleAction = Stub.value("Vision.GenerateImageFeaturePrintRequest.cropAndScaleAction")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.GenerateImageFeaturePrintRequest.regionOfInterest")
+    public var revision: GenerateImageFeaturePrintRequest.Revision = Stub.value("Vision.GenerateImageFeaturePrintRequest.revision")
+    public static var supportedRevisions: [GenerateImageFeaturePrintRequest.Revision] { get { Stub.statics.get("GenerateImageFeaturePrintRequest.supportedRevisions", "Vision.GenerateImageFeaturePrintRequest.supportedRevisions", Behaviour.value("Vision.GenerateImageFeaturePrintRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.GenerateImageFeaturePrintRequest.descriptor", [self]), "Vision.GenerateImageFeaturePrintRequest.descriptor") } }
+    public static func ==(a: GenerateImageFeaturePrintRequest, b: GenerateImageFeaturePrintRequest) -> Bool { Stub.equal(Behaviour.value("Vision.GenerateImageFeaturePrintRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GenerateImageFeaturePrintRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GenerateImageFeaturePrintRequest.hashValue", [self]), "Vision.GenerateImageFeaturePrintRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision2
+        public static func <(a: GenerateImageFeaturePrintRequest.Revision, b: GenerateImageFeaturePrintRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.GenerateImageFeaturePrintRequest.Revision.<(a:b:)", [a, b]), "Vision.GenerateImageFeaturePrintRequest.Revision.<(a:b:)") }
+        public static func ==(a: GenerateImageFeaturePrintRequest.Revision, b: GenerateImageFeaturePrintRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.GenerateImageFeaturePrintRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.GenerateImageFeaturePrintRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GenerateImageFeaturePrintRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GenerateImageFeaturePrintRequest.Revision.hashValue", [self]), "Vision.GenerateImageFeaturePrintRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GenerateImageFeaturePrintRequest.Revision.init(from:)", [decoder]), "Vision.GenerateImageFeaturePrintRequest.Revision.init(from:)") }
+    }
+}
+extension GenerateImageFeaturePrintRequest: StubDefault { public static var stubDefault: GenerateImageFeaturePrintRequest { GenerateImageFeaturePrintRequest() } }
+public struct HumanBodyPose3DObservation: VisionObservation {
+    public init() {}
+    public var heightEstimationTechnique: HumanBodyPose3DObservation.EstimationTechnique = Stub.value("Vision.HumanBodyPose3DObservation.heightEstimationTechnique")
+    public var bodyHeight: Measurement<UnitLength> = Stub.value("Vision.HumanBodyPose3DObservation.bodyHeight")
+    public var availableJointNames: [HumanBodyPose3DObservation.JointName] { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.availableJointNames", [self]), "Vision.HumanBodyPose3DObservation.availableJointNames") } }
+    public var availableJointsGroupNames: [HumanBodyPose3DObservation.JointsGroupName] { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.availableJointsGroupNames", [self]), "Vision.HumanBodyPose3DObservation.availableJointsGroupNames") } }
+    public var uuid: UUID = Stub.value("Vision.HumanBodyPose3DObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.HumanBodyPose3DObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.HumanBodyPose3DObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.HumanBodyPose3DObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.description", [self]), "Vision.HumanBodyPose3DObservation.description") } }
+    public func joint(for jointName: HumanBodyPose3DObservation.JointName) -> Joint3D? { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.joint(for:)", [self, jointName]), "Vision.HumanBodyPose3DObservation.joint(for:)") }
+    public func allJoints(in groupName: HumanBodyPose3DObservation.JointsGroupName? = nil) -> [HumanBodyPose3DObservation.JointName : Joint3D] { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.allJoints(in:)", [self, groupName]), "Vision.HumanBodyPose3DObservation.allJoints(in:)") }
+    public func pointInImage(for jointName: HumanBodyPose3DObservation.JointName) -> NormalizedPoint { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.pointInImage(for:)", [self, jointName]), "Vision.HumanBodyPose3DObservation.pointInImage(for:)") }
+    public func parentJointName(for jointName: HumanBodyPose3DObservation.JointName) -> HumanBodyPose3DObservation.JointName { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.parentJointName(for:)", [self, jointName]), "Vision.HumanBodyPose3DObservation.parentJointName(for:)") }
+    public static func ==(a: HumanBodyPose3DObservation, b: HumanBodyPose3DObservation) -> Bool { Stub.equal(Behaviour.value("Vision.HumanBodyPose3DObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.hashValue", [self]), "Vision.HumanBodyPose3DObservation.hashValue") } }
+    public enum EstimationTechnique: Sendable, Equatable, Codable, Hashable {
+        case reference
+        case measured
+        public static func ==(a: HumanBodyPose3DObservation.EstimationTechnique, b: HumanBodyPose3DObservation.EstimationTechnique) -> Bool { Stub.equal(Behaviour.value("Vision.HumanBodyPose3DObservation.EstimationTechnique.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.HumanBodyPose3DObservation.EstimationTechnique.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.HumanBodyPose3DObservation.EstimationTechnique.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.EstimationTechnique.hashValue", [self]), "Vision.HumanBodyPose3DObservation.EstimationTechnique.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.EstimationTechnique.init(from:)", [decoder]), "Vision.HumanBodyPose3DObservation.EstimationTechnique.init(from:)") }
+    }
+    public enum JointName: String, Hashable, Sendable, Codable {
+        case topHead
+        case centerHead
+        case centerShoulder
+        case leftShoulder
+        case rightShoulder
+        case leftElbow
+        case rightElbow
+        case leftWrist
+        case rightWrist
+        case leftHip
+        case rightHip
+        case leftKnee
+        case rightKnee
+        case leftAnkle
+        case rightAnkle
+        case root
+        case spine
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.JointName.init(rawValue:)", [rawValue]), "Vision.HumanBodyPose3DObservation.JointName.init(rawValue:)") }
+        public typealias RawValue = String
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.JointName.rawValue", [self]), "Vision.HumanBodyPose3DObservation.JointName.rawValue") } }
+    }
+    public enum JointsGroupName: String, CaseIterable, Hashable, Sendable {
+        case head
+        case leftArm
+        case leftLeg
+        case rightArm
+        case rightLeg
+        case torso
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.JointsGroupName.init(rawValue:)", [rawValue]), "Vision.HumanBodyPose3DObservation.JointsGroupName.init(rawValue:)") }
+        public typealias AllCases = [HumanBodyPose3DObservation.JointsGroupName]
+        public typealias RawValue = String
+        nonisolated public static var allCases: [HumanBodyPose3DObservation.JointsGroupName] { get { Stub.statics.get("HumanBodyPose3DObservation.JointsGroupName.allCases", "Vision.HumanBodyPose3DObservation.JointsGroupName.allCases", Behaviour.value("Vision.HumanBodyPose3DObservation.JointsGroupName.allCases", [])) } }
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.JointsGroupName.rawValue", [self]), "Vision.HumanBodyPose3DObservation.JointsGroupName.rawValue") } }
+    }
+}
+extension HumanBodyPose3DObservation: StubDefault { public static var stubDefault: HumanBodyPose3DObservation { HumanBodyPose3DObservation() } }
+public struct DetectFaceLandmarksRequest {
+    public init() {}
+    public typealias Result = [FaceObservation]
+    public init(_ revision: DetectFaceLandmarksRequest.Revision? = nil) {}
+    public var inputFaceObservations: [FaceObservation]? = Stub.value("Vision.DetectFaceLandmarksRequest.inputFaceObservations")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectFaceLandmarksRequest.regionOfInterest")
+    public var revision: DetectFaceLandmarksRequest.Revision = Stub.value("Vision.DetectFaceLandmarksRequest.revision")
+    public static var supportedRevisions: [DetectFaceLandmarksRequest.Revision] { get { Stub.statics.get("DetectFaceLandmarksRequest.supportedRevisions", "Vision.DetectFaceLandmarksRequest.supportedRevisions", Behaviour.value("Vision.DetectFaceLandmarksRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectFaceLandmarksRequest.descriptor", [self]), "Vision.DetectFaceLandmarksRequest.descriptor") } }
+    public static func ==(a: DetectFaceLandmarksRequest, b: DetectFaceLandmarksRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectFaceLandmarksRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectFaceLandmarksRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectFaceLandmarksRequest.hashValue", [self]), "Vision.DetectFaceLandmarksRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision3
+        public static func <(a: DetectFaceLandmarksRequest.Revision, b: DetectFaceLandmarksRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectFaceLandmarksRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectFaceLandmarksRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectFaceLandmarksRequest.Revision, b: DetectFaceLandmarksRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectFaceLandmarksRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectFaceLandmarksRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectFaceLandmarksRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectFaceLandmarksRequest.Revision.hashValue", [self]), "Vision.DetectFaceLandmarksRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectFaceLandmarksRequest.Revision.init(from:)", [decoder]), "Vision.DetectFaceLandmarksRequest.Revision.init(from:)") }
+    }
+}
+extension DetectFaceLandmarksRequest: StubDefault { public static var stubDefault: DetectFaceLandmarksRequest { DetectFaceLandmarksRequest() } }
+public struct GenerateAttentionBasedSaliencyImageRequest {
+    public init() {}
+    public typealias Result = SaliencyImageObservation
+    public init(_ revision: GenerateAttentionBasedSaliencyImageRequest.Revision? = nil) {}
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.GenerateAttentionBasedSaliencyImageRequest.regionOfInterest")
+    public var revision: GenerateAttentionBasedSaliencyImageRequest.Revision = Stub.value("Vision.GenerateAttentionBasedSaliencyImageRequest.revision")
+    public static var supportedRevisions: [GenerateAttentionBasedSaliencyImageRequest.Revision] { get { Stub.statics.get("GenerateAttentionBasedSaliencyImageRequest.supportedRevisions", "Vision.GenerateAttentionBasedSaliencyImageRequest.supportedRevisions", Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.descriptor", [self]), "Vision.GenerateAttentionBasedSaliencyImageRequest.descriptor") } }
+    public static func ==(a: GenerateAttentionBasedSaliencyImageRequest, b: GenerateAttentionBasedSaliencyImageRequest) -> Bool { Stub.equal(Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GenerateAttentionBasedSaliencyImageRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.hashValue", [self]), "Vision.GenerateAttentionBasedSaliencyImageRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision2
+        public static func <(a: GenerateAttentionBasedSaliencyImageRequest.Revision, b: GenerateAttentionBasedSaliencyImageRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.<(a:b:)", [a, b]), "Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.<(a:b:)") }
+        public static func ==(a: GenerateAttentionBasedSaliencyImageRequest.Revision, b: GenerateAttentionBasedSaliencyImageRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.hashValue", [self]), "Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.init(from:)", [decoder]), "Vision.GenerateAttentionBasedSaliencyImageRequest.Revision.init(from:)") }
+    }
+}
+extension GenerateAttentionBasedSaliencyImageRequest: StubDefault { public static var stubDefault: GenerateAttentionBasedSaliencyImageRequest { GenerateAttentionBasedSaliencyImageRequest() } }
+public struct AnimalBodyPoseObservation: VisionObservation, PoseProviding {
+    public init() {}
+    public var uuid: UUID = Stub.value("Vision.AnimalBodyPoseObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.AnimalBodyPoseObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.AnimalBodyPoseObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.AnimalBodyPoseObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.description", [self]), "Vision.AnimalBodyPoseObservation.description") } }
+    public func allJoints(in groupName: AnimalBodyPoseObservation.PoseJointsGroupName? = nil) -> [AnimalBodyPoseObservation.PoseJointName : Joint] { Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.allJoints(in:)", [self, groupName]), "Vision.AnimalBodyPoseObservation.allJoints(in:)") }
+    public typealias PoseJointName = AnimalBodyPoseObservation.JointName
+    public typealias PoseJointsGroupName = AnimalBodyPoseObservation.JointsGroupName
+    public static func ==(a: AnimalBodyPoseObservation, b: AnimalBodyPoseObservation) -> Bool { Stub.equal(Behaviour.value("Vision.AnimalBodyPoseObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.hashValue", [self]), "Vision.AnimalBodyPoseObservation.hashValue") } }
+    public enum JointName: String, Hashable, Sendable, Codable {
+        case leftEarTop
+        case leftEarMiddle
+        case leftEarBottom
+        case leftEye
+        case neck
+        case nose
+        case rightEye
+        case rightEarTop
+        case rightEarMiddle
+        case rightEarBottom
+        case leftBackElbow
+        case leftFrontElbow
+        case rightFrontElbow
+        case rightBackElbow
+        case leftBackKnee
+        case leftFrontKnee
+        case rightBackKnee
+        case rightFrontKnee
+        case leftBackPaw
+        case leftFrontPaw
+        case rightBackPaw
+        case rightFrontPaw
+        case tailTop
+        case tailMiddle
+        case tailBottom
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.JointName.init(rawValue:)", [rawValue]), "Vision.AnimalBodyPoseObservation.JointName.init(rawValue:)") }
+        public typealias RawValue = String
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.JointName.rawValue", [self]), "Vision.AnimalBodyPoseObservation.JointName.rawValue") } }
+    }
+    public enum JointsGroupName: String, CaseIterable, Hashable, Sendable {
+        case forelegs
+        case head
+        case hindlegs
+        case tail
+        case trunk
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.JointsGroupName.init(rawValue:)", [rawValue]), "Vision.AnimalBodyPoseObservation.JointsGroupName.init(rawValue:)") }
+        public typealias AllCases = [AnimalBodyPoseObservation.JointsGroupName]
+        public typealias RawValue = String
+        nonisolated public static var allCases: [AnimalBodyPoseObservation.JointsGroupName] { get { Stub.statics.get("AnimalBodyPoseObservation.JointsGroupName.allCases", "Vision.AnimalBodyPoseObservation.JointsGroupName.allCases", Behaviour.value("Vision.AnimalBodyPoseObservation.JointsGroupName.allCases", [])) } }
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.JointsGroupName.rawValue", [self]), "Vision.AnimalBodyPoseObservation.JointsGroupName.rawValue") } }
+    }
+}
+extension AnimalBodyPoseObservation: StubDefault { public static var stubDefault: AnimalBodyPoseObservation { AnimalBodyPoseObservation() } }
+public struct GenerateForegroundInstanceMaskRequest {
+    public init() {}
+    public typealias Result = InstanceMaskObservation?
+    public init(_ revision: GenerateForegroundInstanceMaskRequest.Revision? = nil) {}
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.GenerateForegroundInstanceMaskRequest.regionOfInterest")
+    public var revision: GenerateForegroundInstanceMaskRequest.Revision = Stub.value("Vision.GenerateForegroundInstanceMaskRequest.revision")
+    public static var supportedRevisions: [GenerateForegroundInstanceMaskRequest.Revision] { get { Stub.statics.get("GenerateForegroundInstanceMaskRequest.supportedRevisions", "Vision.GenerateForegroundInstanceMaskRequest.supportedRevisions", Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.descriptor", [self]), "Vision.GenerateForegroundInstanceMaskRequest.descriptor") } }
+    public static func ==(a: GenerateForegroundInstanceMaskRequest, b: GenerateForegroundInstanceMaskRequest) -> Bool { Stub.equal(Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GenerateForegroundInstanceMaskRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.hashValue", [self]), "Vision.GenerateForegroundInstanceMaskRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: GenerateForegroundInstanceMaskRequest.Revision, b: GenerateForegroundInstanceMaskRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.Revision.<(a:b:)", [a, b]), "Vision.GenerateForegroundInstanceMaskRequest.Revision.<(a:b:)") }
+        public static func ==(a: GenerateForegroundInstanceMaskRequest.Revision, b: GenerateForegroundInstanceMaskRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.GenerateForegroundInstanceMaskRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GenerateForegroundInstanceMaskRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.Revision.hashValue", [self]), "Vision.GenerateForegroundInstanceMaskRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GenerateForegroundInstanceMaskRequest.Revision.init(from:)", [decoder]), "Vision.GenerateForegroundInstanceMaskRequest.Revision.init(from:)") }
+    }
+}
+extension GenerateForegroundInstanceMaskRequest: StubDefault { public static var stubDefault: GenerateForegroundInstanceMaskRequest { GenerateForegroundInstanceMaskRequest() } }
+public protocol VisionObservation: CustomStringConvertible, Decodable, Encodable, Hashable, Sendable {
+    var uuid: UUID { get }
+    var confidence: Float { get }
+    var timeRange: CMTimeRange? { get }
+    var originatingRequestDescriptor: RequestDescriptor? { get }
+}
+extension VisionObservation {
+    public var uuid: UUID { get { Stub.answer(Behaviour.value("Vision.VisionObservation.uuid", [self]), "Vision.VisionObservation.uuid") } }
+    public var confidence: Float { get { Stub.answer(Behaviour.value("Vision.VisionObservation.confidence", [self]), "Vision.VisionObservation.confidence") } }
+    public var timeRange: CMTimeRange? { get { Stub.answer(Behaviour.value("Vision.VisionObservation.timeRange", [self]), "Vision.VisionObservation.timeRange") } }
+    public var originatingRequestDescriptor: RequestDescriptor? { get { Stub.answer(Behaviour.value("Vision.VisionObservation.originatingRequestDescriptor", [self]), "Vision.VisionObservation.originatingRequestDescriptor") } }
+}
+public struct DetectRectanglesRequest {
+    public init() {}
+    public typealias Result = [RectangleObservation]
+    public init(_ revision: DetectRectanglesRequest.Revision? = nil) {}
+    public var minimumAspectRatio: Float = Stub.value("Vision.DetectRectanglesRequest.minimumAspectRatio")
+    public var maximumAspectRatio: Float = Stub.value("Vision.DetectRectanglesRequest.maximumAspectRatio")
+    public var quadratureToleranceDegrees: Float = Stub.value("Vision.DetectRectanglesRequest.quadratureToleranceDegrees")
+    public var minimumSize: Float = Stub.value("Vision.DetectRectanglesRequest.minimumSize")
+    public var minimumConfidence: Float = Stub.value("Vision.DetectRectanglesRequest.minimumConfidence")
+    public var maximumObservations: Int = Stub.value("Vision.DetectRectanglesRequest.maximumObservations")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectRectanglesRequest.regionOfInterest")
+    public var revision: DetectRectanglesRequest.Revision = Stub.value("Vision.DetectRectanglesRequest.revision")
+    public static var supportedRevisions: [DetectRectanglesRequest.Revision] { get { Stub.statics.get("DetectRectanglesRequest.supportedRevisions", "Vision.DetectRectanglesRequest.supportedRevisions", Behaviour.value("Vision.DetectRectanglesRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectRectanglesRequest.descriptor", [self]), "Vision.DetectRectanglesRequest.descriptor") } }
+    public static func ==(a: DetectRectanglesRequest, b: DetectRectanglesRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectRectanglesRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectRectanglesRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectRectanglesRequest.hashValue", [self]), "Vision.DetectRectanglesRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: DetectRectanglesRequest.Revision, b: DetectRectanglesRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectRectanglesRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectRectanglesRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectRectanglesRequest.Revision, b: DetectRectanglesRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectRectanglesRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectRectanglesRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectRectanglesRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectRectanglesRequest.Revision.hashValue", [self]), "Vision.DetectRectanglesRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectRectanglesRequest.Revision.init(from:)", [decoder]), "Vision.DetectRectanglesRequest.Revision.init(from:)") }
+    }
+}
+extension DetectRectanglesRequest: StubDefault { public static var stubDefault: DetectRectanglesRequest { DetectRectanglesRequest() } }
+public struct RecognizeTextRequest {
+    public init() {}
+    public typealias Result = [RecognizedTextObservation]
+    public init(_ revision: RecognizeTextRequest.Revision? = nil) {}
+    public var minimumTextHeightFraction: Float = Stub.value("Vision.RecognizeTextRequest.minimumTextHeightFraction")
+    public var recognitionLevel: RecognizeTextRequest.RecognitionLevel = Stub.value("Vision.RecognizeTextRequest.recognitionLevel")
+    public var automaticallyDetectsLanguage: Bool = Stub.value("Vision.RecognizeTextRequest.automaticallyDetectsLanguage")
+    public var recognitionLanguages: [Locale.Language] = Stub.value("Vision.RecognizeTextRequest.recognitionLanguages")
+    public var usesLanguageCorrection: Bool = Stub.value("Vision.RecognizeTextRequest.usesLanguageCorrection")
+    public var customWords: [String] = Stub.value("Vision.RecognizeTextRequest.customWords")
+    public var supportedRecognitionLanguages: [Locale.Language] { get { Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.supportedRecognitionLanguages", [self]), "Vision.RecognizeTextRequest.supportedRecognitionLanguages") } }
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.RecognizeTextRequest.regionOfInterest")
+    public var revision: RecognizeTextRequest.Revision = Stub.value("Vision.RecognizeTextRequest.revision")
+    public static var supportedRevisions: [RecognizeTextRequest.Revision] { get { Stub.statics.get("RecognizeTextRequest.supportedRevisions", "Vision.RecognizeTextRequest.supportedRevisions", Behaviour.value("Vision.RecognizeTextRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.descriptor", [self]), "Vision.RecognizeTextRequest.descriptor") } }
+    public static func ==(a: RecognizeTextRequest, b: RecognizeTextRequest) -> Bool { Stub.equal(Behaviour.value("Vision.RecognizeTextRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.RecognizeTextRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.hashValue", [self]), "Vision.RecognizeTextRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision3
+        public static func <(a: RecognizeTextRequest.Revision, b: RecognizeTextRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.Revision.<(a:b:)", [a, b]), "Vision.RecognizeTextRequest.Revision.<(a:b:)") }
+        public static func ==(a: RecognizeTextRequest.Revision, b: RecognizeTextRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.RecognizeTextRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.RecognizeTextRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.RecognizeTextRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.Revision.hashValue", [self]), "Vision.RecognizeTextRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.Revision.init(from:)", [decoder]), "Vision.RecognizeTextRequest.Revision.init(from:)") }
+    }
+    public enum RecognitionLevel: CaseIterable, Sendable, Equatable, Codable, Hashable {
+        case accurate
+        case fast
+        public static func ==(a: RecognizeTextRequest.RecognitionLevel, b: RecognizeTextRequest.RecognitionLevel) -> Bool { Stub.equal(Behaviour.value("Vision.RecognizeTextRequest.RecognitionLevel.==(a:b:)", [a, b]), [a, b]) }
+        public typealias AllCases = [RecognizeTextRequest.RecognitionLevel]
+        nonisolated public static var allCases: [RecognizeTextRequest.RecognitionLevel] { get { Stub.statics.get("RecognizeTextRequest.RecognitionLevel.allCases", "Vision.RecognizeTextRequest.RecognitionLevel.allCases", Behaviour.value("Vision.RecognizeTextRequest.RecognitionLevel.allCases", [])) } }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.RecognizeTextRequest.RecognitionLevel.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.RecognizeTextRequest.RecognitionLevel.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.RecognitionLevel.hashValue", [self]), "Vision.RecognizeTextRequest.RecognitionLevel.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RecognizeTextRequest.RecognitionLevel.init(from:)", [decoder]), "Vision.RecognizeTextRequest.RecognitionLevel.init(from:)") }
+    }
+}
+extension RecognizeTextRequest: StubDefault { public static var stubDefault: RecognizeTextRequest { RecognizeTextRequest() } }
+public struct ClassifyImageRequest {
+    public init() {}
+    public typealias Result = [ClassificationObservation]
+    public init(_ revision: ClassifyImageRequest.Revision? = nil) {}
+    public var supportedIdentifiers: [String] { get { Stub.answer(Behaviour.value("Vision.ClassifyImageRequest.supportedIdentifiers", [self]), "Vision.ClassifyImageRequest.supportedIdentifiers") } }
+    public var cropAndScaleAction: ImageCropAndScaleAction = Stub.value("Vision.ClassifyImageRequest.cropAndScaleAction")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.ClassifyImageRequest.regionOfInterest")
+    public var revision: ClassifyImageRequest.Revision = Stub.value("Vision.ClassifyImageRequest.revision")
+    public static var supportedRevisions: [ClassifyImageRequest.Revision] { get { Stub.statics.get("ClassifyImageRequest.supportedRevisions", "Vision.ClassifyImageRequest.supportedRevisions", Behaviour.value("Vision.ClassifyImageRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.ClassifyImageRequest.descriptor", [self]), "Vision.ClassifyImageRequest.descriptor") } }
+    public static func ==(a: ClassifyImageRequest, b: ClassifyImageRequest) -> Bool { Stub.equal(Behaviour.value("Vision.ClassifyImageRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.ClassifyImageRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ClassifyImageRequest.hashValue", [self]), "Vision.ClassifyImageRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision2
+        public static func <(a: ClassifyImageRequest.Revision, b: ClassifyImageRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.ClassifyImageRequest.Revision.<(a:b:)", [a, b]), "Vision.ClassifyImageRequest.Revision.<(a:b:)") }
+        public static func ==(a: ClassifyImageRequest.Revision, b: ClassifyImageRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.ClassifyImageRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.ClassifyImageRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.ClassifyImageRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ClassifyImageRequest.Revision.hashValue", [self]), "Vision.ClassifyImageRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ClassifyImageRequest.Revision.init(from:)", [decoder]), "Vision.ClassifyImageRequest.Revision.init(from:)") }
+    }
+}
+extension ClassifyImageRequest: StubDefault { public static var stubDefault: ClassifyImageRequest { ClassifyImageRequest() } }
+public struct CoreMLModelContainer: Equatable, @unchecked Sendable, Hashable {
+    public init() {}
+    public var inputImageFeatureName: String = Stub.value("Vision.CoreMLModelContainer.inputImageFeatureName")
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.CoreMLModelContainer.hash(into:)", [self, hasher]) }
+    public static func ==(lhs: CoreMLModelContainer, rhs: CoreMLModelContainer) -> Bool { Stub.equal(Behaviour.value("Vision.CoreMLModelContainer.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.CoreMLModelContainer.hashValue", [self]), "Vision.CoreMLModelContainer.hashValue") } }
+}
+extension CoreMLModelContainer: StubDefault { public static var stubDefault: CoreMLModelContainer { CoreMLModelContainer() } }
+public struct CoreMLRequest {
+    public init() {}
+    public typealias Result = [any VisionObservation]
+    public init(model: CoreMLModelContainer, _ revision: CoreMLRequest.Revision? = nil) {}
+    public var modelContainer: CoreMLModelContainer = Stub.value("Vision.CoreMLRequest.modelContainer")
+    public var supportedIdentifiers: [String]? { get { Stub.answer(Behaviour.value("Vision.CoreMLRequest.supportedIdentifiers", [self]), "Vision.CoreMLRequest.supportedIdentifiers") } }
+    public var cropAndScaleAction: ImageCropAndScaleAction = Stub.value("Vision.CoreMLRequest.cropAndScaleAction")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.CoreMLRequest.regionOfInterest")
+    public var revision: CoreMLRequest.Revision = Stub.value("Vision.CoreMLRequest.revision")
+    public static var supportedRevisions: [CoreMLRequest.Revision] { get { Stub.statics.get("CoreMLRequest.supportedRevisions", "Vision.CoreMLRequest.supportedRevisions", Behaviour.value("Vision.CoreMLRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.CoreMLRequest.descriptor", [self]), "Vision.CoreMLRequest.descriptor") } }
+    public static func ==(a: CoreMLRequest, b: CoreMLRequest) -> Bool { Stub.equal(Behaviour.value("Vision.CoreMLRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.CoreMLRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.CoreMLRequest.hashValue", [self]), "Vision.CoreMLRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: CoreMLRequest.Revision, b: CoreMLRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.CoreMLRequest.Revision.<(a:b:)", [a, b]), "Vision.CoreMLRequest.Revision.<(a:b:)") }
+        public static func ==(a: CoreMLRequest.Revision, b: CoreMLRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.CoreMLRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.CoreMLRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.CoreMLRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.CoreMLRequest.Revision.hashValue", [self]), "Vision.CoreMLRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.CoreMLRequest.Revision.init(from:)", [decoder]), "Vision.CoreMLRequest.Revision.init(from:)") }
+    }
+}
+extension CoreMLRequest: StubDefault { public static var stubDefault: CoreMLRequest { CoreMLRequest() } }
+public struct ClassificationObservation: VisionObservation, @unchecked Sendable {
+    public init() {}
+    public var identifier: String = Stub.value("Vision.ClassificationObservation.identifier")
+    public var hasPrecisionRecallCurve: Bool { get { Stub.answer(Behaviour.value("Vision.ClassificationObservation.hasPrecisionRecallCurve", [self]), "Vision.ClassificationObservation.hasPrecisionRecallCurve") } }
+    public var uuid: UUID = Stub.value("Vision.ClassificationObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.ClassificationObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.ClassificationObservation.timeRange")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.ClassificationObservation.description", [self]), "Vision.ClassificationObservation.description") } }
+    public func hasMinimumRecall(_ minimumRecall: Float, forPrecision precision: Float) -> Bool { Stub.answer(Behaviour.value("Vision.ClassificationObservation.hasMinimumRecall(_:forPrecision:)", [self, minimumRecall, precision]), "Vision.ClassificationObservation.hasMinimumRecall(_:forPrecision:)") }
+    public func hasMinimumPrecision(_ minimumPrecision: Float, forRecall recall: Float) -> Bool { Stub.answer(Behaviour.value("Vision.ClassificationObservation.hasMinimumPrecision(_:forRecall:)", [self, minimumPrecision, recall]), "Vision.ClassificationObservation.hasMinimumPrecision(_:forRecall:)") }
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.ClassificationObservation.originatingRequestDescriptor")
+    public static func ==(a: ClassificationObservation, b: ClassificationObservation) -> Bool { Stub.equal(Behaviour.value("Vision.ClassificationObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ClassificationObservation.hashValue", [self]), "Vision.ClassificationObservation.hashValue") } }
+}
+extension ClassificationObservation: StubDefault { public static var stubDefault: ClassificationObservation { ClassificationObservation() } }
+public struct ImageHomographicAlignmentObservation: VisionObservation {
+    public init() {}
+    public var uuid: UUID = Stub.value("Vision.ImageHomographicAlignmentObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.ImageHomographicAlignmentObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.ImageHomographicAlignmentObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.ImageHomographicAlignmentObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.ImageHomographicAlignmentObservation.description", [self]), "Vision.ImageHomographicAlignmentObservation.description") } }
+    public func applyTransform(to ciImage: CIImage) -> CIImage { Stub.answer(Behaviour.value("Vision.ImageHomographicAlignmentObservation.applyTransform(to:)", [self, ciImage]), "Vision.ImageHomographicAlignmentObservation.applyTransform(to:)") }
+    public static func ==(a: ImageHomographicAlignmentObservation, b: ImageHomographicAlignmentObservation) -> Bool { Stub.equal(Behaviour.value("Vision.ImageHomographicAlignmentObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ImageHomographicAlignmentObservation.hashValue", [self]), "Vision.ImageHomographicAlignmentObservation.hashValue") } }
+}
+extension ImageHomographicAlignmentObservation: StubDefault { public static var stubDefault: ImageHomographicAlignmentObservation { ImageHomographicAlignmentObservation() } }
+public struct DetectedDocumentObservation: VisionObservation, QuadrilateralProviding {
+    public init() {}
+    public var globalSegmentationMask: PixelBufferObservation = Stub.value("Vision.DetectedDocumentObservation.globalSegmentationMask")
+    public var topLeft: NormalizedPoint = Stub.value("Vision.DetectedDocumentObservation.topLeft")
+    public var topRight: NormalizedPoint = Stub.value("Vision.DetectedDocumentObservation.topRight")
+    public var bottomRight: NormalizedPoint = Stub.value("Vision.DetectedDocumentObservation.bottomRight")
+    public var bottomLeft: NormalizedPoint = Stub.value("Vision.DetectedDocumentObservation.bottomLeft")
+    public var uuid: UUID = Stub.value("Vision.DetectedDocumentObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.DetectedDocumentObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.DetectedDocumentObservation.timeRange")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.DetectedDocumentObservation.description", [self]), "Vision.DetectedDocumentObservation.description") } }
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.DetectedDocumentObservation.originatingRequestDescriptor")
+    public static func ==(a: DetectedDocumentObservation, b: DetectedDocumentObservation) -> Bool { Stub.equal(Behaviour.value("Vision.DetectedDocumentObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectedDocumentObservation.hashValue", [self]), "Vision.DetectedDocumentObservation.hashValue") } }
+}
+extension DetectedDocumentObservation: StubDefault { public static var stubDefault: DetectedDocumentObservation { DetectedDocumentObservation() } }
+public protocol BoundingBoxProviding {
+    var boundingBox: NormalizedRect { get }
+}
+extension BoundingBoxProviding {
+    public var boundingBox: NormalizedRect { get { Stub.answer(Behaviour.value("Vision.BoundingBoxProviding.boundingBox", [self]), "Vision.BoundingBoxProviding.boundingBox") } }
+}
+public enum RequestDescriptor: CustomStringConvertible, Equatable, Sendable, Codable, Hashable {
+    case detectFaceRectanglesRequest(DetectFaceRectanglesRequest.Revision)
+    case detectHumanRectanglesRequest(DetectHumanRectanglesRequest.Revision)
+    case classifyImageRequest(ClassifyImageRequest.Revision)
+    case calculateImageAestheticsScoresRequest(CalculateImageAestheticsScoresRequest.Revision)
+    case coreMLRequest(CoreMLRequest.Revision)
+    case detectAnimalBodyPoseRequest(DetectAnimalBodyPoseRequest.Revision)
+    case detectBarcodesRequest(DetectBarcodesRequest.Revision)
+    case detectContoursRequest(DetectContoursRequest.Revision)
+    case detectDocumentSegmentationRequest(DetectDocumentSegmentationRequest.Revision)
+    case detectFaceCaptureQualityRequest(DetectFaceCaptureQualityRequest.Revision)
+    case detectFaceLandmarksRequest(DetectFaceLandmarksRequest.Revision)
+    case detectHorizonRequest(DetectHorizonRequest.Revision)
+    case detectHumanBodyPoseRequest(DetectHumanBodyPoseRequest.Revision)
+    case detectHumanBodyPose3DRequest(DetectHumanBodyPose3DRequest.Revision)
+    case detectHumanHandPoseRequest(DetectHumanHandPoseRequest.Revision)
+    case detectRectanglesRequest(DetectRectanglesRequest.Revision)
+    case detectTextRectanglesRequest(DetectTextRectanglesRequest.Revision)
+    case detectTrajectoriesRequest(DetectTrajectoriesRequest.Revision)
+    case generateAttentionBasedSaliencyImageRequest(GenerateAttentionBasedSaliencyImageRequest.Revision)
+    case generateImageFeaturePrintRequest(GenerateImageFeaturePrintRequest.Revision)
+    case generateForegroundInstanceMaskRequest(GenerateForegroundInstanceMaskRequest.Revision)
+    case generateObjectnessBasedSaliencyImageRequest(GenerateObjectnessBasedSaliencyImageRequest.Revision)
+    case generatePersonSegmentationRequest(GeneratePersonSegmentationRequest.Revision)
+    case generatePersonInstanceMaskRequest(GeneratePersonInstanceMaskRequest.Revision)
+    case recognizeAnimalsRequest(RecognizeAnimalsRequest.Revision)
+    case recognizeTextRequest(RecognizeTextRequest.Revision)
+    case trackHomographicImageRegistrationRequest(TrackHomographicImageRegistrationRequest.Revision)
+    case trackObjectRequest(TrackObjectRequest.Revision)
+    case trackOpticalFlowRequest(TrackOpticalFlowRequest.Revision)
+    case trackRectangleRequest(TrackRectangleRequest.Revision)
+    case trackTranslationalImageRegistrationRequest(TrackTranslationalImageRegistrationRequest.Revision)
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.RequestDescriptor.description", [self]), "Vision.RequestDescriptor.description") } }
+    public static func ==(a: RequestDescriptor, b: RequestDescriptor) -> Bool { Stub.equal(Behaviour.value("Vision.RequestDescriptor.==(a:b:)", [a, b]), [a, b]) }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.RequestDescriptor.encode(to:)", [self, encoder]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.RequestDescriptor.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RequestDescriptor.hashValue", [self]), "Vision.RequestDescriptor.hashValue") } }
+    public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RequestDescriptor.init(from:)", [decoder]), "Vision.RequestDescriptor.init(from:)") }
+}
+public struct RecognizeAnimalsRequest {
+    public init() {}
+    public typealias Result = [RecognizedObjectObservation]
+    public init(_ revision: RecognizeAnimalsRequest.Revision? = nil) {}
+    public var supportedAnimals: [RecognizeAnimalsRequest.Animal] { get { Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.supportedAnimals", [self]), "Vision.RecognizeAnimalsRequest.supportedAnimals") } }
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.RecognizeAnimalsRequest.regionOfInterest")
+    public var revision: RecognizeAnimalsRequest.Revision = Stub.value("Vision.RecognizeAnimalsRequest.revision")
+    public static var supportedRevisions: [RecognizeAnimalsRequest.Revision] { get { Stub.statics.get("RecognizeAnimalsRequest.supportedRevisions", "Vision.RecognizeAnimalsRequest.supportedRevisions", Behaviour.value("Vision.RecognizeAnimalsRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.descriptor", [self]), "Vision.RecognizeAnimalsRequest.descriptor") } }
+    public static func ==(a: RecognizeAnimalsRequest, b: RecognizeAnimalsRequest) -> Bool { Stub.equal(Behaviour.value("Vision.RecognizeAnimalsRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.RecognizeAnimalsRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.hashValue", [self]), "Vision.RecognizeAnimalsRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision2
+        public static func <(a: RecognizeAnimalsRequest.Revision, b: RecognizeAnimalsRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.Revision.<(a:b:)", [a, b]), "Vision.RecognizeAnimalsRequest.Revision.<(a:b:)") }
+        public static func ==(a: RecognizeAnimalsRequest.Revision, b: RecognizeAnimalsRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.RecognizeAnimalsRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.RecognizeAnimalsRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.RecognizeAnimalsRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.Revision.hashValue", [self]), "Vision.RecognizeAnimalsRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.Revision.init(from:)", [decoder]), "Vision.RecognizeAnimalsRequest.Revision.init(from:)") }
+    }
+    public enum Animal: String, Sendable, Equatable, Codable, Hashable {
+        case dog
+        case cat
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.Animal.init(rawValue:)", [rawValue]), "Vision.RecognizeAnimalsRequest.Animal.init(rawValue:)") }
+        public typealias RawValue = String
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.RecognizeAnimalsRequest.Animal.rawValue", [self]), "Vision.RecognizeAnimalsRequest.Animal.rawValue") } }
+    }
+}
+extension RecognizeAnimalsRequest: StubDefault { public static var stubDefault: RecognizeAnimalsRequest { RecognizeAnimalsRequest() } }
+public struct NormalizedRect: Equatable, Hashable, Codable, Sendable, CustomStringConvertible {
+    public init() {}
+    public init(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) {}
+    public init(imageRect: CGRect, in imageSize: CGSize) {}
+    public init(imageRect: CGRect, in imageSize: CGSize, normalizedTo regionOfInterest: NormalizedRect) {}
+    public init(normalizedRect: CGRect) {}
+    public static var fullImage: NormalizedRect { get { Stub.statics.get("NormalizedRect.fullImage", "Vision.NormalizedRect.fullImage", Behaviour.value("Vision.NormalizedRect.fullImage", [])) } }
+    public var cgRect: CGRect = Stub.value("Vision.NormalizedRect.cgRect")
+    public var origin: CGPoint { get { Stub.answer(Behaviour.value("Vision.NormalizedRect.origin", [self]), "Vision.NormalizedRect.origin") } }
+    public var width: CGFloat { get { Stub.answer(Behaviour.value("Vision.NormalizedRect.width", [self]), "Vision.NormalizedRect.width") } }
+    public var height: CGFloat { get { Stub.answer(Behaviour.value("Vision.NormalizedRect.height", [self]), "Vision.NormalizedRect.height") } }
+    public func toImageCoordinates(_ imageSize: CGSize, origin: CoordinateOrigin = .lowerLeft) -> CGRect { Stub.answer(Behaviour.value("Vision.NormalizedRect.toImageCoordinates(_:origin:)", [self, imageSize, origin]), "Vision.NormalizedRect.toImageCoordinates(_:origin:)") }
+    public func toImageCoordinates(from regionOfInterest: NormalizedRect, imageSize: CGSize, origin: CoordinateOrigin = .lowerLeft) -> CGRect { Stub.answer(Behaviour.value("Vision.NormalizedRect.toImageCoordinates(from:imageSize:origin:)", [self, regionOfInterest, imageSize, origin]), "Vision.NormalizedRect.toImageCoordinates(from:imageSize:origin:)") }
+    public func verticallyFlipped() -> NormalizedRect { Stub.answer(Behaviour.value("Vision.NormalizedRect.verticallyFlipped()", [self]), "Vision.NormalizedRect.verticallyFlipped()") }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.NormalizedRect.hash(into:)", [self, hasher]) }
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.NormalizedRect.description", [self]), "Vision.NormalizedRect.description") } }
+    public static func ==(a: NormalizedRect, b: NormalizedRect) -> Bool { Stub.equal(Behaviour.value("Vision.NormalizedRect.==(a:b:)", [a, b]), [a, b]) }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.NormalizedRect.encode(to:)", [self, encoder]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.NormalizedRect.hashValue", [self]), "Vision.NormalizedRect.hashValue") } }
+    public init(from decoder: any Decoder) throws {}
+}
+extension NormalizedRect: StubDefault { public static var stubDefault: NormalizedRect { NormalizedRect() } }
+public struct ContoursObservation: VisionObservation, @unchecked Sendable {
+    public init() {}
+    public var contourCount: Int { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.contourCount", [self]), "Vision.ContoursObservation.contourCount") } }
+    public var normalizedPath: CGPath { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.normalizedPath", [self]), "Vision.ContoursObservation.normalizedPath") } }
+    public var topLevelContours: [ContoursObservation.Contour] { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.topLevelContours", [self]), "Vision.ContoursObservation.topLevelContours") } }
+    public var uuid: UUID = Stub.value("Vision.ContoursObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.ContoursObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.ContoursObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.ContoursObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.description", [self]), "Vision.ContoursObservation.description") } }
+    public func contourAtIndex(_ index: Int) -> ContoursObservation.Contour? { Stub.answer(Behaviour.value("Vision.ContoursObservation.contourAtIndex(_:)", [self, index]), "Vision.ContoursObservation.contourAtIndex(_:)") }
+    public func countourAtIndexPath(_ indexPath: IndexPath) -> ContoursObservation.Contour? { Stub.answer(Behaviour.value("Vision.ContoursObservation.countourAtIndexPath(_:)", [self, indexPath]), "Vision.ContoursObservation.countourAtIndexPath(_:)") }
+    public static func ==(a: ContoursObservation, b: ContoursObservation) -> Bool { Stub.equal(Behaviour.value("Vision.ContoursObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.hashValue", [self]), "Vision.ContoursObservation.hashValue") } }
+    public struct Contour: @unchecked Sendable, Equatable, Hashable, CustomStringConvertible {
+        public init() {}
+        public var aspectRatio: Float { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.aspectRatio", [self]), "Vision.ContoursObservation.Contour.aspectRatio") } }
+        public var indexPath: IndexPath { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.indexPath", [self]), "Vision.ContoursObservation.Contour.indexPath") } }
+        public var normalizedPath: CGPath { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.normalizedPath", [self]), "Vision.ContoursObservation.Contour.normalizedPath") } }
+        public var pointCount: Int { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.pointCount", [self]), "Vision.ContoursObservation.Contour.pointCount") } }
+        public var childContours: [ContoursObservation.Contour] { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.childContours", [self]), "Vision.ContoursObservation.Contour.childContours") } }
+        public var description: String { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.description", [self]), "Vision.ContoursObservation.Contour.description") } }
+        public func calculateArea(useOrientedArea: Bool = false) -> Double { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.calculateArea(useOrientedArea:)", [self, useOrientedArea]), "Vision.ContoursObservation.Contour.calculateArea(useOrientedArea:)") }
+        public func calculatePerimeter() -> Double { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.calculatePerimeter()", [self]), "Vision.ContoursObservation.Contour.calculatePerimeter()") }
+        public func boundingCircle() -> NormalizedCircle { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.boundingCircle()", [self]), "Vision.ContoursObservation.Contour.boundingCircle()") }
+        public func polygonApproximation(epsilon: Float) throws -> ContoursObservation.Contour { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.polygonApproximation(epsilon:)", [self, epsilon]), "Vision.ContoursObservation.Contour.polygonApproximation(epsilon:)") }
+        public static func ==(a: ContoursObservation.Contour, b: ContoursObservation.Contour) -> Bool { Stub.equal(Behaviour.value("Vision.ContoursObservation.Contour.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.ContoursObservation.Contour.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.hashValue", [self]), "Vision.ContoursObservation.Contour.hashValue") } }
+    }
+}
+extension ContoursObservation.Contour: StubDefault { public static var stubDefault: ContoursObservation.Contour { ContoursObservation.Contour() } }
+extension ContoursObservation: StubDefault { public static var stubDefault: ContoursObservation { ContoursObservation() } }
+public struct DetectBarcodesRequest {
+    public init() {}
+    public typealias Result = [BarcodeObservation]
+    public init(_ revision: DetectBarcodesRequest.Revision? = nil) {}
+    public var supportedSymbologies: [BarcodeSymbology] { get { Stub.answer(Behaviour.value("Vision.DetectBarcodesRequest.supportedSymbologies", [self]), "Vision.DetectBarcodesRequest.supportedSymbologies") } }
+    public var symbologies: [BarcodeSymbology] = Stub.value("Vision.DetectBarcodesRequest.symbologies")
+    public var coalescesCompositeSymbologies: Bool = Stub.value("Vision.DetectBarcodesRequest.coalescesCompositeSymbologies")
+    public static var supportedRevisions: [DetectBarcodesRequest.Revision] { get { Stub.statics.get("DetectBarcodesRequest.supportedRevisions", "Vision.DetectBarcodesRequest.supportedRevisions", Behaviour.value("Vision.DetectBarcodesRequest.supportedRevisions", [])) } }
+    public var revision: DetectBarcodesRequest.Revision = Stub.value("Vision.DetectBarcodesRequest.revision")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectBarcodesRequest.regionOfInterest")
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectBarcodesRequest.descriptor", [self]), "Vision.DetectBarcodesRequest.descriptor") } }
+    public static func ==(a: DetectBarcodesRequest, b: DetectBarcodesRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectBarcodesRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectBarcodesRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectBarcodesRequest.hashValue", [self]), "Vision.DetectBarcodesRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision4
+        public static func <(a: DetectBarcodesRequest.Revision, b: DetectBarcodesRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectBarcodesRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectBarcodesRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectBarcodesRequest.Revision, b: DetectBarcodesRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectBarcodesRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectBarcodesRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectBarcodesRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectBarcodesRequest.Revision.hashValue", [self]), "Vision.DetectBarcodesRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectBarcodesRequest.Revision.init(from:)", [decoder]), "Vision.DetectBarcodesRequest.Revision.init(from:)") }
+    }
+}
+extension DetectBarcodesRequest: StubDefault { public static var stubDefault: DetectBarcodesRequest { DetectBarcodesRequest() } }
+final public class TrackTranslationalImageRegistrationRequest {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackTranslationalImageRegistrationRequest() } }
+    public typealias Result = ImageTranslationAlignmentObservation
+    public init(_ revision: TrackTranslationalImageRegistrationRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackTranslationalImageRegistrationRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
+    public var regionOfInterest: NormalizedRect { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.regionOfInterest", "Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest", [self])) } set { _stubValues.set("TrackTranslationalImageRegistrationRequest.regionOfInterest", newValue); Behaviour.call("Vision.TrackTranslationalImageRegistrationRequest.regionOfInterest=", [self, newValue]) } }
+    public var minimumLatencyFrameCount: Int { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.minimumLatencyFrameCount", "Vision.TrackTranslationalImageRegistrationRequest.minimumLatencyFrameCount", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.minimumLatencyFrameCount", [self])) } }
+    public var frameAnalysisSpacing: CMTime { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.frameAnalysisSpacing", "Vision.TrackTranslationalImageRegistrationRequest.frameAnalysisSpacing", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.frameAnalysisSpacing", [self])) } }
+    public var revision: TrackTranslationalImageRegistrationRequest.Revision { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.revision", "Vision.TrackTranslationalImageRegistrationRequest.revision", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.revision", [self])) } }
+    public static var supportedRevisions: [TrackTranslationalImageRegistrationRequest.Revision] { get { Stub.statics.get("TrackTranslationalImageRegistrationRequest.supportedRevisions", "Vision.TrackTranslationalImageRegistrationRequest.supportedRevisions", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.descriptor", "Vision.TrackTranslationalImageRegistrationRequest.descriptor", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.descriptor", [self])) } }
+    public var hashValue: Int { get { _stubValues.get("TrackTranslationalImageRegistrationRequest.hashValue", "Vision.TrackTranslationalImageRegistrationRequest.hashValue", Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.hashValue", [self])) } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: TrackTranslationalImageRegistrationRequest.Revision, b: TrackTranslationalImageRegistrationRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.Revision.<(a:b:)", [a, b]), "Vision.TrackTranslationalImageRegistrationRequest.Revision.<(a:b:)") }
+        public static func ==(a: TrackTranslationalImageRegistrationRequest.Revision, b: TrackTranslationalImageRegistrationRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.TrackTranslationalImageRegistrationRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.TrackTranslationalImageRegistrationRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.Revision.hashValue", [self]), "Vision.TrackTranslationalImageRegistrationRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackTranslationalImageRegistrationRequest.Revision.init(from:)", [decoder]), "Vision.TrackTranslationalImageRegistrationRequest.Revision.init(from:)") }
+    }
+}
+extension TrackTranslationalImageRegistrationRequest: _StubMakeable {}
+public struct HumanHandPoseObservation: VisionObservation, PoseProviding {
+    public init() {}
+    public var chirality: HumanHandPoseObservation.Chirality? = Stub.value("Vision.HumanHandPoseObservation.chirality")
+    public func allJoints(in groupName: HumanHandPoseObservation.PoseJointsGroupName? = nil) -> [HumanHandPoseObservation.PoseJointName : Joint] { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.allJoints(in:)", [self, groupName]), "Vision.HumanHandPoseObservation.allJoints(in:)") }
+    public var uuid: UUID = Stub.value("Vision.HumanHandPoseObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.HumanHandPoseObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.HumanHandPoseObservation.timeRange")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.description", [self]), "Vision.HumanHandPoseObservation.description") } }
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.HumanHandPoseObservation.originatingRequestDescriptor")
+    public typealias PoseJointName = HumanHandPoseObservation.JointName
+    public typealias PoseJointsGroupName = HumanHandPoseObservation.JointsGroupName
+    public static func ==(a: HumanHandPoseObservation, b: HumanHandPoseObservation) -> Bool { Stub.equal(Behaviour.value("Vision.HumanHandPoseObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.hashValue", [self]), "Vision.HumanHandPoseObservation.hashValue") } }
+    public enum Chirality: Codable, Equatable, Hashable, Sendable {
+        case left
+        case right
+        public static func ==(a: HumanHandPoseObservation.Chirality, b: HumanHandPoseObservation.Chirality) -> Bool { Stub.equal(Behaviour.value("Vision.HumanHandPoseObservation.Chirality.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.HumanHandPoseObservation.Chirality.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.HumanHandPoseObservation.Chirality.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.Chirality.hashValue", [self]), "Vision.HumanHandPoseObservation.Chirality.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.Chirality.init(from:)", [decoder]), "Vision.HumanHandPoseObservation.Chirality.init(from:)") }
+    }
+    public enum JointName: String, Hashable, Sendable, Codable {
+        case thumbTip
+        case thumbIP
+        case thumbMP
+        case thumbCMC
+        case indexTip
+        case indexDIP
+        case indexPIP
+        case indexMCP
+        case middleTip
+        case middleDIP
+        case middlePIP
+        case middleMCP
+        case ringTip
+        case ringDIP
+        case ringPIP
+        case ringMCP
+        case littleTip
+        case littleDIP
+        case littlePIP
+        case littleMCP
+        case wrist
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.JointName.init(rawValue:)", [rawValue]), "Vision.HumanHandPoseObservation.JointName.init(rawValue:)") }
+        public typealias RawValue = String
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.JointName.rawValue", [self]), "Vision.HumanHandPoseObservation.JointName.rawValue") } }
+    }
+    public enum JointsGroupName: String, CaseIterable, Hashable, Sendable {
+        case thumb
+        case indexFinger
+        case littleFinger
+        case middleFinger
+        case ringFinger
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.JointsGroupName.init(rawValue:)", [rawValue]), "Vision.HumanHandPoseObservation.JointsGroupName.init(rawValue:)") }
+        public typealias AllCases = [HumanHandPoseObservation.JointsGroupName]
+        public typealias RawValue = String
+        nonisolated public static var allCases: [HumanHandPoseObservation.JointsGroupName] { get { Stub.statics.get("HumanHandPoseObservation.JointsGroupName.allCases", "Vision.HumanHandPoseObservation.JointsGroupName.allCases", Behaviour.value("Vision.HumanHandPoseObservation.JointsGroupName.allCases", [])) } }
+        public var rawValue: String { get { Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.JointsGroupName.rawValue", [self]), "Vision.HumanHandPoseObservation.JointsGroupName.rawValue") } }
+    }
+}
+extension HumanHandPoseObservation: StubDefault { public static var stubDefault: HumanHandPoseObservation { HumanHandPoseObservation() } }
+final public class TrackHomographicImageRegistrationRequest {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { TrackHomographicImageRegistrationRequest() } }
+    public typealias Result = ImageHomographicAlignmentObservation
+    public init(_ revision: TrackHomographicImageRegistrationRequest.Revision? = nil, frameAnalysisSpacing: CMTime? = nil) { Behaviour.call("Vision.TrackHomographicImageRegistrationRequest.init(_:frameAnalysisSpacing:)", [self, revision, frameAnalysisSpacing]) }
+    public var regionOfInterest: NormalizedRect { get { _stubValues.get("TrackHomographicImageRegistrationRequest.regionOfInterest", "Vision.TrackHomographicImageRegistrationRequest.regionOfInterest", Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.regionOfInterest", [self])) } set { _stubValues.set("TrackHomographicImageRegistrationRequest.regionOfInterest", newValue); Behaviour.call("Vision.TrackHomographicImageRegistrationRequest.regionOfInterest=", [self, newValue]) } }
+    public var minimumLatencyFrameCount: Int { get { _stubValues.get("TrackHomographicImageRegistrationRequest.minimumLatencyFrameCount", "Vision.TrackHomographicImageRegistrationRequest.minimumLatencyFrameCount", Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.minimumLatencyFrameCount", [self])) } }
+    public var frameAnalysisSpacing: CMTime { get { _stubValues.get("TrackHomographicImageRegistrationRequest.frameAnalysisSpacing", "Vision.TrackHomographicImageRegistrationRequest.frameAnalysisSpacing", Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.frameAnalysisSpacing", [self])) } }
+    public var revision: TrackHomographicImageRegistrationRequest.Revision { get { _stubValues.get("TrackHomographicImageRegistrationRequest.revision", "Vision.TrackHomographicImageRegistrationRequest.revision", Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.revision", [self])) } }
+    public static var supportedRevisions: [TrackHomographicImageRegistrationRequest.Revision] { get { Stub.statics.get("TrackHomographicImageRegistrationRequest.supportedRevisions", "Vision.TrackHomographicImageRegistrationRequest.supportedRevisions", Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { _stubValues.get("TrackHomographicImageRegistrationRequest.descriptor", "Vision.TrackHomographicImageRegistrationRequest.descriptor", Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.descriptor", [self])) } }
+    public var hashValue: Int { get { _stubValues.get("TrackHomographicImageRegistrationRequest.hashValue", "Vision.TrackHomographicImageRegistrationRequest.hashValue", Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.hashValue", [self])) } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: TrackHomographicImageRegistrationRequest.Revision, b: TrackHomographicImageRegistrationRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.Revision.<(a:b:)", [a, b]), "Vision.TrackHomographicImageRegistrationRequest.Revision.<(a:b:)") }
+        public static func ==(a: TrackHomographicImageRegistrationRequest.Revision, b: TrackHomographicImageRegistrationRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.TrackHomographicImageRegistrationRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.TrackHomographicImageRegistrationRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.Revision.hashValue", [self]), "Vision.TrackHomographicImageRegistrationRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrackHomographicImageRegistrationRequest.Revision.init(from:)", [decoder]), "Vision.TrackHomographicImageRegistrationRequest.Revision.init(from:)") }
+    }
+}
+extension TrackHomographicImageRegistrationRequest: _StubMakeable {}
+public struct GenerateObjectnessBasedSaliencyImageRequest {
+    public init() {}
+    public typealias Result = SaliencyImageObservation
+    public init(_ revision: GenerateObjectnessBasedSaliencyImageRequest.Revision? = nil) {}
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.regionOfInterest")
+    public var revision: GenerateObjectnessBasedSaliencyImageRequest.Revision = Stub.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.revision")
+    public static var supportedRevisions: [GenerateObjectnessBasedSaliencyImageRequest.Revision] { get { Stub.statics.get("GenerateObjectnessBasedSaliencyImageRequest.supportedRevisions", "Vision.GenerateObjectnessBasedSaliencyImageRequest.supportedRevisions", Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.descriptor", [self]), "Vision.GenerateObjectnessBasedSaliencyImageRequest.descriptor") } }
+    public static func ==(a: GenerateObjectnessBasedSaliencyImageRequest, b: GenerateObjectnessBasedSaliencyImageRequest) -> Bool { Stub.equal(Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GenerateObjectnessBasedSaliencyImageRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.hashValue", [self]), "Vision.GenerateObjectnessBasedSaliencyImageRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision2
+        public static func <(a: GenerateObjectnessBasedSaliencyImageRequest.Revision, b: GenerateObjectnessBasedSaliencyImageRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.<(a:b:)", [a, b]), "Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.<(a:b:)") }
+        public static func ==(a: GenerateObjectnessBasedSaliencyImageRequest.Revision, b: GenerateObjectnessBasedSaliencyImageRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.hashValue", [self]), "Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.init(from:)", [decoder]), "Vision.GenerateObjectnessBasedSaliencyImageRequest.Revision.init(from:)") }
+    }
+}
+extension GenerateObjectnessBasedSaliencyImageRequest: StubDefault { public static var stubDefault: GenerateObjectnessBasedSaliencyImageRequest { GenerateObjectnessBasedSaliencyImageRequest() } }
+public struct DetectHumanBodyPoseRequest {
+    public init() {}
+    public typealias Result = [HumanBodyPoseObservation]
+    public init(_ revision: DetectHumanBodyPoseRequest.Revision? = nil) {}
+    public var supportedJointNames: [HumanBodyPoseObservation.JointName] { get { Stub.answer(Behaviour.value("Vision.DetectHumanBodyPoseRequest.supportedJointNames", [self]), "Vision.DetectHumanBodyPoseRequest.supportedJointNames") } }
+    public var supportedJointsGroupNames: [HumanBodyPoseObservation.JointsGroupName] { get { Stub.answer(Behaviour.value("Vision.DetectHumanBodyPoseRequest.supportedJointsGroupNames", [self]), "Vision.DetectHumanBodyPoseRequest.supportedJointsGroupNames") } }
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectHumanBodyPoseRequest.regionOfInterest")
+    public var revision: DetectHumanBodyPoseRequest.Revision = Stub.value("Vision.DetectHumanBodyPoseRequest.revision")
+    public static var supportedRevisions: [DetectHumanBodyPoseRequest.Revision] { get { Stub.statics.get("DetectHumanBodyPoseRequest.supportedRevisions", "Vision.DetectHumanBodyPoseRequest.supportedRevisions", Behaviour.value("Vision.DetectHumanBodyPoseRequest.supportedRevisions", [])) } }
+    public var detectsHands: Bool = Stub.value("Vision.DetectHumanBodyPoseRequest.detectsHands")
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectHumanBodyPoseRequest.descriptor", [self]), "Vision.DetectHumanBodyPoseRequest.descriptor") } }
+    public static func ==(a: DetectHumanBodyPoseRequest, b: DetectHumanBodyPoseRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHumanBodyPoseRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHumanBodyPoseRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHumanBodyPoseRequest.hashValue", [self]), "Vision.DetectHumanBodyPoseRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision2
+        public static func <(a: DetectHumanBodyPoseRequest.Revision, b: DetectHumanBodyPoseRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectHumanBodyPoseRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectHumanBodyPoseRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectHumanBodyPoseRequest.Revision, b: DetectHumanBodyPoseRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHumanBodyPoseRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectHumanBodyPoseRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHumanBodyPoseRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHumanBodyPoseRequest.Revision.hashValue", [self]), "Vision.DetectHumanBodyPoseRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHumanBodyPoseRequest.Revision.init(from:)", [decoder]), "Vision.DetectHumanBodyPoseRequest.Revision.init(from:)") }
+    }
+}
+extension DetectHumanBodyPoseRequest: StubDefault { public static var stubDefault: DetectHumanBodyPoseRequest { DetectHumanBodyPoseRequest() } }
+public struct OpticalFlowObservation: @unchecked Sendable {
+    public init() {}
+    public var size: CGSize { get { Stub.answer(Behaviour.value("Vision.OpticalFlowObservation.size", [self]), "Vision.OpticalFlowObservation.size") } }
+    public var pixelFormat: OSType { get { Stub.answer(Behaviour.value("Vision.OpticalFlowObservation.pixelFormat", [self]), "Vision.OpticalFlowObservation.pixelFormat") } }
+    public var uuid: UUID = Stub.value("Vision.OpticalFlowObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.OpticalFlowObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.OpticalFlowObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.OpticalFlowObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.OpticalFlowObservation.description", [self]), "Vision.OpticalFlowObservation.description") } }
+    public func withUnsafePointer<R>(_ body: (UnsafeRawPointer) -> R) -> R { Stub.answer(Behaviour.value("Vision.OpticalFlowObservation.withUnsafePointer(_:)", [self, "<closure>"]), "Vision.OpticalFlowObservation.withUnsafePointer(_:)") }
+    public func flow(at point: NormalizedPoint) -> (Float, Float) { Stub.answer(Behaviour.value("Vision.OpticalFlowObservation.flow(at:)", [self, point]), "Vision.OpticalFlowObservation.flow(at:)") }
+    public static func ==(lhs: OpticalFlowObservation, rhs: OpticalFlowObservation) -> Bool { Stub.equal(Behaviour.value("Vision.OpticalFlowObservation.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.OpticalFlowObservation.hashValue", [self]), "Vision.OpticalFlowObservation.hashValue") } }
+}
+extension OpticalFlowObservation: StubDefault { public static var stubDefault: OpticalFlowObservation { OpticalFlowObservation() } }
+public struct Joint3D: Codable, Equatable, Hashable, Sendable {
+    public init() {}
+    public var identifier: String = Stub.value("Vision.Joint3D.identifier")
+    public var parentJoint: String = Stub.value("Vision.Joint3D.parentJoint")
+    public init(from decoder: any Decoder) throws {}
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.Joint3D.encode(to:)", [self, encoder]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.Joint3D.hash(into:)", [self, hasher]) }
+    public static func ==(a: Joint3D, b: Joint3D) -> Bool { Stub.equal(Behaviour.value("Vision.Joint3D.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.Joint3D.hashValue", [self]), "Vision.Joint3D.hashValue") } }
+}
+extension Joint3D: StubDefault { public static var stubDefault: Joint3D { Joint3D() } }
+public struct FaceObservation: VisionObservation, BoundingBoxProviding {
+    public init() {}
+    public init(boundingBox: NormalizedRect, revision: DetectFaceRectanglesRequest.Revision? = nil) { self.boundingBox = boundingBox }
+    public var landmarks: FaceObservation.Landmarks2D? = Stub.value("Vision.FaceObservation.landmarks")
+    public var roll: Measurement<UnitAngle> = Stub.value("Vision.FaceObservation.roll")
+    public var yaw: Measurement<UnitAngle> = Stub.value("Vision.FaceObservation.yaw")
+    public var pitch: Measurement<UnitAngle> = Stub.value("Vision.FaceObservation.pitch")
+    public var captureQuality: FaceObservation.CaptureQuality? = Stub.value("Vision.FaceObservation.captureQuality")
+    public var boundingBox: NormalizedRect = Stub.value("Vision.FaceObservation.boundingBox")
+    public var uuid: UUID = Stub.value("Vision.FaceObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.FaceObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.FaceObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.FaceObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.FaceObservation.description", [self]), "Vision.FaceObservation.description") } }
+    public static func ==(a: FaceObservation, b: FaceObservation) -> Bool { Stub.equal(Behaviour.value("Vision.FaceObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.FaceObservation.hashValue", [self]), "Vision.FaceObservation.hashValue") } }
+    public struct CaptureQuality: Sendable, Hashable, Equatable, Codable, CustomStringConvertible {
+        public init() {}
+        public var score: Float = Stub.value("Vision.FaceObservation.CaptureQuality.score")
+        public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.FaceObservation.CaptureQuality.originatingRequestDescriptor")
+        public var description: String { get { Stub.answer(Behaviour.value("Vision.FaceObservation.CaptureQuality.description", [self]), "Vision.FaceObservation.CaptureQuality.description") } }
+        public static func ==(a: FaceObservation.CaptureQuality, b: FaceObservation.CaptureQuality) -> Bool { Stub.equal(Behaviour.value("Vision.FaceObservation.CaptureQuality.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.FaceObservation.CaptureQuality.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.FaceObservation.CaptureQuality.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.FaceObservation.CaptureQuality.hashValue", [self]), "Vision.FaceObservation.CaptureQuality.hashValue") } }
+        public init(from decoder: any Decoder) throws {}
+    }
+    public struct Landmarks2D: Codable, Equatable, Sendable, CustomStringConvertible, Hashable {
+        public init() {}
+        public var allPoints: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.allPoints", [self]), "Vision.FaceObservation.Landmarks2D.allPoints") } }
+        public var faceContour: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.faceContour", [self]), "Vision.FaceObservation.Landmarks2D.faceContour") } }
+        public var leftEye: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.leftEye", [self]), "Vision.FaceObservation.Landmarks2D.leftEye") } }
+        public var rightEye: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.rightEye", [self]), "Vision.FaceObservation.Landmarks2D.rightEye") } }
+        public var leftEyebrow: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.leftEyebrow", [self]), "Vision.FaceObservation.Landmarks2D.leftEyebrow") } }
+        public var rightEyebrow: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.rightEyebrow", [self]), "Vision.FaceObservation.Landmarks2D.rightEyebrow") } }
+        public var nose: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.nose", [self]), "Vision.FaceObservation.Landmarks2D.nose") } }
+        public var noseCrest: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.noseCrest", [self]), "Vision.FaceObservation.Landmarks2D.noseCrest") } }
+        public var medianLine: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.medianLine", [self]), "Vision.FaceObservation.Landmarks2D.medianLine") } }
+        public var outerLips: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.outerLips", [self]), "Vision.FaceObservation.Landmarks2D.outerLips") } }
+        public var innerLips: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.innerLips", [self]), "Vision.FaceObservation.Landmarks2D.innerLips") } }
+        public var leftPupil: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.leftPupil", [self]), "Vision.FaceObservation.Landmarks2D.leftPupil") } }
+        public var rightPupil: FaceObservation.Landmarks2D.Region { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.rightPupil", [self]), "Vision.FaceObservation.Landmarks2D.rightPupil") } }
+        public var description: String { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.description", [self]), "Vision.FaceObservation.Landmarks2D.description") } }
+        public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.FaceObservation.Landmarks2D.originatingRequestDescriptor")
+        public static func ==(a: FaceObservation.Landmarks2D, b: FaceObservation.Landmarks2D) -> Bool { Stub.equal(Behaviour.value("Vision.FaceObservation.Landmarks2D.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.FaceObservation.Landmarks2D.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.FaceObservation.Landmarks2D.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.hashValue", [self]), "Vision.FaceObservation.Landmarks2D.hashValue") } }
+        public init(from decoder: any Decoder) throws {}
+        public struct Region: Codable, Equatable, Sendable, Hashable, CustomStringConvertible {
+            public init() {}
+            public var pointsClassification: FaceObservation.Landmarks2D.Region.PointsClassification = Stub.value("Vision.FaceObservation.Landmarks2D.Region.pointsClassification")
+            public var points: [NormalizedPoint] = Stub.value("Vision.FaceObservation.Landmarks2D.Region.points")
+            public var precisionEstimatesPerPoint: [Float]? = Stub.value("Vision.FaceObservation.Landmarks2D.Region.precisionEstimatesPerPoint")
+            public func pointsInImageCoordinates(_ imageSize: CGSize, origin: CoordinateOrigin = .lowerLeft) -> [CGPoint] { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.Region.pointsInImageCoordinates(_:origin:)", [self, imageSize, origin]), "Vision.FaceObservation.Landmarks2D.Region.pointsInImageCoordinates(_:origin:)") }
+            public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.FaceObservation.Landmarks2D.Region.hash(into:)", [self, hasher]) }
+            public var description: String { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.Region.description", [self]), "Vision.FaceObservation.Landmarks2D.Region.description") } }
+            public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.FaceObservation.Landmarks2D.Region.originatingRequestDescriptor")
+            public static func ==(a: FaceObservation.Landmarks2D.Region, b: FaceObservation.Landmarks2D.Region) -> Bool { Stub.equal(Behaviour.value("Vision.FaceObservation.Landmarks2D.Region.==(a:b:)", [a, b]), [a, b]) }
+            public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.FaceObservation.Landmarks2D.Region.encode(to:)", [self, encoder]) }
+            public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.Region.hashValue", [self]), "Vision.FaceObservation.Landmarks2D.Region.hashValue") } }
+            public init(from decoder: any Decoder) throws {}
+            public enum PointsClassification: Codable, Hashable, Sendable, Equatable {
+                case closedPath
+                case disconnected
+                case openPath
+                public static func ==(a: FaceObservation.Landmarks2D.Region.PointsClassification, b: FaceObservation.Landmarks2D.Region.PointsClassification) -> Bool { Stub.equal(Behaviour.value("Vision.FaceObservation.Landmarks2D.Region.PointsClassification.==(a:b:)", [a, b]), [a, b]) }
+                public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.FaceObservation.Landmarks2D.Region.PointsClassification.encode(to:)", [self, encoder]) }
+                public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.FaceObservation.Landmarks2D.Region.PointsClassification.hash(into:)", [self, hasher]) }
+                public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.Region.PointsClassification.hashValue", [self]), "Vision.FaceObservation.Landmarks2D.Region.PointsClassification.hashValue") } }
+                public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.FaceObservation.Landmarks2D.Region.PointsClassification.init(from:)", [decoder]), "Vision.FaceObservation.Landmarks2D.Region.PointsClassification.init(from:)") }
+            }
+        }
+    }
+}
+extension FaceObservation.CaptureQuality: StubDefault { public static var stubDefault: FaceObservation.CaptureQuality { FaceObservation.CaptureQuality() } }
+extension FaceObservation.Landmarks2D.Region: StubDefault { public static var stubDefault: FaceObservation.Landmarks2D.Region { FaceObservation.Landmarks2D.Region() } }
+extension FaceObservation.Landmarks2D: StubDefault { public static var stubDefault: FaceObservation.Landmarks2D { FaceObservation.Landmarks2D() } }
+extension FaceObservation: StubDefault { public static var stubDefault: FaceObservation { FaceObservation() } }
+public enum CoordinateOrigin {
+    case upperLeft
+    case lowerLeft
+    public static func ==(a: CoordinateOrigin, b: CoordinateOrigin) -> Bool { Stub.equal(Behaviour.value("Vision.CoordinateOrigin.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.CoordinateOrigin.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.CoordinateOrigin.hashValue", [self]), "Vision.CoordinateOrigin.hashValue") } }
+}
 public struct NormalizedPoint: Hashable, Equatable, Codable, Sendable, CustomStringConvertible {
     public init() {}
     public init(x: CGFloat, y: CGFloat) {}
+    public init(normalizedPoint: CGPoint) {}
+    public init(imagePoint: CGPoint, in imageSize: CGSize) {}
+    public init(imagePoint: CGPoint, in imageSize: CGSize, normalizedTo regionOfInterest: NormalizedRect) {}
     public static var zero: NormalizedPoint { get { Stub.statics.get("NormalizedPoint.zero", "Vision.NormalizedPoint.zero", Behaviour.value("Vision.NormalizedPoint.zero", [])) } }
     public var cgPoint: CGPoint = Stub.value("Vision.NormalizedPoint.cgPoint")
     public var x: CGFloat { get { Stub.answer(Behaviour.value("Vision.NormalizedPoint.x", [self]), "Vision.NormalizedPoint.x") } }
     public var y: CGFloat { get { Stub.answer(Behaviour.value("Vision.NormalizedPoint.y", [self]), "Vision.NormalizedPoint.y") } }
+    public func toImageCoordinates(from regionOfInterest: NormalizedRect, imageSize: CGSize, origin: CoordinateOrigin = .lowerLeft) -> CGPoint { Stub.answer(Behaviour.value("Vision.NormalizedPoint.toImageCoordinates(from:imageSize:origin:)", [self, regionOfInterest, imageSize, origin]), "Vision.NormalizedPoint.toImageCoordinates(from:imageSize:origin:)") }
+    public func toImageCoordinates(_ imageSize: CGSize, origin: CoordinateOrigin = .lowerLeft) -> CGPoint { Stub.answer(Behaviour.value("Vision.NormalizedPoint.toImageCoordinates(_:origin:)", [self, imageSize, origin]), "Vision.NormalizedPoint.toImageCoordinates(_:origin:)") }
+    public func verticallyFlipped() -> NormalizedPoint { Stub.answer(Behaviour.value("Vision.NormalizedPoint.verticallyFlipped()", [self]), "Vision.NormalizedPoint.verticallyFlipped()") }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.NormalizedPoint.hash(into:)", [self, hasher]) }
     public var description: String { get { Stub.answer(Behaviour.value("Vision.NormalizedPoint.description", [self]), "Vision.NormalizedPoint.description") } }
     public static func ==(a: NormalizedPoint, b: NormalizedPoint) -> Bool { Stub.equal(Behaviour.value("Vision.NormalizedPoint.==(a:b:)", [a, b]), [a, b]) }
@@ -56,6 +1774,496 @@ public struct NormalizedPoint: Hashable, Equatable, Codable, Sendable, CustomStr
     public init(from decoder: any Decoder) throws {}
 }
 extension NormalizedPoint: StubDefault { public static var stubDefault: NormalizedPoint { NormalizedPoint() } }
+public struct DetectHorizonRequest {
+    public init() {}
+    public typealias Result = HorizonObservation?
+    public init(_ revision: DetectHorizonRequest.Revision? = nil) {}
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectHorizonRequest.regionOfInterest")
+    public var revision: DetectHorizonRequest.Revision = Stub.value("Vision.DetectHorizonRequest.revision")
+    public static var supportedRevisions: [DetectHorizonRequest.Revision] { get { Stub.statics.get("DetectHorizonRequest.supportedRevisions", "Vision.DetectHorizonRequest.supportedRevisions", Behaviour.value("Vision.DetectHorizonRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectHorizonRequest.descriptor", [self]), "Vision.DetectHorizonRequest.descriptor") } }
+    public static func ==(a: DetectHorizonRequest, b: DetectHorizonRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHorizonRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHorizonRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHorizonRequest.hashValue", [self]), "Vision.DetectHorizonRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: DetectHorizonRequest.Revision, b: DetectHorizonRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectHorizonRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectHorizonRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectHorizonRequest.Revision, b: DetectHorizonRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectHorizonRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectHorizonRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectHorizonRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectHorizonRequest.Revision.hashValue", [self]), "Vision.DetectHorizonRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectHorizonRequest.Revision.init(from:)", [decoder]), "Vision.DetectHorizonRequest.Revision.init(from:)") }
+    }
+}
+extension DetectHorizonRequest: StubDefault { public static var stubDefault: DetectHorizonRequest { DetectHorizonRequest() } }
+public struct CoreMLFeatureValueObservation: VisionObservation {
+    public init() {}
+    public var featureName: String = Stub.value("Vision.CoreMLFeatureValueObservation.featureName")
+    public var uuid: UUID = Stub.value("Vision.CoreMLFeatureValueObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.CoreMLFeatureValueObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.CoreMLFeatureValueObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.CoreMLFeatureValueObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.CoreMLFeatureValueObservation.description", [self]), "Vision.CoreMLFeatureValueObservation.description") } }
+    public static func ==(a: CoreMLFeatureValueObservation, b: CoreMLFeatureValueObservation) -> Bool { Stub.equal(Behaviour.value("Vision.CoreMLFeatureValueObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.CoreMLFeatureValueObservation.hashValue", [self]), "Vision.CoreMLFeatureValueObservation.hashValue") } }
+}
+extension CoreMLFeatureValueObservation: StubDefault { public static var stubDefault: CoreMLFeatureValueObservation { CoreMLFeatureValueObservation() } }
+public enum VisionError: Swift.Error {
+    case dataUnavailable(String)
+    case internalError(String)
+    case invalidArgument(String)
+    case invalidFormat(String)
+    case invalidImage(String)
+    case invalidModel(String)
+    case invalidOperation(String)
+    case ioError(String)
+    case operationFailed(String)
+    case outOfBoundsError(String)
+    case outOfMemory(String)
+    case requestCancelled(String)
+    case timeout(String)
+    case timeStampNotFound(String)
+    case unsupportedComputeDevice(String)
+    case unsupportedComputeStage(String)
+    case unsupportedRequest(String)
+    case unsupportedRevision(String)
+}
+public struct ResourceVersion: Sendable, Codable, Hashable, Equatable, Comparable, CustomStringConvertible {
+    public init() {}
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.ResourceVersion.hash(into:)", [self, hasher]) }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.ResourceVersion.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Decoder) throws {}
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.ResourceVersion.description", [self]), "Vision.ResourceVersion.description") } }
+    public static func ==(lhs: ResourceVersion, rhs: ResourceVersion) -> Bool { Stub.equal(Behaviour.value("Vision.ResourceVersion.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+    public static func <(lhs: ResourceVersion, rhs: ResourceVersion) -> Bool { Stub.answer(Behaviour.value("Vision.ResourceVersion.<(lhs:rhs:)", [lhs, rhs]), "Vision.ResourceVersion.<(lhs:rhs:)") }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.ResourceVersion.hashValue", [self]), "Vision.ResourceVersion.hashValue") } }
+}
+extension ResourceVersion: StubDefault { public static var stubDefault: ResourceVersion { ResourceVersion() } }
+public struct DetectContoursRequest {
+    public init() {}
+    public typealias Result = ContoursObservation
+    public init(_ revision: DetectContoursRequest.Revision? = nil) {}
+    public var contrastAdjustment: Float = Stub.value("Vision.DetectContoursRequest.contrastAdjustment")
+    public var contrastPivot: Float? = Stub.value("Vision.DetectContoursRequest.contrastPivot")
+    public var detectsDarkOnLight: Bool = Stub.value("Vision.DetectContoursRequest.detectsDarkOnLight")
+    public var maximumImageDimension: Int = Stub.value("Vision.DetectContoursRequest.maximumImageDimension")
+    public var regionOfInterest: NormalizedRect = Stub.value("Vision.DetectContoursRequest.regionOfInterest")
+    public var revision: DetectContoursRequest.Revision = Stub.value("Vision.DetectContoursRequest.revision")
+    public static var supportedRevisions: [DetectContoursRequest.Revision] { get { Stub.statics.get("DetectContoursRequest.supportedRevisions", "Vision.DetectContoursRequest.supportedRevisions", Behaviour.value("Vision.DetectContoursRequest.supportedRevisions", [])) } }
+    public var descriptor: RequestDescriptor { get { Stub.answer(Behaviour.value("Vision.DetectContoursRequest.descriptor", [self]), "Vision.DetectContoursRequest.descriptor") } }
+    public static func ==(a: DetectContoursRequest, b: DetectContoursRequest) -> Bool { Stub.equal(Behaviour.value("Vision.DetectContoursRequest.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectContoursRequest.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectContoursRequest.hashValue", [self]), "Vision.DetectContoursRequest.hashValue") } }
+    public enum Revision: Comparable, Sendable, Equatable, Codable, Hashable {
+        case revision1
+        public static func <(a: DetectContoursRequest.Revision, b: DetectContoursRequest.Revision) -> Bool { Stub.answer(Behaviour.value("Vision.DetectContoursRequest.Revision.<(a:b:)", [a, b]), "Vision.DetectContoursRequest.Revision.<(a:b:)") }
+        public static func ==(a: DetectContoursRequest.Revision, b: DetectContoursRequest.Revision) -> Bool { Stub.equal(Behaviour.value("Vision.DetectContoursRequest.Revision.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.DetectContoursRequest.Revision.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.DetectContoursRequest.Revision.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.DetectContoursRequest.Revision.hashValue", [self]), "Vision.DetectContoursRequest.Revision.hashValue") } }
+        public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectContoursRequest.Revision.init(from:)", [decoder]), "Vision.DetectContoursRequest.Revision.init(from:)") }
+    }
+}
+extension DetectContoursRequest: StubDefault { public static var stubDefault: DetectContoursRequest { DetectContoursRequest() } }
+public struct HorizonObservation: VisionObservation {
+    public init() {}
+    public var transform: CGAffineTransform = Stub.value("Vision.HorizonObservation.transform")
+    public var angle: Measurement<UnitAngle> = Stub.value("Vision.HorizonObservation.angle")
+    public var uuid: UUID = Stub.value("Vision.HorizonObservation.uuid")
+    public var confidence: Float = Stub.value("Vision.HorizonObservation.confidence")
+    public var timeRange: CMTimeRange? = Stub.value("Vision.HorizonObservation.timeRange")
+    public var originatingRequestDescriptor: RequestDescriptor? = Stub.value("Vision.HorizonObservation.originatingRequestDescriptor")
+    public var description: String { get { Stub.answer(Behaviour.value("Vision.HorizonObservation.description", [self]), "Vision.HorizonObservation.description") } }
+    public func transform(for imageSize: CGSize) -> CGAffineTransform { Stub.answer(Behaviour.value("Vision.HorizonObservation.transform(for:)", [self, imageSize]), "Vision.HorizonObservation.transform(for:)") }
+    public static func ==(a: HorizonObservation, b: HorizonObservation) -> Bool { Stub.equal(Behaviour.value("Vision.HorizonObservation.==(a:b:)", [a, b]), [a, b]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.HorizonObservation.hashValue", [self]), "Vision.HorizonObservation.hashValue") } }
+}
+extension HorizonObservation: StubDefault { public static var stubDefault: HorizonObservation { HorizonObservation() } }
+open class VNCalculateImageAestheticsScoresRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNCalculateImageAestheticsScoresRequest() } }
+    open var results: [VNImageAestheticsScoresObservation]? { get { _stubValues.get("VNCalculateImageAestheticsScoresRequest.results", "Vision.VNCalculateImageAestheticsScoresRequest.results", Behaviour.value("Vision.VNCalculateImageAestheticsScoresRequest.results", [self])) } }
+}
+open class VNClassifyImageRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNClassifyImageRequest() } }
+    open class func knownClassifications(forRevision requestRevision: Int) throws -> [VNClassificationObservation] { Stub.answer(Behaviour.value("Vision.VNClassifyImageRequest.knownClassifications(forRevision:)", [requestRevision]), "Vision.VNClassifyImageRequest.knownClassifications(forRevision:)") }
+    open func supportedIdentifiers() throws -> [String] { Stub.answer(Behaviour.value("Vision.VNClassifyImageRequest.supportedIdentifiers()", [self]), "Vision.VNClassifyImageRequest.supportedIdentifiers()") }
+    open var results: [VNClassificationObservation]? { get { _stubValues.get("VNClassifyImageRequest.results", "Vision.VNClassifyImageRequest.results", Behaviour.value("Vision.VNClassifyImageRequest.results", [self])) } }
+}
+open class VNCoreMLModel: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNCoreMLModel() } }
+    open var inputImageFeatureName: String { get { _stubValues.get("VNCoreMLModel.inputImageFeatureName", "Vision.VNCoreMLModel.inputImageFeatureName", Behaviour.value("Vision.VNCoreMLModel.inputImageFeatureName", [self])) } set { _stubValues.set("VNCoreMLModel.inputImageFeatureName", newValue); Behaviour.call("Vision.VNCoreMLModel.inputImageFeatureName=", [self, newValue]) } }
+}
+extension VNCoreMLModel: _StubMakeable {}
+open class VNCoreMLRequest: VNImageBasedRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNCoreMLRequest() } }
+    open var model: VNCoreMLModel { get { _stubValues.get("VNCoreMLRequest.model", "Vision.VNCoreMLRequest.model", Behaviour.value("Vision.VNCoreMLRequest.model", [self])) } }
+    open var imageCropAndScaleOption: VNImageCropAndScaleOption { get { _stubValues.get("VNCoreMLRequest.imageCropAndScaleOption", "Vision.VNCoreMLRequest.imageCropAndScaleOption", Behaviour.value("Vision.VNCoreMLRequest.imageCropAndScaleOption", [self])) } set { _stubValues.set("VNCoreMLRequest.imageCropAndScaleOption", newValue); Behaviour.call("Vision.VNCoreMLRequest.imageCropAndScaleOption=", [self, newValue]) } }
+    public convenience init(model: VNCoreMLModel) { self.init(); _stubValues.set("VNCoreMLRequest.model", model as VNCoreMLModel); Behaviour.call("Vision.VNCoreMLRequest.init(model:)", [self, model]) }
+    public init(model: VNCoreMLModel, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNCoreMLRequest.model", model as VNCoreMLModel); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNCoreMLRequest.init(model:completionHandler:)", [self, model, completionHandler]) }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
+}
+open class VNDetectAnimalBodyPoseRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectAnimalBodyPoseRequest() } }
+    open var results: [VNAnimalBodyPoseObservation]? { get { _stubValues.get("VNDetectAnimalBodyPoseRequest.results", "Vision.VNDetectAnimalBodyPoseRequest.results", Behaviour.value("Vision.VNDetectAnimalBodyPoseRequest.results", [self])) } }
+    public var supportedJointNames: [VNAnimalBodyPoseObservation.JointName] { get { _stubValues.get("VNDetectAnimalBodyPoseRequest.supportedJointNames", "Vision.VNDetectAnimalBodyPoseRequest.supportedJointNames", Behaviour.value("Vision.VNDetectAnimalBodyPoseRequest.supportedJointNames", [self])) } }
+    public var supportedJointsGroupNames: [VNAnimalBodyPoseObservation.JointsGroupName] { get { _stubValues.get("VNDetectAnimalBodyPoseRequest.supportedJointsGroupNames", "Vision.VNDetectAnimalBodyPoseRequest.supportedJointsGroupNames", Behaviour.value("Vision.VNDetectAnimalBodyPoseRequest.supportedJointsGroupNames", [self])) } }
+}
+open class VNDetectBarcodesRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectBarcodesRequest() } }
+    open var coalesceCompositeSymbologies: Bool { get { _stubValues.get("VNDetectBarcodesRequest.coalesceCompositeSymbologies", "Vision.VNDetectBarcodesRequest.coalesceCompositeSymbologies", Behaviour.value("Vision.VNDetectBarcodesRequest.coalesceCompositeSymbologies", [self])) } set { _stubValues.set("VNDetectBarcodesRequest.coalesceCompositeSymbologies", newValue); Behaviour.call("Vision.VNDetectBarcodesRequest.coalesceCompositeSymbologies=", [self, newValue]) } }
+    open var results: [VNBarcodeObservation]? { get { _stubValues.get("VNDetectBarcodesRequest.results", "Vision.VNDetectBarcodesRequest.results", Behaviour.value("Vision.VNDetectBarcodesRequest.results", [self])) } }
+}
+open class VNDetectContoursRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectContoursRequest() } }
+    open var contrastAdjustment: Float { get { _stubValues.get("VNDetectContoursRequest.contrastAdjustment", "Vision.VNDetectContoursRequest.contrastAdjustment", Behaviour.value("Vision.VNDetectContoursRequest.contrastAdjustment", [self])) } set { _stubValues.set("VNDetectContoursRequest.contrastAdjustment", newValue); Behaviour.call("Vision.VNDetectContoursRequest.contrastAdjustment=", [self, newValue]) } }
+    open var contrastPivot: NSNumber? { get { _stubValues.get("VNDetectContoursRequest.contrastPivot", "Vision.VNDetectContoursRequest.contrastPivot", Behaviour.value("Vision.VNDetectContoursRequest.contrastPivot", [self])) } set { _stubValues.set("VNDetectContoursRequest.contrastPivot", newValue); Behaviour.call("Vision.VNDetectContoursRequest.contrastPivot=", [self, newValue]) } }
+    open var detectsDarkOnLight: Bool { get { _stubValues.get("VNDetectContoursRequest.detectsDarkOnLight", "Vision.VNDetectContoursRequest.detectsDarkOnLight", Behaviour.value("Vision.VNDetectContoursRequest.detectsDarkOnLight", [self])) } set { _stubValues.set("VNDetectContoursRequest.detectsDarkOnLight", newValue); Behaviour.call("Vision.VNDetectContoursRequest.detectsDarkOnLight=", [self, newValue]) } }
+    open var detectDarkOnLight: Bool { get { _stubValues.get("VNDetectContoursRequest.detectDarkOnLight", "Vision.VNDetectContoursRequest.detectDarkOnLight", Behaviour.value("Vision.VNDetectContoursRequest.detectDarkOnLight", [self])) } set { _stubValues.set("VNDetectContoursRequest.detectDarkOnLight", newValue); Behaviour.call("Vision.VNDetectContoursRequest.detectDarkOnLight=", [self, newValue]) } }
+    open var maximumImageDimension: Int { get { _stubValues.get("VNDetectContoursRequest.maximumImageDimension", "Vision.VNDetectContoursRequest.maximumImageDimension", Behaviour.value("Vision.VNDetectContoursRequest.maximumImageDimension", [self])) } set { _stubValues.set("VNDetectContoursRequest.maximumImageDimension", newValue); Behaviour.call("Vision.VNDetectContoursRequest.maximumImageDimension=", [self, newValue]) } }
+    open var results: [VNContoursObservation]? { get { _stubValues.get("VNDetectContoursRequest.results", "Vision.VNDetectContoursRequest.results", Behaviour.value("Vision.VNDetectContoursRequest.results", [self])) } }
+}
+open class VNDetectDocumentSegmentationRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectDocumentSegmentationRequest() } }
+    open var results: [VNRectangleObservation]? { get { _stubValues.get("VNDetectDocumentSegmentationRequest.results", "Vision.VNDetectDocumentSegmentationRequest.results", Behaviour.value("Vision.VNDetectDocumentSegmentationRequest.results", [self])) } }
+}
+open class VNDetectFaceCaptureQualityRequest: VNImageBasedRequest, VNFaceObservationAccepting {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectFaceCaptureQualityRequest() } }
+    open var results: [VNFaceObservation]? { get { _stubValues.get("VNDetectFaceCaptureQualityRequest.results", "Vision.VNDetectFaceCaptureQualityRequest.results", Behaviour.value("Vision.VNDetectFaceCaptureQualityRequest.results", [self])) } }
+}
+public enum VNRequestFaceLandmarksConstellation: UInt, @unchecked Sendable {
+    case constellationNotDefined = 0
+    case constellation65Points = 1
+    case constellation76Points = 2
+}
+open class VNDetectFaceLandmarksRequest: VNImageBasedRequest, VNFaceObservationAccepting {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectFaceLandmarksRequest() } }
+    open class func revision(_ requestRevision: Int, supportsConstellation constellation: VNRequestFaceLandmarksConstellation) -> Bool { Stub.answer(Behaviour.value("Vision.VNDetectFaceLandmarksRequest.revision(_:supportsConstellation:)", [requestRevision, constellation]), "Vision.VNDetectFaceLandmarksRequest.revision(_:supportsConstellation:)") }
+    open var constellation: VNRequestFaceLandmarksConstellation { get { _stubValues.get("VNDetectFaceLandmarksRequest.constellation", "Vision.VNDetectFaceLandmarksRequest.constellation", Behaviour.value("Vision.VNDetectFaceLandmarksRequest.constellation", [self])) } set { _stubValues.set("VNDetectFaceLandmarksRequest.constellation", newValue); Behaviour.call("Vision.VNDetectFaceLandmarksRequest.constellation=", [self, newValue]) } }
+    open var results: [VNFaceObservation]? { get { _stubValues.get("VNDetectFaceLandmarksRequest.results", "Vision.VNDetectFaceLandmarksRequest.results", Behaviour.value("Vision.VNDetectFaceLandmarksRequest.results", [self])) } }
+}
+open class VNDetectFaceRectanglesRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectFaceRectanglesRequest() } }
+    open var results: [VNFaceObservation]? { get { _stubValues.get("VNDetectFaceRectanglesRequest.results", "Vision.VNDetectFaceRectanglesRequest.results", Behaviour.value("Vision.VNDetectFaceRectanglesRequest.results", [self])) } }
+}
+open class VNDetectHorizonRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHorizonRequest() } }
+    open var results: [VNHorizonObservation]? { get { _stubValues.get("VNDetectHorizonRequest.results", "Vision.VNDetectHorizonRequest.results", Behaviour.value("Vision.VNDetectHorizonRequest.results", [self])) } }
+}
+open class VNDetectHumanBodyPose3DRequest: VNStatefulRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHumanBodyPose3DRequest() } }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNDetectHumanBodyPose3DRequest.init(completionHandler:)", [self, completionHandler]) }
+    open var results: [VNHumanBodyPose3DObservation]? { get { _stubValues.get("VNDetectHumanBodyPose3DRequest.results", "Vision.VNDetectHumanBodyPose3DRequest.results", Behaviour.value("Vision.VNDetectHumanBodyPose3DRequest.results", [self])) } }
+    public var supportedJointNames: [VNHumanBodyPose3DObservation.JointName] { get { _stubValues.get("VNDetectHumanBodyPose3DRequest.supportedJointNames", "Vision.VNDetectHumanBodyPose3DRequest.supportedJointNames", Behaviour.value("Vision.VNDetectHumanBodyPose3DRequest.supportedJointNames", [self])) } }
+    public var supportedJointsGroupNames: [VNHumanBodyPose3DObservation.JointsGroupName] { get { _stubValues.get("VNDetectHumanBodyPose3DRequest.supportedJointsGroupNames", "Vision.VNDetectHumanBodyPose3DRequest.supportedJointsGroupNames", Behaviour.value("Vision.VNDetectHumanBodyPose3DRequest.supportedJointsGroupNames", [self])) } }
+    public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
+}
+open class VNHumanBodyPoseObservation: VNRecognizedPointsObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanBodyPoseObservation() } }
+    open var availableJointNames: [VNHumanBodyPoseObservation.JointName] { get { _stubValues.get("VNHumanBodyPoseObservation.availableJointNames", "Vision.VNHumanBodyPoseObservation.availableJointNames", Behaviour.value("Vision.VNHumanBodyPoseObservation.availableJointNames", [self])) } }
+    open var availableJointsGroupNames: [VNHumanBodyPoseObservation.JointsGroupName] { get { _stubValues.get("VNHumanBodyPoseObservation.availableJointsGroupNames", "Vision.VNHumanBodyPoseObservation.availableJointsGroupNames", Behaviour.value("Vision.VNHumanBodyPoseObservation.availableJointsGroupNames", [self])) } }
+    open func recognizedPoint(_ jointName: VNHumanBodyPoseObservation.JointName) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNHumanBodyPoseObservation.recognizedPoint(_:)", [self, jointName]), "Vision.VNHumanBodyPoseObservation.recognizedPoint(_:)") }
+    open func recognizedPoints(_ jointsGroupName: VNHumanBodyPoseObservation.JointsGroupName) throws -> [VNHumanBodyPoseObservation.JointName : VNRecognizedPoint] { Stub.answer(Behaviour.value("Vision.VNHumanBodyPoseObservation.recognizedPoints(_:)", [self, jointsGroupName]), "Vision.VNHumanBodyPoseObservation.recognizedPoints(_:)") }
+    public struct JointName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: VNRecognizedPointKey
+        public init(rawValue: VNRecognizedPointKey) { self.rawValue = rawValue }
+    }
+    public struct JointsGroupName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: VNRecognizedPointGroupKey
+        public init(rawValue: VNRecognizedPointGroupKey) { self.rawValue = rawValue }
+    }
+}
+open class VNDetectHumanBodyPoseRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHumanBodyPoseRequest() } }
+    open class func supportedJointNames(forRevision revision: Int) throws -> [VNHumanBodyPoseObservation.JointName] { Stub.answer(Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.supportedJointNames(forRevision:)", [revision]), "Vision.VNDetectHumanBodyPoseRequest.supportedJointNames(forRevision:)") }
+    open class func supportedJointsGroupNames(forRevision revision: Int) throws -> [VNHumanBodyPoseObservation.JointsGroupName] { Stub.answer(Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.supportedJointsGroupNames(forRevision:)", [revision]), "Vision.VNDetectHumanBodyPoseRequest.supportedJointsGroupNames(forRevision:)") }
+    open var results: [VNHumanBodyPoseObservation]? { get { _stubValues.get("VNDetectHumanBodyPoseRequest.results", "Vision.VNDetectHumanBodyPoseRequest.results", Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.results", [self])) } }
+    public var supportedJointNames: [VNHumanBodyPoseObservation.JointName] { get { _stubValues.get("VNDetectHumanBodyPoseRequest.supportedJointNames", "Vision.VNDetectHumanBodyPoseRequest.supportedJointNames", Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.supportedJointNames", [self])) } }
+    public var supportedJointsGroupNames: [VNHumanBodyPoseObservation.JointsGroupName] { get { _stubValues.get("VNDetectHumanBodyPoseRequest.supportedJointsGroupNames", "Vision.VNDetectHumanBodyPoseRequest.supportedJointsGroupNames", Behaviour.value("Vision.VNDetectHumanBodyPoseRequest.supportedJointsGroupNames", [self])) } }
+}
+open class VNHumanHandPoseObservation: VNRecognizedPointsObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanHandPoseObservation() } }
+    open var availableJointNames: [VNHumanHandPoseObservation.JointName] { get { _stubValues.get("VNHumanHandPoseObservation.availableJointNames", "Vision.VNHumanHandPoseObservation.availableJointNames", Behaviour.value("Vision.VNHumanHandPoseObservation.availableJointNames", [self])) } }
+    open var availableJointsGroupNames: [VNHumanHandPoseObservation.JointsGroupName] { get { _stubValues.get("VNHumanHandPoseObservation.availableJointsGroupNames", "Vision.VNHumanHandPoseObservation.availableJointsGroupNames", Behaviour.value("Vision.VNHumanHandPoseObservation.availableJointsGroupNames", [self])) } }
+    open func recognizedPoint(_ jointName: VNHumanHandPoseObservation.JointName) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNHumanHandPoseObservation.recognizedPoint(_:)", [self, jointName]), "Vision.VNHumanHandPoseObservation.recognizedPoint(_:)") }
+    open func recognizedPoints(_ jointsGroupName: VNHumanHandPoseObservation.JointsGroupName) throws -> [VNHumanHandPoseObservation.JointName : VNRecognizedPoint] { Stub.answer(Behaviour.value("Vision.VNHumanHandPoseObservation.recognizedPoints(_:)", [self, jointsGroupName]), "Vision.VNHumanHandPoseObservation.recognizedPoints(_:)") }
+    open var chirality: VNChirality { get { _stubValues.get("VNHumanHandPoseObservation.chirality", "Vision.VNHumanHandPoseObservation.chirality", Behaviour.value("Vision.VNHumanHandPoseObservation.chirality", [self])) } }
+    public struct JointName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: VNRecognizedPointKey
+        public init(rawValue: VNRecognizedPointKey) { self.rawValue = rawValue }
+    }
+    public struct JointsGroupName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: VNRecognizedPointGroupKey
+        public init(rawValue: VNRecognizedPointGroupKey) { self.rawValue = rawValue }
+    }
+}
+open class VNDetectHumanHandPoseRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHumanHandPoseRequest() } }
+    open class func supportedJointNames(forRevision revision: Int) throws -> [VNHumanHandPoseObservation.JointName] { Stub.answer(Behaviour.value("Vision.VNDetectHumanHandPoseRequest.supportedJointNames(forRevision:)", [revision]), "Vision.VNDetectHumanHandPoseRequest.supportedJointNames(forRevision:)") }
+    open class func supportedJointsGroupNames(forRevision revision: Int) throws -> [VNHumanHandPoseObservation.JointsGroupName] { Stub.answer(Behaviour.value("Vision.VNDetectHumanHandPoseRequest.supportedJointsGroupNames(forRevision:)", [revision]), "Vision.VNDetectHumanHandPoseRequest.supportedJointsGroupNames(forRevision:)") }
+    open var maximumHandCount: Int { get { _stubValues.get("VNDetectHumanHandPoseRequest.maximumHandCount", "Vision.VNDetectHumanHandPoseRequest.maximumHandCount", Behaviour.value("Vision.VNDetectHumanHandPoseRequest.maximumHandCount", [self])) } set { _stubValues.set("VNDetectHumanHandPoseRequest.maximumHandCount", newValue); Behaviour.call("Vision.VNDetectHumanHandPoseRequest.maximumHandCount=", [self, newValue]) } }
+    open var results: [VNHumanHandPoseObservation]? { get { _stubValues.get("VNDetectHumanHandPoseRequest.results", "Vision.VNDetectHumanHandPoseRequest.results", Behaviour.value("Vision.VNDetectHumanHandPoseRequest.results", [self])) } }
+    public var supportedJointNames: [VNHumanHandPoseObservation.JointName] { get { _stubValues.get("VNDetectHumanHandPoseRequest.supportedJointNames", "Vision.VNDetectHumanHandPoseRequest.supportedJointNames", Behaviour.value("Vision.VNDetectHumanHandPoseRequest.supportedJointNames", [self])) } }
+    public var supportedJointsGroupNames: [VNHumanHandPoseObservation.JointsGroupName] { get { _stubValues.get("VNDetectHumanHandPoseRequest.supportedJointsGroupNames", "Vision.VNDetectHumanHandPoseRequest.supportedJointsGroupNames", Behaviour.value("Vision.VNDetectHumanHandPoseRequest.supportedJointsGroupNames", [self])) } }
+}
+open class VNDetectHumanRectanglesRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectHumanRectanglesRequest() } }
+    open var upperBodyOnly: Bool { get { _stubValues.get("VNDetectHumanRectanglesRequest.upperBodyOnly", "Vision.VNDetectHumanRectanglesRequest.upperBodyOnly", Behaviour.value("Vision.VNDetectHumanRectanglesRequest.upperBodyOnly", [self])) } set { _stubValues.set("VNDetectHumanRectanglesRequest.upperBodyOnly", newValue); Behaviour.call("Vision.VNDetectHumanRectanglesRequest.upperBodyOnly=", [self, newValue]) } }
+    open var results: [VNHumanObservation]? { get { _stubValues.get("VNDetectHumanRectanglesRequest.results", "Vision.VNDetectHumanRectanglesRequest.results", Behaviour.value("Vision.VNDetectHumanRectanglesRequest.results", [self])) } }
+}
+open class VNDetectRectanglesRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectRectanglesRequest() } }
+    open var minimumAspectRatio: VNAspectRatio { get { _stubValues.get("VNDetectRectanglesRequest.minimumAspectRatio", "Vision.VNDetectRectanglesRequest.minimumAspectRatio", Behaviour.value("Vision.VNDetectRectanglesRequest.minimumAspectRatio", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.minimumAspectRatio", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.minimumAspectRatio=", [self, newValue]) } }
+    open var maximumAspectRatio: VNAspectRatio { get { _stubValues.get("VNDetectRectanglesRequest.maximumAspectRatio", "Vision.VNDetectRectanglesRequest.maximumAspectRatio", Behaviour.value("Vision.VNDetectRectanglesRequest.maximumAspectRatio", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.maximumAspectRatio", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.maximumAspectRatio=", [self, newValue]) } }
+    open var quadratureTolerance: VNDegrees { get { _stubValues.get("VNDetectRectanglesRequest.quadratureTolerance", "Vision.VNDetectRectanglesRequest.quadratureTolerance", Behaviour.value("Vision.VNDetectRectanglesRequest.quadratureTolerance", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.quadratureTolerance", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.quadratureTolerance=", [self, newValue]) } }
+    open var minimumSize: Float { get { _stubValues.get("VNDetectRectanglesRequest.minimumSize", "Vision.VNDetectRectanglesRequest.minimumSize", Behaviour.value("Vision.VNDetectRectanglesRequest.minimumSize", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.minimumSize", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.minimumSize=", [self, newValue]) } }
+    open var minimumConfidence: VNConfidence { get { _stubValues.get("VNDetectRectanglesRequest.minimumConfidence", "Vision.VNDetectRectanglesRequest.minimumConfidence", Behaviour.value("Vision.VNDetectRectanglesRequest.minimumConfidence", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.minimumConfidence", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.minimumConfidence=", [self, newValue]) } }
+    open var maximumObservations: Int { get { _stubValues.get("VNDetectRectanglesRequest.maximumObservations", "Vision.VNDetectRectanglesRequest.maximumObservations", Behaviour.value("Vision.VNDetectRectanglesRequest.maximumObservations", [self])) } set { _stubValues.set("VNDetectRectanglesRequest.maximumObservations", newValue); Behaviour.call("Vision.VNDetectRectanglesRequest.maximumObservations=", [self, newValue]) } }
+    open var results: [VNRectangleObservation]? { get { _stubValues.get("VNDetectRectanglesRequest.results", "Vision.VNDetectRectanglesRequest.results", Behaviour.value("Vision.VNDetectRectanglesRequest.results", [self])) } }
+}
+open class VNDetectTextRectanglesRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectTextRectanglesRequest() } }
+    open var reportCharacterBoxes: Bool { get { _stubValues.get("VNDetectTextRectanglesRequest.reportCharacterBoxes", "Vision.VNDetectTextRectanglesRequest.reportCharacterBoxes", Behaviour.value("Vision.VNDetectTextRectanglesRequest.reportCharacterBoxes", [self])) } set { _stubValues.set("VNDetectTextRectanglesRequest.reportCharacterBoxes", newValue); Behaviour.call("Vision.VNDetectTextRectanglesRequest.reportCharacterBoxes=", [self, newValue]) } }
+    open var results: [VNTextObservation]? { get { _stubValues.get("VNDetectTextRectanglesRequest.results", "Vision.VNDetectTextRectanglesRequest.results", Behaviour.value("Vision.VNDetectTextRectanglesRequest.results", [self])) } }
+}
+open class VNDetectTrajectoriesRequest: VNStatefulRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectTrajectoriesRequest() } }
+    public init(frameAnalysisSpacing: CMTime, trajectoryLength: Int, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNStatefulRequest.frameAnalysisSpacing", frameAnalysisSpacing as CMTime); _stubValues.set("VNDetectTrajectoriesRequest.trajectoryLength", trajectoryLength as Int); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNDetectTrajectoriesRequest.init(frameAnalysisSpacing:trajectoryLength:completionHandler:)", [self, frameAnalysisSpacing, trajectoryLength, completionHandler]) }
+    open var trajectoryLength: Int { get { _stubValues.get("VNDetectTrajectoriesRequest.trajectoryLength", "Vision.VNDetectTrajectoriesRequest.trajectoryLength", Behaviour.value("Vision.VNDetectTrajectoriesRequest.trajectoryLength", [self])) } }
+    open var objectMinimumNormalizedRadius: Float { get { _stubValues.get("VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius", "Vision.VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius", Behaviour.value("Vision.VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius", [self])) } set { _stubValues.set("VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius", newValue); Behaviour.call("Vision.VNDetectTrajectoriesRequest.objectMinimumNormalizedRadius=", [self, newValue]) } }
+    open var minimumObjectSize: Float { get { _stubValues.get("VNDetectTrajectoriesRequest.minimumObjectSize", "Vision.VNDetectTrajectoriesRequest.minimumObjectSize", Behaviour.value("Vision.VNDetectTrajectoriesRequest.minimumObjectSize", [self])) } set { _stubValues.set("VNDetectTrajectoriesRequest.minimumObjectSize", newValue); Behaviour.call("Vision.VNDetectTrajectoriesRequest.minimumObjectSize=", [self, newValue]) } }
+    open var objectMaximumNormalizedRadius: Float { get { _stubValues.get("VNDetectTrajectoriesRequest.objectMaximumNormalizedRadius", "Vision.VNDetectTrajectoriesRequest.objectMaximumNormalizedRadius", Behaviour.value("Vision.VNDetectTrajectoriesRequest.objectMaximumNormalizedRadius", [self])) } set { _stubValues.set("VNDetectTrajectoriesRequest.objectMaximumNormalizedRadius", newValue); Behaviour.call("Vision.VNDetectTrajectoriesRequest.objectMaximumNormalizedRadius=", [self, newValue]) } }
+    open var maximumObjectSize: Float { get { _stubValues.get("VNDetectTrajectoriesRequest.maximumObjectSize", "Vision.VNDetectTrajectoriesRequest.maximumObjectSize", Behaviour.value("Vision.VNDetectTrajectoriesRequest.maximumObjectSize", [self])) } set { _stubValues.set("VNDetectTrajectoriesRequest.maximumObjectSize", newValue); Behaviour.call("Vision.VNDetectTrajectoriesRequest.maximumObjectSize=", [self, newValue]) } }
+    open var targetFrameTime: CMTime { get { _stubValues.get("VNDetectTrajectoriesRequest.targetFrameTime", "Vision.VNDetectTrajectoriesRequest.targetFrameTime", Behaviour.value("Vision.VNDetectTrajectoriesRequest.targetFrameTime", [self])) } set { _stubValues.set("VNDetectTrajectoriesRequest.targetFrameTime", newValue); Behaviour.call("Vision.VNDetectTrajectoriesRequest.targetFrameTime=", [self, newValue]) } }
+    open var results: [VNTrajectoryObservation]? { get { _stubValues.get("VNDetectTrajectoriesRequest.results", "Vision.VNDetectTrajectoriesRequest.results", Behaviour.value("Vision.VNDetectTrajectoriesRequest.results", [self])) } }
+    public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
+}
+open class VNDetectedPoint: VNPoint {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectedPoint() } }
+    open var confidence: VNConfidence { get { _stubValues.get("VNDetectedPoint.confidence", "Vision.VNDetectedPoint.confidence", Behaviour.value("Vision.VNDetectedPoint.confidence", [self])) } }
+}
+open class VNRecognizedPoint: VNDetectedPoint {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedPoint() } }
+    open var identifier: VNRecognizedPointKey { get { _stubValues.get("VNRecognizedPoint.identifier", "Vision.VNRecognizedPoint.identifier", Behaviour.value("Vision.VNRecognizedPoint.identifier", [self])) } }
+}
+public enum VNErrorCode: Int, @unchecked Sendable {
+    case turiCoreErrorCode = -1
+    case OK = 0
+    case requestCancelled = 1
+    case invalidFormat = 2
+    case operationFailed = 3
+    case outOfBoundsError = 4
+    case invalidOption = 5
+    case ioError = 6
+    case missingOption = 7
+    case notImplemented = 8
+    case internalError = 9
+    case outOfMemory = 10
+    case unknownError = 11
+    case invalidOperation = 12
+    case invalidImage = 13
+    case invalidArgument = 14
+    case invalidModel = 15
+    case unsupportedRevision = 16
+    case dataUnavailable = 17
+    case timeStampNotFound = 18
+    case unsupportedRequest = 19
+    case timeout = 20
+    case unsupportedComputeStage = 21
+    case unsupportedComputeDevice = 22
+}
+open class VNFaceLandmarkRegion: NSObject, VNRequestRevisionProviding {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceLandmarkRegion() } }
+    open var pointCount: Int { get { _stubValues.get("VNFaceLandmarkRegion.pointCount", "Vision.VNFaceLandmarkRegion.pointCount", Behaviour.value("Vision.VNFaceLandmarkRegion.pointCount", [self])) } }
+}
+extension VNFaceLandmarkRegion: _StubMakeable {}
+open class VNFaceLandmarkRegion2D: VNFaceLandmarkRegion {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceLandmarkRegion2D() } }
+    open var pointsClassification: VNPointsClassification { get { _stubValues.get("VNFaceLandmarkRegion2D.pointsClassification", "Vision.VNFaceLandmarkRegion2D.pointsClassification", Behaviour.value("Vision.VNFaceLandmarkRegion2D.pointsClassification", [self])) } }
+    public var normalizedPoints: [CGPoint] { get { _stubValues.get("VNFaceLandmarkRegion2D.normalizedPoints", "Vision.VNFaceLandmarkRegion2D.normalizedPoints", Behaviour.value("Vision.VNFaceLandmarkRegion2D.normalizedPoints", [self])) } }
+    public func pointsInImage(imageSize: CGSize) -> [CGPoint] { Stub.answer(Behaviour.value("Vision.VNFaceLandmarkRegion2D.pointsInImage(imageSize:)", [self, imageSize]), "Vision.VNFaceLandmarkRegion2D.pointsInImage(imageSize:)") }
+    public var precisionEstimatesPerPoint: [Float]? { get { _stubValues.get("VNFaceLandmarkRegion2D.precisionEstimatesPerPoint", "Vision.VNFaceLandmarkRegion2D.precisionEstimatesPerPoint", Behaviour.value("Vision.VNFaceLandmarkRegion2D.precisionEstimatesPerPoint", [self])) } }
+}
+open class VNFaceLandmarks: NSObject, VNRequestRevisionProviding {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceLandmarks() } }
+    open var confidence: VNConfidence { get { _stubValues.get("VNFaceLandmarks.confidence", "Vision.VNFaceLandmarks.confidence", Behaviour.value("Vision.VNFaceLandmarks.confidence", [self])) } }
+}
+extension VNFaceLandmarks: _StubMakeable {}
+open class VNFaceLandmarks2D: VNFaceLandmarks {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceLandmarks2D() } }
+    open var allPoints: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.allPoints", "Vision.VNFaceLandmarks2D.allPoints", Behaviour.value("Vision.VNFaceLandmarks2D.allPoints", [self])) } }
+    open var faceContour: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.faceContour", "Vision.VNFaceLandmarks2D.faceContour", Behaviour.value("Vision.VNFaceLandmarks2D.faceContour", [self])) } }
+    open var leftEye: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.leftEye", "Vision.VNFaceLandmarks2D.leftEye", Behaviour.value("Vision.VNFaceLandmarks2D.leftEye", [self])) } }
+    open var rightEye: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.rightEye", "Vision.VNFaceLandmarks2D.rightEye", Behaviour.value("Vision.VNFaceLandmarks2D.rightEye", [self])) } }
+    open var leftEyebrow: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.leftEyebrow", "Vision.VNFaceLandmarks2D.leftEyebrow", Behaviour.value("Vision.VNFaceLandmarks2D.leftEyebrow", [self])) } }
+    open var rightEyebrow: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.rightEyebrow", "Vision.VNFaceLandmarks2D.rightEyebrow", Behaviour.value("Vision.VNFaceLandmarks2D.rightEyebrow", [self])) } }
+    open var nose: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.nose", "Vision.VNFaceLandmarks2D.nose", Behaviour.value("Vision.VNFaceLandmarks2D.nose", [self])) } }
+    open var noseCrest: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.noseCrest", "Vision.VNFaceLandmarks2D.noseCrest", Behaviour.value("Vision.VNFaceLandmarks2D.noseCrest", [self])) } }
+    open var medianLine: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.medianLine", "Vision.VNFaceLandmarks2D.medianLine", Behaviour.value("Vision.VNFaceLandmarks2D.medianLine", [self])) } }
+    open var outerLips: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.outerLips", "Vision.VNFaceLandmarks2D.outerLips", Behaviour.value("Vision.VNFaceLandmarks2D.outerLips", [self])) } }
+    open var innerLips: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.innerLips", "Vision.VNFaceLandmarks2D.innerLips", Behaviour.value("Vision.VNFaceLandmarks2D.innerLips", [self])) } }
+    open var leftPupil: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.leftPupil", "Vision.VNFaceLandmarks2D.leftPupil", Behaviour.value("Vision.VNFaceLandmarks2D.leftPupil", [self])) } }
+    open var rightPupil: VNFaceLandmarkRegion2D? { get { _stubValues.get("VNFaceLandmarks2D.rightPupil", "Vision.VNFaceLandmarks2D.rightPupil", Behaviour.value("Vision.VNFaceLandmarks2D.rightPupil", [self])) } }
+}
+public protocol VNFaceObservationAccepting: AnyObject {
+    var inputFaceObservations: [VNFaceObservation]? { get set }
+}
+extension VNFaceObservationAccepting {
+    public var inputFaceObservations: [VNFaceObservation]? { get { Stub.answer(Behaviour.value("Vision.VNFaceObservationAccepting.inputFaceObservations", [self]), "Vision.VNFaceObservationAccepting.inputFaceObservations") } set { Behaviour.call("Vision.VNFaceObservationAccepting.inputFaceObservations=", [self, newValue]) } }
+}
+open class VNGenerateAttentionBasedSaliencyImageRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateAttentionBasedSaliencyImageRequest() } }
+    open var results: [VNSaliencyImageObservation]? { get { _stubValues.get("VNGenerateAttentionBasedSaliencyImageRequest.results", "Vision.VNGenerateAttentionBasedSaliencyImageRequest.results", Behaviour.value("Vision.VNGenerateAttentionBasedSaliencyImageRequest.results", [self])) } }
+}
+open class VNGenerateForegroundInstanceMaskRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateForegroundInstanceMaskRequest() } }
+    open var results: [VNInstanceMaskObservation]? { get { _stubValues.get("VNGenerateForegroundInstanceMaskRequest.results", "Vision.VNGenerateForegroundInstanceMaskRequest.results", Behaviour.value("Vision.VNGenerateForegroundInstanceMaskRequest.results", [self])) } }
+}
+open class VNGenerateImageFeaturePrintRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateImageFeaturePrintRequest() } }
+    open var imageCropAndScaleOption: VNImageCropAndScaleOption { get { _stubValues.get("VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption", "Vision.VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption", Behaviour.value("Vision.VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption", [self])) } set { _stubValues.set("VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption", newValue); Behaviour.call("Vision.VNGenerateImageFeaturePrintRequest.imageCropAndScaleOption=", [self, newValue]) } }
+    open var results: [VNFeaturePrintObservation]? { get { _stubValues.get("VNGenerateImageFeaturePrintRequest.results", "Vision.VNGenerateImageFeaturePrintRequest.results", Behaviour.value("Vision.VNGenerateImageFeaturePrintRequest.results", [self])) } }
+}
+open class VNGenerateObjectnessBasedSaliencyImageRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateObjectnessBasedSaliencyImageRequest() } }
+    open var results: [VNSaliencyImageObservation]? { get { _stubValues.get("VNGenerateObjectnessBasedSaliencyImageRequest.results", "Vision.VNGenerateObjectnessBasedSaliencyImageRequest.results", Behaviour.value("Vision.VNGenerateObjectnessBasedSaliencyImageRequest.results", [self])) } }
+}
+open class VNGenerateOpticalFlowRequest: VNTargetedImageRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGenerateOpticalFlowRequest() } }
+    open var computationAccuracy: VNGenerateOpticalFlowRequest.ComputationAccuracy { get { _stubValues.get("VNGenerateOpticalFlowRequest.computationAccuracy", "Vision.VNGenerateOpticalFlowRequest.computationAccuracy", Behaviour.value("Vision.VNGenerateOpticalFlowRequest.computationAccuracy", [self])) } set { _stubValues.set("VNGenerateOpticalFlowRequest.computationAccuracy", newValue); Behaviour.call("Vision.VNGenerateOpticalFlowRequest.computationAccuracy=", [self, newValue]) } }
+    open var outputPixelFormat: OSType { get { _stubValues.get("VNGenerateOpticalFlowRequest.outputPixelFormat", "Vision.VNGenerateOpticalFlowRequest.outputPixelFormat", Behaviour.value("Vision.VNGenerateOpticalFlowRequest.outputPixelFormat", [self])) } set { _stubValues.set("VNGenerateOpticalFlowRequest.outputPixelFormat", newValue); Behaviour.call("Vision.VNGenerateOpticalFlowRequest.outputPixelFormat=", [self, newValue]) } }
+    open var keepNetworkOutput: Bool { get { _stubValues.get("VNGenerateOpticalFlowRequest.keepNetworkOutput", "Vision.VNGenerateOpticalFlowRequest.keepNetworkOutput", Behaviour.value("Vision.VNGenerateOpticalFlowRequest.keepNetworkOutput", [self])) } set { _stubValues.set("VNGenerateOpticalFlowRequest.keepNetworkOutput", newValue); Behaviour.call("Vision.VNGenerateOpticalFlowRequest.keepNetworkOutput=", [self, newValue]) } }
+    open var results: [VNPixelBufferObservation]? { get { _stubValues.get("VNGenerateOpticalFlowRequest.results", "Vision.VNGenerateOpticalFlowRequest.results", Behaviour.value("Vision.VNGenerateOpticalFlowRequest.results", [self])) } }
+    public enum ComputationAccuracy: UInt, @unchecked Sendable {
+        case low = 0
+        case medium = 1
+        case high = 2
+        case veryHigh = 3
+    }
+}
+open class VNGeneratePersonInstanceMaskRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGeneratePersonInstanceMaskRequest() } }
+    open var results: [VNInstanceMaskObservation]? { get { _stubValues.get("VNGeneratePersonInstanceMaskRequest.results", "Vision.VNGeneratePersonInstanceMaskRequest.results", Behaviour.value("Vision.VNGeneratePersonInstanceMaskRequest.results", [self])) } }
+}
+open class VNGeneratePersonSegmentationRequest: VNStatefulRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNGeneratePersonSegmentationRequest() } }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNGeneratePersonSegmentationRequest.init(completionHandler:)", [self, completionHandler]) }
+    open var qualityLevel: VNGeneratePersonSegmentationRequest.QualityLevel { get { _stubValues.get("VNGeneratePersonSegmentationRequest.qualityLevel", "Vision.VNGeneratePersonSegmentationRequest.qualityLevel", Behaviour.value("Vision.VNGeneratePersonSegmentationRequest.qualityLevel", [self])) } set { _stubValues.set("VNGeneratePersonSegmentationRequest.qualityLevel", newValue); Behaviour.call("Vision.VNGeneratePersonSegmentationRequest.qualityLevel=", [self, newValue]) } }
+    open func supportedOutputPixelFormats() throws -> [NSNumber] { Stub.answer(Behaviour.value("Vision.VNGeneratePersonSegmentationRequest.supportedOutputPixelFormats()", [self]), "Vision.VNGeneratePersonSegmentationRequest.supportedOutputPixelFormats()") }
+    open var outputPixelFormat: OSType { get { _stubValues.get("VNGeneratePersonSegmentationRequest.outputPixelFormat", "Vision.VNGeneratePersonSegmentationRequest.outputPixelFormat", Behaviour.value("Vision.VNGeneratePersonSegmentationRequest.outputPixelFormat", [self])) } set { _stubValues.set("VNGeneratePersonSegmentationRequest.outputPixelFormat", newValue); Behaviour.call("Vision.VNGeneratePersonSegmentationRequest.outputPixelFormat=", [self, newValue]) } }
+    open var results: [VNPixelBufferObservation]? { get { _stubValues.get("VNGeneratePersonSegmentationRequest.results", "Vision.VNGeneratePersonSegmentationRequest.results", Behaviour.value("Vision.VNGeneratePersonSegmentationRequest.results", [self])) } }
+    public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
+    public enum QualityLevel: UInt, @unchecked Sendable {
+        case accurate = 0
+        case balanced = 1
+        case fast = 2
+    }
+}
+open class VNPoint: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNPoint() } }
+    open class var zero: VNPoint { get { Stub.statics.get("VNPoint.zero", "Vision.VNPoint.zero", Behaviour.value("Vision.VNPoint.zero", [])) } }
+    open class func apply(_ vector: VNVector, to point: VNPoint) -> VNPoint { Stub.answer(Behaviour.value("Vision.VNPoint.apply(_:to:)", [vector, point]), "Vision.VNPoint.apply(_:to:)") }
+    open class func distance(_ point1: VNPoint, _ point2: VNPoint) -> Double { Stub.answer(Behaviour.value("Vision.VNPoint.distance(_:_:)", [point1, point2]), "Vision.VNPoint.distance(_:_:)") }
+    open func distance(_ point: VNPoint) -> Double { Stub.answer(Behaviour.value("Vision.VNPoint.distance(_:)", [self, point]), "Vision.VNPoint.distance(_:)") }
+    public init(x: Double, y: Double) { super.init(); _stubValues.set("VNPoint.x", x as Double); _stubValues.set("VNPoint.y", y as Double); Behaviour.call("Vision.VNPoint.init(x:y:)", [self, x, y]) }
+    public convenience init(location: CGPoint) { self.init(); _stubValues.set("VNPoint.location", location as CGPoint); Behaviour.call("Vision.VNPoint.init(location:)", [self, location]) }
+    open var location: CGPoint { get { _stubValues.get("VNPoint.location", "Vision.VNPoint.location", Behaviour.value("Vision.VNPoint.location", [self])) } }
+    open var x: Double { get { _stubValues.get("VNPoint.x", "Vision.VNPoint.x", Behaviour.value("Vision.VNPoint.x", [self])) } }
+    open var y: Double { get { _stubValues.get("VNPoint.y", "Vision.VNPoint.y", Behaviour.value("Vision.VNPoint.y", [self])) } }
+}
+extension VNPoint: _StubMakeable {}
+open class VNPoint3D: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNPoint3D() } }
+}
+extension VNPoint3D: _StubMakeable {}
+open class VNVector: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNVector() } }
+    open class var zero: VNVector { get { Stub.statics.get("VNVector.zero", "Vision.VNVector.zero", Behaviour.value("Vision.VNVector.zero", [])) } }
+    open class func unitVector(for vector: VNVector) -> VNVector { Stub.answer(Behaviour.value("Vision.VNVector.unitVector(for:)", [vector]), "Vision.VNVector.unitVector(for:)") }
+    public init(byMultiplying vector: VNVector, byScalar scalar: Double) { super.init(); Behaviour.call("Vision.VNVector.init(byMultiplying:byScalar:)", [self, vector, scalar]) }
+    public init(byAdding v1: VNVector, to v2: VNVector) { super.init(); Behaviour.call("Vision.VNVector.init(byAdding:to:)", [self, v1, v2]) }
+    public init(bySubtracting v1: VNVector, from v2: VNVector) { super.init(); Behaviour.call("Vision.VNVector.init(bySubtracting:from:)", [self, v1, v2]) }
+    open class func dotProduct(of v1: VNVector, vector v2: VNVector) -> Double { Stub.answer(Behaviour.value("Vision.VNVector.dotProduct(of:vector:)", [v1, v2]), "Vision.VNVector.dotProduct(of:vector:)") }
+    public init(xComponent x: Double, yComponent y: Double) { super.init(); Behaviour.call("Vision.VNVector.init(xComponent:yComponent:)", [self, x, y]) }
+    public convenience init(r: Double, theta: Double) { self.init(); _stubValues.set("VNVector.r", r as Double); _stubValues.set("VNVector.theta", theta as Double); Behaviour.call("Vision.VNVector.init(r:theta:)", [self, r, theta]) }
+    public convenience init(vectorHead head: VNPoint, tail: VNPoint) { self.init(); Behaviour.call("Vision.VNVector.init(vectorHead:tail:)", [self, head, tail]) }
+    open var x: Double { get { _stubValues.get("VNVector.x", "Vision.VNVector.x", Behaviour.value("Vision.VNVector.x", [self])) } }
+    open var y: Double { get { _stubValues.get("VNVector.y", "Vision.VNVector.y", Behaviour.value("Vision.VNVector.y", [self])) } }
+    open var r: Double { get { _stubValues.get("VNVector.r", "Vision.VNVector.r", Behaviour.value("Vision.VNVector.r", [self])) } }
+    open var theta: Double { get { _stubValues.get("VNVector.theta", "Vision.VNVector.theta", Behaviour.value("Vision.VNVector.theta", [self])) } }
+    open var length: Double { get { _stubValues.get("VNVector.length", "Vision.VNVector.length", Behaviour.value("Vision.VNVector.length", [self])) } }
+    open var squaredLength: Double { get { _stubValues.get("VNVector.squaredLength", "Vision.VNVector.squaredLength", Behaviour.value("Vision.VNVector.squaredLength", [self])) } }
+}
+extension VNVector: _StubMakeable {}
+open class VNCircle: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNCircle() } }
+    open class var zero: VNCircle { get { Stub.statics.get("VNCircle.zero", "Vision.VNCircle.zero", Behaviour.value("Vision.VNCircle.zero", [])) } }
+    public init(center: VNPoint, radius: Double) { super.init(); _stubValues.set("VNCircle.center", center as VNPoint); _stubValues.set("VNCircle.radius", radius as Double); Behaviour.call("Vision.VNCircle.init(center:radius:)", [self, center, radius]) }
+    public convenience init(center: VNPoint, diameter: Double) { self.init(); _stubValues.set("VNCircle.center", center as VNPoint); _stubValues.set("VNCircle.diameter", diameter as Double); Behaviour.call("Vision.VNCircle.init(center:diameter:)", [self, center, diameter]) }
+    open func contains(_ point: VNPoint) -> Bool { Stub.answer(Behaviour.value("Vision.VNCircle.contains(_:)", [self, point]), "Vision.VNCircle.contains(_:)") }
+    open func contains(_ point: VNPoint, inCircumferentialRingOfWidth ringWidth: Double) -> Bool { Stub.answer(Behaviour.value("Vision.VNCircle.contains(_:inCircumferentialRingOfWidth:)", [self, point, ringWidth]), "Vision.VNCircle.contains(_:inCircumferentialRingOfWidth:)") }
+    open var center: VNPoint { get { _stubValues.get("VNCircle.center", "Vision.VNCircle.center", Behaviour.value("Vision.VNCircle.center", [self])) } }
+    open var radius: Double { get { _stubValues.get("VNCircle.radius", "Vision.VNCircle.radius", Behaviour.value("Vision.VNCircle.radius", [self])) } }
+    open var diameter: Double { get { _stubValues.get("VNCircle.diameter", "Vision.VNCircle.diameter", Behaviour.value("Vision.VNCircle.diameter", [self])) } }
+}
+extension VNCircle: _StubMakeable {}
+open class VNContour: NSObject, VNRequestRevisionProviding {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNContour() } }
+    open var indexPath: IndexPath { get { _stubValues.get("VNContour.indexPath", "Vision.VNContour.indexPath", Behaviour.value("Vision.VNContour.indexPath", [self])) } }
+    open var childContourCount: Int { get { _stubValues.get("VNContour.childContourCount", "Vision.VNContour.childContourCount", Behaviour.value("Vision.VNContour.childContourCount", [self])) } }
+    open var childContours: [VNContour] { get { _stubValues.get("VNContour.childContours", "Vision.VNContour.childContours", Behaviour.value("Vision.VNContour.childContours", [self])) } }
+    open func childContour(at childContourIndex: Int) throws -> VNContour { Stub.answer(Behaviour.value("Vision.VNContour.childContour(at:)", [self, childContourIndex]), "Vision.VNContour.childContour(at:)") }
+    open var pointCount: Int { get { _stubValues.get("VNContour.pointCount", "Vision.VNContour.pointCount", Behaviour.value("Vision.VNContour.pointCount", [self])) } }
+    open var normalizedPath: CGPath { get { _stubValues.get("VNContour.normalizedPath", "Vision.VNContour.normalizedPath", Behaviour.value("Vision.VNContour.normalizedPath", [self])) } }
+    open var aspectRatio: Float { get { _stubValues.get("VNContour.aspectRatio", "Vision.VNContour.aspectRatio", Behaviour.value("Vision.VNContour.aspectRatio", [self])) } }
+    open func polygonApproximation(epsilon: Float) throws -> VNContour { Stub.answer(Behaviour.value("Vision.VNContour.polygonApproximation(epsilon:)", [self, epsilon]), "Vision.VNContour.polygonApproximation(epsilon:)") }
+}
+extension VNContour: _StubMakeable {}
+open class VNGeometryUtils: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNGeometryUtils() } }
+    open class func boundingCircle(for contour: VNContour) throws -> VNCircle { Stub.answer(Behaviour.value("Vision.VNGeometryUtils.boundingCircle(for:)", [contour]), "Vision.VNGeometryUtils.boundingCircle(for:)") }
+    open class func boundingCircle(for points: [VNPoint]) throws -> VNCircle { Stub.answer(Behaviour.value("Vision.VNGeometryUtils.boundingCircle(for:)", [points]), "Vision.VNGeometryUtils.boundingCircle(for:)") }
+    open class func calculateArea(_ area: UnsafeMutablePointer<Double>, for contour: VNContour, orientedArea: Bool) throws { Behaviour.call("Vision.VNGeometryUtils.calculateArea(_:for:orientedArea:)", [area, contour, orientedArea]) }
+    open class func calculatePerimeter(_ perimeter: UnsafeMutablePointer<Double>, for contour: VNContour) throws { Behaviour.call("Vision.VNGeometryUtils.calculatePerimeter(_:for:)", [perimeter, contour]) }
+}
+extension VNGeometryUtils: _StubMakeable {}
+open class VNHumanBodyRecognizedPoint3D: VNRecognizedPoint3D {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanBodyRecognizedPoint3D() } }
+    open var parentJoint: VNHumanBodyPose3DObservation.JointName { get { _stubValues.get("VNHumanBodyRecognizedPoint3D.parentJoint", "Vision.VNHumanBodyRecognizedPoint3D.parentJoint", Behaviour.value("Vision.VNHumanBodyRecognizedPoint3D.parentJoint", [self])) } }
+}
+open class VNImageRegistrationRequest: VNTargetedImageRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageRegistrationRequest() } }
+}
+open class VNTranslationalImageRegistrationRequest: VNImageRegistrationRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTranslationalImageRegistrationRequest() } }
+    open var results: [VNImageTranslationAlignmentObservation]? { get { _stubValues.get("VNTranslationalImageRegistrationRequest.results", "Vision.VNTranslationalImageRegistrationRequest.results", Behaviour.value("Vision.VNTranslationalImageRegistrationRequest.results", [self])) } }
+}
+open class VNHomographicImageRegistrationRequest: VNImageRegistrationRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHomographicImageRegistrationRequest() } }
+    open var results: [VNImageHomographicAlignmentObservation]? { get { _stubValues.get("VNHomographicImageRegistrationRequest.results", "Vision.VNHomographicImageRegistrationRequest.results", Behaviour.value("Vision.VNHomographicImageRegistrationRequest.results", [self])) } }
+}
 open class VNObservation: NSObject, VNRequestRevisionProviding {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -68,14 +2276,57 @@ extension VNObservation: _StubMakeable {}
 open class VNDetectedObjectObservation: VNObservation {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNDetectedObjectObservation() } }
     public convenience init(boundingBox: CGRect) { self.init(); _stubValues.set("VNDetectedObjectObservation.boundingBox", boundingBox as CGRect); Behaviour.call("Vision.VNDetectedObjectObservation.init(boundingBox:)", [self, boundingBox]) }
+    public convenience init(requestRevision: Int, boundingBox: CGRect) { self.init(); _stubValues.set("VNDetectedObjectObservation.boundingBox", boundingBox as CGRect); Behaviour.call("Vision.VNDetectedObjectObservation.init(requestRevision:boundingBox:)", [self, requestRevision, boundingBox]) }
     open var boundingBox: CGRect { get { _stubValues.get("VNDetectedObjectObservation.boundingBox", "Vision.VNDetectedObjectObservation.boundingBox", Behaviour.value("Vision.VNDetectedObjectObservation.boundingBox", [self])) } }
+    open var globalSegmentationMask: VNPixelBufferObservation? { get { _stubValues.get("VNDetectedObjectObservation.globalSegmentationMask", "Vision.VNDetectedObjectObservation.globalSegmentationMask", Behaviour.value("Vision.VNDetectedObjectObservation.globalSegmentationMask", [self])) } }
+}
+open class VNFaceObservation: VNDetectedObjectObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNFaceObservation() } }
+    public convenience init(requestRevision: Int, boundingBox: CGRect, roll: NSNumber?, yaw: NSNumber?) { self.init(); _stubValues.set("VNDetectedObjectObservation.boundingBox", boundingBox as CGRect); _stubValues.set("VNFaceObservation.roll", roll as NSNumber?); _stubValues.set("VNFaceObservation.yaw", yaw as NSNumber?); Behaviour.call("Vision.VNFaceObservation.init(requestRevision:boundingBox:roll:yaw:)", [self, requestRevision, boundingBox, roll, yaw]) }
+    public convenience init(requestRevision: Int, boundingBox: CGRect, roll: NSNumber?, yaw: NSNumber?, pitch: NSNumber?) { self.init(); _stubValues.set("VNDetectedObjectObservation.boundingBox", boundingBox as CGRect); _stubValues.set("VNFaceObservation.roll", roll as NSNumber?); _stubValues.set("VNFaceObservation.yaw", yaw as NSNumber?); _stubValues.set("VNFaceObservation.pitch", pitch as NSNumber?); Behaviour.call("Vision.VNFaceObservation.init(requestRevision:boundingBox:roll:yaw:pitch:)", [self, requestRevision, boundingBox, roll, yaw, pitch]) }
+    open var landmarks: VNFaceLandmarks2D? { get { _stubValues.get("VNFaceObservation.landmarks", "Vision.VNFaceObservation.landmarks", Behaviour.value("Vision.VNFaceObservation.landmarks", [self])) } }
+    open var roll: NSNumber? { get { _stubValues.get("VNFaceObservation.roll", "Vision.VNFaceObservation.roll", Behaviour.value("Vision.VNFaceObservation.roll", [self])) } }
+    open var yaw: NSNumber? { get { _stubValues.get("VNFaceObservation.yaw", "Vision.VNFaceObservation.yaw", Behaviour.value("Vision.VNFaceObservation.yaw", [self])) } }
+    open var pitch: NSNumber? { get { _stubValues.get("VNFaceObservation.pitch", "Vision.VNFaceObservation.pitch", Behaviour.value("Vision.VNFaceObservation.pitch", [self])) } }
+    public var faceCaptureQuality: Float? { get { _stubValues.get("VNFaceObservation.faceCaptureQuality", "Vision.VNFaceObservation.faceCaptureQuality", Behaviour.value("Vision.VNFaceObservation.faceCaptureQuality", [self])) } }
+}
+open class VNClassificationObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNClassificationObservation() } }
+    open var identifier: String { get { _stubValues.get("VNClassificationObservation.identifier", "Vision.VNClassificationObservation.identifier", Behaviour.value("Vision.VNClassificationObservation.identifier", [self])) } }
+    open var hasPrecisionRecallCurve: Bool { get { _stubValues.get("VNClassificationObservation.hasPrecisionRecallCurve", "Vision.VNClassificationObservation.hasPrecisionRecallCurve", Behaviour.value("Vision.VNClassificationObservation.hasPrecisionRecallCurve", [self])) } }
+    open func hasMinimumRecall(_ minimumRecall: Float, forPrecision precision: Float) -> Bool { Stub.answer(Behaviour.value("Vision.VNClassificationObservation.hasMinimumRecall(_:forPrecision:)", [self, minimumRecall, precision]), "Vision.VNClassificationObservation.hasMinimumRecall(_:forPrecision:)") }
+    open func hasMinimumPrecision(_ minimumPrecision: Float, forRecall recall: Float) -> Bool { Stub.answer(Behaviour.value("Vision.VNClassificationObservation.hasMinimumPrecision(_:forRecall:)", [self, minimumPrecision, recall]), "Vision.VNClassificationObservation.hasMinimumPrecision(_:forRecall:)") }
+}
+open class VNRecognizedObjectObservation: VNDetectedObjectObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedObjectObservation() } }
+    open var labels: [VNClassificationObservation] { get { _stubValues.get("VNRecognizedObjectObservation.labels", "Vision.VNRecognizedObjectObservation.labels", Behaviour.value("Vision.VNRecognizedObjectObservation.labels", [self])) } }
+}
+open class VNCoreMLFeatureValueObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNCoreMLFeatureValueObservation() } }
+    open var featureName: String { get { _stubValues.get("VNCoreMLFeatureValueObservation.featureName", "Vision.VNCoreMLFeatureValueObservation.featureName", Behaviour.value("Vision.VNCoreMLFeatureValueObservation.featureName", [self])) } }
+}
+open class VNPixelBufferObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNPixelBufferObservation() } }
+    open var featureName: String? { get { _stubValues.get("VNPixelBufferObservation.featureName", "Vision.VNPixelBufferObservation.featureName", Behaviour.value("Vision.VNPixelBufferObservation.featureName", [self])) } }
 }
 open class VNRectangleObservation: VNDetectedObjectObservation {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRectangleObservation() } }
+    public convenience init(requestRevision: Int, topLeft: CGPoint, bottomLeft: CGPoint, bottomRight: CGPoint, topRight: CGPoint) { self.init(); _stubValues.set("VNRectangleObservation.topLeft", topLeft as CGPoint); _stubValues.set("VNRectangleObservation.bottomLeft", bottomLeft as CGPoint); _stubValues.set("VNRectangleObservation.bottomRight", bottomRight as CGPoint); _stubValues.set("VNRectangleObservation.topRight", topRight as CGPoint); Behaviour.call("Vision.VNRectangleObservation.init(requestRevision:topLeft:bottomLeft:bottomRight:topRight:)", [self, requestRevision, topLeft, bottomLeft, bottomRight, topRight]) }
+    public convenience init(requestRevision: Int, topLeft: CGPoint, topRight: CGPoint, bottomRight: CGPoint, bottomLeft: CGPoint) { self.init(); _stubValues.set("VNRectangleObservation.topLeft", topLeft as CGPoint); _stubValues.set("VNRectangleObservation.topRight", topRight as CGPoint); _stubValues.set("VNRectangleObservation.bottomRight", bottomRight as CGPoint); _stubValues.set("VNRectangleObservation.bottomLeft", bottomLeft as CGPoint); Behaviour.call("Vision.VNRectangleObservation.init(requestRevision:topLeft:topRight:bottomRight:bottomLeft:)", [self, requestRevision, topLeft, topRight, bottomRight, bottomLeft]) }
     open var topLeft: CGPoint { get { _stubValues.get("VNRectangleObservation.topLeft", "Vision.VNRectangleObservation.topLeft", Behaviour.value("Vision.VNRectangleObservation.topLeft", [self])) } }
     open var topRight: CGPoint { get { _stubValues.get("VNRectangleObservation.topRight", "Vision.VNRectangleObservation.topRight", Behaviour.value("Vision.VNRectangleObservation.topRight", [self])) } }
     open var bottomLeft: CGPoint { get { _stubValues.get("VNRectangleObservation.bottomLeft", "Vision.VNRectangleObservation.bottomLeft", Behaviour.value("Vision.VNRectangleObservation.bottomLeft", [self])) } }
     open var bottomRight: CGPoint { get { _stubValues.get("VNRectangleObservation.bottomRight", "Vision.VNRectangleObservation.bottomRight", Behaviour.value("Vision.VNRectangleObservation.bottomRight", [self])) } }
+}
+open class VNTrajectoryObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrajectoryObservation() } }
+    open var detectedPoints: [VNPoint] { get { _stubValues.get("VNTrajectoryObservation.detectedPoints", "Vision.VNTrajectoryObservation.detectedPoints", Behaviour.value("Vision.VNTrajectoryObservation.detectedPoints", [self])) } }
+    open var projectedPoints: [VNPoint] { get { _stubValues.get("VNTrajectoryObservation.projectedPoints", "Vision.VNTrajectoryObservation.projectedPoints", Behaviour.value("Vision.VNTrajectoryObservation.projectedPoints", [self])) } }
+    open var movingAverageRadius: CGFloat { get { _stubValues.get("VNTrajectoryObservation.movingAverageRadius", "Vision.VNTrajectoryObservation.movingAverageRadius", Behaviour.value("Vision.VNTrajectoryObservation.movingAverageRadius", [self])) } }
+}
+open class VNTextObservation: VNRectangleObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTextObservation() } }
+    open var characterBoxes: [VNRectangleObservation]? { get { _stubValues.get("VNTextObservation.characterBoxes", "Vision.VNTextObservation.characterBoxes", Behaviour.value("Vision.VNTextObservation.characterBoxes", [self])) } }
 }
 open class VNRecognizedText: NSObject, VNRequestRevisionProviding {
     public let _stubValues = StubValues()
@@ -90,31 +2341,166 @@ open class VNRecognizedTextObservation: VNRectangleObservation {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedTextObservation() } }
     open func topCandidates(_ maxCandidateCount: Int) -> [VNRecognizedText] { Stub.answer(Behaviour.value("Vision.VNRecognizedTextObservation.topCandidates(_:)", [self, maxCandidateCount]), "Vision.VNRecognizedTextObservation.topCandidates(_:)") }
 }
+open class VNBarcodeObservation: VNRectangleObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNBarcodeObservation() } }
+    open var barcodeDescriptor: CIBarcodeDescriptor? { get { _stubValues.get("VNBarcodeObservation.barcodeDescriptor", "Vision.VNBarcodeObservation.barcodeDescriptor", Behaviour.value("Vision.VNBarcodeObservation.barcodeDescriptor", [self])) } }
+    open var payloadStringValue: String? { get { _stubValues.get("VNBarcodeObservation.payloadStringValue", "Vision.VNBarcodeObservation.payloadStringValue", Behaviour.value("Vision.VNBarcodeObservation.payloadStringValue", [self])) } }
+    open var payloadData: Data? { get { _stubValues.get("VNBarcodeObservation.payloadData", "Vision.VNBarcodeObservation.payloadData", Behaviour.value("Vision.VNBarcodeObservation.payloadData", [self])) } }
+    open var isGS1DataCarrier: Bool { get { _stubValues.get("VNBarcodeObservation.isGS1DataCarrier", "Vision.VNBarcodeObservation.isGS1DataCarrier", Behaviour.value("Vision.VNBarcodeObservation.isGS1DataCarrier", [self])) } }
+    open var isColorInverted: Bool { get { _stubValues.get("VNBarcodeObservation.isColorInverted", "Vision.VNBarcodeObservation.isColorInverted", Behaviour.value("Vision.VNBarcodeObservation.isColorInverted", [self])) } }
+    open var supplementalCompositeType: VNBarcodeCompositeType { get { _stubValues.get("VNBarcodeObservation.supplementalCompositeType", "Vision.VNBarcodeObservation.supplementalCompositeType", Behaviour.value("Vision.VNBarcodeObservation.supplementalCompositeType", [self])) } }
+    open var supplementalPayloadString: String? { get { _stubValues.get("VNBarcodeObservation.supplementalPayloadString", "Vision.VNBarcodeObservation.supplementalPayloadString", Behaviour.value("Vision.VNBarcodeObservation.supplementalPayloadString", [self])) } }
+    open var supplementalPayloadData: Data? { get { _stubValues.get("VNBarcodeObservation.supplementalPayloadData", "Vision.VNBarcodeObservation.supplementalPayloadData", Behaviour.value("Vision.VNBarcodeObservation.supplementalPayloadData", [self])) } }
+}
+open class VNHorizonObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHorizonObservation() } }
+    open var transform: CGAffineTransform { get { _stubValues.get("VNHorizonObservation.transform", "Vision.VNHorizonObservation.transform", Behaviour.value("Vision.VNHorizonObservation.transform", [self])) } }
+    open var angle: CGFloat { get { _stubValues.get("VNHorizonObservation.angle", "Vision.VNHorizonObservation.angle", Behaviour.value("Vision.VNHorizonObservation.angle", [self])) } }
+    open func transform(forImageWidth width: Int, height: Int) -> CGAffineTransform { Stub.answer(Behaviour.value("Vision.VNHorizonObservation.transform(forImageWidth:height:)", [self, width, height]), "Vision.VNHorizonObservation.transform(forImageWidth:height:)") }
+}
+open class VNImageAlignmentObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageAlignmentObservation() } }
+}
+open class VNImageTranslationAlignmentObservation: VNImageAlignmentObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageTranslationAlignmentObservation() } }
+    open var alignmentTransform: CGAffineTransform { get { _stubValues.get("VNImageTranslationAlignmentObservation.alignmentTransform", "Vision.VNImageTranslationAlignmentObservation.alignmentTransform", Behaviour.value("Vision.VNImageTranslationAlignmentObservation.alignmentTransform", [self])) } }
+}
+open class VNImageHomographicAlignmentObservation: VNImageAlignmentObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageHomographicAlignmentObservation() } }
+}
+open class VNSaliencyImageObservation: VNPixelBufferObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNSaliencyImageObservation() } }
+    open var salientObjects: [VNRectangleObservation]? { get { _stubValues.get("VNSaliencyImageObservation.salientObjects", "Vision.VNSaliencyImageObservation.salientObjects", Behaviour.value("Vision.VNSaliencyImageObservation.salientObjects", [self])) } }
+}
+open class VNFeaturePrintObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNFeaturePrintObservation() } }
+    open var elementType: VNElementType { get { _stubValues.get("VNFeaturePrintObservation.elementType", "Vision.VNFeaturePrintObservation.elementType", Behaviour.value("Vision.VNFeaturePrintObservation.elementType", [self])) } }
+    open var elementCount: Int { get { _stubValues.get("VNFeaturePrintObservation.elementCount", "Vision.VNFeaturePrintObservation.elementCount", Behaviour.value("Vision.VNFeaturePrintObservation.elementCount", [self])) } }
+    open var data: Data { get { _stubValues.get("VNFeaturePrintObservation.data", "Vision.VNFeaturePrintObservation.data", Behaviour.value("Vision.VNFeaturePrintObservation.data", [self])) } }
+    open func computeDistance(_ outDistance: UnsafeMutablePointer<Float>, to featurePrint: VNFeaturePrintObservation) throws { Behaviour.call("Vision.VNFeaturePrintObservation.computeDistance(_:to:)", [self, outDistance, featurePrint]) }
+}
+open class VNContoursObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNContoursObservation() } }
+    open var contourCount: Int { get { _stubValues.get("VNContoursObservation.contourCount", "Vision.VNContoursObservation.contourCount", Behaviour.value("Vision.VNContoursObservation.contourCount", [self])) } }
+    open func contour(at contourIndex: Int) throws -> VNContour { Stub.answer(Behaviour.value("Vision.VNContoursObservation.contour(at:)", [self, contourIndex]), "Vision.VNContoursObservation.contour(at:)") }
+    open var topLevelContourCount: Int { get { _stubValues.get("VNContoursObservation.topLevelContourCount", "Vision.VNContoursObservation.topLevelContourCount", Behaviour.value("Vision.VNContoursObservation.topLevelContourCount", [self])) } }
+    open var topLevelContours: [VNContour] { get { _stubValues.get("VNContoursObservation.topLevelContours", "Vision.VNContoursObservation.topLevelContours", Behaviour.value("Vision.VNContoursObservation.topLevelContours", [self])) } }
+    open func contour(at indexPath: IndexPath) throws -> VNContour { Stub.answer(Behaviour.value("Vision.VNContoursObservation.contour(at:)", [self, indexPath]), "Vision.VNContoursObservation.contour(at:)") }
+    open var normalizedPath: CGPath { get { _stubValues.get("VNContoursObservation.normalizedPath", "Vision.VNContoursObservation.normalizedPath", Behaviour.value("Vision.VNContoursObservation.normalizedPath", [self])) } }
+}
+open class VNRecognizedPointsObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedPointsObservation() } }
+    open var availableKeys: [VNRecognizedPointKey] { get { _stubValues.get("VNRecognizedPointsObservation.availableKeys", "Vision.VNRecognizedPointsObservation.availableKeys", Behaviour.value("Vision.VNRecognizedPointsObservation.availableKeys", [self])) } }
+    open var availableGroupKeys: [VNRecognizedPointGroupKey] { get { _stubValues.get("VNRecognizedPointsObservation.availableGroupKeys", "Vision.VNRecognizedPointsObservation.availableGroupKeys", Behaviour.value("Vision.VNRecognizedPointsObservation.availableGroupKeys", [self])) } }
+    open func recognizedPoint(forKey pointKey: VNRecognizedPointKey) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNRecognizedPointsObservation.recognizedPoint(forKey:)", [self, pointKey]), "Vision.VNRecognizedPointsObservation.recognizedPoint(forKey:)") }
+    open func recognizedPoints(forGroupKey groupKey: VNRecognizedPointGroupKey) throws -> [VNRecognizedPointKey : VNRecognizedPoint] { Stub.answer(Behaviour.value("Vision.VNRecognizedPointsObservation.recognizedPoints(forGroupKey:)", [self, groupKey]), "Vision.VNRecognizedPointsObservation.recognizedPoints(forGroupKey:)") }
+}
+open class VNHumanObservation: VNDetectedObjectObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanObservation() } }
+    open var upperBodyOnly: Bool { get { _stubValues.get("VNHumanObservation.upperBodyOnly", "Vision.VNHumanObservation.upperBodyOnly", Behaviour.value("Vision.VNHumanObservation.upperBodyOnly", [self])) } }
+}
+open class VNInstanceMaskObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNInstanceMaskObservation() } }
+    open var allInstances: IndexSet { get { _stubValues.get("VNInstanceMaskObservation.allInstances", "Vision.VNInstanceMaskObservation.allInstances", Behaviour.value("Vision.VNInstanceMaskObservation.allInstances", [self])) } }
+}
+open class VNAnimalBodyPoseObservation: VNRecognizedPointsObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNAnimalBodyPoseObservation() } }
+    open var availableJointNames: [VNAnimalBodyPoseObservation.JointName] { get { _stubValues.get("VNAnimalBodyPoseObservation.availableJointNames", "Vision.VNAnimalBodyPoseObservation.availableJointNames", Behaviour.value("Vision.VNAnimalBodyPoseObservation.availableJointNames", [self])) } }
+    open var availableJointGroupNames: [VNAnimalBodyPoseObservation.JointsGroupName] { get { _stubValues.get("VNAnimalBodyPoseObservation.availableJointGroupNames", "Vision.VNAnimalBodyPoseObservation.availableJointGroupNames", Behaviour.value("Vision.VNAnimalBodyPoseObservation.availableJointGroupNames", [self])) } }
+    open func recognizedPoint(_ jointName: VNAnimalBodyPoseObservation.JointName) throws -> VNRecognizedPoint { Stub.answer(Behaviour.value("Vision.VNAnimalBodyPoseObservation.recognizedPoint(_:)", [self, jointName]), "Vision.VNAnimalBodyPoseObservation.recognizedPoint(_:)") }
+    open func recognizedPoints(_ jointsGroupName: VNAnimalBodyPoseObservation.JointsGroupName) throws -> [VNAnimalBodyPoseObservation.JointName : VNRecognizedPoint] { Stub.answer(Behaviour.value("Vision.VNAnimalBodyPoseObservation.recognizedPoints(_:)", [self, jointsGroupName]), "Vision.VNAnimalBodyPoseObservation.recognizedPoints(_:)") }
+    public struct JointName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: VNRecognizedPointKey
+        public init(rawValue: VNRecognizedPointKey) { self.rawValue = rawValue }
+    }
+    public struct JointsGroupName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: VNRecognizedPointGroupKey
+        public init(rawValue: VNRecognizedPointGroupKey) { self.rawValue = rawValue }
+    }
+}
+open class VNRecognizedPoints3DObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedPoints3DObservation() } }
+    open var availableKeys: [VNRecognizedPointKey] { get { _stubValues.get("VNRecognizedPoints3DObservation.availableKeys", "Vision.VNRecognizedPoints3DObservation.availableKeys", Behaviour.value("Vision.VNRecognizedPoints3DObservation.availableKeys", [self])) } }
+    open var availableGroupKeys: [VNRecognizedPointGroupKey] { get { _stubValues.get("VNRecognizedPoints3DObservation.availableGroupKeys", "Vision.VNRecognizedPoints3DObservation.availableGroupKeys", Behaviour.value("Vision.VNRecognizedPoints3DObservation.availableGroupKeys", [self])) } }
+    open func recognizedPoint(forKey pointKey: VNRecognizedPointKey) throws -> VNRecognizedPoint3D { Stub.answer(Behaviour.value("Vision.VNRecognizedPoints3DObservation.recognizedPoint(forKey:)", [self, pointKey]), "Vision.VNRecognizedPoints3DObservation.recognizedPoint(forKey:)") }
+    open func recognizedPoints(forGroupKey groupKey: VNRecognizedPointGroupKey) throws -> [VNRecognizedPointKey : VNRecognizedPoint3D] { Stub.answer(Behaviour.value("Vision.VNRecognizedPoints3DObservation.recognizedPoints(forGroupKey:)", [self, groupKey]), "Vision.VNRecognizedPoints3DObservation.recognizedPoints(forGroupKey:)") }
+}
+open class VNHumanBodyPose3DObservation: VNRecognizedPoints3DObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNHumanBodyPose3DObservation() } }
+    open var heightEstimation: VNHumanBodyPose3DObservation.HeightEstimation { get { _stubValues.get("VNHumanBodyPose3DObservation.heightEstimation", "Vision.VNHumanBodyPose3DObservation.heightEstimation", Behaviour.value("Vision.VNHumanBodyPose3DObservation.heightEstimation", [self])) } }
+    open var availableJointsGroupNames: [VNHumanBodyPose3DObservation.JointsGroupName] { get { _stubValues.get("VNHumanBodyPose3DObservation.availableJointsGroupNames", "Vision.VNHumanBodyPose3DObservation.availableJointsGroupNames", Behaviour.value("Vision.VNHumanBodyPose3DObservation.availableJointsGroupNames", [self])) } }
+    open var availableJointNames: [VNHumanBodyPose3DObservation.JointName] { get { _stubValues.get("VNHumanBodyPose3DObservation.availableJointNames", "Vision.VNHumanBodyPose3DObservation.availableJointNames", Behaviour.value("Vision.VNHumanBodyPose3DObservation.availableJointNames", [self])) } }
+    open var bodyHeight: Float { get { _stubValues.get("VNHumanBodyPose3DObservation.bodyHeight", "Vision.VNHumanBodyPose3DObservation.bodyHeight", Behaviour.value("Vision.VNHumanBodyPose3DObservation.bodyHeight", [self])) } }
+    open func recognizedPoints(_ jointsGroupName: VNHumanBodyPose3DObservation.JointsGroupName) throws -> [VNHumanBodyPose3DObservation.JointName : VNHumanBodyRecognizedPoint3D] { Stub.answer(Behaviour.value("Vision.VNHumanBodyPose3DObservation.recognizedPoints(_:)", [self, jointsGroupName]), "Vision.VNHumanBodyPose3DObservation.recognizedPoints(_:)") }
+    open func recognizedPoint(_ jointName: VNHumanBodyPose3DObservation.JointName) throws -> VNHumanBodyRecognizedPoint3D { Stub.answer(Behaviour.value("Vision.VNHumanBodyPose3DObservation.recognizedPoint(_:)", [self, jointName]), "Vision.VNHumanBodyPose3DObservation.recognizedPoint(_:)") }
+    open func pointInImage(_ jointName: VNHumanBodyPose3DObservation.JointName) throws -> VNPoint { Stub.answer(Behaviour.value("Vision.VNHumanBodyPose3DObservation.pointInImage(_:)", [self, jointName]), "Vision.VNHumanBodyPose3DObservation.pointInImage(_:)") }
+    open func parentJointName(_ jointName: VNHumanBodyPose3DObservation.JointName) -> VNHumanBodyPose3DObservation.JointName? { Stub.answer(Behaviour.value("Vision.VNHumanBodyPose3DObservation.parentJointName(_:)", [self, jointName]), "Vision.VNHumanBodyPose3DObservation.parentJointName(_:)") }
+    public enum HeightEstimation: Int, @unchecked Sendable {
+        case reference = 0
+        case measured = 1
+    }
+    public struct JointName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: VNRecognizedPointKey
+        public init(rawValue: VNRecognizedPointKey) { self.rawValue = rawValue }
+    }
+    public struct JointsGroupName: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: VNRecognizedPointGroupKey
+        public init(rawValue: VNRecognizedPointGroupKey) { self.rawValue = rawValue }
+    }
+}
+open class VNImageAestheticsScoresObservation: VNObservation {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageAestheticsScoresObservation() } }
+    open var isUtility: Bool { get { _stubValues.get("VNImageAestheticsScoresObservation.isUtility", "Vision.VNImageAestheticsScoresObservation.isUtility", Behaviour.value("Vision.VNImageAestheticsScoresObservation.isUtility", [self])) } }
+    open var overallScore: Float { get { _stubValues.get("VNImageAestheticsScoresObservation.overallScore", "Vision.VNImageAestheticsScoresObservation.overallScore", Behaviour.value("Vision.VNImageAestheticsScoresObservation.overallScore", [self])) } }
+}
+public struct VNAnimalIdentifier: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+open class VNRecognizeAnimalsRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizeAnimalsRequest() } }
+    open class func knownAnimalIdentifiers(forRevision requestRevision: Int) throws -> [VNAnimalIdentifier] { Stub.answer(Behaviour.value("Vision.VNRecognizeAnimalsRequest.knownAnimalIdentifiers(forRevision:)", [requestRevision]), "Vision.VNRecognizeAnimalsRequest.knownAnimalIdentifiers(forRevision:)") }
+    open func supportedIdentifiers() throws -> [VNAnimalIdentifier] { Stub.answer(Behaviour.value("Vision.VNRecognizeAnimalsRequest.supportedIdentifiers()", [self]), "Vision.VNRecognizeAnimalsRequest.supportedIdentifiers()") }
+    open var results: [VNRecognizedObjectObservation]? { get { _stubValues.get("VNRecognizeAnimalsRequest.results", "Vision.VNRecognizeAnimalsRequest.results", Behaviour.value("Vision.VNRecognizeAnimalsRequest.results", [self])) } }
+}
 public enum VNRequestTextRecognitionLevel: Int, @unchecked Sendable {
     case accurate = 0
     case fast = 1
 }
 open class VNRecognizeTextRequest: VNImageBasedRequest, VNRequestProgressProviding {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizeTextRequest() } }
+    open class func supportedRecognitionLanguages(for recognitionLevel: VNRequestTextRecognitionLevel, revision requestRevision: Int) throws -> [String] { Stub.answer(Behaviour.value("Vision.VNRecognizeTextRequest.supportedRecognitionLanguages(for:revision:)", [recognitionLevel, requestRevision]), "Vision.VNRecognizeTextRequest.supportedRecognitionLanguages(for:revision:)") }
+    open func supportedRecognitionLanguages() throws -> [String] { Stub.answer(Behaviour.value("Vision.VNRecognizeTextRequest.supportedRecognitionLanguages()", [self]), "Vision.VNRecognizeTextRequest.supportedRecognitionLanguages()") }
     open var recognitionLanguages: [String] { get { _stubValues.get("VNRecognizeTextRequest.recognitionLanguages", "Vision.VNRecognizeTextRequest.recognitionLanguages", Behaviour.value("Vision.VNRecognizeTextRequest.recognitionLanguages", [self])) } set { _stubValues.set("VNRecognizeTextRequest.recognitionLanguages", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.recognitionLanguages=", [self, newValue]) } }
     open var customWords: [String] { get { _stubValues.get("VNRecognizeTextRequest.customWords", "Vision.VNRecognizeTextRequest.customWords", Behaviour.value("Vision.VNRecognizeTextRequest.customWords", [self])) } set { _stubValues.set("VNRecognizeTextRequest.customWords", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.customWords=", [self, newValue]) } }
     open var recognitionLevel: VNRequestTextRecognitionLevel { get { _stubValues.get("VNRecognizeTextRequest.recognitionLevel", "Vision.VNRecognizeTextRequest.recognitionLevel", Behaviour.value("Vision.VNRecognizeTextRequest.recognitionLevel", [self])) } set { _stubValues.set("VNRecognizeTextRequest.recognitionLevel", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.recognitionLevel=", [self, newValue]) } }
     open var usesLanguageCorrection: Bool { get { _stubValues.get("VNRecognizeTextRequest.usesLanguageCorrection", "Vision.VNRecognizeTextRequest.usesLanguageCorrection", Behaviour.value("Vision.VNRecognizeTextRequest.usesLanguageCorrection", [self])) } set { _stubValues.set("VNRecognizeTextRequest.usesLanguageCorrection", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.usesLanguageCorrection=", [self, newValue]) } }
     open var automaticallyDetectsLanguage: Bool { get { _stubValues.get("VNRecognizeTextRequest.automaticallyDetectsLanguage", "Vision.VNRecognizeTextRequest.automaticallyDetectsLanguage", Behaviour.value("Vision.VNRecognizeTextRequest.automaticallyDetectsLanguage", [self])) } set { _stubValues.set("VNRecognizeTextRequest.automaticallyDetectsLanguage", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.automaticallyDetectsLanguage=", [self, newValue]) } }
+    open var minimumTextHeight: Float { get { _stubValues.get("VNRecognizeTextRequest.minimumTextHeight", "Vision.VNRecognizeTextRequest.minimumTextHeight", Behaviour.value("Vision.VNRecognizeTextRequest.minimumTextHeight", [self])) } set { _stubValues.set("VNRecognizeTextRequest.minimumTextHeight", newValue); Behaviour.call("Vision.VNRecognizeTextRequest.minimumTextHeight=", [self, newValue]) } }
     open var results: [VNRecognizedTextObservation]? { get { _stubValues.get("VNRecognizeTextRequest.results", "Vision.VNRecognizeTextRequest.results", Behaviour.value("Vision.VNRecognizeTextRequest.results", [self])) } }
+}
+open class VNRecognizedPoint3D: VNPoint3D {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNRecognizedPoint3D() } }
+    open var identifier: VNRecognizedPointKey { get { _stubValues.get("VNRecognizedPoint3D.identifier", "Vision.VNRecognizedPoint3D.identifier", Behaviour.value("Vision.VNRecognizedPoint3D.identifier", [self])) } }
 }
 open class VNRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNRequest() } }
     public init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNRequest.init(completionHandler:)", [self, completionHandler]) }
+    open var preferBackgroundProcessing: Bool { get { _stubValues.get("VNRequest.preferBackgroundProcessing", "Vision.VNRequest.preferBackgroundProcessing", Behaviour.value("Vision.VNRequest.preferBackgroundProcessing", [self])) } set { _stubValues.set("VNRequest.preferBackgroundProcessing", newValue); Behaviour.call("Vision.VNRequest.preferBackgroundProcessing=", [self, newValue]) } }
+    open var usesCPUOnly: Bool { get { _stubValues.get("VNRequest.usesCPUOnly", "Vision.VNRequest.usesCPUOnly", Behaviour.value("Vision.VNRequest.usesCPUOnly", [self])) } set { _stubValues.set("VNRequest.usesCPUOnly", newValue); Behaviour.call("Vision.VNRequest.usesCPUOnly=", [self, newValue]) } }
     open var completionHandler: VNRequestCompletionHandler? { get { _stubValues.get("VNRequest.completionHandler", "Vision.VNRequest.completionHandler", Behaviour.value("Vision.VNRequest.completionHandler", [self])) } }
     open var revision: Int { get { _stubValues.get("VNRequest.revision", "Vision.VNRequest.revision", Behaviour.value("Vision.VNRequest.revision", [self])) } set { _stubValues.set("VNRequest.revision", newValue); Behaviour.call("Vision.VNRequest.revision=", [self, newValue]) } }
+    open class var supportedRevisions: IndexSet { get { Stub.statics.get("VNRequest.supportedRevisions", "Vision.VNRequest.supportedRevisions", Behaviour.value("Vision.VNRequest.supportedRevisions", [])) } }
+    open class var defaultRevision: Int { get { Stub.statics.get("VNRequest.defaultRevision", "Vision.VNRequest.defaultRevision", Behaviour.value("Vision.VNRequest.defaultRevision", [])) } }
+    open class var currentRevision: Int { get { Stub.statics.get("VNRequest.currentRevision", "Vision.VNRequest.currentRevision", Behaviour.value("Vision.VNRequest.currentRevision", [])) } }
     open func cancel() { Behaviour.call("Vision.VNRequest.cancel()", [self]) }
 }
 extension VNRequest: _StubMakeable {}
 open class VNImageBasedRequest: VNRequest {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNImageBasedRequest() } }
+    open var regionOfInterest: CGRect { get { _stubValues.get("VNImageBasedRequest.regionOfInterest", "Vision.VNImageBasedRequest.regionOfInterest", Behaviour.value("Vision.VNImageBasedRequest.regionOfInterest", [self])) } set { _stubValues.set("VNImageBasedRequest.regionOfInterest", newValue); Behaviour.call("Vision.VNImageBasedRequest.regionOfInterest=", [self, newValue]) } }
 }
 public protocol VNRequestProgressProviding: AnyObject {
     var progressHandler: VNRequestProgressHandler { get set }
@@ -140,15 +2526,466 @@ open class VNImageRequestHandler: NSObject {
     public init(url imageURL: URL, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(url:orientation:options:)", [self, imageURL, orientation, options]) }
     public init(data imageData: Data, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(data:options:)", [self, imageData, options]) }
     public init(data imageData: Data, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(data:orientation:options:)", [self, imageData, orientation, options]) }
+    public init(cmSampleBuffer sampleBuffer: CMSampleBuffer, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cmSampleBuffer:options:)", [self, sampleBuffer, options]) }
+    public init(cmSampleBuffer sampleBuffer: CMSampleBuffer, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cmSampleBuffer:orientation:options:)", [self, sampleBuffer, orientation, options]) }
+    public init(cmSampleBuffer sampleBuffer: CMSampleBuffer, depthData: AVDepthData, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:]) { super.init(); Behaviour.call("Vision.VNImageRequestHandler.init(cmSampleBuffer:depthData:orientation:options:)", [self, sampleBuffer, depthData, orientation, options]) }
     open func perform(_ requests: [VNRequest]) throws { Behaviour.call("Vision.VNImageRequestHandler.perform(_:)", [self, requests]) }
 }
 extension VNImageRequestHandler: _StubMakeable {}
+open class VNSequenceRequestHandler: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNSequenceRequestHandler() } }
+    open func perform(_ requests: [VNRequest], onImageURL imageURL: URL) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageURL:)", [self, requests, imageURL]) }
+    open func perform(_ requests: [VNRequest], onImageURL imageURL: URL, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageURL:orientation:)", [self, requests, imageURL, orientation]) }
+    open func perform(_ requests: [VNRequest], onImageData imageData: Data) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageData:)", [self, requests, imageData]) }
+    open func perform(_ requests: [VNRequest], onImageData imageData: Data, orientation: CGImagePropertyOrientation) throws { Behaviour.call("Vision.VNSequenceRequestHandler.perform(_:onImageData:orientation:)", [self, requests, imageData, orientation]) }
+}
+extension VNSequenceRequestHandler: _StubMakeable {}
 public protocol VNRequestRevisionProviding: AnyObject {
     var requestRevision: Int { get }
 }
 extension VNRequestRevisionProviding {
     public var requestRevision: Int { get { Stub.answer(Behaviour.value("Vision.VNRequestRevisionProviding.requestRevision", [self]), "Vision.VNRequestRevisionProviding.requestRevision") } }
 }
+open class VNStatefulRequest: VNImageBasedRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNStatefulRequest() } }
+    public init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNStatefulRequest.frameAnalysisSpacing", frameAnalysisSpacing as CMTime); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNStatefulRequest.init(frameAnalysisSpacing:completionHandler:)", [self, frameAnalysisSpacing, completionHandler]) }
+    open var minimumLatencyFrameCount: Int { get { _stubValues.get("VNStatefulRequest.minimumLatencyFrameCount", "Vision.VNStatefulRequest.minimumLatencyFrameCount", Behaviour.value("Vision.VNStatefulRequest.minimumLatencyFrameCount", [self])) } }
+    open var frameAnalysisSpacing: CMTime { get { _stubValues.get("VNStatefulRequest.frameAnalysisSpacing", "Vision.VNStatefulRequest.frameAnalysisSpacing", Behaviour.value("Vision.VNStatefulRequest.frameAnalysisSpacing", [self])) } }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
+}
+open class VNTargetedImageRequest: VNImageBasedRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTargetedImageRequest() } }
+    public init(targetedCGImage cgImage: CGImage, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCGImage:options:completionHandler:)", [self, cgImage, options, completionHandler]) }
+    public init(targetedCGImage cgImage: CGImage, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCGImage:orientation:options:completionHandler:)", [self, cgImage, orientation, options, completionHandler]) }
+    public init(targetedCIImage ciImage: CIImage, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCIImage:options:completionHandler:)", [self, ciImage, options, completionHandler]) }
+    public init(targetedCIImage ciImage: CIImage, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCIImage:orientation:options:completionHandler:)", [self, ciImage, orientation, options, completionHandler]) }
+    public init(targetedImageURL imageURL: URL, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedImageURL:options:completionHandler:)", [self, imageURL, options, completionHandler]) }
+    public init(targetedImageURL imageURL: URL, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedImageURL:orientation:options:completionHandler:)", [self, imageURL, orientation, options, completionHandler]) }
+    public init(targetedImageData imageData: Data, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedImageData:options:completionHandler:)", [self, imageData, options, completionHandler]) }
+    public init(targetedImageData imageData: Data, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedImageData:orientation:options:completionHandler:)", [self, imageData, orientation, options, completionHandler]) }
+    public init(targetedCMSampleBuffer sampleBuffer: CMSampleBuffer, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCMSampleBuffer:options:completionHandler:)", [self, sampleBuffer, options, completionHandler]) }
+    public init(targetedCMSampleBuffer sampleBuffer: CMSampleBuffer, orientation: CGImagePropertyOrientation, options: [VNImageOption : Any] = [:], completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTargetedImageRequest.init(targetedCMSampleBuffer:orientation:options:completionHandler:)", [self, sampleBuffer, orientation, options, completionHandler]) }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
+}
+open class VNTrackHomographicImageRegistrationRequest: VNStatefulRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackHomographicImageRegistrationRequest() } }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackHomographicImageRegistrationRequest.init(completionHandler:)", [self, completionHandler]) }
+    open var results: [VNImageHomographicAlignmentObservation]? { get { _stubValues.get("VNTrackHomographicImageRegistrationRequest.results", "Vision.VNTrackHomographicImageRegistrationRequest.results", Behaviour.value("Vision.VNTrackHomographicImageRegistrationRequest.results", [self])) } }
+    public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
+}
+open class VNTrackObjectRequest: VNTrackingRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackObjectRequest() } }
+    public init(detectedObjectObservation observation: VNDetectedObjectObservation) { super.init(); Behaviour.call("Vision.VNTrackObjectRequest.init(detectedObjectObservation:)", [self, observation]) }
+    public init(detectedObjectObservation observation: VNDetectedObjectObservation, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackObjectRequest.init(detectedObjectObservation:completionHandler:)", [self, observation, completionHandler]) }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
+}
+open class VNTrackOpticalFlowRequest: VNStatefulRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackOpticalFlowRequest() } }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackOpticalFlowRequest.init(completionHandler:)", [self, completionHandler]) }
+    open var computationAccuracy: VNTrackOpticalFlowRequest.ComputationAccuracy { get { _stubValues.get("VNTrackOpticalFlowRequest.computationAccuracy", "Vision.VNTrackOpticalFlowRequest.computationAccuracy", Behaviour.value("Vision.VNTrackOpticalFlowRequest.computationAccuracy", [self])) } set { _stubValues.set("VNTrackOpticalFlowRequest.computationAccuracy", newValue); Behaviour.call("Vision.VNTrackOpticalFlowRequest.computationAccuracy=", [self, newValue]) } }
+    open var outputPixelFormat: OSType { get { _stubValues.get("VNTrackOpticalFlowRequest.outputPixelFormat", "Vision.VNTrackOpticalFlowRequest.outputPixelFormat", Behaviour.value("Vision.VNTrackOpticalFlowRequest.outputPixelFormat", [self])) } set { _stubValues.set("VNTrackOpticalFlowRequest.outputPixelFormat", newValue); Behaviour.call("Vision.VNTrackOpticalFlowRequest.outputPixelFormat=", [self, newValue]) } }
+    open var keepNetworkOutput: Bool { get { _stubValues.get("VNTrackOpticalFlowRequest.keepNetworkOutput", "Vision.VNTrackOpticalFlowRequest.keepNetworkOutput", Behaviour.value("Vision.VNTrackOpticalFlowRequest.keepNetworkOutput", [self])) } set { _stubValues.set("VNTrackOpticalFlowRequest.keepNetworkOutput", newValue); Behaviour.call("Vision.VNTrackOpticalFlowRequest.keepNetworkOutput=", [self, newValue]) } }
+    open var results: [VNPixelBufferObservation]? { get { _stubValues.get("VNTrackOpticalFlowRequest.results", "Vision.VNTrackOpticalFlowRequest.results", Behaviour.value("Vision.VNTrackOpticalFlowRequest.results", [self])) } }
+    public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
+    public enum ComputationAccuracy: UInt, @unchecked Sendable {
+        case low = 0
+        case medium = 1
+        case high = 2
+        case veryHigh = 3
+    }
+}
+open class VNTrackRectangleRequest: VNTrackingRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackRectangleRequest() } }
+    public convenience init(rectangleObservation observation: VNRectangleObservation) { self.init(); Behaviour.call("Vision.VNTrackRectangleRequest.init(rectangleObservation:)", [self, observation]) }
+    public init(rectangleObservation observation: VNRectangleObservation, completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackRectangleRequest.init(rectangleObservation:completionHandler:)", [self, observation, completionHandler]) }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(completionHandler: completionHandler) }
+}
+open class VNTrackTranslationalImageRegistrationRequest: VNStatefulRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackTranslationalImageRegistrationRequest() } }
+    public override init(completionHandler: VNRequestCompletionHandler? = nil) { super.init(); _stubValues.set("VNRequest.completionHandler", completionHandler as VNRequestCompletionHandler?); Behaviour.call("Vision.VNTrackTranslationalImageRegistrationRequest.init(completionHandler:)", [self, completionHandler]) }
+    open var results: [VNImageTranslationAlignmentObservation]? { get { _stubValues.get("VNTrackTranslationalImageRegistrationRequest.results", "Vision.VNTrackTranslationalImageRegistrationRequest.results", Behaviour.value("Vision.VNTrackTranslationalImageRegistrationRequest.results", [self])) } }
+    public override init(frameAnalysisSpacing: CMTime, completionHandler: VNRequestCompletionHandler? = nil) { super.init(frameAnalysisSpacing: frameAnalysisSpacing, completionHandler: completionHandler) }
+}
+public enum VNRequestTrackingLevel: UInt, @unchecked Sendable {
+    case accurate = 0
+    case fast = 1
+}
+open class VNTrackingRequest: VNImageBasedRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { VNTrackingRequest() } }
+    open func supportedNumber(ofTrackersAndReturnError error: NSErrorPointer) -> Int { Stub.answer(Behaviour.value("Vision.VNTrackingRequest.supportedNumber(ofTrackersAndReturnError:)", [self, error]), "Vision.VNTrackingRequest.supportedNumber(ofTrackersAndReturnError:)") }
+    open var inputObservation: VNDetectedObjectObservation { get { _stubValues.get("VNTrackingRequest.inputObservation", "Vision.VNTrackingRequest.inputObservation", Behaviour.value("Vision.VNTrackingRequest.inputObservation", [self])) } set { _stubValues.set("VNTrackingRequest.inputObservation", newValue); Behaviour.call("Vision.VNTrackingRequest.inputObservation=", [self, newValue]) } }
+    open var trackingLevel: VNRequestTrackingLevel { get { _stubValues.get("VNTrackingRequest.trackingLevel", "Vision.VNTrackingRequest.trackingLevel", Behaviour.value("Vision.VNTrackingRequest.trackingLevel", [self])) } set { _stubValues.set("VNTrackingRequest.trackingLevel", newValue); Behaviour.call("Vision.VNTrackingRequest.trackingLevel=", [self, newValue]) } }
+    open var isLastFrame: Bool { get { _stubValues.get("VNTrackingRequest.isLastFrame", "Vision.VNTrackingRequest.isLastFrame", Behaviour.value("Vision.VNTrackingRequest.isLastFrame", [self])) } set { _stubValues.set("VNTrackingRequest.isLastFrame", newValue); Behaviour.call("Vision.VNTrackingRequest.isLastFrame=", [self, newValue]) } }
+}
+public enum VNImageCropAndScaleOption: UInt, @unchecked Sendable {
+    case centerCrop = 0
+    case scaleFit = 1
+    case scaleFill = 2
+    case scaleFitRotate90CCW = 257
+    case scaleFillRotate90CCW = 258
+}
+public struct VNComputeStage: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+public enum VNElementType: UInt, @unchecked Sendable {
+    case unknown = 0
+    case float = 1
+    case double = 2
+}
+public struct VNVideoProcessingOption: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+@frozen public enum VNChirality: Int, @unchecked Sendable {
+    case unknown = 0
+    case left = -1
+    case right = 1
+}
+@frozen public enum VNPointsClassification: Int, @unchecked Sendable {
+    case disconnected = 0
+    case openPath = 1
+    case closedPath = 2
+}
+@frozen public enum VNBarcodeCompositeType: Int, @unchecked Sendable {
+    case none = 0
+    case linked = 1
+    case gs1TypeA = 2
+    case gs1TypeB = 3
+    case gs1TypeC = 4
+}
+public struct VNRecognizedPointKey: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+public struct VNRecognizedPointGroupKey: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+open class VNVideoProcessor: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { VNVideoProcessor() } }
+    public init(url videoURL: URL) { super.init(); Behaviour.call("Vision.VNVideoProcessor.init(url:)", [self, videoURL]) }
+    open func addRequest(_ request: VNRequest, processingOptions: VNVideoProcessor.RequestProcessingOptions) throws { Behaviour.call("Vision.VNVideoProcessor.addRequest(_:processingOptions:)", [self, request, processingOptions]) }
+    open func add(_ request: VNRequest, withProcessingOptions processingOptions: [VNVideoProcessingOption : Any] = [:]) throws { Behaviour.call("Vision.VNVideoProcessor.add(_:withProcessingOptions:)", [self, request, processingOptions]) }
+    open func removeRequest(_ request: VNRequest) throws { Behaviour.call("Vision.VNVideoProcessor.removeRequest(_:)", [self, request]) }
+    open func analyze(_ timeRange: CMTimeRange) throws { Behaviour.call("Vision.VNVideoProcessor.analyze(_:)", [self, timeRange]) }
+    open func analyze(with timeRange: CMTimeRange) throws { Behaviour.call("Vision.VNVideoProcessor.analyze(with:)", [self, timeRange]) }
+    open func cancel() { Behaviour.call("Vision.VNVideoProcessor.cancel()", [self]) }
+    open class Cadence: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Cadence() } }
+    }
+    open class FrameRateCadence: VNVideoProcessor.Cadence {
+        public override init() { super.init() }
+        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { FrameRateCadence() } }
+        public init(_ frameRate: Int) { super.init(); _stubValues.set("VNVideoProcessor.FrameRateCadence.frameRate", frameRate as Int); Behaviour.call("Vision.VNVideoProcessor.FrameRateCadence.init(_:)", [self, frameRate]) }
+        open var frameRate: Int { get { _stubValues.get("VNVideoProcessor.FrameRateCadence.frameRate", "Vision.VNVideoProcessor.FrameRateCadence.frameRate", Behaviour.value("Vision.VNVideoProcessor.FrameRateCadence.frameRate", [self])) } }
+    }
+    open class TimeIntervalCadence: VNVideoProcessor.Cadence {
+        public override init() { super.init() }
+        nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { TimeIntervalCadence() } }
+        public init(_ timeInterval: CFTimeInterval) { super.init(); _stubValues.set("VNVideoProcessor.TimeIntervalCadence.timeInterval", timeInterval as CFTimeInterval); Behaviour.call("Vision.VNVideoProcessor.TimeIntervalCadence.init(_:)", [self, timeInterval]) }
+        open var timeInterval: CFTimeInterval { get { _stubValues.get("VNVideoProcessor.TimeIntervalCadence.timeInterval", "Vision.VNVideoProcessor.TimeIntervalCadence.timeInterval", Behaviour.value("Vision.VNVideoProcessor.TimeIntervalCadence.timeInterval", [self])) } }
+    }
+    open class RequestProcessingOptions: NSObject {
+        public let _stubValues = StubValues()
+        public override init() { super.init() }
+        nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { RequestProcessingOptions() } }
+        open var cadence: VNVideoProcessor.Cadence? { get { _stubValues.get("VNVideoProcessor.RequestProcessingOptions.cadence", "Vision.VNVideoProcessor.RequestProcessingOptions.cadence", Behaviour.value("Vision.VNVideoProcessor.RequestProcessingOptions.cadence", [self])) } set { _stubValues.set("VNVideoProcessor.RequestProcessingOptions.cadence", newValue); Behaviour.call("Vision.VNVideoProcessor.RequestProcessingOptions.cadence=", [self, newValue]) } }
+    }
+}
+extension VNVideoProcessor.Cadence: _StubMakeable {}
+extension VNVideoProcessor.RequestProcessingOptions: _StubMakeable {}
+extension VNVideoProcessor: _StubMakeable {}
+extension HumanObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.HumanObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.HumanObservation.init(from:)", [decoder]), "Vision.HumanObservation.init(from:)") }
+}
+extension HumanObservation {
+    public init(boundingBox: Vision.NormalizedRect, revision: Vision.DetectHumanRectanglesRequest.Revision? = nil) { self = Stub.answer(Behaviour.value("Vision.HumanObservation.init(boundingBox:revision:)", [boundingBox, revision]), "Vision.HumanObservation.init(boundingBox:revision:)") }
+}
+extension HumanObservation {
+    public init(_ observation: Vision.VNHumanObservation) { self = Stub.answer(Behaviour.value("Vision.HumanObservation.init(_:)", [observation]), "Vision.HumanObservation.init(_:)") }
+}
+extension FeaturePrintObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.FeaturePrintObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.FeaturePrintObservation.init(from:)", [decoder]), "Vision.FeaturePrintObservation.init(from:)") }
+}
+extension FeaturePrintObservation {
+    public init(_ observation: Vision.VNFeaturePrintObservation) { self = Stub.answer(Behaviour.value("Vision.FeaturePrintObservation.init(_:)", [observation]), "Vision.FeaturePrintObservation.init(_:)") }
+}
+extension StatefulRequest {
+    public static func ==(lhs: Self, rhs: Self) -> Swift.Bool { Stub.equal(Behaviour.value("Vision.StatefulRequest.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+}
+extension StatefulRequest {
+    public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("Vision.StatefulRequest.hash(into:)", [self, hasher]) }
+}
+extension TrajectoryObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.TrajectoryObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TrajectoryObservation.init(from:)", [decoder]), "Vision.TrajectoryObservation.init(from:)") }
+}
+extension TrajectoryObservation {
+    public init(_ observation: Vision.VNTrajectoryObservation) { self = Stub.answer(Behaviour.value("Vision.TrajectoryObservation.init(_:)", [observation]), "Vision.TrajectoryObservation.init(_:)") }
+}
+extension RectangleObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.RectangleObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RectangleObservation.init(from:)", [decoder]), "Vision.RectangleObservation.init(from:)") }
+}
+extension RectangleObservation {
+    public init(_ observation: Vision.VNRectangleObservation) { self = Stub.answer(Behaviour.value("Vision.RectangleObservation.init(_:)", [observation]), "Vision.RectangleObservation.init(_:)") }
+}
+extension RecognizedText {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.RecognizedText.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RecognizedText.init(from:)", [decoder]), "Vision.RecognizedText.init(from:)") }
+}
+extension InstanceMaskObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.InstanceMaskObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.init(from:)", [decoder]), "Vision.InstanceMaskObservation.init(from:)") }
+}
+extension InstanceMaskObservation {
+    public init?(_ observation: Vision.VNInstanceMaskObservation) { self = Stub.answer(Behaviour.value("Vision.InstanceMaskObservation.init(_:)", [observation]), "Vision.InstanceMaskObservation.init(_:)") }
+}
+extension VisionResult {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("Vision.VisionResult.description", [self]), "Vision.VisionResult.description") } }
+    public static func ==(lhs: Vision.VisionResult, rhs: Vision.VisionResult) -> Swift.Bool { Stub.equal(Behaviour.value("Vision.VisionResult.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
+}
+extension ImageTranslationAlignmentObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.ImageTranslationAlignmentObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ImageTranslationAlignmentObservation.init(from:)", [decoder]), "Vision.ImageTranslationAlignmentObservation.init(from:)") }
+}
+extension ImageAestheticsScoresObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.ImageAestheticsScoresObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ImageAestheticsScoresObservation.init(from:)", [decoder]), "Vision.ImageAestheticsScoresObservation.init(from:)") }
+}
+extension ImageAestheticsScoresObservation {
+    public init(_ observation: Vision.VNImageAestheticsScoresObservation) { self = Stub.answer(Behaviour.value("Vision.ImageAestheticsScoresObservation.init(_:)", [observation]), "Vision.ImageAestheticsScoresObservation.init(_:)") }
+}
+extension DetectedObjectObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.DetectedObjectObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectedObjectObservation.init(from:)", [decoder]), "Vision.DetectedObjectObservation.init(from:)") }
+}
+extension DetectedObjectObservation {
+    public init(_ observation: Vision.VNDetectedObjectObservation) { self = Stub.answer(Behaviour.value("Vision.DetectedObjectObservation.init(_:)", [observation]), "Vision.DetectedObjectObservation.init(_:)") }
+}
+extension HumanBodyPoseObservation {
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.init(from:)", [decoder]), "Vision.HumanBodyPoseObservation.init(from:)") }
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.HumanBodyPoseObservation.encode(to:)", [self, encoder]) }
+}
+extension HumanBodyPoseObservation {
+    public init(_ observation: Vision.VNHumanBodyPoseObservation) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPoseObservation.init(_:)", [observation]), "Vision.HumanBodyPoseObservation.init(_:)") }
+}
+extension RecognizedTextObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.RecognizedTextObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RecognizedTextObservation.init(from:)", [decoder]), "Vision.RecognizedTextObservation.init(from:)") }
+}
+extension RecognizedTextObservation {
+    public init(_ observation: Vision.VNRecognizedTextObservation) { self = Stub.answer(Behaviour.value("Vision.RecognizedTextObservation.init(_:)", [observation]), "Vision.RecognizedTextObservation.init(_:)") }
+}
+extension BarcodeObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.BarcodeObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.BarcodeObservation.init(from:)", [decoder]), "Vision.BarcodeObservation.init(from:)") }
+}
+extension BarcodeObservation {
+    public init(_ observation: Vision.VNBarcodeObservation) { self = Stub.answer(Behaviour.value("Vision.BarcodeObservation.init(_:)", [observation]), "Vision.BarcodeObservation.init(_:)") }
+}
+extension TextObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.TextObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.TextObservation.init(from:)", [decoder]), "Vision.TextObservation.init(from:)") }
+}
+extension TextObservation {
+    public init(_ observation: Vision.VNTextObservation) { self = Stub.answer(Behaviour.value("Vision.TextObservation.init(_:)", [observation]), "Vision.TextObservation.init(_:)") }
+}
+extension RecognizedObjectObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.RecognizedObjectObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.RecognizedObjectObservation.init(from:)", [decoder]), "Vision.RecognizedObjectObservation.init(from:)") }
+}
+extension RecognizedObjectObservation {
+    public init(_ observation: Vision.VNRecognizedObjectObservation) { self = Stub.answer(Behaviour.value("Vision.RecognizedObjectObservation.init(_:)", [observation]), "Vision.RecognizedObjectObservation.init(_:)") }
+}
+extension PixelBufferObservation {
+    public init?(_ observation: Vision.VNPixelBufferObservation) { self = Stub.answer(Behaviour.value("Vision.PixelBufferObservation.init(_:)", [observation]), "Vision.PixelBufferObservation.init(_:)") }
+}
+extension SaliencyImageObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.SaliencyImageObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.SaliencyImageObservation.init(from:)", [decoder]), "Vision.SaliencyImageObservation.init(from:)") }
+}
+extension SaliencyImageObservation {
+    public init?(_ observation: Vision.VNSaliencyImageObservation) { self = Stub.answer(Behaviour.value("Vision.SaliencyImageObservation.init(_:)", [observation]), "Vision.SaliencyImageObservation.init(_:)") }
+}
+extension QuadrilateralProviding {
+    public var boundingBox: Vision.NormalizedRect { get { Stub.answer(Behaviour.value("Vision.QuadrilateralProviding.boundingBox", [self]), "Vision.QuadrilateralProviding.boundingBox") } }
+}
+extension HumanBodyPose3DObservation {
+    public init(_ observation: Vision.VNHumanBodyPose3DObservation) { self = Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.init(_:)", [observation]), "Vision.HumanBodyPose3DObservation.init(_:)") }
+}
+extension HumanBodyPose3DObservation {
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.init(from:)", [decoder]), "Vision.HumanBodyPose3DObservation.init(from:)") }
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.HumanBodyPose3DObservation.encode(to:)", [self, encoder]) }
+}
+extension AnimalBodyPoseObservation {
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.init(from:)", [decoder]), "Vision.AnimalBodyPoseObservation.init(from:)") }
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.AnimalBodyPoseObservation.encode(to:)", [self, encoder]) }
+}
+extension AnimalBodyPoseObservation {
+    public init(_ observation: Vision.VNAnimalBodyPoseObservation) { self = Stub.answer(Behaviour.value("Vision.AnimalBodyPoseObservation.init(_:)", [observation]), "Vision.AnimalBodyPoseObservation.init(_:)") }
+}
+public typealias DetectorKey = Swift.String
+extension ClassificationObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.ClassificationObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ClassificationObservation.init(from:)", [decoder]), "Vision.ClassificationObservation.init(from:)") }
+}
+extension ClassificationObservation {
+    public init(_ observation: Vision.VNClassificationObservation) { self = Stub.answer(Behaviour.value("Vision.ClassificationObservation.init(_:)", [observation]), "Vision.ClassificationObservation.init(_:)") }
+}
+extension ImageHomographicAlignmentObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.ImageHomographicAlignmentObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ImageHomographicAlignmentObservation.init(from:)", [decoder]), "Vision.ImageHomographicAlignmentObservation.init(from:)") }
+}
+extension ImageHomographicAlignmentObservation {
+    public init(_ observation: Vision.VNImageHomographicAlignmentObservation) { self = Stub.answer(Behaviour.value("Vision.ImageHomographicAlignmentObservation.init(_:)", [observation]), "Vision.ImageHomographicAlignmentObservation.init(_:)") }
+}
+extension DetectedDocumentObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.DetectedDocumentObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.DetectedDocumentObservation.init(from:)", [decoder]), "Vision.DetectedDocumentObservation.init(from:)") }
+}
+extension DetectedDocumentObservation {
+    public init?(_ observation: Vision.VNRectangleObservation) { self = Stub.answer(Behaviour.value("Vision.DetectedDocumentObservation.init(_:)", [observation]), "Vision.DetectedDocumentObservation.init(_:)") }
+}
+extension ContoursObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.ContoursObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.ContoursObservation.init(from:)", [decoder]), "Vision.ContoursObservation.init(from:)") }
+}
+extension ContoursObservation {
+    public init(_ observation: Vision.VNContoursObservation) { self = Stub.answer(Behaviour.value("Vision.ContoursObservation.init(_:)", [observation]), "Vision.ContoursObservation.init(_:)") }
+}
+extension HumanHandPoseObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.HumanHandPoseObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.init(from:)", [decoder]), "Vision.HumanHandPoseObservation.init(from:)") }
+}
+extension HumanHandPoseObservation {
+    public init(_ observation: Vision.VNHumanHandPoseObservation) { self = Stub.answer(Behaviour.value("Vision.HumanHandPoseObservation.init(_:)", [observation]), "Vision.HumanHandPoseObservation.init(_:)") }
+}
+extension OpticalFlowObservation {
+    public init?(_ observation: Vision.VNPixelBufferObservation) { self = Stub.answer(Behaviour.value("Vision.OpticalFlowObservation.init(_:)", [observation]), "Vision.OpticalFlowObservation.init(_:)") }
+}
+extension FaceObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.FaceObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.FaceObservation.init(from:)", [decoder]), "Vision.FaceObservation.init(from:)") }
+}
+extension FaceObservation {
+    public init(_ observation: Vision.VNFaceObservation) { self = Stub.answer(Behaviour.value("Vision.FaceObservation.init(_:)", [observation]), "Vision.FaceObservation.init(_:)") }
+}
+extension CoreMLFeatureValueObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.CoreMLFeatureValueObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.CoreMLFeatureValueObservation.init(from:)", [decoder]), "Vision.CoreMLFeatureValueObservation.init(from:)") }
+}
+extension CoreMLFeatureValueObservation {
+    public init?(_ observation: Vision.VNCoreMLFeatureValueObservation) { self = Stub.answer(Behaviour.value("Vision.CoreMLFeatureValueObservation.init(_:)", [observation]), "Vision.CoreMLFeatureValueObservation.init(_:)") }
+}
+extension VisionError {
+    public var errorDescription: Swift.String? { get { Stub.answer(Behaviour.value("Vision.VisionError.errorDescription", [self]), "Vision.VisionError.errorDescription") } }
+}
+extension VisionError {
+    public var description: Swift.String { get { Stub.answer(Behaviour.value("Vision.VisionError.description", [self]), "Vision.VisionError.description") } }
+}
+public typealias NamedObjectsDictionary = [Swift.String : Any]
+public typealias NamedObjectDataAccessBlock = (_ objectData: Foundation.Data) throws -> Swift.Void
+public typealias NamedMultipleObjectDataAccessBlock = (_ namedObjectDataMap: [Swift.String : Foundation.Data]) throws -> Swift.Void
+extension HorizonObservation {
+    public func encode(to encoder: any Swift.Encoder) throws { Behaviour.call("Vision.HorizonObservation.encode(to:)", [self, encoder]) }
+    public init(from decoder: any Swift.Decoder) throws { self = Stub.answer(Behaviour.value("Vision.HorizonObservation.init(from:)", [decoder]), "Vision.HorizonObservation.init(from:)") }
+}
+extension HorizonObservation {
+    public init(_ observation: Vision.VNHorizonObservation) { self = Stub.answer(Behaviour.value("Vision.HorizonObservation.init(_:)", [observation]), "Vision.HorizonObservation.init(_:)") }
+}
+public var VNVisionVersionNumber: Double { get { Stub.answer(Behaviour.value("Vision.VNVisionVersionNumber", []), "Vision.VNVisionVersionNumber") } set { Behaviour.call("Vision.VNVisionVersionNumber=", [newValue]) } }
+public var VNCalculateImageAestheticsScoresRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNCalculateImageAestheticsScoresRequestRevision1", []), "Vision.VNCalculateImageAestheticsScoresRequestRevision1") } }
+public var VNClassifyImageRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNClassifyImageRequestRevision1", []), "Vision.VNClassifyImageRequestRevision1") } }
+public var VNClassifyImageRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNClassifyImageRequestRevision2", []), "Vision.VNClassifyImageRequestRevision2") } }
+public var VNCoreMLRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNCoreMLRequestRevision1", []), "Vision.VNCoreMLRequestRevision1") } }
+public var VNDetectAnimalBodyPoseRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectAnimalBodyPoseRequestRevision1", []), "Vision.VNDetectAnimalBodyPoseRequestRevision1") } }
+public var VNDetectContourRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectContourRequestRevision1", []), "Vision.VNDetectContourRequestRevision1") } }
+public var VNDetectDocumentSegmentationRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectDocumentSegmentationRequestRevision1", []), "Vision.VNDetectDocumentSegmentationRequestRevision1") } }
+public var VNDetectFaceCaptureQualityRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectFaceCaptureQualityRequestRevision1", []), "Vision.VNDetectFaceCaptureQualityRequestRevision1") } }
+public var VNDetectFaceCaptureQualityRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectFaceCaptureQualityRequestRevision2", []), "Vision.VNDetectFaceCaptureQualityRequestRevision2") } }
+public var VNDetectFaceCaptureQualityRequestRevision3: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectFaceCaptureQualityRequestRevision3", []), "Vision.VNDetectFaceCaptureQualityRequestRevision3") } }
+public var VNDetectFaceLandmarksRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectFaceLandmarksRequestRevision1", []), "Vision.VNDetectFaceLandmarksRequestRevision1") } }
+public var VNDetectFaceLandmarksRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectFaceLandmarksRequestRevision2", []), "Vision.VNDetectFaceLandmarksRequestRevision2") } }
+public var VNDetectFaceLandmarksRequestRevision3: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectFaceLandmarksRequestRevision3", []), "Vision.VNDetectFaceLandmarksRequestRevision3") } }
+public var VNDetectHorizonRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectHorizonRequestRevision1", []), "Vision.VNDetectHorizonRequestRevision1") } }
+public var VNDetectHumanBodyPose3DRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectHumanBodyPose3DRequestRevision1", []), "Vision.VNDetectHumanBodyPose3DRequestRevision1") } }
+extension VNRecognizedPointKey {
+    public static var bodyLandmarkKeyNose: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyNose") }
+    public static var bodyLandmarkKeyLeftEye: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyLeftEye") }
+    public static var bodyLandmarkKeyRightEye: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRightEye") }
+    public static var bodyLandmarkKeyLeftEar: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyLeftEar") }
+    public static var bodyLandmarkKeyRightEar: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRightEar") }
+    public static var bodyLandmarkKeyLeftShoulder: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyLeftShoulder") }
+    public static var bodyLandmarkKeyRightShoulder: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRightShoulder") }
+    public static var bodyLandmarkKeyNeck: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyNeck") }
+    public static var bodyLandmarkKeyLeftElbow: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyLeftElbow") }
+    public static var bodyLandmarkKeyRightElbow: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRightElbow") }
+    public static var bodyLandmarkKeyLeftWrist: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyLeftWrist") }
+    public static var bodyLandmarkKeyRightWrist: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRightWrist") }
+    public static var bodyLandmarkKeyLeftHip: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyLeftHip") }
+    public static var bodyLandmarkKeyRightHip: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRightHip") }
+    public static var bodyLandmarkKeyRoot: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRoot") }
+    public static var bodyLandmarkKeyLeftKnee: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyLeftKnee") }
+    public static var bodyLandmarkKeyRightKnee: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRightKnee") }
+    public static var bodyLandmarkKeyLeftAnkle: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyLeftAnkle") }
+    public static var bodyLandmarkKeyRightAnkle: VNRecognizedPointKey { VNRecognizedPointKey(rawValue: "bodyLandmarkKeyRightAnkle") }
+}
+extension VNRecognizedPointGroupKey {
+    public static var bodyLandmarkRegionKeyFace: VNRecognizedPointGroupKey { VNRecognizedPointGroupKey(rawValue: "bodyLandmarkRegionKeyFace") }
+    public static var bodyLandmarkRegionKeyTorso: VNRecognizedPointGroupKey { VNRecognizedPointGroupKey(rawValue: "bodyLandmarkRegionKeyTorso") }
+    public static var bodyLandmarkRegionKeyLeftArm: VNRecognizedPointGroupKey { VNRecognizedPointGroupKey(rawValue: "bodyLandmarkRegionKeyLeftArm") }
+    public static var bodyLandmarkRegionKeyRightArm: VNRecognizedPointGroupKey { VNRecognizedPointGroupKey(rawValue: "bodyLandmarkRegionKeyRightArm") }
+    public static var bodyLandmarkRegionKeyLeftLeg: VNRecognizedPointGroupKey { VNRecognizedPointGroupKey(rawValue: "bodyLandmarkRegionKeyLeftLeg") }
+    public static var bodyLandmarkRegionKeyRightLeg: VNRecognizedPointGroupKey { VNRecognizedPointGroupKey(rawValue: "bodyLandmarkRegionKeyRightLeg") }
+}
+public var VNDetectHumanBodyPoseRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectHumanBodyPoseRequestRevision1", []), "Vision.VNDetectHumanBodyPoseRequestRevision1") } }
+public var VNDetectHumanHandPoseRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectHumanHandPoseRequestRevision1", []), "Vision.VNDetectHumanHandPoseRequestRevision1") } }
+public var VNDetectHumanRectanglesRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectHumanRectanglesRequestRevision1", []), "Vision.VNDetectHumanRectanglesRequestRevision1") } }
+public var VNDetectHumanRectanglesRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectHumanRectanglesRequestRevision2", []), "Vision.VNDetectHumanRectanglesRequestRevision2") } }
+public var VNDetectRectanglesRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectRectanglesRequestRevision1", []), "Vision.VNDetectRectanglesRequestRevision1") } }
+public var VNDetectTextRectanglesRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectTextRectanglesRequestRevision1", []), "Vision.VNDetectTextRectanglesRequestRevision1") } }
+public var VNDetectTrajectoriesRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNDetectTrajectoriesRequestRevision1", []), "Vision.VNDetectTrajectoriesRequestRevision1") } }
+public var VNErrorDomain: String { get { Stub.answer(Behaviour.value("Vision.VNErrorDomain", []), "Vision.VNErrorDomain") } }
+public var VNGenerateAttentionBasedSaliencyImageRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateAttentionBasedSaliencyImageRequestRevision1", []), "Vision.VNGenerateAttentionBasedSaliencyImageRequestRevision1") } }
+public var VNGenerateAttentionBasedSaliencyImageRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateAttentionBasedSaliencyImageRequestRevision2", []), "Vision.VNGenerateAttentionBasedSaliencyImageRequestRevision2") } }
+public var VNGenerateForegroundInstanceMaskRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateForegroundInstanceMaskRequestRevision1", []), "Vision.VNGenerateForegroundInstanceMaskRequestRevision1") } }
+public var VNGenerateImageFeaturePrintRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateImageFeaturePrintRequestRevision1", []), "Vision.VNGenerateImageFeaturePrintRequestRevision1") } }
+public var VNGenerateImageFeaturePrintRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateImageFeaturePrintRequestRevision2", []), "Vision.VNGenerateImageFeaturePrintRequestRevision2") } }
+public var VNGenerateObjectnessBasedSaliencyImageRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateObjectnessBasedSaliencyImageRequestRevision1", []), "Vision.VNGenerateObjectnessBasedSaliencyImageRequestRevision1") } }
+public var VNGenerateObjectnessBasedSaliencyImageRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateObjectnessBasedSaliencyImageRequestRevision2", []), "Vision.VNGenerateObjectnessBasedSaliencyImageRequestRevision2") } }
+public var VNGenerateOpticalFlowRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateOpticalFlowRequestRevision1", []), "Vision.VNGenerateOpticalFlowRequestRevision1") } }
+public var VNGenerateOpticalFlowRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNGenerateOpticalFlowRequestRevision2", []), "Vision.VNGenerateOpticalFlowRequestRevision2") } }
+public var VNGeneratePersonInstanceMaskRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNGeneratePersonInstanceMaskRequestRevision1", []), "Vision.VNGeneratePersonInstanceMaskRequestRevision1") } }
+public var VNGeneratePersonSegmentationRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNGeneratePersonSegmentationRequestRevision1", []), "Vision.VNGeneratePersonSegmentationRequestRevision1") } }
+public var VNTranslationalImageRegistrationRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNTranslationalImageRegistrationRequestRevision1", []), "Vision.VNTranslationalImageRegistrationRequestRevision1") } }
+public var VNHomographicImageRegistrationRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNHomographicImageRegistrationRequestRevision1", []), "Vision.VNHomographicImageRegistrationRequestRevision1") } }
+extension VNRecognizedPointGroupKey {
+    public static var all: VNRecognizedPointGroupKey { VNRecognizedPointGroupKey(rawValue: "all") }
+    public static var point3DGroupKeyAll: VNRecognizedPointGroupKey { VNRecognizedPointGroupKey(rawValue: "point3DGroupKeyAll") }
+}
+extension VNAnimalIdentifier {
+    public static var dog: VNAnimalIdentifier { VNAnimalIdentifier(rawValue: "dog") }
+    public static var cat: VNAnimalIdentifier { VNAnimalIdentifier(rawValue: "cat") }
+}
+public var VNRecognizeAnimalsRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNRecognizeAnimalsRequestRevision1", []), "Vision.VNRecognizeAnimalsRequestRevision1") } }
+public var VNRecognizeAnimalsRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNRecognizeAnimalsRequestRevision2", []), "Vision.VNRecognizeAnimalsRequestRevision2") } }
 public typealias VNRequestCompletionHandler = (VNRequest, (any Error)?) -> Void
 public typealias VNRequestProgressHandler = (VNRequest, Double, (any Error)?) -> Void
 extension VNImageOption {
@@ -156,5 +2993,31 @@ extension VNImageOption {
     public static var cameraIntrinsics: VNImageOption { VNImageOption(rawValue: "cameraIntrinsics") }
     public static var ciContext: VNImageOption { VNImageOption(rawValue: "ciContext") }
 }
+public var VNTrackHomographicImageRegistrationRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNTrackHomographicImageRegistrationRequestRevision1", []), "Vision.VNTrackHomographicImageRegistrationRequestRevision1") } }
+public var VNTrackObjectRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNTrackObjectRequestRevision1", []), "Vision.VNTrackObjectRequestRevision1") } }
+public var VNTrackObjectRequestRevision2: Int { get { Stub.answer(Behaviour.value("Vision.VNTrackObjectRequestRevision2", []), "Vision.VNTrackObjectRequestRevision2") } }
+public var VNTrackOpticalFlowRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNTrackOpticalFlowRequestRevision1", []), "Vision.VNTrackOpticalFlowRequestRevision1") } }
+public var VNTrackRectangleRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNTrackRectangleRequestRevision1", []), "Vision.VNTrackRectangleRequestRevision1") } }
+public var VNTrackTranslationalImageRegistrationRequestRevision1: Int { get { Stub.answer(Behaviour.value("Vision.VNTrackTranslationalImageRegistrationRequestRevision1", []), "Vision.VNTrackTranslationalImageRegistrationRequestRevision1") } }
 public typealias VNConfidence = Float
+public typealias VNAspectRatio = Float
+public typealias VNDegrees = Float
+extension VNComputeStage {
+    public static var main: VNComputeStage { VNComputeStage(rawValue: "main") }
+    public static var postProcessing: VNComputeStage { VNComputeStage(rawValue: "postProcessing") }
+}
+extension VNVideoProcessingOption {
+    public static var frameCadence: VNVideoProcessingOption { VNVideoProcessingOption(rawValue: "frameCadence") }
+    public static var timeInterval: VNVideoProcessingOption { VNVideoProcessingOption(rawValue: "timeInterval") }
+}
+public var VNNormalizedIdentityRect: CGRect { get { Stub.answer(Behaviour.value("Vision.VNNormalizedIdentityRect", []), "Vision.VNNormalizedIdentityRect") } }
+public func VNNormalizedRectIsIdentityRect(_ normalizedRect: CGRect) -> Bool { Stub.answer(Behaviour.value("Vision.VNNormalizedRectIsIdentityRect(_:)", [normalizedRect]), "Vision.VNNormalizedRectIsIdentityRect(_:)") }
+public func VNImagePointForNormalizedPoint(_ normalizedPoint: CGPoint, _ imageWidth: Int, _ imageHeight: Int) -> CGPoint { Stub.answer(Behaviour.value("Vision.VNImagePointForNormalizedPoint(_:_:_:)", [normalizedPoint, imageWidth, imageHeight]), "Vision.VNImagePointForNormalizedPoint(_:_:_:)") }
+public func VNImagePointForNormalizedPointUsingRegionOfInterest(_ normalizedPoint: CGPoint, _ imageWidth: Int, _ imageHeight: Int, _ roi: CGRect) -> CGPoint { Stub.answer(Behaviour.value("Vision.VNImagePointForNormalizedPointUsingRegionOfInterest(_:_:_:_:)", [normalizedPoint, imageWidth, imageHeight, roi]), "Vision.VNImagePointForNormalizedPointUsingRegionOfInterest(_:_:_:_:)") }
+public func VNNormalizedPointForImagePoint(_ imagePoint: CGPoint, _ imageWidth: Int, _ imageHeight: Int) -> CGPoint { Stub.answer(Behaviour.value("Vision.VNNormalizedPointForImagePoint(_:_:_:)", [imagePoint, imageWidth, imageHeight]), "Vision.VNNormalizedPointForImagePoint(_:_:_:)") }
+public func VNNormalizedPointForImagePointUsingRegionOfInterest(_ imagePoint: CGPoint, _ imageWidth: Int, _ imageHeight: Int, _ roi: CGRect) -> CGPoint { Stub.answer(Behaviour.value("Vision.VNNormalizedPointForImagePointUsingRegionOfInterest(_:_:_:_:)", [imagePoint, imageWidth, imageHeight, roi]), "Vision.VNNormalizedPointForImagePointUsingRegionOfInterest(_:_:_:_:)") }
 public func VNImageRectForNormalizedRect(_ normalizedRect: CGRect, _ imageWidth: Int, _ imageHeight: Int) -> CGRect { Stub.answer(Behaviour.value("Vision.VNImageRectForNormalizedRect(_:_:_:)", [normalizedRect, imageWidth, imageHeight]), "Vision.VNImageRectForNormalizedRect(_:_:_:)") }
+public func VNImageRectForNormalizedRectUsingRegionOfInterest(_ normalizedRect: CGRect, _ imageWidth: Int, _ imageHeight: Int, _ roi: CGRect) -> CGRect { Stub.answer(Behaviour.value("Vision.VNImageRectForNormalizedRectUsingRegionOfInterest(_:_:_:_:)", [normalizedRect, imageWidth, imageHeight, roi]), "Vision.VNImageRectForNormalizedRectUsingRegionOfInterest(_:_:_:_:)") }
+public func VNNormalizedRectForImageRect(_ imageRect: CGRect, _ imageWidth: Int, _ imageHeight: Int) -> CGRect { Stub.answer(Behaviour.value("Vision.VNNormalizedRectForImageRect(_:_:_:)", [imageRect, imageWidth, imageHeight]), "Vision.VNNormalizedRectForImageRect(_:_:_:)") }
+public func VNNormalizedRectForImageRectUsingRegionOfInterest(_ imageRect: CGRect, _ imageWidth: Int, _ imageHeight: Int, _ roi: CGRect) -> CGRect { Stub.answer(Behaviour.value("Vision.VNNormalizedRectForImageRectUsingRegionOfInterest(_:_:_:_:)", [imageRect, imageWidth, imageHeight, roi]), "Vision.VNNormalizedRectForImageRectUsingRegionOfInterest(_:_:_:_:)") }
+public func VNElementTypeSize(_ elementType: VNElementType) -> Int { Stub.answer(Behaviour.value("Vision.VNElementTypeSize(_:)", [elementType]), "Vision.VNElementTypeSize(_:)") }

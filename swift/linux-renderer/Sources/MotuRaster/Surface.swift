@@ -29,13 +29,15 @@ public protocol Surface: AnyObject {
         bounds: (x: Double, y: Double, width: Double, height: Double),
         caster: (any Surface) -> Void
     )
+    /// Draws what `draw` draws (on the surface it is given) blurred by a Gaussian of `radius` points.
+    func blurred(radius: Double, _ draw: (any Surface) -> Void)
     /// Draws the image file (PNG or JPEG) stretched to the rect (points); a template (`tint` given) in
     /// that colour. False when this surface draws no images, or cannot read the file.
     @discardableResult
     func image(file: String, x: Double, y: Double, width: Double, height: Double, tint: RGBA?, opacity: Double) -> Bool
     /// Makes the rect (points) what is drawn there so far, seen through a bar: blurred by a Gaussian of
-    /// `blur` points, its colours `saturation` times as far from their grey (`Backdrop`).
-    func backdrop(x: Double, y: Double, width: Double, height: Double, blur: Double, saturation: Double, opacity: Double)
+    /// `blur` points, its colours `saturation` times as far from their grey, after `curve` if it has one (`Backdrop`).
+    func backdrop(x: Double, y: Double, width: Double, height: Double, blur: Double, saturation: Double, curve: [Double], opacity: Double)
     /// The picture, RGB, row after row.
     func rgb() -> [UInt8]
     /// The picture as a PNG file.
@@ -66,6 +68,9 @@ extension Canvas: Surface {
     ) {
         shadow(color: color, radius: radius, dx: dx, dy: dy, bounds: bounds) { (layer: Canvas) in caster(layer) }
     }
+
+    /// MotuRaster blurs shadows and backdrops only: a drawing stays sharp.
+    public func blurred(radius: Double, _ draw: (any Surface) -> Void) { draw(self) }
 
     public func rgb() -> [UInt8] { pixels }
 }

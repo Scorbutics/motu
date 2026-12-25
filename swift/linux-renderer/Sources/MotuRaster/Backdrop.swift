@@ -8,8 +8,9 @@ import Foundation
 /// the rows outside let in, or the edge's own pixels repeated, are further off).
 public enum Backdrop {
     /// `rgba` (`width` × `height` pixels, 4 bytes each, its alpha not read) blurred by a Gaussian of
-    /// `deviation` pixels, its colours `saturation` times as far from their grey. Opaque RGBA.
-    public static func blurred(_ rgba: [UInt8], width w: Int, height h: Int, deviation: Double, saturation: Double) -> [UInt8] {
+    /// `deviation` pixels, its colours `saturation` times as far from their grey; before that each brightness made what
+    /// `curve` (a cubic Bézier's four values, evenly apart, 0 to 1) makes of it, if given. Opaque RGBA.
+    public static func blurred(_ rgba: [UInt8], width w: Int, height h: Int, deviation: Double, saturation: Double, curve: [Double] = []) -> [UInt8] {
         guard w > 0, h > 0, rgba.count >= w * h * 4 else { return rgba }
         // Averaged into cells a sixth of the deviation wide first: the blur leaves nothing finer.
         let cell = max(1, Int(deviation / 6))
@@ -33,6 +34,15 @@ public enum Backdrop {
                     cells[o + 1] = Float(g) / n
                     cells[o + 2] = Float(b) / n
                 }
+            }
+        }
+        if curve.count == 4 {
+            let v = curve.map { Float($0) * 255 }
+            for i in stride(from: 0, to: cells.count, by: 3) {
+                let grey = 0.2126 * cells[i] + 0.7152 * cells[i + 1] + 0.0722 * cells[i + 2]
+                let t = min(1, grey / 255), u = 1 - t
+                let shown = u * u * u * v[0] + 3 * u * u * t * v[1] + 3 * u * t * t * v[2] + t * t * t * v[3]
+                for k in i..<(i + 3) { cells[k] += shown - grey }
             }
         }
         let sigma = deviation / Double(cell)
@@ -100,7 +110,7 @@ public enum Backdrop {
 
 extension Canvas {
     /// The rect (points) made what `Backdrop` makes of what is drawn there so far.
-    public func backdrop(x: Double, y: Double, width w: Double, height h: Double, blur: Double, saturation: Double, opacity: Double) {
+    public func backdrop(x: Double, y: Double, width w: Double, height h: Double, blur: Double, saturation: Double, curve: [Double], opacity: Double) {
         guard let r = pixelRect(x: x, y: y, width: w, height: h) else { return }
         var under = [UInt8](repeating: 255, count: r.width * r.height * 4)
         for row in 0..<r.height {
@@ -109,7 +119,7 @@ extension Canvas {
                 (under[o], under[o + 1], under[o + 2]) = (pixels[i], pixels[i + 1], pixels[i + 2])
             }
         }
-        let shown = Backdrop.blurred(under, width: r.width, height: r.height, deviation: blur * scale, saturation: saturation)
+        let shown = Backdrop.blurred(under, width: r.width, height: r.height, deviation: blur * scale, saturation: saturation, curve: curve)
         for row in 0..<r.height {
             for column in 0..<r.width {
                 let o = (row * r.width + column) * 4

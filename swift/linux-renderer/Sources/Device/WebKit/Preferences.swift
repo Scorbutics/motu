@@ -5,3 +5,8 @@ extension WKPreferences {
     public func setValue(_ value: Any?, forKey key: String) { _stubValues.set("key.\(key)", value as Any) }
     public func value(forKey key: String) -> Any? { nil }
 }
+
+extension WKWebViewConfiguration {
+    /// A setting by its name, as apps reach those that are not declared: none is known.
+    public func setValue(_ value: Any?, forKey key: String) {}
+}

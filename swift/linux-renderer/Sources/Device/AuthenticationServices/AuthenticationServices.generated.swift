@@ -3,6 +3,20 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
@@ -10,7 +24,72 @@ import FoundationNetworking
 import SwiftUI
 @_exported import LocalAuthentication
 @_exported import UIKit
+@_exported import MotuCoreGraphics
 
+public protocol ASAccountAuthenticationModificationControllerDelegate: AnyObject {
+    func accountAuthenticationModificationController(_ controller: ASAccountAuthenticationModificationController, didSuccessfullyComplete request: ASAccountAuthenticationModificationRequest, userInfo: [AnyHashable : Any]?)
+    func accountAuthenticationModificationController(_ controller: ASAccountAuthenticationModificationController, didFail request: ASAccountAuthenticationModificationRequest, error: any Error)
+}
+extension ASAccountAuthenticationModificationControllerDelegate {
+    public func accountAuthenticationModificationController(_ controller: ASAccountAuthenticationModificationController, didSuccessfullyComplete request: ASAccountAuthenticationModificationRequest, userInfo: [AnyHashable : Any]? = nil) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationControllerDelegate.accountAuthenticationModificationController(_:didSuccessfullyComplete:userInfo:)", [controller, request, userInfo]) }
+    public func accountAuthenticationModificationController(_ controller: ASAccountAuthenticationModificationController, didFail request: ASAccountAuthenticationModificationRequest, error: any Error) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationControllerDelegate.accountAuthenticationModificationController(_:didFail:error:)", [controller, request, error]) }
+}
+@preconcurrency @MainActor public protocol ASAccountAuthenticationModificationControllerPresentationContextProviding: AnyObject {
+    func presentationAnchor(for controller: ASAccountAuthenticationModificationController) -> ASPresentationAnchor
+}
+extension ASAccountAuthenticationModificationControllerPresentationContextProviding {
+    public func presentationAnchor(for controller: ASAccountAuthenticationModificationController) -> ASPresentationAnchor { Stub.answer(Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationControllerPresentationContextProviding.presentationAnchor(for:)", [controller]), "AuthenticationServices.ASAccountAuthenticationModificationControllerPresentationContextProviding.presentationAnchor(for:)") }
+}
+open class ASAccountAuthenticationModificationController: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAccountAuthenticationModificationController() } }
+    open var delegate: (any ASAccountAuthenticationModificationControllerDelegate)? { get { _stubValues.get("ASAccountAuthenticationModificationController.delegate", "AuthenticationServices.ASAccountAuthenticationModificationController.delegate", Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationController.delegate", [self])) } set { _stubValues.set("ASAccountAuthenticationModificationController.delegate", newValue); Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationController.delegate=", [self, newValue]) } }
+    open var presentationContextProvider: (any ASAccountAuthenticationModificationControllerPresentationContextProviding)? { get { _stubValues.get("ASAccountAuthenticationModificationController.presentationContextProvider", "AuthenticationServices.ASAccountAuthenticationModificationController.presentationContextProvider", Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationController.presentationContextProvider", [self])) } set { _stubValues.set("ASAccountAuthenticationModificationController.presentationContextProvider", newValue); Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationController.presentationContextProvider=", [self, newValue]) } }
+    open func perform(_ request: ASAccountAuthenticationModificationRequest) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationController.perform(_:)", [self, request]) }
+}
+extension ASAccountAuthenticationModificationController: _StubMakeable {}
+open class ASAccountAuthenticationModificationExtensionContext {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAccountAuthenticationModificationExtensionContext() } }
+    open func getSignInWithAppleUpgradeAuthorization(state: String?, nonce: String?, completionHandler: @escaping (ASAuthorizationAppleIDCredential?, (any Error)?) -> Void) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationExtensionContext.getSignInWithAppleUpgradeAuthorization(state:nonce:completionHandler:)", [self, state, nonce, completionHandler]) }
+    open func requestSignInWithAppleUpgradeAuthorization(state: String?, nonce: String?) async throws -> ASAuthorizationAppleIDCredential { Stub.answer(Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationExtensionContext.requestSignInWithAppleUpgradeAuthorization(state:nonce:)", [self, state, nonce]), "AuthenticationServices.ASAccountAuthenticationModificationExtensionContext.requestSignInWithAppleUpgradeAuthorization(state:nonce:)") }
+    open func completeUpgradeToSignInWithApple(userInfo: [AnyHashable : Any]? = nil) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationExtensionContext.completeUpgradeToSignInWithApple(userInfo:)", [self, userInfo]) }
+    open func completeChangePasswordRequest(updatedCredential: ASPasswordCredential, userInfo: [AnyHashable : Any]? = nil) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationExtensionContext.completeChangePasswordRequest(updatedCredential:userInfo:)", [self, updatedCredential, userInfo]) }
+    open func cancelRequest(withError error: any Error) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationExtensionContext.cancelRequest(withError:)", [self, error]) }
+}
+extension ASAccountAuthenticationModificationExtensionContext: _StubMakeable {}
+open class ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest: ASAccountAuthenticationModificationRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest() } }
+    public init(user: String, serviceIdentifier: ASCredentialServiceIdentifier, userInfo: [AnyHashable : Any]? = nil) { super.init(); _stubValues.set("ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.user", user as String); _stubValues.set("ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.serviceIdentifier", serviceIdentifier as ASCredentialServiceIdentifier); _stubValues.set("ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.userInfo", userInfo as [AnyHashable : Any]?); Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.init(user:serviceIdentifier:userInfo:)", [self, user, serviceIdentifier, userInfo]) }
+    open var user: String { get { _stubValues.get("ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.user", "AuthenticationServices.ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.user", Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.user", [self])) } }
+    open var serviceIdentifier: ASCredentialServiceIdentifier { get { _stubValues.get("ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.serviceIdentifier", "AuthenticationServices.ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.serviceIdentifier", Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.serviceIdentifier", [self])) } }
+    open var userInfo: [AnyHashable : Any]? { get { _stubValues.get("ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.userInfo", "AuthenticationServices.ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.userInfo", Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationReplacePasswordWithSignInWithAppleRequest.userInfo", [self])) } }
+}
+open class ASAccountAuthenticationModificationRequest: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAccountAuthenticationModificationRequest() } }
+}
+extension ASAccountAuthenticationModificationRequest: _StubMakeable {}
+open class ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest: ASAccountAuthenticationModificationRequest {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest() } }
+    public init(user: String, serviceIdentifier: ASCredentialServiceIdentifier, userInfo: [AnyHashable : Any]? = nil) { super.init(); _stubValues.set("ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.user", user as String); _stubValues.set("ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.serviceIdentifier", serviceIdentifier as ASCredentialServiceIdentifier); _stubValues.set("ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.userInfo", userInfo as [AnyHashable : Any]?); Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.init(user:serviceIdentifier:userInfo:)", [self, user, serviceIdentifier, userInfo]) }
+    open var user: String { get { _stubValues.get("ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.user", "AuthenticationServices.ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.user", Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.user", [self])) } }
+    open var serviceIdentifier: ASCredentialServiceIdentifier { get { _stubValues.get("ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.serviceIdentifier", "AuthenticationServices.ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.serviceIdentifier", Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.serviceIdentifier", [self])) } }
+    open var userInfo: [AnyHashable : Any]? { get { _stubValues.get("ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.userInfo", "AuthenticationServices.ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.userInfo", Behaviour.value("AuthenticationServices.ASAccountAuthenticationModificationUpgradePasswordToStrongPasswordRequest.userInfo", [self])) } }
+}
+open class ASAccountAuthenticationModificationViewController: UIViewController {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAccountAuthenticationModificationViewController() } }
+    open func convertAccountToSignInWithAppleWithoutUserInteraction(for serviceIdentifier: ASCredentialServiceIdentifier, existingCredential: ASPasswordCredential, userInfo: [AnyHashable : Any]? = nil) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationViewController.convertAccountToSignInWithAppleWithoutUserInteraction(for:existingCredential:userInfo:)", [self, serviceIdentifier, existingCredential, userInfo]) }
+    open func prepareInterfaceToConvertAccountToSignInWithApple(for serviceIdentifier: ASCredentialServiceIdentifier, existingCredential: ASPasswordCredential, userInfo: [AnyHashable : Any]? = nil) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationViewController.prepareInterfaceToConvertAccountToSignInWithApple(for:existingCredential:userInfo:)", [self, serviceIdentifier, existingCredential, userInfo]) }
+    open func changePasswordWithoutUserInteraction(for serviceIdentifier: ASCredentialServiceIdentifier, existingCredential: ASPasswordCredential, newPassword: String, userInfo: [AnyHashable : Any]? = nil) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationViewController.changePasswordWithoutUserInteraction(for:existingCredential:newPassword:userInfo:)", [self, serviceIdentifier, existingCredential, newPassword, userInfo]) }
+    open func prepareInterfaceToChangePassword(for serviceIdentifier: ASCredentialServiceIdentifier, existingCredential: ASPasswordCredential, newPassword: String, userInfo: [AnyHashable : Any]? = nil) { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationViewController.prepareInterfaceToChangePassword(for:existingCredential:newPassword:userInfo:)", [self, serviceIdentifier, existingCredential, newPassword, userInfo]) }
+    open func cancelRequest() { Behaviour.call("AuthenticationServices.ASAccountAuthenticationModificationViewController.cancelRequest()", [self]) }
+}
 open class ASAuthorization: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -30,9 +109,12 @@ open class ASAuthorization: NSObject {
 }
 extension ASAuthorization: _StubMakeable {}
 open class ASAuthorizationAppleIDButton: UIControl {
+    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationAppleIDButton() } }
     public convenience init(type: ASAuthorizationAppleIDButton.ButtonType, style: ASAuthorizationAppleIDButton.Style) { self.init(); Behaviour.call("AuthenticationServices.ASAuthorizationAppleIDButton.init(type:style:)", [self, type, style]) }
+    public init(authorizationButtonType type: ASAuthorizationAppleIDButton.ButtonType, authorizationButtonStyle style: ASAuthorizationAppleIDButton.Style) { super.init(); Behaviour.call("AuthenticationServices.ASAuthorizationAppleIDButton.init(authorizationButtonType:authorizationButtonStyle:)", [self, type, style]) }
     open var cornerRadius: CGFloat { get { _stubValues.get("ASAuthorizationAppleIDButton.cornerRadius", "AuthenticationServices.ASAuthorizationAppleIDButton.cornerRadius", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDButton.cornerRadius", [self])) } set { _stubValues.set("ASAuthorizationAppleIDButton.cornerRadius", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationAppleIDButton.cornerRadius=", [self, newValue]) } }
+    public required init?(coder: NSCoder) { super.init() }
     public enum ButtonType: Int, @unchecked Sendable {
         case signIn = 0
         case `continue` = 1
@@ -45,16 +127,29 @@ open class ASAuthorizationAppleIDButton: UIControl {
         case black = 2
     }
 }
+public enum ASUserDetectionStatus: Int, @unchecked Sendable {
+    case unsupported = 0
+    case unknown = 1
+    case likelyReal = 2
+}
+public enum ASUserAgeRange: Int, @unchecked Sendable {
+    case unknown = 0
+    case child = 1
+    case notChild = 2
+}
 open class ASAuthorizationAppleIDCredential: NSObject, ASAuthorizationCredential {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationAppleIDCredential() } }
     open var user: String { get { _stubValues.get("ASAuthorizationAppleIDCredential.user", "AuthenticationServices.ASAuthorizationAppleIDCredential.user", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.user", [self])) } }
     open var state: String? { get { _stubValues.get("ASAuthorizationAppleIDCredential.state", "AuthenticationServices.ASAuthorizationAppleIDCredential.state", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.state", [self])) } }
+    open var authorizedScopes: [ASAuthorization.Scope] { get { _stubValues.get("ASAuthorizationAppleIDCredential.authorizedScopes", "AuthenticationServices.ASAuthorizationAppleIDCredential.authorizedScopes", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.authorizedScopes", [self])) } }
     open var authorizationCode: Data? { get { _stubValues.get("ASAuthorizationAppleIDCredential.authorizationCode", "AuthenticationServices.ASAuthorizationAppleIDCredential.authorizationCode", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.authorizationCode", [self])) } }
     open var identityToken: Data? { get { _stubValues.get("ASAuthorizationAppleIDCredential.identityToken", "AuthenticationServices.ASAuthorizationAppleIDCredential.identityToken", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.identityToken", [self])) } }
     open var email: String? { get { _stubValues.get("ASAuthorizationAppleIDCredential.email", "AuthenticationServices.ASAuthorizationAppleIDCredential.email", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.email", [self])) } }
     open var fullName: PersonNameComponents? { get { _stubValues.get("ASAuthorizationAppleIDCredential.fullName", "AuthenticationServices.ASAuthorizationAppleIDCredential.fullName", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.fullName", [self])) } }
+    open var realUserStatus: ASUserDetectionStatus { get { _stubValues.get("ASAuthorizationAppleIDCredential.realUserStatus", "AuthenticationServices.ASAuthorizationAppleIDCredential.realUserStatus", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.realUserStatus", [self])) } }
+    open var userAgeRange: ASUserAgeRange { get { _stubValues.get("ASAuthorizationAppleIDCredential.userAgeRange", "AuthenticationServices.ASAuthorizationAppleIDCredential.userAgeRange", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDCredential.userAgeRange", [self])) } }
 }
 extension ASAuthorizationAppleIDCredential: _StubMakeable {}
 open class ASAuthorizationAppleIDProvider: NSObject, ASAuthorizationProvider {
@@ -64,6 +159,7 @@ open class ASAuthorizationAppleIDProvider: NSObject, ASAuthorizationProvider {
     open func createRequest() -> ASAuthorizationAppleIDRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDProvider.createRequest()", [self]), "AuthenticationServices.ASAuthorizationAppleIDProvider.createRequest()") }
     open func getCredentialState(forUserID userID: String, completion: @escaping (ASAuthorizationAppleIDProvider.CredentialState, (any Error)?) -> Void) { Behaviour.call("AuthenticationServices.ASAuthorizationAppleIDProvider.getCredentialState(forUserID:completion:)", [self, userID, completion]) }
     open func credentialState(forUserID userID: String) async throws -> ASAuthorizationAppleIDProvider.CredentialState { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDProvider.credentialState(forUserID:)", [self, userID]), "AuthenticationServices.ASAuthorizationAppleIDProvider.credentialState(forUserID:)") }
+    public class var credentialRevokedNotification: NSNotification.Name { get { Stub.statics.get("ASAuthorizationAppleIDProvider.credentialRevokedNotification", "AuthenticationServices.ASAuthorizationAppleIDProvider.credentialRevokedNotification", Behaviour.value("AuthenticationServices.ASAuthorizationAppleIDProvider.credentialRevokedNotification", [])) } }
     public enum CredentialState: Int, @unchecked Sendable {
         case revoked = 0
         case authorized = 1
@@ -99,6 +195,7 @@ open class ASAuthorizationController: NSObject {
     open var presentationContextProvider: (any ASAuthorizationControllerPresentationContextProviding)? { get { _stubValues.get("ASAuthorizationController.presentationContextProvider", "AuthenticationServices.ASAuthorizationController.presentationContextProvider", Behaviour.value("AuthenticationServices.ASAuthorizationController.presentationContextProvider", [self])) } set { _stubValues.set("ASAuthorizationController.presentationContextProvider", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationController.presentationContextProvider=", [self, newValue]) } }
     public init(authorizationRequests: [ASAuthorizationRequest]) { super.init(); _stubValues.set("ASAuthorizationController.authorizationRequests", authorizationRequests as [ASAuthorizationRequest]); Behaviour.call("AuthenticationServices.ASAuthorizationController.init(authorizationRequests:)", [self, authorizationRequests]) }
     open func performRequests() { Behaviour.call("AuthenticationServices.ASAuthorizationController.performRequests()", [self]) }
+    open func performAutoFillAssistedRequests() { Behaviour.call("AuthenticationServices.ASAuthorizationController.performAutoFillAssistedRequests()", [self]) }
     open func performRequests(options: ASAuthorizationController.RequestOptions = []) { Behaviour.call("AuthenticationServices.ASAuthorizationController.performRequests(options:)", [self, options]) }
     open func cancel() { Behaviour.call("AuthenticationServices.ASAuthorizationController.cancel()", [self]) }
     public struct RequestOptions: OptionSet, @unchecked Sendable {
@@ -110,29 +207,158 @@ open class ASAuthorizationController: NSObject {
 extension ASAuthorizationController: _StubMakeable {}
 public protocol ASAuthorizationCredential: AnyObject {
 }
+public struct ASAuthorizationError: Hashable, Swift.Error {
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .unknown }
+    public static var errorDomain: String { get { Stub.statics.get("ASAuthorizationError.errorDomain", "AuthenticationServices.ASAuthorizationError.errorDomain", Behaviour.value("AuthenticationServices.ASAuthorizationError.errorDomain", [])) } }
+    public static var unknown: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.unknown", "AuthenticationServices.ASAuthorizationError.unknown", Behaviour.value("AuthenticationServices.ASAuthorizationError.unknown", [])) } }
+    public static var canceled: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.canceled", "AuthenticationServices.ASAuthorizationError.canceled", Behaviour.value("AuthenticationServices.ASAuthorizationError.canceled", [])) } }
+    public static var invalidResponse: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.invalidResponse", "AuthenticationServices.ASAuthorizationError.invalidResponse", Behaviour.value("AuthenticationServices.ASAuthorizationError.invalidResponse", [])) } }
+    public static var notHandled: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.notHandled", "AuthenticationServices.ASAuthorizationError.notHandled", Behaviour.value("AuthenticationServices.ASAuthorizationError.notHandled", [])) } }
+    public static var failed: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.failed", "AuthenticationServices.ASAuthorizationError.failed", Behaviour.value("AuthenticationServices.ASAuthorizationError.failed", [])) } }
+    public static var notInteractive: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.notInteractive", "AuthenticationServices.ASAuthorizationError.notInteractive", Behaviour.value("AuthenticationServices.ASAuthorizationError.notInteractive", [])) } }
+    public static var matchedExcludedCredential: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.matchedExcludedCredential", "AuthenticationServices.ASAuthorizationError.matchedExcludedCredential", Behaviour.value("AuthenticationServices.ASAuthorizationError.matchedExcludedCredential", [])) } }
+    public static var credentialImport: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.credentialImport", "AuthenticationServices.ASAuthorizationError.credentialImport", Behaviour.value("AuthenticationServices.ASAuthorizationError.credentialImport", [])) } }
+    public static var credentialExport: ASAuthorizationError.Code { get { Stub.statics.get("ASAuthorizationError.credentialExport", "AuthenticationServices.ASAuthorizationError.credentialExport", Behaviour.value("AuthenticationServices.ASAuthorizationError.credentialExport", [])) } }
+    public enum Code: Int, @unchecked Sendable, Equatable {
+        case unknown = 1000
+        case canceled = 1001
+        case invalidResponse = 1002
+        case notHandled = 1003
+        case failed = 1004
+        case notInteractive = 1005
+        case matchedExcludedCredential = 1006
+        case credentialImport = 1007
+        case credentialExport = 1008
+    }
+}
+extension ASAuthorizationError: StubDefault { public static var stubDefault: ASAuthorizationError { ASAuthorizationError() } }
 open class ASAuthorizationOpenIDRequest: ASAuthorizationRequest {
     nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationOpenIDRequest() } }
     open var requestedScopes: [ASAuthorization.Scope]? { get { _stubValues.get("ASAuthorizationOpenIDRequest.requestedScopes", "AuthenticationServices.ASAuthorizationOpenIDRequest.requestedScopes", Behaviour.value("AuthenticationServices.ASAuthorizationOpenIDRequest.requestedScopes", [self])) } set { _stubValues.set("ASAuthorizationOpenIDRequest.requestedScopes", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationOpenIDRequest.requestedScopes=", [self, newValue]) } }
     open var state: String? { get { _stubValues.get("ASAuthorizationOpenIDRequest.state", "AuthenticationServices.ASAuthorizationOpenIDRequest.state", Behaviour.value("AuthenticationServices.ASAuthorizationOpenIDRequest.state", [self])) } set { _stubValues.set("ASAuthorizationOpenIDRequest.state", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationOpenIDRequest.state=", [self, newValue]) } }
     open var nonce: String? { get { _stubValues.get("ASAuthorizationOpenIDRequest.nonce", "AuthenticationServices.ASAuthorizationOpenIDRequest.nonce", Behaviour.value("AuthenticationServices.ASAuthorizationOpenIDRequest.nonce", [self])) } set { _stubValues.set("ASAuthorizationOpenIDRequest.nonce", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationOpenIDRequest.nonce=", [self, newValue]) } }
+    open var requestedOperation: ASAuthorization.OpenIDOperation { get { _stubValues.get("ASAuthorizationOpenIDRequest.requestedOperation", "AuthenticationServices.ASAuthorizationOpenIDRequest.requestedOperation", Behaviour.value("AuthenticationServices.ASAuthorizationOpenIDRequest.requestedOperation", [self])) } set { _stubValues.set("ASAuthorizationOpenIDRequest.requestedOperation", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationOpenIDRequest.requestedOperation=", [self, newValue]) } }
+}
+open class ASAuthorizationPasswordProvider: NSObject, ASAuthorizationProvider {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPasswordProvider() } }
+    open func createRequest() -> ASAuthorizationPasswordRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPasswordProvider.createRequest()", [self]), "AuthenticationServices.ASAuthorizationPasswordProvider.createRequest()") }
+}
+extension ASAuthorizationPasswordProvider: _StubMakeable {}
+open class ASAuthorizationPasswordRequest: ASAuthorizationRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPasswordRequest() } }
 }
 open class ASAuthorizationPlatformPublicKeyCredentialAssertion: NSObject, ASAuthorizationPublicKeyCredentialAssertion {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPlatformPublicKeyCredentialAssertion() } }
     open var attachment: ASAuthorizationPublicKeyCredentialAttachment { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialAssertion.attachment", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertion.attachment", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertion.attachment", [self])) } }
+    public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput? { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialAssertion.largeBlob", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertion.largeBlob", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertion.largeBlob", [self])) } }
+    public var prf: ASAuthorizationPublicKeyCredentialPRFAssertionOutput? { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialAssertion.prf", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertion.prf", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertion.prf", [self])) } }
 }
 extension ASAuthorizationPlatformPublicKeyCredentialAssertion: _StubMakeable {}
+open class ASAuthorizationPlatformPublicKeyCredentialAssertionRequest: ASAuthorizationRequest, ASAuthorizationPublicKeyCredentialAssertionRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPlatformPublicKeyCredentialAssertionRequest() } }
+    open var allowedCredentials: [ASAuthorizationPlatformPublicKeyCredentialDescriptor] { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.allowedCredentials", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.allowedCredentials", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.allowedCredentials", [self])) } set { _stubValues.set("ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.allowedCredentials", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.allowedCredentials=", [self, newValue]) } }
+    public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput? { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.largeBlob", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.largeBlob", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.largeBlob", [self])) } set { _stubValues.set("ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.largeBlob", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertionRequest.largeBlob=", [self, newValue]) } }
+}
+open class ASAuthorizationPlatformPublicKeyCredentialDescriptor: NSObject, ASAuthorizationPublicKeyCredentialDescriptor {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPlatformPublicKeyCredentialDescriptor() } }
+    public init(credentialID: Data) { super.init(); Behaviour.call("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialDescriptor.init(credentialID:)", [self, credentialID]) }
+}
+extension ASAuthorizationPlatformPublicKeyCredentialDescriptor: _StubMakeable {}
+open class ASAuthorizationPlatformPublicKeyCredentialProvider: NSObject, ASAuthorizationProvider {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPlatformPublicKeyCredentialProvider() } }
+    public init(relyingPartyIdentifier: String) { super.init(); _stubValues.set("ASAuthorizationPlatformPublicKeyCredentialProvider.relyingPartyIdentifier", relyingPartyIdentifier as String); Behaviour.call("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.init(relyingPartyIdentifier:)", [self, relyingPartyIdentifier]) }
+    open func createCredentialRegistrationRequest(challenge: Data, name: String, userID: Data) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(challenge:name:userID:)", [self, challenge, name, userID]), "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(challenge:name:userID:)") }
+    open func createCredentialRegistrationRequest(challenge: Data, name: String, userID: Data, requestStyle: ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.RequestStyle) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(challenge:name:userID:requestStyle:)", [self, challenge, name, userID, requestStyle]), "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(challenge:name:userID:requestStyle:)") }
+    open func createCredentialAssertionRequest(challenge: Data) -> ASAuthorizationPlatformPublicKeyCredentialAssertionRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialAssertionRequest(challenge:)", [self, challenge]), "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialAssertionRequest(challenge:)") }
+    open var relyingPartyIdentifier: String { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialProvider.relyingPartyIdentifier", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.relyingPartyIdentifier", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.relyingPartyIdentifier", [self])) } }
+    public func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, name: String, userID: Data) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:name:userID:)", [self, clientData, name, userID]), "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:name:userID:)") }
+    public func createCredentialAssertionRequest(clientData: ASPublicKeyCredentialClientData) -> ASAuthorizationPlatformPublicKeyCredentialAssertionRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialAssertionRequest(clientData:)", [self, clientData]), "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialAssertionRequest(clientData:)") }
+    public func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, name: String, userID: Data, requestStyle: ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.RequestStyle) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:name:userID:requestStyle:)", [self, clientData, name, userID, requestStyle]), "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:name:userID:requestStyle:)") }
+}
+extension ASAuthorizationPlatformPublicKeyCredentialProvider: _StubMakeable {}
 open class ASAuthorizationPlatformPublicKeyCredentialRegistration: NSObject, ASAuthorizationPublicKeyCredentialRegistration {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPlatformPublicKeyCredentialRegistration() } }
     open var attachment: ASAuthorizationPublicKeyCredentialAttachment { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialRegistration.attachment", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistration.attachment", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistration.attachment", [self])) } }
+    public var prf: ASAuthorizationPublicKeyCredentialPRFRegistrationOutput? { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialRegistration.prf", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistration.prf", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistration.prf", [self])) } }
+    public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput? { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialRegistration.largeBlob", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistration.largeBlob", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistration.largeBlob", [self])) } }
 }
 extension ASAuthorizationPlatformPublicKeyCredentialRegistration: _StubMakeable {}
+open class ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest: ASAuthorizationRequest, ASAuthorizationPublicKeyCredentialRegistrationRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest() } }
+    open var requestStyle: ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.RequestStyle { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.requestStyle", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.requestStyle", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.requestStyle", [self])) } set { _stubValues.set("ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.requestStyle", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.requestStyle=", [self, newValue]) } }
+    public var prf: ASAuthorizationPublicKeyCredentialPRFRegistrationInput? { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.prf", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.prf", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.prf", [self])) } set { _stubValues.set("ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.prf", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.prf=", [self, newValue]) } }
+    public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput? { get { _stubValues.get("ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.largeBlob", "AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.largeBlob", Behaviour.value("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.largeBlob", [self])) } set { _stubValues.set("ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.largeBlob", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.largeBlob=", [self, newValue]) } }
+    public enum RequestStyle: Int, @unchecked Sendable {
+        case standard = 0
+        case conditional = 1
+    }
+}
 public protocol ASAuthorizationProvider: AnyObject {
 }
-public protocol ASAuthorizationPublicKeyCredentialAssertion: ASPublicKeyCredential {
+public struct ASAuthorizationProviderAuthorizationOperation: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.init(rawValue: rawValue) }
+}
+@preconcurrency @MainActor public protocol ASAuthorizationProviderExtensionAuthorizationRequestHandler: AnyObject {
+    func beginAuthorization(with request: ASAuthorizationProviderExtensionAuthorizationRequest)
+    func cancelAuthorization(with request: ASAuthorizationProviderExtensionAuthorizationRequest)
+}
+extension ASAuthorizationProviderExtensionAuthorizationRequestHandler {
+    public func beginAuthorization(with request: ASAuthorizationProviderExtensionAuthorizationRequest) { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequestHandler.beginAuthorization(with:)", [request]) }
+    public func cancelAuthorization(with request: ASAuthorizationProviderExtensionAuthorizationRequest) { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequestHandler.cancelAuthorization(with:)", [request]) }
+}
+open class ASAuthorizationProviderExtensionAuthorizationRequest: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationProviderExtensionAuthorizationRequest() } }
+    open func doNotHandle() { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.doNotHandle()", [self]) }
+    open func cancel() { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.cancel()", [self]) }
+    open func complete() { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.complete()", [self]) }
+    open func complete(httpAuthorizationHeaders: [String : String]) { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.complete(httpAuthorizationHeaders:)", [self, httpAuthorizationHeaders]) }
+    open func complete(httpResponse: HTTPURLResponse, httpBody: Data?) { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.complete(httpResponse:httpBody:)", [self, httpResponse, httpBody]) }
+    open func complete(authorizationResult: ASAuthorizationProviderExtensionAuthorizationResult) { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.complete(authorizationResult:)", [self, authorizationResult]) }
+    open func complete(error: any Error) { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.complete(error:)", [self, error]) }
+    open func presentAuthorizationViewController(completion: @escaping (Bool, (any Error)?) -> Void) { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.presentAuthorizationViewController(completion:)", [self, completion]) }
+    open func presentAuthorizationViewController() async throws { Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.presentAuthorizationViewController()", [self]) }
+    open var url: URL { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.url", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.url", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.url", [self])) } }
+    open var requestedOperation: ASAuthorizationProviderAuthorizationOperation { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.requestedOperation", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.requestedOperation", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.requestedOperation", [self])) } }
+    open var httpHeaders: [String : String] { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.httpHeaders", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.httpHeaders", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.httpHeaders", [self])) } }
+    open var httpBody: Data { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.httpBody", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.httpBody", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.httpBody", [self])) } }
+    open var realm: String { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.realm", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.realm", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.realm", [self])) } }
+    open var extensionData: [AnyHashable : Any] { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.extensionData", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.extensionData", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.extensionData", [self])) } }
+    open var callerBundleIdentifier: String { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.callerBundleIdentifier", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.callerBundleIdentifier", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.callerBundleIdentifier", [self])) } }
+    open var authorizationOptions: [AnyHashable : Any] { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.authorizationOptions", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.authorizationOptions", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.authorizationOptions", [self])) } }
+    open var isCallerManaged: Bool { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.isCallerManaged", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.isCallerManaged", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.isCallerManaged", [self])) } }
+    open var callerTeamIdentifier: String { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.callerTeamIdentifier", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.callerTeamIdentifier", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.callerTeamIdentifier", [self])) } }
+    open var localizedCallerDisplayName: String { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.localizedCallerDisplayName", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.localizedCallerDisplayName", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.localizedCallerDisplayName", [self])) } }
+    open var isUserInterfaceEnabled: Bool { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationRequest.isUserInterfaceEnabled", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.isUserInterfaceEnabled", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationRequest.isUserInterfaceEnabled", [self])) } }
+}
+extension ASAuthorizationProviderExtensionAuthorizationRequest: _StubMakeable {}
+open class ASAuthorizationProviderExtensionAuthorizationResult: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationProviderExtensionAuthorizationResult() } }
+    public init(httpAuthorizationHeaders: [String : String]) { super.init(); _stubValues.set("ASAuthorizationProviderExtensionAuthorizationResult.httpAuthorizationHeaders", httpAuthorizationHeaders as [String : String]?); Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.init(httpAuthorizationHeaders:)", [self, httpAuthorizationHeaders]) }
+    public init(httpResponse: HTTPURLResponse, httpBody: Data?) { super.init(); _stubValues.set("ASAuthorizationProviderExtensionAuthorizationResult.httpResponse", httpResponse as HTTPURLResponse?); _stubValues.set("ASAuthorizationProviderExtensionAuthorizationResult.httpBody", httpBody as Data?); Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.init(httpResponse:httpBody:)", [self, httpResponse, httpBody]) }
+    open var httpAuthorizationHeaders: [String : String]? { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationResult.httpAuthorizationHeaders", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpAuthorizationHeaders", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpAuthorizationHeaders", [self])) } set { _stubValues.set("ASAuthorizationProviderExtensionAuthorizationResult.httpAuthorizationHeaders", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpAuthorizationHeaders=", [self, newValue]) } }
+    open var httpResponse: HTTPURLResponse? { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationResult.httpResponse", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpResponse", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpResponse", [self])) } set { _stubValues.set("ASAuthorizationProviderExtensionAuthorizationResult.httpResponse", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpResponse=", [self, newValue]) } }
+    open var httpBody: Data? { get { _stubValues.get("ASAuthorizationProviderExtensionAuthorizationResult.httpBody", "AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpBody", Behaviour.value("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpBody", [self])) } set { _stubValues.set("ASAuthorizationProviderExtensionAuthorizationResult.httpBody", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationProviderExtensionAuthorizationResult.httpBody=", [self, newValue]) } }
+}
+extension ASAuthorizationProviderExtensionAuthorizationResult: _StubMakeable {}
+public protocol ASAuthorizationPublicKeyCredentialAssertion: AnyObject, ASPublicKeyCredential {
     var rawAuthenticatorData: Data! { get }
     var userID: Data! { get }
     var signature: Data! { get }
@@ -142,15 +368,74 @@ extension ASAuthorizationPublicKeyCredentialAssertion {
     public var userID: Data! { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertion.userID", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertion.userID") } }
     public var signature: Data! { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertion.signature", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertion.signature") } }
 }
+public protocol ASAuthorizationPublicKeyCredentialAssertionRequest: AnyObject {
+    var challenge: Data { get set }
+    var relyingPartyIdentifier: String { get set }
+    var allowedCredentials: [any ASAuthorizationPublicKeyCredentialDescriptor] { get set }
+    var userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference { get set }
+}
+extension ASAuthorizationPublicKeyCredentialAssertionRequest {
+    public var challenge: Data { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.challenge", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.challenge") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.challenge=", [self, newValue]) } }
+    public var relyingPartyIdentifier: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.relyingPartyIdentifier", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.relyingPartyIdentifier") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.relyingPartyIdentifier=", [self, newValue]) } }
+    public var allowedCredentials: [any ASAuthorizationPublicKeyCredentialDescriptor] { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.allowedCredentials", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.allowedCredentials") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.allowedCredentials=", [self, newValue]) } }
+    public var userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.userVerificationPreference", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.userVerificationPreference") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialAssertionRequest.userVerificationPreference=", [self, newValue]) } }
+}
+public struct ASAuthorizationPublicKeyCredentialUserVerificationPreference: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.init(rawValue: rawValue) }
+}
+public struct ASAuthorizationPublicKeyCredentialAttestationKind: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.init(rawValue: rawValue) }
+}
+public struct ASAuthorizationPublicKeyCredentialResidentKeyPreference: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.init(rawValue: rawValue) }
+}
 public enum ASAuthorizationPublicKeyCredentialAttachment: Int, @unchecked Sendable {
     case platform = 0
     case crossPlatform = 1
 }
-public protocol ASAuthorizationPublicKeyCredentialRegistration: ASPublicKeyCredential {
+public protocol ASAuthorizationPublicKeyCredentialDescriptor: AnyObject {
+    var credentialID: Data { get set }
+}
+extension ASAuthorizationPublicKeyCredentialDescriptor {
+    public var credentialID: Data { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialDescriptor.credentialID", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialDescriptor.credentialID") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialDescriptor.credentialID=", [self, newValue]) } }
+}
+open class ASAuthorizationPublicKeyCredentialParameters: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationPublicKeyCredentialParameters() } }
+    public init(algorithm: ASCOSEAlgorithmIdentifier) { super.init(); _stubValues.set("ASAuthorizationPublicKeyCredentialParameters.algorithm", algorithm as ASCOSEAlgorithmIdentifier); Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialParameters.init(algorithm:)", [self, algorithm]) }
+    open var algorithm: ASCOSEAlgorithmIdentifier { get { _stubValues.get("ASAuthorizationPublicKeyCredentialParameters.algorithm", "AuthenticationServices.ASAuthorizationPublicKeyCredentialParameters.algorithm", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialParameters.algorithm", [self])) } }
+}
+extension ASAuthorizationPublicKeyCredentialParameters: _StubMakeable {}
+public protocol ASAuthorizationPublicKeyCredentialRegistration: AnyObject, ASPublicKeyCredential {
     var rawAttestationObject: Data? { get }
 }
 extension ASAuthorizationPublicKeyCredentialRegistration {
     public var rawAttestationObject: Data? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistration.rawAttestationObject", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistration.rawAttestationObject") } }
+}
+public protocol ASAuthorizationPublicKeyCredentialRegistrationRequest: AnyObject {
+    var relyingPartyIdentifier: String { get }
+    var userID: Data { get set }
+    var name: String { get set }
+    var displayName: String? { get set }
+    var challenge: Data { get set }
+    var userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference { get set }
+    var attestationPreference: ASAuthorizationPublicKeyCredentialAttestationKind { get set }
+}
+extension ASAuthorizationPublicKeyCredentialRegistrationRequest {
+    public var relyingPartyIdentifier: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.relyingPartyIdentifier", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.relyingPartyIdentifier") } }
+    public var userID: Data { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.userID", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.userID") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.userID=", [self, newValue]) } }
+    public var name: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.name", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.name") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.name=", [self, newValue]) } }
+    public var displayName: String? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.displayName", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.displayName") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.displayName=", [self, newValue]) } }
+    public var challenge: Data { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.challenge", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.challenge") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.challenge=", [self, newValue]) } }
+    public var userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.userVerificationPreference", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.userVerificationPreference") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.userVerificationPreference=", [self, newValue]) } }
+    public var attestationPreference: ASAuthorizationPublicKeyCredentialAttestationKind { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.attestationPreference", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.attestationPreference") } set { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialRegistrationRequest.attestationPreference=", [self, newValue]) } }
 }
 open class ASAuthorizationRequest: NSObject {
     public let _stubValues = StubValues()
@@ -166,12 +451,344 @@ open class ASAuthorizationSecurityKeyPublicKeyCredentialAssertion: NSObject, ASA
     open var appID: Bool { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialAssertion.appID", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertion.appID", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertion.appID", [self])) } }
 }
 extension ASAuthorizationSecurityKeyPublicKeyCredentialAssertion: _StubMakeable {}
+open class ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest: ASAuthorizationRequest, ASAuthorizationPublicKeyCredentialAssertionRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest() } }
+    open var allowedCredentials: [ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor] { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.allowedCredentials", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.allowedCredentials", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.allowedCredentials", [self])) } set { _stubValues.set("ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.allowedCredentials", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.allowedCredentials=", [self, newValue]) } }
+    open var appID: String? { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.appID", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.appID", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.appID", [self])) } set { _stubValues.set("ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.appID", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest.appID=", [self, newValue]) } }
+}
+open class ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor: NSObject, ASAuthorizationPublicKeyCredentialDescriptor {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor() } }
+    public init(credentialID: Data, transports allowedTransports: [ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport]) { super.init(); _stubValues.set("ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.transports", allowedTransports as [ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport]); Behaviour.call("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.init(credentialID:transports:)", [self, credentialID, allowedTransports]) }
+    open var transports: [ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport] { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.transports", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.transports", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.transports", [self])) } set { _stubValues.set("ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.transports", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.transports=", [self, newValue]) } }
+    public struct Transport: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+        public let rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+        public init(_ rawValue: String) { self.init(rawValue: rawValue) }
+    }
+}
+extension ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor: _StubMakeable {}
+open class ASAuthorizationSecurityKeyPublicKeyCredentialProvider: NSObject, ASAuthorizationProvider {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationSecurityKeyPublicKeyCredentialProvider() } }
+    public init(relyingPartyIdentifier: String) { super.init(); _stubValues.set("ASAuthorizationSecurityKeyPublicKeyCredentialProvider.relyingPartyIdentifier", relyingPartyIdentifier as String); Behaviour.call("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.init(relyingPartyIdentifier:)", [self, relyingPartyIdentifier]) }
+    open func createCredentialRegistrationRequest(challenge: Data, displayName: String, name: String, userID: Data) -> ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.createCredentialRegistrationRequest(challenge:displayName:name:userID:)", [self, challenge, displayName, name, userID]), "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.createCredentialRegistrationRequest(challenge:displayName:name:userID:)") }
+    open func createCredentialAssertionRequest(challenge: Data) -> ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.createCredentialAssertionRequest(challenge:)", [self, challenge]), "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.createCredentialAssertionRequest(challenge:)") }
+    open var relyingPartyIdentifier: String { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialProvider.relyingPartyIdentifier", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.relyingPartyIdentifier", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.relyingPartyIdentifier", [self])) } }
+    public func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, displayName: String, name: String, userID: Data) -> ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:displayName:name:userID:)", [self, clientData, displayName, name, userID]), "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:displayName:name:userID:)") }
+    public func createCredentialAssertionRequest(clientData: ASPublicKeyCredentialClientData) -> ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.createCredentialAssertionRequest(clientData:)", [self, clientData]), "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider.createCredentialAssertionRequest(clientData:)") }
+}
+extension ASAuthorizationSecurityKeyPublicKeyCredentialProvider: _StubMakeable {}
 open class ASAuthorizationSecurityKeyPublicKeyCredentialRegistration: NSObject, ASAuthorizationPublicKeyCredentialRegistration {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationSecurityKeyPublicKeyCredentialRegistration() } }
+    open var transports: [ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport] { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialRegistration.transports", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistration.transports", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistration.transports", [self])) } }
 }
 extension ASAuthorizationSecurityKeyPublicKeyCredentialRegistration: _StubMakeable {}
+open class ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest: ASAuthorizationRequest, ASAuthorizationPublicKeyCredentialRegistrationRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest() } }
+    open var credentialParameters: [ASAuthorizationPublicKeyCredentialParameters] { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.credentialParameters", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.credentialParameters", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.credentialParameters", [self])) } set { _stubValues.set("ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.credentialParameters", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.credentialParameters=", [self, newValue]) } }
+    open var excludedCredentials: [ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor] { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.excludedCredentials", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.excludedCredentials", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.excludedCredentials", [self])) } set { _stubValues.set("ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.excludedCredentials", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.excludedCredentials=", [self, newValue]) } }
+    open var residentKeyPreference: ASAuthorizationPublicKeyCredentialResidentKeyPreference { get { _stubValues.get("ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.residentKeyPreference", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.residentKeyPreference", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.residentKeyPreference", [self])) } set { _stubValues.set("ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.residentKeyPreference", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest.residentKeyPreference=", [self, newValue]) } }
+}
+open class ASAuthorizationSingleSignOnCredential: NSObject, ASAuthorizationCredential {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationSingleSignOnCredential() } }
+    open var state: String? { get { _stubValues.get("ASAuthorizationSingleSignOnCredential.state", "AuthenticationServices.ASAuthorizationSingleSignOnCredential.state", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnCredential.state", [self])) } }
+    open var accessToken: Data? { get { _stubValues.get("ASAuthorizationSingleSignOnCredential.accessToken", "AuthenticationServices.ASAuthorizationSingleSignOnCredential.accessToken", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnCredential.accessToken", [self])) } }
+    open var identityToken: Data? { get { _stubValues.get("ASAuthorizationSingleSignOnCredential.identityToken", "AuthenticationServices.ASAuthorizationSingleSignOnCredential.identityToken", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnCredential.identityToken", [self])) } }
+    open var authorizedScopes: [ASAuthorization.Scope] { get { _stubValues.get("ASAuthorizationSingleSignOnCredential.authorizedScopes", "AuthenticationServices.ASAuthorizationSingleSignOnCredential.authorizedScopes", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnCredential.authorizedScopes", [self])) } }
+    open var authenticatedResponse: HTTPURLResponse? { get { _stubValues.get("ASAuthorizationSingleSignOnCredential.authenticatedResponse", "AuthenticationServices.ASAuthorizationSingleSignOnCredential.authenticatedResponse", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnCredential.authenticatedResponse", [self])) } }
+}
+extension ASAuthorizationSingleSignOnCredential: _StubMakeable {}
+open class ASAuthorizationSingleSignOnProvider: NSObject, ASAuthorizationProvider {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationSingleSignOnProvider() } }
+    public convenience init(identityProvider url: URL) { self.init(); Behaviour.call("AuthenticationServices.ASAuthorizationSingleSignOnProvider.init(identityProvider:)", [self, url]) }
+    open func createRequest() -> ASAuthorizationSingleSignOnRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnProvider.createRequest()", [self]), "AuthenticationServices.ASAuthorizationSingleSignOnProvider.createRequest()") }
+    open var url: URL { get { _stubValues.get("ASAuthorizationSingleSignOnProvider.url", "AuthenticationServices.ASAuthorizationSingleSignOnProvider.url", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnProvider.url", [self])) } }
+    open var canPerformAuthorization: Bool { get { _stubValues.get("ASAuthorizationSingleSignOnProvider.canPerformAuthorization", "AuthenticationServices.ASAuthorizationSingleSignOnProvider.canPerformAuthorization", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnProvider.canPerformAuthorization", [self])) } }
+}
+extension ASAuthorizationSingleSignOnProvider: _StubMakeable {}
+open class ASAuthorizationSingleSignOnRequest: ASAuthorizationOpenIDRequest {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationSingleSignOnRequest() } }
+    open var authorizationOptions: [URLQueryItem] { get { _stubValues.get("ASAuthorizationSingleSignOnRequest.authorizationOptions", "AuthenticationServices.ASAuthorizationSingleSignOnRequest.authorizationOptions", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnRequest.authorizationOptions", [self])) } set { _stubValues.set("ASAuthorizationSingleSignOnRequest.authorizationOptions", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationSingleSignOnRequest.authorizationOptions=", [self, newValue]) } }
+    open var isUserInterfaceEnabled: Bool { get { _stubValues.get("ASAuthorizationSingleSignOnRequest.isUserInterfaceEnabled", "AuthenticationServices.ASAuthorizationSingleSignOnRequest.isUserInterfaceEnabled", Behaviour.value("AuthenticationServices.ASAuthorizationSingleSignOnRequest.isUserInterfaceEnabled", [self])) } set { _stubValues.set("ASAuthorizationSingleSignOnRequest.isUserInterfaceEnabled", newValue); Behaviour.call("AuthenticationServices.ASAuthorizationSingleSignOnRequest.isUserInterfaceEnabled=", [self, newValue]) } }
+}
+public protocol ASAuthorizationWebBrowserPlatformPublicKeyCredentialAssertionRequest: AnyObject {
+    var shouldShowHybridTransport: Bool { get set }
+}
+extension ASAuthorizationWebBrowserPlatformPublicKeyCredentialAssertionRequest {
+    public var shouldShowHybridTransport: Bool { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialAssertionRequest.shouldShowHybridTransport", [self]), "AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialAssertionRequest.shouldShowHybridTransport") } set { Behaviour.call("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialAssertionRequest.shouldShowHybridTransport=", [self, newValue]) } }
+}
+public protocol ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequest: AnyObject {
+    var excludedCredentials: [ASAuthorizationPlatformPublicKeyCredentialDescriptor]? { get set }
+}
+extension ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequest {
+    public var excludedCredentials: [ASAuthorizationPlatformPublicKeyCredentialDescriptor]? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequest.excludedCredentials", [self]), "AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequest.excludedCredentials") } set { Behaviour.call("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequest.excludedCredentials=", [self, newValue]) } }
+}
+open class ASAuthorizationWebBrowserPublicKeyCredentialManager: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASAuthorizationWebBrowserPublicKeyCredentialManager() } }
+    open func requestAuthorizationForPublicKeyCredentials(_ completionHandler: @escaping (ASAuthorizationWebBrowserPublicKeyCredentialManager.AuthorizationState) -> Void) { Behaviour.call("AuthenticationServices.ASAuthorizationWebBrowserPublicKeyCredentialManager.requestAuthorizationForPublicKeyCredentials(_:)", [self, completionHandler]) }
+    open func requestAuthorizationForPublicKeyCredentials() async -> ASAuthorizationWebBrowserPublicKeyCredentialManager.AuthorizationState { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserPublicKeyCredentialManager.requestAuthorizationForPublicKeyCredentials()", [self]), "AuthenticationServices.ASAuthorizationWebBrowserPublicKeyCredentialManager.requestAuthorizationForPublicKeyCredentials()") }
+    open var authorizationStateForPlatformCredentials: ASAuthorizationWebBrowserPublicKeyCredentialManager.AuthorizationState { get { _stubValues.get("ASAuthorizationWebBrowserPublicKeyCredentialManager.authorizationStateForPlatformCredentials", "AuthenticationServices.ASAuthorizationWebBrowserPublicKeyCredentialManager.authorizationStateForPlatformCredentials", Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserPublicKeyCredentialManager.authorizationStateForPlatformCredentials", [self])) } }
+    public func platformCredentials(forRelyingParty relyingParty: String) async -> [ASAuthorizationWebBrowserPlatformPublicKeyCredential] { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserPublicKeyCredentialManager.platformCredentials(forRelyingParty:)", [self, relyingParty]), "AuthenticationServices.ASAuthorizationWebBrowserPublicKeyCredentialManager.platformCredentials(forRelyingParty:)") }
+    public enum AuthorizationState: Int, @unchecked Sendable {
+        case authorized = 0
+        case denied = 1
+        case notDetermined = 2
+    }
+}
+extension ASAuthorizationWebBrowserPublicKeyCredentialManager: _StubMakeable {}
+public protocol ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialAssertionRequest: AnyObject {
+}
+public protocol ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialRegistrationRequest: AnyObject {
+}
+public struct ASCOSEAlgorithmIdentifier: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public init(_ rawValue: Int) { self.init(rawValue: rawValue) }
+}
+public struct ASCOSEEllipticCurveIdentifier: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public init(_ rawValue: Int) { self.init(rawValue: rawValue) }
+}
+public protocol ASCredentialIdentity: AnyObject {
+    var serviceIdentifier: ASCredentialServiceIdentifier { get }
+    var user: String { get }
+    var recordIdentifier: String? { get }
+    var rank: Int { get set }
+}
+extension ASCredentialIdentity {
+    public var serviceIdentifier: ASCredentialServiceIdentifier { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialIdentity.serviceIdentifier", [self]), "AuthenticationServices.ASCredentialIdentity.serviceIdentifier") } }
+    public var user: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialIdentity.user", [self]), "AuthenticationServices.ASCredentialIdentity.user") } }
+    public var recordIdentifier: String? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialIdentity.recordIdentifier", [self]), "AuthenticationServices.ASCredentialIdentity.recordIdentifier") } }
+    public var rank: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialIdentity.rank", [self]), "AuthenticationServices.ASCredentialIdentity.rank") } set { Behaviour.call("AuthenticationServices.ASCredentialIdentity.rank=", [self, newValue]) } }
+}
+public struct ASCredentialIdentityStoreError: Hashable, Swift.Error {
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .internalError }
+    public static var errorDomain: String { get { Stub.statics.get("ASCredentialIdentityStoreError.errorDomain", "AuthenticationServices.ASCredentialIdentityStoreError.errorDomain", Behaviour.value("AuthenticationServices.ASCredentialIdentityStoreError.errorDomain", [])) } }
+    public static var internalError: ASCredentialIdentityStoreError.Code { get { Stub.statics.get("ASCredentialIdentityStoreError.internalError", "AuthenticationServices.ASCredentialIdentityStoreError.internalError", Behaviour.value("AuthenticationServices.ASCredentialIdentityStoreError.internalError", [])) } }
+    public static var storeDisabled: ASCredentialIdentityStoreError.Code { get { Stub.statics.get("ASCredentialIdentityStoreError.storeDisabled", "AuthenticationServices.ASCredentialIdentityStoreError.storeDisabled", Behaviour.value("AuthenticationServices.ASCredentialIdentityStoreError.storeDisabled", [])) } }
+    public static var storeBusy: ASCredentialIdentityStoreError.Code { get { Stub.statics.get("ASCredentialIdentityStoreError.storeBusy", "AuthenticationServices.ASCredentialIdentityStoreError.storeBusy", Behaviour.value("AuthenticationServices.ASCredentialIdentityStoreError.storeBusy", [])) } }
+    public enum Code: Int, @unchecked Sendable, Equatable {
+        case internalError = 0
+        case storeDisabled = 1
+        case storeBusy = 2
+    }
+}
+extension ASCredentialIdentityStoreError: StubDefault { public static var stubDefault: ASCredentialIdentityStoreError { ASCredentialIdentityStoreError() } }
+open class ASCredentialIdentityStore: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASCredentialIdentityStore() } }
+    open class var shared: ASCredentialIdentityStore { get { Stub.statics.get("ASCredentialIdentityStore.shared", "AuthenticationServices.ASCredentialIdentityStore.shared", Behaviour.value("AuthenticationServices.ASCredentialIdentityStore.shared", [])) } }
+    open func getState(_ completion: @escaping (ASCredentialIdentityStoreState) -> Void) { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.getState(_:)", [self, completion]) }
+    open func state() async -> ASCredentialIdentityStoreState { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialIdentityStore.state()", [self]), "AuthenticationServices.ASCredentialIdentityStore.state()") }
+    open func saveCredentialIdentities(_ credentialIdentities: [ASPasswordCredentialIdentity], completion: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.saveCredentialIdentities(_:completion:)", [self, credentialIdentities, completion]) }
+    open func saveCredentialIdentities(_ credentialIdentities: [ASPasswordCredentialIdentity]) async throws { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.saveCredentialIdentities(_:)", [self, credentialIdentities]) }
+    open func saveCredentialIdentities(_ credentialIdentities: [any ASCredentialIdentity], completion: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.saveCredentialIdentities(_:completion:)", [self, credentialIdentities, completion]) }
+    open func saveCredentialIdentities(_ credentialIdentities: [any ASCredentialIdentity]) async throws { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.saveCredentialIdentities(_:)", [self, credentialIdentities]) }
+    open func removeCredentialIdentities(_ credentialIdentities: [ASPasswordCredentialIdentity], completion: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.removeCredentialIdentities(_:completion:)", [self, credentialIdentities, completion]) }
+    open func removeCredentialIdentities(_ credentialIdentities: [ASPasswordCredentialIdentity]) async throws { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.removeCredentialIdentities(_:)", [self, credentialIdentities]) }
+    open func removeCredentialIdentities(_ credentialIdentities: [any ASCredentialIdentity], completion: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.removeCredentialIdentities(_:completion:)", [self, credentialIdentities, completion]) }
+    open func removeCredentialIdentities(_ credentialIdentities: [any ASCredentialIdentity]) async throws { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.removeCredentialIdentities(_:)", [self, credentialIdentities]) }
+    open func removeAllCredentialIdentities(_ completion: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.removeAllCredentialIdentities(_:)", [self, completion]) }
+    open func removeAllCredentialIdentities() async throws { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.removeAllCredentialIdentities()", [self]) }
+    open func replaceCredentialIdentities(with newCredentialIdentities: [ASPasswordCredentialIdentity], completion: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.replaceCredentialIdentities(with:completion:)", [self, newCredentialIdentities, completion]) }
+    open func replaceCredentialIdentities(with newCredentialIdentities: [ASPasswordCredentialIdentity]) async throws { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.replaceCredentialIdentities(with:)", [self, newCredentialIdentities]) }
+    open func replaceCredentialIdentities(_ newCredentialIdentities: [any ASCredentialIdentity], completion: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.replaceCredentialIdentities(_:completion:)", [self, newCredentialIdentities, completion]) }
+    open func replaceCredentialIdentities(_ newCredentialIdentities: [any ASCredentialIdentity]) async throws { Behaviour.call("AuthenticationServices.ASCredentialIdentityStore.replaceCredentialIdentities(_:)", [self, newCredentialIdentities]) }
+    public func credentialIdentities(forService serviceIdentifier: ASCredentialServiceIdentifier? = nil, credentialIdentityTypes: ASCredentialIdentityStore.IdentityTypes = []) async -> [any ASCredentialIdentity] { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialIdentityStore.credentialIdentities(forService:credentialIdentityTypes:)", [self, serviceIdentifier, credentialIdentityTypes]), "AuthenticationServices.ASCredentialIdentityStore.credentialIdentities(forService:credentialIdentityTypes:)") }
+    public struct IdentityTypes: OptionSet, @unchecked Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static var password: ASCredentialIdentityStore.IdentityTypes { ASCredentialIdentityStore.IdentityTypes(rawValue: 1 << 0) }
+        public static var passkey: ASCredentialIdentityStore.IdentityTypes { ASCredentialIdentityStore.IdentityTypes(rawValue: 1 << 1) }
+        public static var oneTimeCode: ASCredentialIdentityStore.IdentityTypes { ASCredentialIdentityStore.IdentityTypes(rawValue: 1 << 2) }
+    }
+}
+extension ASCredentialIdentityStore: _StubMakeable {}
+open class ASCredentialIdentityStoreState: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASCredentialIdentityStoreState() } }
+    open var isEnabled: Bool { get { _stubValues.get("ASCredentialIdentityStoreState.isEnabled", "AuthenticationServices.ASCredentialIdentityStoreState.isEnabled", Behaviour.value("AuthenticationServices.ASCredentialIdentityStoreState.isEnabled", [self])) } }
+    open var supportsIncrementalUpdates: Bool { get { _stubValues.get("ASCredentialIdentityStoreState.supportsIncrementalUpdates", "AuthenticationServices.ASCredentialIdentityStoreState.supportsIncrementalUpdates", Behaviour.value("AuthenticationServices.ASCredentialIdentityStoreState.supportsIncrementalUpdates", [self])) } }
+}
+extension ASCredentialIdentityStoreState: _StubMakeable {}
+open class ASCredentialProviderExtensionContext {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASCredentialProviderExtensionContext() } }
+    open func completeRequest(withSelectedCredential credential: ASPasswordCredential, completionHandler: ((Bool) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialProviderExtensionContext.completeRequest(withSelectedCredential:completionHandler:)", [self, credential, completionHandler]) }
+    open func completeAssertionRequest(using credential: ASPasskeyAssertionCredential, completionHandler: ((Bool) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialProviderExtensionContext.completeAssertionRequest(using:completionHandler:)", [self, credential, completionHandler]) }
+    open func completeAssertionRequest(using credential: ASPasskeyAssertionCredential) async -> Bool { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialProviderExtensionContext.completeAssertionRequest(using:)", [self, credential]), "AuthenticationServices.ASCredentialProviderExtensionContext.completeAssertionRequest(using:)") }
+    open func completeRegistrationRequest(using credential: ASPasskeyRegistrationCredential, completionHandler: ((Bool) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialProviderExtensionContext.completeRegistrationRequest(using:completionHandler:)", [self, credential, completionHandler]) }
+    open func completeRegistrationRequest(using credential: ASPasskeyRegistrationCredential) async -> Bool { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialProviderExtensionContext.completeRegistrationRequest(using:)", [self, credential]), "AuthenticationServices.ASCredentialProviderExtensionContext.completeRegistrationRequest(using:)") }
+    open func completeOneTimeCodeRequest(using credential: ASOneTimeCodeCredential, completionHandler: ((Bool) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialProviderExtensionContext.completeOneTimeCodeRequest(using:completionHandler:)", [self, credential, completionHandler]) }
+    open func completeOneTimeCodeRequest(using credential: ASOneTimeCodeCredential) async -> Bool { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialProviderExtensionContext.completeOneTimeCodeRequest(using:)", [self, credential]), "AuthenticationServices.ASCredentialProviderExtensionContext.completeOneTimeCodeRequest(using:)") }
+    open func completeRequest(withTextToInsert text: String, completionHandler: ((Bool) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASCredentialProviderExtensionContext.completeRequest(withTextToInsert:completionHandler:)", [self, text, completionHandler]) }
+    open func completeRequest(withTextToInsert text: String) async -> Bool { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialProviderExtensionContext.completeRequest(withTextToInsert:)", [self, text]), "AuthenticationServices.ASCredentialProviderExtensionContext.completeRequest(withTextToInsert:)") }
+    open func completeExtensionConfigurationRequest() { Behaviour.call("AuthenticationServices.ASCredentialProviderExtensionContext.completeExtensionConfigurationRequest()", [self]) }
+    open func cancelRequest(withError error: any Error) { Behaviour.call("AuthenticationServices.ASCredentialProviderExtensionContext.cancelRequest(withError:)", [self, error]) }
+}
+extension ASCredentialProviderExtensionContext: _StubMakeable {}
+open class ASCredentialProviderViewController: UIViewController {
+    nonisolated open override class func _stubMake() -> Any { MainActor.assumeIsolated { ASCredentialProviderViewController() } }
+    open func prepareCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier]) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.prepareCredentialList(for:)", [self, serviceIdentifiers]) }
+    open func prepareCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier], requestParameters: ASPasskeyCredentialRequestParameters) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.prepareCredentialList(for:requestParameters:)", [self, serviceIdentifiers, requestParameters]) }
+    open func prepareOneTimeCodeCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier]) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.prepareOneTimeCodeCredentialList(for:)", [self, serviceIdentifiers]) }
+    open func prepareInterfaceForUserChoosingTextToInsert() { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.prepareInterfaceForUserChoosingTextToInsert()", [self]) }
+    open func provideCredentialWithoutUserInteraction(for credentialIdentity: ASPasswordCredentialIdentity) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.provideCredentialWithoutUserInteraction(for:)", [self, credentialIdentity]) }
+    open func provideCredentialWithoutUserInteraction(for credentialRequest: any ASCredentialRequest) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.provideCredentialWithoutUserInteraction(for:)", [self, credentialRequest]) }
+    open func prepareInterfaceToProvideCredential(for credentialIdentity: ASPasswordCredentialIdentity) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.prepareInterfaceToProvideCredential(for:)", [self, credentialIdentity]) }
+    open func prepareInterfaceToProvideCredential(for credentialRequest: any ASCredentialRequest) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.prepareInterfaceToProvideCredential(for:)", [self, credentialRequest]) }
+    open func prepareInterfaceForExtensionConfiguration() { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.prepareInterfaceForExtensionConfiguration()", [self]) }
+    open func prepareInterface(forPasskeyRegistration registrationRequest: any ASCredentialRequest) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.prepareInterface(forPasskeyRegistration:)", [self, registrationRequest]) }
+    open func performWithoutUserInteractionIfPossible(passkeyRegistration registrationRequest: ASPasskeyCredentialRequest) { Behaviour.call("AuthenticationServices.ASCredentialProviderViewController.performWithoutUserInteractionIfPossible(passkeyRegistration:)", [self, registrationRequest]) }
+}
+public enum ASCredentialRequestType: Int, @unchecked Sendable {
+    case password = 0
+    case passkeyAssertion = 1
+    case passkeyRegistration = 2
+    case oneTimeCode = 3
+}
+public protocol ASCredentialRequest: AnyObject {
+    var type: ASCredentialRequestType { get }
+    var credentialIdentity: any ASCredentialIdentity { get }
+}
+extension ASCredentialRequest {
+    public var type: ASCredentialRequestType { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialRequest.type", [self]), "AuthenticationServices.ASCredentialRequest.type") } }
+    public var credentialIdentity: any ASCredentialIdentity { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialRequest.credentialIdentity", [self]), "AuthenticationServices.ASCredentialRequest.credentialIdentity") } }
+}
+open class ASCredentialServiceIdentifier: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASCredentialServiceIdentifier() } }
+    public init(identifier: String, type: ASCredentialServiceIdentifier.IdentifierType) { super.init(); _stubValues.set("ASCredentialServiceIdentifier.identifier", identifier as String); _stubValues.set("ASCredentialServiceIdentifier.type", type as ASCredentialServiceIdentifier.IdentifierType); Behaviour.call("AuthenticationServices.ASCredentialServiceIdentifier.init(identifier:type:)", [self, identifier, type]) }
+    open var identifier: String { get { _stubValues.get("ASCredentialServiceIdentifier.identifier", "AuthenticationServices.ASCredentialServiceIdentifier.identifier", Behaviour.value("AuthenticationServices.ASCredentialServiceIdentifier.identifier", [self])) } }
+    open var type: ASCredentialServiceIdentifier.IdentifierType { get { _stubValues.get("ASCredentialServiceIdentifier.type", "AuthenticationServices.ASCredentialServiceIdentifier.type", Behaviour.value("AuthenticationServices.ASCredentialServiceIdentifier.type", [self])) } }
+    public enum IdentifierType: Int, @unchecked Sendable {
+        case domain = 0
+        case URL = 1
+    }
+}
+extension ASCredentialServiceIdentifier: _StubMakeable {}
+public struct ASExtensionError: Hashable, Swift.Error {
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .failed }
+    public static var errorDomain: String { get { Stub.statics.get("ASExtensionError.errorDomain", "AuthenticationServices.ASExtensionError.errorDomain", Behaviour.value("AuthenticationServices.ASExtensionError.errorDomain", [])) } }
+    public static var failed: ASExtensionError.Code { get { Stub.statics.get("ASExtensionError.failed", "AuthenticationServices.ASExtensionError.failed", Behaviour.value("AuthenticationServices.ASExtensionError.failed", [])) } }
+    public static var userCanceled: ASExtensionError.Code { get { Stub.statics.get("ASExtensionError.userCanceled", "AuthenticationServices.ASExtensionError.userCanceled", Behaviour.value("AuthenticationServices.ASExtensionError.userCanceled", [])) } }
+    public static var userInteractionRequired: ASExtensionError.Code { get { Stub.statics.get("ASExtensionError.userInteractionRequired", "AuthenticationServices.ASExtensionError.userInteractionRequired", Behaviour.value("AuthenticationServices.ASExtensionError.userInteractionRequired", [])) } }
+    public static var credentialIdentityNotFound: ASExtensionError.Code { get { Stub.statics.get("ASExtensionError.credentialIdentityNotFound", "AuthenticationServices.ASExtensionError.credentialIdentityNotFound", Behaviour.value("AuthenticationServices.ASExtensionError.credentialIdentityNotFound", [])) } }
+    public static var matchedExcludedCredential: ASExtensionError.Code { get { Stub.statics.get("ASExtensionError.matchedExcludedCredential", "AuthenticationServices.ASExtensionError.matchedExcludedCredential", Behaviour.value("AuthenticationServices.ASExtensionError.matchedExcludedCredential", [])) } }
+    public enum Code: Int, @unchecked Sendable, Equatable {
+        case failed = 0
+        case userCanceled = 1
+        case userInteractionRequired = 100
+        case credentialIdentityNotFound = 101
+        case matchedExcludedCredential = 102
+    }
+}
+extension ASExtensionError: StubDefault { public static var stubDefault: ASExtensionError { ASExtensionError() } }
+open class ASOneTimeCodeCredential: NSObject, ASAuthorizationCredential {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASOneTimeCodeCredential() } }
+    public init(code: String) { super.init(); _stubValues.set("ASOneTimeCodeCredential.code", code as String); Behaviour.call("AuthenticationServices.ASOneTimeCodeCredential.init(code:)", [self, code]) }
+    open var code: String { get { _stubValues.get("ASOneTimeCodeCredential.code", "AuthenticationServices.ASOneTimeCodeCredential.code", Behaviour.value("AuthenticationServices.ASOneTimeCodeCredential.code", [self])) } }
+}
+extension ASOneTimeCodeCredential: _StubMakeable {}
+open class ASOneTimeCodeCredentialIdentity: NSObject, ASCredentialIdentity {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASOneTimeCodeCredentialIdentity() } }
+    public init(serviceIdentifier: ASCredentialServiceIdentifier, label: String, recordIdentifier: String?) { super.init(); _stubValues.set("ASOneTimeCodeCredentialIdentity.label", label as String); Behaviour.call("AuthenticationServices.ASOneTimeCodeCredentialIdentity.init(serviceIdentifier:label:recordIdentifier:)", [self, serviceIdentifier, label, recordIdentifier]) }
+    open var label: String { get { _stubValues.get("ASOneTimeCodeCredentialIdentity.label", "AuthenticationServices.ASOneTimeCodeCredentialIdentity.label", Behaviour.value("AuthenticationServices.ASOneTimeCodeCredentialIdentity.label", [self])) } }
+}
+extension ASOneTimeCodeCredentialIdentity: _StubMakeable {}
+open class ASOneTimeCodeCredentialRequest: NSObject, ASCredentialRequest {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASOneTimeCodeCredentialRequest() } }
+    public init(credentialIdentity: ASOneTimeCodeCredentialIdentity) { super.init(); Behaviour.call("AuthenticationServices.ASOneTimeCodeCredentialRequest.init(credentialIdentity:)", [self, credentialIdentity]) }
+}
+extension ASOneTimeCodeCredentialRequest: _StubMakeable {}
+open class ASPasskeyAssertionCredential: NSObject, ASAuthorizationCredential {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASPasskeyAssertionCredential() } }
+    public init(userHandle: Data, relyingParty: String, signature: Data, clientDataHash: Data, authenticatorData: Data, credentialID: Data) { super.init(); _stubValues.set("ASPasskeyAssertionCredential.userHandle", userHandle as Data); _stubValues.set("ASPasskeyAssertionCredential.relyingParty", relyingParty as String); _stubValues.set("ASPasskeyAssertionCredential.signature", signature as Data); _stubValues.set("ASPasskeyAssertionCredential.clientDataHash", clientDataHash as Data); _stubValues.set("ASPasskeyAssertionCredential.authenticatorData", authenticatorData as Data); _stubValues.set("ASPasskeyAssertionCredential.credentialID", credentialID as Data); Behaviour.call("AuthenticationServices.ASPasskeyAssertionCredential.init(userHandle:relyingParty:signature:clientDataHash:authenticatorData:credentialID:)", [self, userHandle, relyingParty, signature, clientDataHash, authenticatorData, credentialID]) }
+    open var userHandle: Data { get { _stubValues.get("ASPasskeyAssertionCredential.userHandle", "AuthenticationServices.ASPasskeyAssertionCredential.userHandle", Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredential.userHandle", [self])) } }
+    open var relyingParty: String { get { _stubValues.get("ASPasskeyAssertionCredential.relyingParty", "AuthenticationServices.ASPasskeyAssertionCredential.relyingParty", Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredential.relyingParty", [self])) } }
+    open var signature: Data { get { _stubValues.get("ASPasskeyAssertionCredential.signature", "AuthenticationServices.ASPasskeyAssertionCredential.signature", Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredential.signature", [self])) } }
+    open var clientDataHash: Data { get { _stubValues.get("ASPasskeyAssertionCredential.clientDataHash", "AuthenticationServices.ASPasskeyAssertionCredential.clientDataHash", Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredential.clientDataHash", [self])) } }
+    open var authenticatorData: Data { get { _stubValues.get("ASPasskeyAssertionCredential.authenticatorData", "AuthenticationServices.ASPasskeyAssertionCredential.authenticatorData", Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredential.authenticatorData", [self])) } }
+    open var credentialID: Data { get { _stubValues.get("ASPasskeyAssertionCredential.credentialID", "AuthenticationServices.ASPasskeyAssertionCredential.credentialID", Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredential.credentialID", [self])) } }
+    public var extensionOutput: ASPasskeyAssertionCredentialExtensionOutput? { get { _stubValues.get("ASPasskeyAssertionCredential.extensionOutput", "AuthenticationServices.ASPasskeyAssertionCredential.extensionOutput", Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredential.extensionOutput", [self])) } set { _stubValues.set("ASPasskeyAssertionCredential.extensionOutput", newValue); Behaviour.call("AuthenticationServices.ASPasskeyAssertionCredential.extensionOutput=", [self, newValue]) } }
+}
+extension ASPasskeyAssertionCredential: _StubMakeable {}
+open class ASPasskeyCredentialIdentity: NSObject, ASCredentialIdentity {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASPasskeyCredentialIdentity() } }
+    public convenience init(relyingPartyIdentifier: String, userName: String, credentialID: Data, userHandle: Data, recordIdentifier: String?) { self.init(); _stubValues.set("ASPasskeyCredentialIdentity.relyingPartyIdentifier", relyingPartyIdentifier as String); _stubValues.set("ASPasskeyCredentialIdentity.userName", userName as String); _stubValues.set("ASPasskeyCredentialIdentity.credentialID", credentialID as Data); _stubValues.set("ASPasskeyCredentialIdentity.userHandle", userHandle as Data); _stubValues.set("ASPasskeyCredentialIdentity.recordIdentifier", recordIdentifier as String?); Behaviour.call("AuthenticationServices.ASPasskeyCredentialIdentity.init(relyingPartyIdentifier:userName:credentialID:userHandle:recordIdentifier:)", [self, relyingPartyIdentifier, userName, credentialID, userHandle, recordIdentifier]) }
+    open var relyingPartyIdentifier: String { get { _stubValues.get("ASPasskeyCredentialIdentity.relyingPartyIdentifier", "AuthenticationServices.ASPasskeyCredentialIdentity.relyingPartyIdentifier", Behaviour.value("AuthenticationServices.ASPasskeyCredentialIdentity.relyingPartyIdentifier", [self])) } }
+    open var userName: String { get { _stubValues.get("ASPasskeyCredentialIdentity.userName", "AuthenticationServices.ASPasskeyCredentialIdentity.userName", Behaviour.value("AuthenticationServices.ASPasskeyCredentialIdentity.userName", [self])) } }
+    open var credentialID: Data { get { _stubValues.get("ASPasskeyCredentialIdentity.credentialID", "AuthenticationServices.ASPasskeyCredentialIdentity.credentialID", Behaviour.value("AuthenticationServices.ASPasskeyCredentialIdentity.credentialID", [self])) } }
+    open var userHandle: Data { get { _stubValues.get("ASPasskeyCredentialIdentity.userHandle", "AuthenticationServices.ASPasskeyCredentialIdentity.userHandle", Behaviour.value("AuthenticationServices.ASPasskeyCredentialIdentity.userHandle", [self])) } }
+    open var recordIdentifier: String? { get { _stubValues.get("ASPasskeyCredentialIdentity.recordIdentifier", "AuthenticationServices.ASPasskeyCredentialIdentity.recordIdentifier", Behaviour.value("AuthenticationServices.ASPasskeyCredentialIdentity.recordIdentifier", [self])) } }
+    open var rank: Int { get { _stubValues.get("ASPasskeyCredentialIdentity.rank", "AuthenticationServices.ASPasskeyCredentialIdentity.rank", Behaviour.value("AuthenticationServices.ASPasskeyCredentialIdentity.rank", [self])) } set { _stubValues.set("ASPasskeyCredentialIdentity.rank", newValue); Behaviour.call("AuthenticationServices.ASPasskeyCredentialIdentity.rank=", [self, newValue]) } }
+}
+extension ASPasskeyCredentialIdentity: _StubMakeable {}
+open class ASPasskeyCredentialRequest: NSObject, ASCredentialRequest {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASPasskeyCredentialRequest() } }
+    public convenience init(credentialIdentity: ASPasskeyCredentialIdentity, clientDataHash: Data, userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference, supportedAlgorithms: [NSNumber]) { self.init(); _stubValues.set("ASPasskeyCredentialRequest.clientDataHash", clientDataHash as Data); _stubValues.set("ASPasskeyCredentialRequest.userVerificationPreference", userVerificationPreference as ASAuthorizationPublicKeyCredentialUserVerificationPreference); Behaviour.call("AuthenticationServices.ASPasskeyCredentialRequest.init(credentialIdentity:clientDataHash:userVerificationPreference:supportedAlgorithms:)", [self, credentialIdentity, clientDataHash, userVerificationPreference, supportedAlgorithms]) }
+    open var clientDataHash: Data { get { _stubValues.get("ASPasskeyCredentialRequest.clientDataHash", "AuthenticationServices.ASPasskeyCredentialRequest.clientDataHash", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequest.clientDataHash", [self])) } }
+    open var userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference { get { _stubValues.get("ASPasskeyCredentialRequest.userVerificationPreference", "AuthenticationServices.ASPasskeyCredentialRequest.userVerificationPreference", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequest.userVerificationPreference", [self])) } set { _stubValues.set("ASPasskeyCredentialRequest.userVerificationPreference", newValue); Behaviour.call("AuthenticationServices.ASPasskeyCredentialRequest.userVerificationPreference=", [self, newValue]) } }
+    open var excludedCredentials: [ASAuthorizationPlatformPublicKeyCredentialDescriptor]? { get { _stubValues.get("ASPasskeyCredentialRequest.excludedCredentials", "AuthenticationServices.ASPasskeyCredentialRequest.excludedCredentials", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequest.excludedCredentials", [self])) } }
+    public var supportedAlgorithms: [ASCOSEAlgorithmIdentifier] { get { _stubValues.get("ASPasskeyCredentialRequest.supportedAlgorithms", "AuthenticationServices.ASPasskeyCredentialRequest.supportedAlgorithms", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequest.supportedAlgorithms", [self])) } }
+    public var extensionInput: ASPasskeyCredentialExtensionInput { get { _stubValues.get("ASPasskeyCredentialRequest.extensionInput", "AuthenticationServices.ASPasskeyCredentialRequest.extensionInput", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequest.extensionInput", [self])) } }
+}
+extension ASPasskeyCredentialRequest: _StubMakeable {}
+open class ASPasskeyCredentialRequestParameters: NSObject, @unchecked Sendable {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASPasskeyCredentialRequestParameters() } }
+    open var relyingPartyIdentifier: String { get { _stubValues.get("ASPasskeyCredentialRequestParameters.relyingPartyIdentifier", "AuthenticationServices.ASPasskeyCredentialRequestParameters.relyingPartyIdentifier", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequestParameters.relyingPartyIdentifier", [self])) } }
+    open var clientDataHash: Data { get { _stubValues.get("ASPasskeyCredentialRequestParameters.clientDataHash", "AuthenticationServices.ASPasskeyCredentialRequestParameters.clientDataHash", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequestParameters.clientDataHash", [self])) } }
+    open var userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference { get { _stubValues.get("ASPasskeyCredentialRequestParameters.userVerificationPreference", "AuthenticationServices.ASPasskeyCredentialRequestParameters.userVerificationPreference", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequestParameters.userVerificationPreference", [self])) } }
+    open var allowedCredentials: [Data] { get { _stubValues.get("ASPasskeyCredentialRequestParameters.allowedCredentials", "AuthenticationServices.ASPasskeyCredentialRequestParameters.allowedCredentials", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequestParameters.allowedCredentials", [self])) } }
+    public var extensionInput: ASPasskeyAssertionCredentialExtensionInput? { get { _stubValues.get("ASPasskeyCredentialRequestParameters.extensionInput", "AuthenticationServices.ASPasskeyCredentialRequestParameters.extensionInput", Behaviour.value("AuthenticationServices.ASPasskeyCredentialRequestParameters.extensionInput", [self])) } }
+}
+extension ASPasskeyCredentialRequestParameters: _StubMakeable {}
+open class ASPasskeyRegistrationCredential: NSObject, ASAuthorizationCredential {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASPasskeyRegistrationCredential() } }
+    public init(relyingParty: String, clientDataHash: Data, credentialID: Data, attestationObject: Data) { super.init(); _stubValues.set("ASPasskeyRegistrationCredential.relyingParty", relyingParty as String); _stubValues.set("ASPasskeyRegistrationCredential.clientDataHash", clientDataHash as Data); _stubValues.set("ASPasskeyRegistrationCredential.credentialID", credentialID as Data); _stubValues.set("ASPasskeyRegistrationCredential.attestationObject", attestationObject as Data); Behaviour.call("AuthenticationServices.ASPasskeyRegistrationCredential.init(relyingParty:clientDataHash:credentialID:attestationObject:)", [self, relyingParty, clientDataHash, credentialID, attestationObject]) }
+    open var relyingParty: String { get { _stubValues.get("ASPasskeyRegistrationCredential.relyingParty", "AuthenticationServices.ASPasskeyRegistrationCredential.relyingParty", Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredential.relyingParty", [self])) } }
+    open var clientDataHash: Data { get { _stubValues.get("ASPasskeyRegistrationCredential.clientDataHash", "AuthenticationServices.ASPasskeyRegistrationCredential.clientDataHash", Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredential.clientDataHash", [self])) } }
+    open var credentialID: Data { get { _stubValues.get("ASPasskeyRegistrationCredential.credentialID", "AuthenticationServices.ASPasskeyRegistrationCredential.credentialID", Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredential.credentialID", [self])) } }
+    open var attestationObject: Data { get { _stubValues.get("ASPasskeyRegistrationCredential.attestationObject", "AuthenticationServices.ASPasskeyRegistrationCredential.attestationObject", Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredential.attestationObject", [self])) } }
+    public var extensionOutput: ASPasskeyRegistrationCredentialExtensionOutput? { get { _stubValues.get("ASPasskeyRegistrationCredential.extensionOutput", "AuthenticationServices.ASPasskeyRegistrationCredential.extensionOutput", Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredential.extensionOutput", [self])) } set { _stubValues.set("ASPasskeyRegistrationCredential.extensionOutput", newValue); Behaviour.call("AuthenticationServices.ASPasskeyRegistrationCredential.extensionOutput=", [self, newValue]) } }
+}
+extension ASPasskeyRegistrationCredential: _StubMakeable {}
 open class ASPasswordCredential: NSObject, ASAuthorizationCredential {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -181,7 +798,25 @@ open class ASPasswordCredential: NSObject, ASAuthorizationCredential {
     open var password: String { get { _stubValues.get("ASPasswordCredential.password", "AuthenticationServices.ASPasswordCredential.password", Behaviour.value("AuthenticationServices.ASPasswordCredential.password", [self])) } }
 }
 extension ASPasswordCredential: _StubMakeable {}
-public protocol ASPublicKeyCredential: ASAuthorizationCredential {
+open class ASPasswordCredentialIdentity: NSObject, ASCredentialIdentity {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASPasswordCredentialIdentity() } }
+    public init(serviceIdentifier: ASCredentialServiceIdentifier, user: String, recordIdentifier: String?) { super.init(); _stubValues.set("ASPasswordCredentialIdentity.serviceIdentifier", serviceIdentifier as ASCredentialServiceIdentifier); _stubValues.set("ASPasswordCredentialIdentity.user", user as String); _stubValues.set("ASPasswordCredentialIdentity.recordIdentifier", recordIdentifier as String?); Behaviour.call("AuthenticationServices.ASPasswordCredentialIdentity.init(serviceIdentifier:user:recordIdentifier:)", [self, serviceIdentifier, user, recordIdentifier]) }
+    open var serviceIdentifier: ASCredentialServiceIdentifier { get { _stubValues.get("ASPasswordCredentialIdentity.serviceIdentifier", "AuthenticationServices.ASPasswordCredentialIdentity.serviceIdentifier", Behaviour.value("AuthenticationServices.ASPasswordCredentialIdentity.serviceIdentifier", [self])) } }
+    open var user: String { get { _stubValues.get("ASPasswordCredentialIdentity.user", "AuthenticationServices.ASPasswordCredentialIdentity.user", Behaviour.value("AuthenticationServices.ASPasswordCredentialIdentity.user", [self])) } }
+    open var recordIdentifier: String? { get { _stubValues.get("ASPasswordCredentialIdentity.recordIdentifier", "AuthenticationServices.ASPasswordCredentialIdentity.recordIdentifier", Behaviour.value("AuthenticationServices.ASPasswordCredentialIdentity.recordIdentifier", [self])) } }
+    open var rank: Int { get { _stubValues.get("ASPasswordCredentialIdentity.rank", "AuthenticationServices.ASPasswordCredentialIdentity.rank", Behaviour.value("AuthenticationServices.ASPasswordCredentialIdentity.rank", [self])) } set { _stubValues.set("ASPasswordCredentialIdentity.rank", newValue); Behaviour.call("AuthenticationServices.ASPasswordCredentialIdentity.rank=", [self, newValue]) } }
+}
+extension ASPasswordCredentialIdentity: _StubMakeable {}
+open class ASPasswordCredentialRequest: NSObject, ASCredentialRequest {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASPasswordCredentialRequest() } }
+    public init(credentialIdentity: ASPasswordCredentialIdentity) { super.init(); Behaviour.call("AuthenticationServices.ASPasswordCredentialRequest.init(credentialIdentity:)", [self, credentialIdentity]) }
+}
+extension ASPasswordCredentialRequest: _StubMakeable {}
+public protocol ASPublicKeyCredential: AnyObject, ASAuthorizationCredential {
     var rawClientDataJSON: Data { get }
     var credentialID: Data { get }
 }
@@ -189,10 +824,31 @@ extension ASPublicKeyCredential {
     public var rawClientDataJSON: Data { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPublicKeyCredential.rawClientDataJSON", [self]), "AuthenticationServices.ASPublicKeyCredential.rawClientDataJSON") } }
     public var credentialID: Data { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPublicKeyCredential.credentialID", [self]), "AuthenticationServices.ASPublicKeyCredential.credentialID") } }
 }
+public enum ASPublicKeyCredentialClientDataCrossOriginValue: Int, @unchecked Sendable {
+    case notSet = 0
+    case crossOrigin = 1
+    case sameOriginWithAncestors = 2
+}
+open class ASSettingsHelper: NSObject {
+    public let _stubValues = StubValues()
+    public override init() { super.init() }
+    nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { ASSettingsHelper() } }
+    open class func openCredentialProviderAppSettings(completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASSettingsHelper.openCredentialProviderAppSettings(completionHandler:)", [completionHandler]) }
+    open class func openCredentialProviderAppSettings() async throws { Behaviour.call("AuthenticationServices.ASSettingsHelper.openCredentialProviderAppSettings()", []) }
+    open class func openVerificationCodeAppSettings(completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("AuthenticationServices.ASSettingsHelper.openVerificationCodeAppSettings(completionHandler:)", [completionHandler]) }
+    open class func openVerificationCodeAppSettings() async throws { Behaviour.call("AuthenticationServices.ASSettingsHelper.openVerificationCodeAppSettings()", []) }
+    open class func requestToTurnOnCredentialProviderExtension(completionHandler: @escaping (Bool) -> Void) { Behaviour.call("AuthenticationServices.ASSettingsHelper.requestToTurnOnCredentialProviderExtension(completionHandler:)", [completionHandler]) }
+    open class func requestToTurnOnCredentialProviderExtension() async -> Bool { Stub.answer(Behaviour.value("AuthenticationServices.ASSettingsHelper.requestToTurnOnCredentialProviderExtension()", []), "AuthenticationServices.ASSettingsHelper.requestToTurnOnCredentialProviderExtension()") }
+}
+extension ASSettingsHelper: _StubMakeable {}
 public struct ASWebAuthenticationSessionError: Hashable, Swift.Error {
-    public init() {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .canceledLogin }
     public static var errorDomain: String { get { Stub.statics.get("ASWebAuthenticationSessionError.errorDomain", "AuthenticationServices.ASWebAuthenticationSessionError.errorDomain", Behaviour.value("AuthenticationServices.ASWebAuthenticationSessionError.errorDomain", [])) } }
     public static var canceledLogin: ASWebAuthenticationSessionError.Code { get { Stub.statics.get("ASWebAuthenticationSessionError.canceledLogin", "AuthenticationServices.ASWebAuthenticationSessionError.canceledLogin", Behaviour.value("AuthenticationServices.ASWebAuthenticationSessionError.canceledLogin", [])) } }
+    public static var presentationContextNotProvided: ASWebAuthenticationSessionError.Code { get { Stub.statics.get("ASWebAuthenticationSessionError.presentationContextNotProvided", "AuthenticationServices.ASWebAuthenticationSessionError.presentationContextNotProvided", Behaviour.value("AuthenticationServices.ASWebAuthenticationSessionError.presentationContextNotProvided", [])) } }
+    public static var presentationContextInvalid: ASWebAuthenticationSessionError.Code { get { Stub.statics.get("ASWebAuthenticationSessionError.presentationContextInvalid", "AuthenticationServices.ASWebAuthenticationSessionError.presentationContextInvalid", Behaviour.value("AuthenticationServices.ASWebAuthenticationSessionError.presentationContextInvalid", [])) } }
     public enum Code: Int, @unchecked Sendable, Equatable {
         case canceledLogin = 1
         case presentationContextNotProvided = 2
@@ -208,6 +864,7 @@ open class ASWebAuthenticationSession: NSObject {
     public init(url URL: URL, callback: ASWebAuthenticationSession.Callback, completionHandler: @escaping ASWebAuthenticationSession.CompletionHandler) { super.init(); Behaviour.call("AuthenticationServices.ASWebAuthenticationSession.init(url:callback:completionHandler:)", [self, URL, callback, completionHandler]) }
     open var presentationContextProvider: (any ASWebAuthenticationPresentationContextProviding)? { get { _stubValues.get("ASWebAuthenticationSession.presentationContextProvider", "AuthenticationServices.ASWebAuthenticationSession.presentationContextProvider", Behaviour.value("AuthenticationServices.ASWebAuthenticationSession.presentationContextProvider", [self])) } set { _stubValues.set("ASWebAuthenticationSession.presentationContextProvider", newValue); Behaviour.call("AuthenticationServices.ASWebAuthenticationSession.presentationContextProvider=", [self, newValue]) } }
     open var prefersEphemeralWebBrowserSession: Bool { get { _stubValues.get("ASWebAuthenticationSession.prefersEphemeralWebBrowserSession", "AuthenticationServices.ASWebAuthenticationSession.prefersEphemeralWebBrowserSession", Behaviour.value("AuthenticationServices.ASWebAuthenticationSession.prefersEphemeralWebBrowserSession", [self])) } set { _stubValues.set("ASWebAuthenticationSession.prefersEphemeralWebBrowserSession", newValue); Behaviour.call("AuthenticationServices.ASWebAuthenticationSession.prefersEphemeralWebBrowserSession=", [self, newValue]) } }
+    open var additionalHeaderFields: [String : String]? { get { _stubValues.get("ASWebAuthenticationSession.additionalHeaderFields", "AuthenticationServices.ASWebAuthenticationSession.additionalHeaderFields", Behaviour.value("AuthenticationServices.ASWebAuthenticationSession.additionalHeaderFields", [self])) } set { _stubValues.set("ASWebAuthenticationSession.additionalHeaderFields", newValue); Behaviour.call("AuthenticationServices.ASWebAuthenticationSession.additionalHeaderFields=", [self, newValue]) } }
     open var canStart: Bool { get { _stubValues.get("ASWebAuthenticationSession.canStart", "AuthenticationServices.ASWebAuthenticationSession.canStart", Behaviour.value("AuthenticationServices.ASWebAuthenticationSession.canStart", [self])) } }
     open func start() -> Bool { Stub.answer(Behaviour.value("AuthenticationServices.ASWebAuthenticationSession.start()", [self]), "AuthenticationServices.ASWebAuthenticationSession.start()") }
     open func cancel() { Behaviour.call("AuthenticationServices.ASWebAuthenticationSession.cancel()", [self]) }
@@ -215,7 +872,9 @@ open class ASWebAuthenticationSession: NSObject {
         public let _stubValues = StubValues()
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { MainActor.assumeIsolated { Callback() } }
+        open class func customScheme(_ customScheme: String) -> Self { Stub.answer(Behaviour.value("AuthenticationServices.ASWebAuthenticationSession.Callback.customScheme(_:)", [customScheme]), "AuthenticationServices.ASWebAuthenticationSession.Callback.customScheme(_:)") }
         open class func https(host: String, path: String) -> Self { Stub.answer(Behaviour.value("AuthenticationServices.ASWebAuthenticationSession.Callback.https(host:path:)", [host, path]), "AuthenticationServices.ASWebAuthenticationSession.Callback.https(host:path:)") }
+        open func matchesURL(_ url: URL) -> Bool { Stub.answer(Behaviour.value("AuthenticationServices.ASWebAuthenticationSession.Callback.matchesURL(_:)", [self, url]), "AuthenticationServices.ASWebAuthenticationSession.Callback.matchesURL(_:)") }
     }
 }
 extension ASWebAuthenticationSession.Callback: _StubMakeable {}
@@ -226,6 +885,375 @@ extension ASWebAuthenticationSession: _StubMakeable {}
 extension ASWebAuthenticationPresentationContextProviding {
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor { Stub.answer(Behaviour.value("AuthenticationServices.ASWebAuthenticationPresentationContextProviding.presentationAnchor(for:)", [session]), "AuthenticationServices.ASWebAuthenticationPresentationContextProviding.presentationAnchor(for:)") }
 }
+public struct ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput {
+    public init() {}
+    public static var read: ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput { get { Stub.statics.get("ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.read", "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.read", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.read", [])) } }
+    public static func write(_ data: Data) -> ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.write(_:)", [data]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.write(_:)") }
+    public var operation: ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.Operation = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput.operation")
+    public enum Operation {
+        case read
+        case write(Data)
+    }
+}
+extension ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput { ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput() } }
+public struct ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput {
+    public init() {}
+    public static func read(data: Data?) -> ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput.read(data:)", [data]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput.read(data:)") }
+    public static func write(success: Bool) -> ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput.write(success:)", [success]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput.write(success:)") }
+    public var result: ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput.OperationResult = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput.result")
+    public enum OperationResult {
+        case read(data: Data?)
+        case write(success: Bool)
+    }
+}
+extension ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput { ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput() } }
+public struct ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput {
+    public init() {}
+    public static var supportRequired: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput { get { Stub.statics.get("ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.supportRequired", "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.supportRequired", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.supportRequired", [])) } }
+    public static var supportPreferred: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput { get { Stub.statics.get("ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.supportPreferred", "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.supportPreferred", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.supportPreferred", [])) } }
+    public var supportRequirement: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.supportRequirement")
+    public enum SupportRequirement {
+        case required
+        case preferred
+        public static func ==(a: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement, b: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement.hashValue", [self]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput.SupportRequirement.hashValue") } }
+    }
+}
+extension ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput { ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput() } }
+public struct ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput {
+    public init() {}
+    public static var supported: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput { get { Stub.statics.get("ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput.supported", "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput.supported", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput.supported", [])) } }
+    public static var unsupported: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput { get { Stub.statics.get("ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput.unsupported", "AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput.unsupported", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput.unsupported", [])) } }
+    public var isSupported: Bool = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput.isSupported")
+}
+extension ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput { ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput() } }
+public struct ASAuthorizationPublicKeyCredentialPRFAssertionInput {
+    public init() {}
+    public static func inputValues(_ inputValues: ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues, perCredentialInputValues: [Data : ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues]? = nil) -> ASAuthorizationPublicKeyCredentialPRFAssertionInput { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.inputValues(_:perCredentialInputValues:)", [inputValues, perCredentialInputValues]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.inputValues(_:perCredentialInputValues:)") }
+    public static func perCredentialInputValues(_ perCredentialInputValues: [Data : ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues]) -> ASAuthorizationPublicKeyCredentialPRFAssertionInput { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.perCredentialInputValues(_:)", [perCredentialInputValues]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.perCredentialInputValues(_:)") }
+    public var inputValues: ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues? = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.inputValues")
+    public var perCredentialInputValues: [Data : ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues]? = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.perCredentialInputValues")
+    public struct InputValues {
+        public init() {}
+        public init(saltInput1: Data, saltInput2: Data? = nil) { self.saltInput1 = saltInput1 ; self.saltInput2 = saltInput2 }
+        public static func saltInput1(_ saltInput1: Data, saltInput2: Data? = nil) -> ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues.saltInput1(_:saltInput2:)", [saltInput1, saltInput2]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues.saltInput1(_:saltInput2:)") }
+        public var saltInput1: Data = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues.saltInput1")
+        public var saltInput2: Data? = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues.saltInput2")
+    }
+}
+extension ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues { ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues() } }
+extension ASAuthorizationPublicKeyCredentialPRFAssertionInput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialPRFAssertionInput { ASAuthorizationPublicKeyCredentialPRFAssertionInput() } }
+public struct ASAuthorizationPublicKeyCredentialPRFAssertionOutput {
+    public init() {}
+}
+extension ASAuthorizationPublicKeyCredentialPRFAssertionOutput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialPRFAssertionOutput { ASAuthorizationPublicKeyCredentialPRFAssertionOutput() } }
+public struct ASAuthorizationPublicKeyCredentialPRFRegistrationInput {
+    public init() {}
+    public typealias InputValues = ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues
+    public static var checkForSupport: ASAuthorizationPublicKeyCredentialPRFRegistrationInput { get { Stub.statics.get("ASAuthorizationPublicKeyCredentialPRFRegistrationInput.checkForSupport", "AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationInput.checkForSupport", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationInput.checkForSupport", [])) } }
+    public static func inputValues(_ inputValues: ASAuthorizationPublicKeyCredentialPRFRegistrationInput.InputValues) -> ASAuthorizationPublicKeyCredentialPRFRegistrationInput { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationInput.inputValues(_:)", [inputValues]), "AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationInput.inputValues(_:)") }
+    public var shouldCheckForSupport: Bool = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationInput.shouldCheckForSupport")
+    public var inputValues: ASAuthorizationPublicKeyCredentialPRFRegistrationInput.InputValues? = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationInput.inputValues")
+}
+extension ASAuthorizationPublicKeyCredentialPRFRegistrationInput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialPRFRegistrationInput { ASAuthorizationPublicKeyCredentialPRFRegistrationInput() } }
+public struct ASAuthorizationPublicKeyCredentialPRFRegistrationOutput {
+    public init() {}
+    public static var supported: ASAuthorizationPublicKeyCredentialPRFRegistrationOutput { get { Stub.statics.get("ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.supported", "AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.supported", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.supported", [])) } }
+    public static var unsupported: ASAuthorizationPublicKeyCredentialPRFRegistrationOutput { get { Stub.statics.get("ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.unsupported", "AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.unsupported", Behaviour.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.unsupported", [])) } }
+    public var isSupported: Bool = Stub.value("AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFRegistrationOutput.isSupported")
+}
+extension ASAuthorizationPublicKeyCredentialPRFRegistrationOutput: StubDefault { public static var stubDefault: ASAuthorizationPublicKeyCredentialPRFRegistrationOutput { ASAuthorizationPublicKeyCredentialPRFRegistrationOutput() } }
+public struct ASAuthorizationWebBrowserPlatformPublicKeyCredential: Sendable {
+    public init() {}
+    public var name: String = Stub.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredential.name")
+    public var customTitle: String = Stub.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredential.customTitle")
+    public var relyingParty: String = Stub.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredential.relyingParty")
+    public var credentialID: Data = Stub.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredential.credentialID")
+    public var userHandle: Data = Stub.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredential.userHandle")
+    public var providerName: String = Stub.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredential.providerName")
+}
+extension ASAuthorizationWebBrowserPlatformPublicKeyCredential: StubDefault { public static var stubDefault: ASAuthorizationWebBrowserPlatformPublicKeyCredential { ASAuthorizationWebBrowserPlatformPublicKeyCredential() } }
+public protocol ASAuthorizationWebBrowserPlatformPublicKeyCredentialProvider: AnyObject {
+    func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, name: String, userID: Data) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest
+    func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, name: String, userID: Data, requestStyle: ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.RequestStyle) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest
+    func createCredentialAssertionRequest(clientData: ASPublicKeyCredentialClientData) -> ASAuthorizationPlatformPublicKeyCredentialAssertionRequest
+}
+extension ASAuthorizationWebBrowserPlatformPublicKeyCredentialProvider {
+    public func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, name: String, userID: Data) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:name:userID:)", [clientData, name, userID]), "AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:name:userID:)") }
+    public func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, name: String, userID: Data, requestStyle: ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest.RequestStyle) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:name:userID:requestStyle:)", [clientData, name, userID, requestStyle]), "AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:name:userID:requestStyle:)") }
+    public func createCredentialAssertionRequest(clientData: ASPublicKeyCredentialClientData) -> ASAuthorizationPlatformPublicKeyCredentialAssertionRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialProvider.createCredentialAssertionRequest(clientData:)", [clientData]), "AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialProvider.createCredentialAssertionRequest(clientData:)") }
+}
+public protocol ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialProvider: AnyObject {
+    func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, displayName: String, name: String, userID: Data) -> ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest
+    func createCredentialAssertionRequest(clientData: ASPublicKeyCredentialClientData) -> ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest
+}
+extension ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialProvider {
+    public func createCredentialRegistrationRequest(clientData: ASPublicKeyCredentialClientData, displayName: String, name: String, userID: Data) -> ASAuthorizationSecurityKeyPublicKeyCredentialRegistrationRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:displayName:name:userID:)", [clientData, displayName, name, userID]), "AuthenticationServices.ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialProvider.createCredentialRegistrationRequest(clientData:displayName:name:userID:)") }
+    public func createCredentialAssertionRequest(clientData: ASPublicKeyCredentialClientData) -> ASAuthorizationSecurityKeyPublicKeyCredentialAssertionRequest { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialProvider.createCredentialAssertionRequest(clientData:)", [clientData]), "AuthenticationServices.ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialProvider.createCredentialAssertionRequest(clientData:)") }
+}
+public class ASCredentialExportManager {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ASCredentialExportManager() } }
+    public func exportCredentials(_ credentialData: ASExportedCredentialData) async throws { Behaviour.call("AuthenticationServices.ASCredentialExportManager.exportCredentials(_:)", [self, credentialData]) }
+    public convenience init(presentationAnchor: ASPresentationAnchor) { self.init(); Behaviour.call("AuthenticationServices.ASCredentialExportManager.init(presentationAnchor:)", [self, presentationAnchor]) }
+}
+extension ASCredentialExportManager: _StubMakeable {}
+public class ASCredentialImportManager {
+    public let _stubValues = StubValues()
+    public init() {}
+    nonisolated public class func _stubMake() -> Any { MainActor.assumeIsolated { ASCredentialImportManager() } }
+    public func importCredentials(token: UUID) async throws -> ASExportedCredentialData { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialImportManager.importCredentials(token:)", [self, token]), "AuthenticationServices.ASCredentialImportManager.importCredentials(token:)") }
+}
+extension ASCredentialImportManager: _StubMakeable {}
+public struct ASExportedCredentialData: Codable, Identifiable, Hashable, Sendable {
+    public init() {}
+    public var accounts: [ASImportableAccount] = Stub.value("AuthenticationServices.ASExportedCredentialData.accounts")
+    public var id: UUID = Stub.value("AuthenticationServices.ASExportedCredentialData.id")
+    public init(accounts: [ASImportableAccount]) { self.accounts = accounts }
+    public static func ==(a: ASExportedCredentialData, b: ASExportedCredentialData) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASExportedCredentialData.==(a:b:)", [a, b]), [a, b]) }
+    public typealias ID = UUID
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASExportedCredentialData.encode(to:)", [self, encoder]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASExportedCredentialData.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASExportedCredentialData.hashValue", [self]), "AuthenticationServices.ASExportedCredentialData.hashValue") } }
+    public init(from decoder: any Decoder) throws {}
+}
+extension ASExportedCredentialData: StubDefault { public static var stubDefault: ASExportedCredentialData { ASExportedCredentialData() } }
+public struct ASImportableAccount: Codable, Hashable, Sendable {
+    public init() {}
+    public var id: Data = Stub.value("AuthenticationServices.ASImportableAccount.id")
+    public var userName: String = Stub.value("AuthenticationServices.ASImportableAccount.userName")
+    public var email: String = Stub.value("AuthenticationServices.ASImportableAccount.email")
+    public var fullName: String? = Stub.value("AuthenticationServices.ASImportableAccount.fullName")
+    public var collections: [ASImportableCollection] = Stub.value("AuthenticationServices.ASImportableAccount.collections")
+    public var items: [ASImportableItem] = Stub.value("AuthenticationServices.ASImportableAccount.items")
+    public init(id: Data, userName: String, email: String, fullName: String? = nil, collections: [ASImportableCollection], items: [ASImportableItem]) { self.id = id ; self.userName = userName ; self.email = email ; self.fullName = fullName ; self.collections = collections ; self.items = items }
+    public init(from decoder: any Decoder) throws {}
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableAccount.encode(to:)", [self, encoder]) }
+    public static func ==(a: ASImportableAccount, b: ASImportableAccount) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableAccount.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableAccount.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableAccount.hashValue", [self]), "AuthenticationServices.ASImportableAccount.hashValue") } }
+}
+extension ASImportableAccount: StubDefault { public static var stubDefault: ASImportableAccount { ASImportableAccount() } }
+public struct ASImportableCollection: Codable, Hashable, Sendable {
+    public init() {}
+    public var id: Data = Stub.value("AuthenticationServices.ASImportableCollection.id")
+    public var title: String = Stub.value("AuthenticationServices.ASImportableCollection.title")
+    public var subtitle: String? = Stub.value("AuthenticationServices.ASImportableCollection.subtitle")
+    public var items: [ASImportableLinkedItem] = Stub.value("AuthenticationServices.ASImportableCollection.items")
+    public var subcollections: [ASImportableCollection] = Stub.value("AuthenticationServices.ASImportableCollection.subcollections")
+    public init(id: Data, title: String, subtitle: String? = nil, items: [ASImportableLinkedItem], subcollections: [ASImportableCollection] = []) { self.id = id ; self.title = title ; self.subtitle = subtitle ; self.items = items ; self.subcollections = subcollections }
+    public init(from decoder: any Decoder) throws {}
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableCollection.encode(to:)", [self, encoder]) }
+    public static func ==(a: ASImportableCollection, b: ASImportableCollection) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableCollection.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableCollection.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCollection.hashValue", [self]), "AuthenticationServices.ASImportableCollection.hashValue") } }
+}
+extension ASImportableCollection: StubDefault { public static var stubDefault: ASImportableCollection { ASImportableCollection() } }
+public enum ASImportableCredential: Codable, Hashable, Sendable {
+    case basicAuthentication(ASImportableCredential.BasicAuthentication)
+    case passkey(ASImportableCredential.Passkey)
+    case totp(ASImportableCredential.TOTP)
+    case note(ASImportableCredential.Note)
+    case creditCard(ASImportableCredential.CreditCard)
+    public init(from decoder: any Decoder) throws { self = Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.init(from:)", [decoder]), "AuthenticationServices.ASImportableCredential.init(from:)") }
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableCredential.encode(to:)", [self, encoder]) }
+    public static func ==(a: ASImportableCredential, b: ASImportableCredential) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableCredential.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableCredential.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.hashValue", [self]), "AuthenticationServices.ASImportableCredential.hashValue") } }
+    public struct BasicAuthentication: Codable, Hashable, Sendable {
+        public init() {}
+        public var urls: [String] = Stub.value("AuthenticationServices.ASImportableCredential.BasicAuthentication.urls")
+        public var username: ASImportableEditableField? = Stub.value("AuthenticationServices.ASImportableCredential.BasicAuthentication.username")
+        public var password: ASImportableEditableField? = Stub.value("AuthenticationServices.ASImportableCredential.BasicAuthentication.password")
+        public init(urls: [String], username: ASImportableEditableField? = nil, password: ASImportableEditableField? = nil) { self.urls = urls ; self.username = username ; self.password = password }
+        public static func ==(a: ASImportableCredential.BasicAuthentication, b: ASImportableCredential.BasicAuthentication) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableCredential.BasicAuthentication.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableCredential.BasicAuthentication.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableCredential.BasicAuthentication.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.BasicAuthentication.hashValue", [self]), "AuthenticationServices.ASImportableCredential.BasicAuthentication.hashValue") } }
+        public init(from decoder: any Decoder) throws {}
+    }
+    public struct Passkey: Codable, Hashable, Sendable {
+        public init() {}
+        public var credentialID: Data = Stub.value("AuthenticationServices.ASImportableCredential.Passkey.credentialID")
+        public var relyingPartyIdentifier: String = Stub.value("AuthenticationServices.ASImportableCredential.Passkey.relyingPartyIdentifier")
+        public var userName: String = Stub.value("AuthenticationServices.ASImportableCredential.Passkey.userName")
+        public var userDisplayName: String = Stub.value("AuthenticationServices.ASImportableCredential.Passkey.userDisplayName")
+        public var userHandle: Data = Stub.value("AuthenticationServices.ASImportableCredential.Passkey.userHandle")
+        public var key: Data = Stub.value("AuthenticationServices.ASImportableCredential.Passkey.key")
+        public init(credentialID: Data, relyingPartyIdentifier: String, userName: String, userDisplayName: String, userHandle: Data, key: Data) { self.credentialID = credentialID ; self.relyingPartyIdentifier = relyingPartyIdentifier ; self.userName = userName ; self.userDisplayName = userDisplayName ; self.userHandle = userHandle ; self.key = key }
+        public init(from decoder: any Decoder) throws {}
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableCredential.Passkey.encode(to:)", [self, encoder]) }
+        public static func ==(a: ASImportableCredential.Passkey, b: ASImportableCredential.Passkey) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableCredential.Passkey.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableCredential.Passkey.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.Passkey.hashValue", [self]), "AuthenticationServices.ASImportableCredential.Passkey.hashValue") } }
+    }
+    public struct CreditCard: Codable, Hashable, Sendable {
+        public init() {}
+        public var number: String = Stub.value("AuthenticationServices.ASImportableCredential.CreditCard.number")
+        public var fullName: String = Stub.value("AuthenticationServices.ASImportableCredential.CreditCard.fullName")
+        public var cardType: String? = Stub.value("AuthenticationServices.ASImportableCredential.CreditCard.cardType")
+        public var verificationNumber: String? = Stub.value("AuthenticationServices.ASImportableCredential.CreditCard.verificationNumber")
+        public var expiryDate: String? = Stub.value("AuthenticationServices.ASImportableCredential.CreditCard.expiryDate")
+        public var validFrom: String? = Stub.value("AuthenticationServices.ASImportableCredential.CreditCard.validFrom")
+        public init(number: String, fullName: String, cardType: String? = nil, verificationNumber: String? = nil, expiryDate: String? = nil, validFrom: String? = nil) { self.number = number ; self.fullName = fullName ; self.cardType = cardType ; self.verificationNumber = verificationNumber ; self.expiryDate = expiryDate ; self.validFrom = validFrom }
+        public static func ==(a: ASImportableCredential.CreditCard, b: ASImportableCredential.CreditCard) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableCredential.CreditCard.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableCredential.CreditCard.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableCredential.CreditCard.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.CreditCard.hashValue", [self]), "AuthenticationServices.ASImportableCredential.CreditCard.hashValue") } }
+        public init(from decoder: any Decoder) throws {}
+    }
+    public struct TOTP: Codable, Hashable, Sendable {
+        public init() {}
+        public var secret: Data = Stub.value("AuthenticationServices.ASImportableCredential.TOTP.secret")
+        public var period: UInt16 = Stub.value("AuthenticationServices.ASImportableCredential.TOTP.period")
+        public var digits: UInt16 = Stub.value("AuthenticationServices.ASImportableCredential.TOTP.digits")
+        public var username: String = Stub.value("AuthenticationServices.ASImportableCredential.TOTP.username")
+        public var algorithm: ASImportableCredential.TOTP.Algorithm = Stub.value("AuthenticationServices.ASImportableCredential.TOTP.algorithm")
+        public var issuer: String? = Stub.value("AuthenticationServices.ASImportableCredential.TOTP.issuer")
+        public init(secret: Data, period: UInt16, digits: UInt16, username: String, algorithm: ASImportableCredential.TOTP.Algorithm, issuer: String? = nil) { self.secret = secret ; self.period = period ; self.digits = digits ; self.username = username ; self.algorithm = algorithm ; self.issuer = issuer }
+        public init(from decoder: any Decoder) throws {}
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableCredential.TOTP.encode(to:)", [self, encoder]) }
+        public static func ==(a: ASImportableCredential.TOTP, b: ASImportableCredential.TOTP) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableCredential.TOTP.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableCredential.TOTP.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.TOTP.hashValue", [self]), "AuthenticationServices.ASImportableCredential.TOTP.hashValue") } }
+        public enum Algorithm: String, Codable, Hashable, Sendable {
+            case sha1
+            case sha256
+            case sha512
+            public init?(rawValue: String) { self = Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.TOTP.Algorithm.init(rawValue:)", [rawValue]), "AuthenticationServices.ASImportableCredential.TOTP.Algorithm.init(rawValue:)") }
+            public typealias RawValue = String
+            public var rawValue: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.TOTP.Algorithm.rawValue", [self]), "AuthenticationServices.ASImportableCredential.TOTP.Algorithm.rawValue") } }
+        }
+    }
+    public struct Note: Codable, Hashable, Sendable {
+        public init() {}
+        public var content: String = Stub.value("AuthenticationServices.ASImportableCredential.Note.content")
+        public init(content: String) { self.content = content }
+        public static func ==(a: ASImportableCredential.Note, b: ASImportableCredential.Note) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableCredential.Note.==(a:b:)", [a, b]), [a, b]) }
+        public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableCredential.Note.encode(to:)", [self, encoder]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableCredential.Note.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableCredential.Note.hashValue", [self]), "AuthenticationServices.ASImportableCredential.Note.hashValue") } }
+        public init(from decoder: any Decoder) throws {}
+    }
+}
+extension ASImportableCredential.BasicAuthentication: StubDefault { public static var stubDefault: ASImportableCredential.BasicAuthentication { ASImportableCredential.BasicAuthentication() } }
+extension ASImportableCredential.Passkey: StubDefault { public static var stubDefault: ASImportableCredential.Passkey { ASImportableCredential.Passkey() } }
+extension ASImportableCredential.CreditCard: StubDefault { public static var stubDefault: ASImportableCredential.CreditCard { ASImportableCredential.CreditCard() } }
+extension ASImportableCredential.TOTP: StubDefault { public static var stubDefault: ASImportableCredential.TOTP { ASImportableCredential.TOTP() } }
+extension ASImportableCredential.Note: StubDefault { public static var stubDefault: ASImportableCredential.Note { ASImportableCredential.Note() } }
+public struct ASImportableEditableField: Codable, Hashable, Sendable {
+    public init() {}
+    public var id: Data = Stub.value("AuthenticationServices.ASImportableEditableField.id")
+    public var fieldType: ASImportableEditableField.FieldType = Stub.value("AuthenticationServices.ASImportableEditableField.fieldType")
+    public var value: String = Stub.value("AuthenticationServices.ASImportableEditableField.value")
+    public var label: String? = Stub.value("AuthenticationServices.ASImportableEditableField.label")
+    public init(id: Data, fieldType: ASImportableEditableField.FieldType, value: String, label: String? = nil) { self.id = id ; self.fieldType = fieldType ; self.value = value ; self.label = label }
+    public init(from decoder: any Decoder) throws {}
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableEditableField.encode(to:)", [self, encoder]) }
+    public static func ==(a: ASImportableEditableField, b: ASImportableEditableField) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableEditableField.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableEditableField.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableEditableField.hashValue", [self]), "AuthenticationServices.ASImportableEditableField.hashValue") } }
+    public enum FieldType: String, Codable, Hashable, Sendable {
+        case string
+        case concealedString
+        case email
+        case number
+        case boolean
+        case date
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("AuthenticationServices.ASImportableEditableField.FieldType.init(rawValue:)", [rawValue]), "AuthenticationServices.ASImportableEditableField.FieldType.init(rawValue:)") }
+        public typealias RawValue = String
+        public var rawValue: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableEditableField.FieldType.rawValue", [self]), "AuthenticationServices.ASImportableEditableField.FieldType.rawValue") } }
+    }
+}
+extension ASImportableEditableField: StubDefault { public static var stubDefault: ASImportableEditableField { ASImportableEditableField() } }
+public struct ASImportableItem: Codable, Hashable, Sendable {
+    public init() {}
+    public var id: Data = Stub.value("AuthenticationServices.ASImportableItem.id")
+    public var created: Date = Stub.value("AuthenticationServices.ASImportableItem.created")
+    public var lastModified: Date = Stub.value("AuthenticationServices.ASImportableItem.lastModified")
+    public var type: ASImportableItem.ItemType = Stub.value("AuthenticationServices.ASImportableItem.type")
+    public var title: String = Stub.value("AuthenticationServices.ASImportableItem.title")
+    public var subtitle: String? = Stub.value("AuthenticationServices.ASImportableItem.subtitle")
+    public var credentials: [ASImportableCredential] = Stub.value("AuthenticationServices.ASImportableItem.credentials")
+    public var tags: [String] = Stub.value("AuthenticationServices.ASImportableItem.tags")
+    public init(id: Data, created: Date, lastModified: Date, type: ASImportableItem.ItemType, title: String, subtitle: String? = nil, credentials: [ASImportableCredential], tags: [String] = []) { self.id = id ; self.created = created ; self.lastModified = lastModified ; self.type = type ; self.title = title ; self.subtitle = subtitle ; self.credentials = credentials ; self.tags = tags }
+    public init(from decoder: any Decoder) throws {}
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableItem.encode(to:)", [self, encoder]) }
+    public static func ==(a: ASImportableItem, b: ASImportableItem) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableItem.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableItem.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableItem.hashValue", [self]), "AuthenticationServices.ASImportableItem.hashValue") } }
+    public enum ItemType: String, Codable, Hashable, Sendable {
+        case login
+        case document
+        case identity
+        public init?(rawValue: String) { self = Stub.answer(Behaviour.value("AuthenticationServices.ASImportableItem.ItemType.init(rawValue:)", [rawValue]), "AuthenticationServices.ASImportableItem.ItemType.init(rawValue:)") }
+        public typealias RawValue = String
+        public var rawValue: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableItem.ItemType.rawValue", [self]), "AuthenticationServices.ASImportableItem.ItemType.rawValue") } }
+    }
+}
+extension ASImportableItem: StubDefault { public static var stubDefault: ASImportableItem { ASImportableItem() } }
+public struct ASImportableLinkedItem: Codable, Hashable, Sendable {
+    public init() {}
+    public var item: Data = Stub.value("AuthenticationServices.ASImportableLinkedItem.item")
+    public var account: Data? = Stub.value("AuthenticationServices.ASImportableLinkedItem.account")
+    public init(item: Data, account: Data? = nil) { self.item = item ; self.account = account }
+    public init(from decoder: any Decoder) throws {}
+    public func encode(to encoder: any Encoder) throws { Behaviour.call("AuthenticationServices.ASImportableLinkedItem.encode(to:)", [self, encoder]) }
+    public static func ==(a: ASImportableLinkedItem, b: ASImportableLinkedItem) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASImportableLinkedItem.==(a:b:)", [a, b]), [a, b]) }
+    public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASImportableLinkedItem.hash(into:)", [self, hasher]) }
+    public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASImportableLinkedItem.hashValue", [self]), "AuthenticationServices.ASImportableLinkedItem.hashValue") } }
+}
+extension ASImportableLinkedItem: StubDefault { public static var stubDefault: ASImportableLinkedItem { ASImportableLinkedItem() } }
+public struct ASPasskeyAssertionCredentialExtensionInput {
+    public init() {}
+    public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredentialExtensionInput.largeBlob", [self]), "AuthenticationServices.ASPasskeyAssertionCredentialExtensionInput.largeBlob") } }
+    public var prf: ASAuthorizationPublicKeyCredentialPRFAssertionInput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredentialExtensionInput.prf", [self]), "AuthenticationServices.ASPasskeyAssertionCredentialExtensionInput.prf") } }
+    public init(largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobAssertionInput? = nil, prf: ASAuthorizationPublicKeyCredentialPRFAssertionInput? = nil) {}
+}
+extension ASPasskeyAssertionCredentialExtensionInput: StubDefault { public static var stubDefault: ASPasskeyAssertionCredentialExtensionInput { ASPasskeyAssertionCredentialExtensionInput() } }
+public struct ASPasskeyAssertionCredentialExtensionOutput {
+    public init() {}
+    public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredentialExtensionOutput.largeBlob", [self]), "AuthenticationServices.ASPasskeyAssertionCredentialExtensionOutput.largeBlob") } }
+    public var prf: ASAuthorizationPublicKeyCredentialPRFAssertionOutput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyAssertionCredentialExtensionOutput.prf", [self]), "AuthenticationServices.ASPasskeyAssertionCredentialExtensionOutput.prf") } }
+    public init(largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobAssertionOutput? = nil, prf: ASAuthorizationPublicKeyCredentialPRFAssertionOutput? = nil) {}
+}
+extension ASPasskeyAssertionCredentialExtensionOutput: StubDefault { public static var stubDefault: ASPasskeyAssertionCredentialExtensionOutput { ASPasskeyAssertionCredentialExtensionOutput() } }
+public enum ASPasskeyCredentialExtensionInput {
+    case none
+    case assertion(ASPasskeyAssertionCredentialExtensionInput)
+    case registration(ASPasskeyRegistrationCredentialExtensionInput)
+}
+public struct ASPasskeyRegistrationCredentialExtensionInput {
+    public init() {}
+    public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationInput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredentialExtensionInput.largeBlob", [self]), "AuthenticationServices.ASPasskeyRegistrationCredentialExtensionInput.largeBlob") } }
+    public var prf: ASAuthorizationPublicKeyCredentialPRFRegistrationInput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredentialExtensionInput.prf", [self]), "AuthenticationServices.ASPasskeyRegistrationCredentialExtensionInput.prf") } }
+}
+extension ASPasskeyRegistrationCredentialExtensionInput: StubDefault { public static var stubDefault: ASPasskeyRegistrationCredentialExtensionInput { ASPasskeyRegistrationCredentialExtensionInput() } }
+public struct ASPasskeyRegistrationCredentialExtensionOutput {
+    public init() {}
+    public var largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredentialExtensionOutput.largeBlob", [self]), "AuthenticationServices.ASPasskeyRegistrationCredentialExtensionOutput.largeBlob") } }
+    public var prf: ASAuthorizationPublicKeyCredentialPRFRegistrationOutput? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPasskeyRegistrationCredentialExtensionOutput.prf", [self]), "AuthenticationServices.ASPasskeyRegistrationCredentialExtensionOutput.prf") } }
+    public init(largeBlob: ASAuthorizationPublicKeyCredentialLargeBlobRegistrationOutput? = nil, prf: ASAuthorizationPublicKeyCredentialPRFRegistrationOutput? = nil) {}
+}
+extension ASPasskeyRegistrationCredentialExtensionOutput: StubDefault { public static var stubDefault: ASPasskeyRegistrationCredentialExtensionOutput { ASPasskeyRegistrationCredentialExtensionOutput() } }
+public struct ASPublicKeyCredentialClientData: Sendable {
+    public init() {}
+    public var challenge: Data = Stub.value("AuthenticationServices.ASPublicKeyCredentialClientData.challenge")
+    public var origin: String = Stub.value("AuthenticationServices.ASPublicKeyCredentialClientData.origin")
+    public var topOrigin: String? = Stub.value("AuthenticationServices.ASPublicKeyCredentialClientData.topOrigin")
+    public var crossOrigin: ASPublicKeyCredentialClientData.CrossOriginValue? = Stub.value("AuthenticationServices.ASPublicKeyCredentialClientData.crossOrigin")
+    public init(challenge: Data, origin: String, topOrigin: String? = nil, crossOrigin: ASPublicKeyCredentialClientData.CrossOriginValue? = nil) { self.challenge = challenge ; self.origin = origin ; self.topOrigin = topOrigin ; self.crossOrigin = crossOrigin }
+    public enum CrossOriginValue: Sendable {
+        case crossOrigin
+        case sameOriginWithAncestors
+        public static func ==(a: ASPublicKeyCredentialClientData.CrossOriginValue, b: ASPublicKeyCredentialClientData.CrossOriginValue) -> Bool { Stub.equal(Behaviour.value("AuthenticationServices.ASPublicKeyCredentialClientData.CrossOriginValue.==(a:b:)", [a, b]), [a, b]) }
+        public func hash(into hasher: inout Hasher) { Behaviour.call("AuthenticationServices.ASPublicKeyCredentialClientData.CrossOriginValue.hash(into:)", [self, hasher]) }
+        public var hashValue: Int { get { Stub.answer(Behaviour.value("AuthenticationServices.ASPublicKeyCredentialClientData.CrossOriginValue.hashValue", [self]), "AuthenticationServices.ASPublicKeyCredentialClientData.CrossOriginValue.hashValue") } }
+    }
+}
+extension ASPublicKeyCredentialClientData: StubDefault { public static var stubDefault: ASPublicKeyCredentialClientData { ASPublicKeyCredentialClientData() } }
 public enum ASAuthorizationResult: Sendable {
     case password(ASPasswordCredential)
     case appleID(ASAuthorizationAppleIDCredential)
@@ -240,6 +1268,8 @@ public enum ASAuthorizationResult: Sendable {
     @preconcurrency @MainActor public func performRequest(_ request: ASAuthorizationRequest) async throws -> ASAuthorizationResult { Stub.answer(Behaviour.value("AuthenticationServices.AuthorizationController.performRequest(_:)", [self, request]), "AuthenticationServices.AuthorizationController.performRequest(_:)") }
     @preconcurrency @MainActor public func performRequests(_ requests: [ASAuthorizationRequest], options: ASAuthorizationController.RequestOptions) async throws -> ASAuthorizationResult { Stub.answer(Behaviour.value("AuthenticationServices.AuthorizationController.performRequests(_:options:)", [self, requests, options]), "AuthenticationServices.AuthorizationController.performRequests(_:options:)") }
     @preconcurrency @MainActor public func performRequest(_ request: ASAuthorizationRequest, options: ASAuthorizationController.RequestOptions) async throws -> ASAuthorizationResult { Stub.answer(Behaviour.value("AuthenticationServices.AuthorizationController.performRequest(_:options:)", [self, request, options]), "AuthenticationServices.AuthorizationController.performRequest(_:options:)") }
+    @preconcurrency @MainActor public func performAutoFillAssistedRequests(_ requests: [ASAuthorizationRequest]) async throws -> ASAuthorizationResult { Stub.answer(Behaviour.value("AuthenticationServices.AuthorizationController.performAutoFillAssistedRequests(_:)", [self, requests]), "AuthenticationServices.AuthorizationController.performAutoFillAssistedRequests(_:)") }
+    @preconcurrency @MainActor public func performAutoFillAssistedRequest(_ request: ASAuthorizationRequest) async throws -> ASAuthorizationResult { Stub.answer(Behaviour.value("AuthenticationServices.AuthorizationController.performAutoFillAssistedRequest(_:)", [self, request]), "AuthenticationServices.AuthorizationController.performAutoFillAssistedRequest(_:)") }
 }
 extension AuthorizationController: StubDefault { public static var stubDefault: AuthorizationController { AuthorizationController() } }
 @MainActor @preconcurrency public struct SignInWithAppleButton {
@@ -262,6 +1292,18 @@ extension AuthorizationController: StubDefault { public static var stubDefault: 
 extension SignInWithAppleButton.Label: StubDefault { public static var stubDefault: SignInWithAppleButton.Label { SignInWithAppleButton.Label() } }
 extension SignInWithAppleButton.Style: StubDefault { public static var stubDefault: SignInWithAppleButton.Style { SignInWithAppleButton.Style() } }
 extension SignInWithAppleButton: StubDefault { public static var stubDefault: SignInWithAppleButton { SignInWithAppleButton() } }
+@preconcurrency @MainActor public struct WebAuthenticationSession {
+    public init() {}
+    @preconcurrency @MainActor public func authenticate(using url: URL, callbackURLScheme: String, preferredBrowserSession: WebAuthenticationSession.BrowserSession? = nil) async throws -> URL { Stub.answer(Behaviour.value("AuthenticationServices.WebAuthenticationSession.authenticate(using:callbackURLScheme:preferredBrowserSession:)", [self, url, callbackURLScheme, preferredBrowserSession]), "AuthenticationServices.WebAuthenticationSession.authenticate(using:callbackURLScheme:preferredBrowserSession:)") }
+    @preconcurrency @MainActor public func authenticate(using url: URL, callback: ASWebAuthenticationSession.Callback, preferredBrowserSession: WebAuthenticationSession.BrowserSession? = nil, additionalHeaderFields: [String : String]) async throws -> URL { Stub.answer(Behaviour.value("AuthenticationServices.WebAuthenticationSession.authenticate(using:callback:preferredBrowserSession:additionalHeaderFields:)", [self, url, callback, preferredBrowserSession, additionalHeaderFields]), "AuthenticationServices.WebAuthenticationSession.authenticate(using:callback:preferredBrowserSession:additionalHeaderFields:)") }
+    public struct BrowserSession: Sendable {
+        public init() {}
+        public static var ephemeral: WebAuthenticationSession.BrowserSession { get { Stub.statics.get("WebAuthenticationSession.BrowserSession.ephemeral", "AuthenticationServices.WebAuthenticationSession.BrowserSession.ephemeral", Behaviour.value("AuthenticationServices.WebAuthenticationSession.BrowserSession.ephemeral", [])) } }
+        public static var shared: WebAuthenticationSession.BrowserSession { get { Stub.statics.get("WebAuthenticationSession.BrowserSession.shared", "AuthenticationServices.WebAuthenticationSession.BrowserSession.shared", Behaviour.value("AuthenticationServices.WebAuthenticationSession.BrowserSession.shared", [])) } }
+    }
+}
+extension WebAuthenticationSession.BrowserSession: StubDefault { public static var stubDefault: WebAuthenticationSession.BrowserSession { WebAuthenticationSession.BrowserSession() } }
+extension WebAuthenticationSession: StubDefault { public static var stubDefault: WebAuthenticationSession { WebAuthenticationSession() } }
 extension ASAuthorization.Scope {
     public static var fullName: ASAuthorization.Scope { ASAuthorization.Scope(rawValue: "fullName") }
     public static var email: ASAuthorization.Scope { ASAuthorization.Scope(rawValue: "email") }
@@ -272,9 +1314,70 @@ extension ASAuthorization.OpenIDOperation {
     public static var operationRefresh: ASAuthorization.OpenIDOperation { ASAuthorization.OpenIDOperation(rawValue: "operationRefresh") }
     public static var operationLogout: ASAuthorization.OpenIDOperation { ASAuthorization.OpenIDOperation(rawValue: "operationLogout") }
 }
+extension ASAuthorizationProviderAuthorizationOperation {
+    public static var configurationRemoved: ASAuthorizationProviderAuthorizationOperation { ASAuthorizationProviderAuthorizationOperation(rawValue: "configurationRemoved") }
+    public static var directRequest: ASAuthorizationProviderAuthorizationOperation { ASAuthorizationProviderAuthorizationOperation(rawValue: "directRequest") }
+}
+extension ASAuthorizationPublicKeyCredentialUserVerificationPreference {
+    public static var preferred: ASAuthorizationPublicKeyCredentialUserVerificationPreference { ASAuthorizationPublicKeyCredentialUserVerificationPreference(rawValue: "preferred") }
+    public static var required: ASAuthorizationPublicKeyCredentialUserVerificationPreference { ASAuthorizationPublicKeyCredentialUserVerificationPreference(rawValue: "required") }
+    public static var discouraged: ASAuthorizationPublicKeyCredentialUserVerificationPreference { ASAuthorizationPublicKeyCredentialUserVerificationPreference(rawValue: "discouraged") }
+}
+extension ASAuthorizationPublicKeyCredentialAttestationKind {
+    public static var none: ASAuthorizationPublicKeyCredentialAttestationKind { ASAuthorizationPublicKeyCredentialAttestationKind(rawValue: "none") }
+    public static var direct: ASAuthorizationPublicKeyCredentialAttestationKind { ASAuthorizationPublicKeyCredentialAttestationKind(rawValue: "direct") }
+    public static var indirect: ASAuthorizationPublicKeyCredentialAttestationKind { ASAuthorizationPublicKeyCredentialAttestationKind(rawValue: "indirect") }
+    public static var enterprise: ASAuthorizationPublicKeyCredentialAttestationKind { ASAuthorizationPublicKeyCredentialAttestationKind(rawValue: "enterprise") }
+}
+extension ASAuthorizationPublicKeyCredentialResidentKeyPreference {
+    public static var discouraged: ASAuthorizationPublicKeyCredentialResidentKeyPreference { ASAuthorizationPublicKeyCredentialResidentKeyPreference(rawValue: "discouraged") }
+    public static var preferred: ASAuthorizationPublicKeyCredentialResidentKeyPreference { ASAuthorizationPublicKeyCredentialResidentKeyPreference(rawValue: "preferred") }
+    public static var required: ASAuthorizationPublicKeyCredentialResidentKeyPreference { ASAuthorizationPublicKeyCredentialResidentKeyPreference(rawValue: "required") }
+}
+extension ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport {
+    public static var usb: ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport { ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport(rawValue: "usb") }
+    public static var nfc: ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport { ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport(rawValue: "nfc") }
+    public static var bluetooth: ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport { ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport(rawValue: "bluetooth") }
+    public static var allSupported: [ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport] { get { Stub.statics.get("ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport.allSupported", "AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport.allSupported", Behaviour.value("AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport.allSupported", [])) } }
+}
+extension ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialAssertionRequest {
+    public var clientData: ASPublicKeyCredentialClientData? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialAssertionRequest.clientData", [self]), "AuthenticationServices.ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialAssertionRequest.clientData") } }
+}
+extension ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialRegistrationRequest {
+    public var clientData: ASPublicKeyCredentialClientData? { get { Stub.answer(Behaviour.value("AuthenticationServices.ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialRegistrationRequest.clientData", [self]), "AuthenticationServices.ASAuthorizationWebBrowserSecurityKeyPublicKeyCredentialRegistrationRequest.clientData") } }
+}
+extension ASCOSEAlgorithmIdentifier {
+    public static var ES256: ASCOSEAlgorithmIdentifier { ASCOSEAlgorithmIdentifier(rawValue: 1) }
+}
+extension ASCOSEEllipticCurveIdentifier {
+    public static var P256: ASCOSEEllipticCurveIdentifier { ASCOSEEllipticCurveIdentifier(rawValue: 1) }
+}
+public var ASCredentialIdentityStoreErrorDomain: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialIdentityStoreErrorDomain", []), "AuthenticationServices.ASCredentialIdentityStoreErrorDomain") } }
+public var ASExtensionErrorDomain: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASExtensionErrorDomain", []), "AuthenticationServices.ASExtensionErrorDomain") } }
+public var ASExtensionLocalizedFailureReasonErrorKey: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASExtensionLocalizedFailureReasonErrorKey", []), "AuthenticationServices.ASExtensionLocalizedFailureReasonErrorKey") } }
 public typealias ASPresentationAnchor = UIWindow
+extension ASPasskeyAssertionCredential {
+    public convenience init(userHandle: Data, relyingParty: String, signature: Data, clientDataHash: Data, authenticatorData: Data, credentialID: Data, extensionOutput: ASPasskeyAssertionCredentialExtensionOutput?) { self.init(); _stubValues.set("ASPasskeyAssertionCredential.userHandle", userHandle as Data); _stubValues.set("ASPasskeyAssertionCredential.relyingParty", relyingParty as String); _stubValues.set("ASPasskeyAssertionCredential.signature", signature as Data); _stubValues.set("ASPasskeyAssertionCredential.clientDataHash", clientDataHash as Data); _stubValues.set("ASPasskeyAssertionCredential.authenticatorData", authenticatorData as Data); _stubValues.set("ASPasskeyAssertionCredential.credentialID", credentialID as Data); _stubValues.set("ASPasskeyAssertionCredential.extensionOutput", extensionOutput as ASPasskeyAssertionCredentialExtensionOutput?); Behaviour.call("AuthenticationServices.ASPasskeyAssertionCredential.init(userHandle:relyingParty:signature:clientDataHash:authenticatorData:credentialID:extensionOutput:)", [self, userHandle, relyingParty, signature, clientDataHash, authenticatorData, credentialID, extensionOutput]) }
+}
+extension ASPasskeyCredentialRequest {
+    public convenience init(credentialIdentity: ASPasskeyCredentialIdentity, clientDataHash: Data, userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference, supportedAlgorithms: [ASCOSEAlgorithmIdentifier]) { self.init(); _stubValues.set("ASPasskeyCredentialRequest.clientDataHash", clientDataHash as Data); _stubValues.set("ASPasskeyCredentialRequest.userVerificationPreference", userVerificationPreference as ASAuthorizationPublicKeyCredentialUserVerificationPreference); _stubValues.set("ASPasskeyCredentialRequest.supportedAlgorithms", supportedAlgorithms as [ASCOSEAlgorithmIdentifier]); Behaviour.call("AuthenticationServices.ASPasskeyCredentialRequest.init(credentialIdentity:clientDataHash:userVerificationPreference:supportedAlgorithms:)", [self, credentialIdentity, clientDataHash, userVerificationPreference, supportedAlgorithms]) }
+    public convenience init(credentialIdentity: ASPasskeyCredentialIdentity, clientDataHash: Data, userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference, supportedAlgorithms: [ASCOSEAlgorithmIdentifier], extensionInput: ASPasskeyRegistrationCredentialExtensionInput?) { self.init(); _stubValues.set("ASPasskeyCredentialRequest.clientDataHash", clientDataHash as Data); _stubValues.set("ASPasskeyCredentialRequest.userVerificationPreference", userVerificationPreference as ASAuthorizationPublicKeyCredentialUserVerificationPreference); _stubValues.set("ASPasskeyCredentialRequest.supportedAlgorithms", supportedAlgorithms as [ASCOSEAlgorithmIdentifier]); Behaviour.call("AuthenticationServices.ASPasskeyCredentialRequest.init(credentialIdentity:clientDataHash:userVerificationPreference:supportedAlgorithms:extensionInput:)", [self, credentialIdentity, clientDataHash, userVerificationPreference, supportedAlgorithms, extensionInput]) }
+    public convenience init(credentialIdentity: ASPasskeyCredentialIdentity, clientDataHash: Data, userVerificationPreference: ASAuthorizationPublicKeyCredentialUserVerificationPreference, supportedAlgorithms: [ASCOSEAlgorithmIdentifier], extensionInput: ASPasskeyAssertionCredentialExtensionInput?) { self.init(); _stubValues.set("ASPasskeyCredentialRequest.clientDataHash", clientDataHash as Data); _stubValues.set("ASPasskeyCredentialRequest.userVerificationPreference", userVerificationPreference as ASAuthorizationPublicKeyCredentialUserVerificationPreference); _stubValues.set("ASPasskeyCredentialRequest.supportedAlgorithms", supportedAlgorithms as [ASCOSEAlgorithmIdentifier]); Behaviour.call("AuthenticationServices.ASPasskeyCredentialRequest.init(credentialIdentity:clientDataHash:userVerificationPreference:supportedAlgorithms:extensionInput:)", [self, credentialIdentity, clientDataHash, userVerificationPreference, supportedAlgorithms, extensionInput]) }
+}
+extension ASPasskeyRegistrationCredential {
+    public convenience init(relyingParty: String, clientDataHash: Data, credentialID: Data, attestationObject: Data, extensionOutput: ASPasskeyRegistrationCredentialExtensionOutput?) { self.init(); _stubValues.set("ASPasskeyRegistrationCredential.relyingParty", relyingParty as String); _stubValues.set("ASPasskeyRegistrationCredential.clientDataHash", clientDataHash as Data); _stubValues.set("ASPasskeyRegistrationCredential.credentialID", credentialID as Data); _stubValues.set("ASPasskeyRegistrationCredential.attestationObject", attestationObject as Data); _stubValues.set("ASPasskeyRegistrationCredential.extensionOutput", extensionOutput as ASPasskeyRegistrationCredentialExtensionOutput?); Behaviour.call("AuthenticationServices.ASPasskeyRegistrationCredential.init(relyingParty:clientDataHash:credentialID:attestationObject:extensionOutput:)", [self, relyingParty, clientDataHash, credentialID, attestationObject, extensionOutput]) }
+}
 extension ASWebAuthenticationSession {
     public typealias CompletionHandler = (URL?, (any Error)?) -> Void
+}
+public var ASCredentialExchangeActivity: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialExchangeActivity", []), "AuthenticationServices.ASCredentialExchangeActivity") } }
+public var ASCredentialImportToken: String { get { Stub.answer(Behaviour.value("AuthenticationServices.ASCredentialImportToken", []), "AuthenticationServices.ASCredentialImportToken") } }
+extension EnvironmentValues {
+    public var credentialExportManager: ASCredentialExportManager { get { Stub.answer(Behaviour.value("AuthenticationServices.EnvironmentValues.credentialExportManager", [self]), "AuthenticationServices.EnvironmentValues.credentialExportManager") } }
+    public var credentialImportManager: ASCredentialImportManager { get { Stub.answer(Behaviour.value("AuthenticationServices.EnvironmentValues.credentialImportManager", [self]), "AuthenticationServices.EnvironmentValues.credentialImportManager") } }
+}
+extension EnvironmentValues {
+    public var webAuthenticationSession: WebAuthenticationSession { get { Stub.answer(Behaviour.value("AuthenticationServices.EnvironmentValues.webAuthenticationSession", [self]), "AuthenticationServices.EnvironmentValues.webAuthenticationSession") } }
 }
 extension EnvironmentValues {
     public var authorizationController: AuthorizationController { get { Stub.answer(Behaviour.value("AuthenticationServices.EnvironmentValues.authorizationController", [self]), "AuthenticationServices.EnvironmentValues.authorizationController") } }

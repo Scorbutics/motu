@@ -42,6 +42,8 @@ public struct UIKitPresenter<Content: View>: View {
     @ViewBuilder private func buttons(_ alert: UIAlertController?) -> some View {
         ForEach(Array((alert?.textFields ?? []).enumerated()), id: \.offset) { _, field in
             TextField(field.placeholder ?? "", text: Binding(get: { field.text ?? "" }, set: { field.text = $0 }))
+                // Smaller than SwiftUI's own (the recording of TrelloClone: 17.33 tall where SwiftUI's is 21).
+                .font(.system(size: 13))
         }
         ForEach(Array((alert?.actions ?? []).enumerated()), id: \.offset) { _, action in
             Button(role: action.style == .cancel ? .cancel : action.style == .destructive ? .destructive : nil) {

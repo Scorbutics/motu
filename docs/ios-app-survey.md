@@ -767,3 +767,19 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Two faults no app's score had shown**: a loop whose `if` leaves an item out counted it all the same, so a picker had an option twice; and a picture drawn while a view is being made stopped the app (GoCycling draws its medals
   so).
 - 113 more symbol names have a stand-in, sized by iOS but for a few (run [51828801794](https://github.com/Scorbutics/motu/actions/runs/51828801794)); nine names apps use are not iOS 18's, and show nothing on either side.
+
+## A fifth ten, unseen (chosen 2026-12-25)
+
+**Written before any of them was run, on iOS or on Linux.** The first list is used up, so this is a new search.
+
+- **From** GitHub's repositories of topics `swiftui` and `ios`, in Swift, not archived, with 10 to 29 stars (the first list began at 30): 750, of which 543 have a licence, are no fork and are in no earlier list here. They are taken in
+  the order of the SHA-256 of their names, so that nobody picks.
+- **Not the same kind of app as before**: less known, and most of this year. A better or a worse score than the fourth's says something of that too.
+- **Passed over among the first 115**: the libraries, samples, demos, notes and agents' tools, by what they say of themselves (minikin/swiftui-mapkit, shameemreza/podcastappui and firmach/CreditCards among them); what asks for iOS 26 or
+  later (ios-eras, shio, Cloudified, NextSunnyDay-iOS, jotto, Sprite-Cutter, horoscope); over 30,000 lines (valdis-ai, pennant); what needs keys, a service or compiled libraries its repository leaves out (DiaryApp, weather-app-swift, gpt-teacher); mostly UIKit
+  (weatherkit-weather-app); and what goes around a service, a filter or iOS's own installs (Livebox, Fetchy, KickUnblock, BiliArknights-IPA-Patcher, SignOs, Neiro, MuseDPI, JMComic-iOS). Those read no further than their
+  descriptions, past the tenth that holds, are not listed.
+- **The ten**: ProFlix, rick-and-morty-app, Recap, LatteCam, Lingo-lens, SwiftLift, box2boxcam-ios, yuyin, XiaoWaiStudio-iOS, NSChat. They have 950 to 11,700 lines.
+- **Standing in, in this order**, only for one that iOS's side cannot build or run: Backtrack, QuickCode, QR-Share-Pro, StitchCounter.
+- **Three lean on hardware**: LatteCam (camera, a streaming package), Lingo-lens (ARKit, Core ML) and box2boxcam-ios (camera, DockKit). They stay: the rules do not pass over them, and an app that does not compile fails.
+- **Their screens** (`screens.json`, `"unseen": 5`) were chosen from their sources. The bar is the same. The camera, the microphone and the like are refused beforehand on both sides.

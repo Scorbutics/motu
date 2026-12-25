@@ -1,3 +1,4 @@
+123.rectangle
 accessibility.circle
 accessibility.circle.fill
 accessibility.slash
@@ -91,6 +92,7 @@ arrow.backward.slash
 arrow.backward.slash.fill
 arrow.backward.square
 arrow.backward.square.fill
+arrow.branch
 arrow.clockwise.fill
 arrow.clockwise.slash
 arrow.clockwise.slash.fill
@@ -112,6 +114,7 @@ arrow.down.document.slash
 arrow.down.document.slash.fill
 arrow.down.document.square
 arrow.down.document.square.fill
+arrow.down.forward.and.arrow.up.backward
 arrow.down.left.circle
 arrow.down.left.circle.fill
 arrow.down.left.slash
@@ -134,6 +137,7 @@ arrow.down.slash
 arrow.down.slash.fill
 arrow.down.square
 arrow.down.square.fill
+arrow.down.to.line.compact
 arrow.down.to.line.slash
 arrow.down.to.line.slash.fill
 arrow.down.to.line.square
@@ -168,6 +172,7 @@ arrow.right.to.line.slash
 arrow.right.to.line.slash.fill
 arrow.right.to.line.square
 arrow.right.to.line.square.fill
+arrow.triangle.2.circlepath.icloud
 arrow.triangle.2.circlepath.icloud.fill
 arrow.triangle.2path
 arrow.triangle.2path.camera
@@ -203,6 +208,10 @@ arrow.triangle.swap.slash
 arrow.triangle.swap.slash.fill
 arrow.triangle.swap.square
 arrow.triangle.swap.square.fill
+arrow.triangle.turn.up.right.circle
+arrow.triangle.turn.up.right.circle.fill
+arrow.triangle.turn.up.right.diamond
+arrow.triangle.turn.up.right.diamond.fill
 arrow.up.and.down.and.arrow.left.and.right.circle
 arrow.up.and.down.and.arrow.left.and.right.circle.fill
 arrow.up.and.down.and.arrow.left.and.right.fill
@@ -210,10 +219,14 @@ arrow.up.and.down.and.arrow.left.and.right.slash
 arrow.up.and.down.and.arrow.left.and.right.slash.fill
 arrow.up.and.down.and.arrow.left.and.right.square
 arrow.up.and.down.and.arrow.left.and.right.square.fill
+arrow.up.and.down.square
+arrow.up.and.down.text.horizontal
+arrow.up.arrow.down.doc
 arrow.up.arrow.down.slash
 arrow.up.arrow.down.slash.fill
 arrow.up.arrow.down.square
 arrow.up.arrow.down.square.fill
+arrow.up.backward.and.arrow.down.forward
 arrow.up.doc.circle
 arrow.up.doc.circle.fill
 arrow.up.doc.slash
@@ -286,6 +299,7 @@ arrowtriangle.down.slash
 arrowtriangle.down.slash.fill
 arrowtriangle.down.square
 arrowtriangle.down.square.fill
+arrowtriangle.left.and.line.vertical.and.arrowtriangle.right
 arrowtriangle.left.circle
 arrowtriangle.left.circle.fill
 arrowtriangle.left.slash
@@ -471,12 +485,15 @@ books.vertical.slash.fill
 books.vertical.square
 books.vertical.square.fill
 branch
+bubble
+bubble.fill
 bubble.left.and.bubble.right.circle
 bubble.left.and.bubble.right.circle.fill
 bubble.left.and.bubble.right.slash
 bubble.left.and.bubble.right.slash.fill
 bubble.left.and.bubble.right.square
 bubble.left.and.bubble.right.square.fill
+bubble.left.and.text.bubble.right
 bubble.left.circle
 bubble.left.circle.fill
 bubble.left.slash
@@ -525,6 +542,7 @@ cable.connector.slash
 cable.connector.slash.fill
 cable.connector.square
 cable.connector.square.fill
+calendar.badge.checkmark
 calendar.badge.clock.circle
 calendar.badge.clock.circle.fill
 calendar.badge.clock.slash
@@ -594,6 +612,7 @@ centsign.slash
 centsign.slash.fill
 centsign.square
 centsign.square.fill
+character
 character.book.closed.circle
 character.book.closed.circle.fill
 character.book.closed.slash
@@ -642,6 +661,8 @@ checklist.slash
 checklist.slash.fill
 checklist.square
 checklist.square.fill
+checkmark.circle.trianglebadge.exclamationmark
+checkmark.icloud
 checkmark.icloud.fill
 checkmark.rectangle.circle
 checkmark.rectangle.circle.fill
@@ -784,6 +805,7 @@ clipboard.slash
 clipboard.slash.fill
 clipboard.square
 clipboard.square.fill
+clock.arrow.trianglehead.counterclockwise.rotate.90
 clock.arrowpath
 clock.arrowpath.circle
 clock.arrowpath.circle.fill
@@ -792,6 +814,7 @@ clock.arrowpath.slash
 clock.arrowpath.slash.fill
 clock.arrowpath.square
 clock.arrowpath.square.fill
+clock.badge.plus
 clock.circle
 clock.circle.fill
 clock.slash
@@ -909,14 +932,17 @@ crown.square
 crown.square.fill
 cube
 cube.fill
+cube.transparent
 cup.and.saucer.circle
 cup.and.saucer.circle.fill
 cup.and.saucer.slash
 cup.and.saucer.slash.fill
 cup.and.saucer.square
 cup.and.saucer.square.fill
+curlybraces
 cursorarrow.circle
 cursorarrow.circle.fill
+cursorarrow.click.badge.clock
 cursorarrow.click.circle
 cursorarrow.click.circle.fill
 cursorarrow.click.slash
@@ -958,6 +984,8 @@ display.slash
 display.slash.fill
 display.square
 display.square.fill
+doc.badge.arrow.up
+doc.badge.clock
 doc.badge.plus.circle
 doc.badge.plus.circle.fill
 doc.badge.plus.slash
@@ -984,6 +1012,7 @@ doc.plaintext.slash
 doc.plaintext.slash.fill
 doc.plaintext.square
 doc.plaintext.square.fill
+doc.questionmark
 doc.richtext.circle
 doc.richtext.circle.fill
 doc.richtext.slash
@@ -1012,6 +1041,7 @@ doc.viewfinder.slash
 doc.viewfinder.slash.fill
 doc.viewfinder.square
 doc.viewfinder.square.fill
+document.badge.plus
 document.circle
 document.circle.fill
 document.on.document.circle
@@ -1044,6 +1074,7 @@ dot.radiowaves.left.and.right.slash
 dot.radiowaves.left.and.right.slash.fill
 dot.radiowaves.left.and.right.square
 dot.radiowaves.left.and.right.square.fill
+dot.squareshape.split.2x2
 drop.circle
 drop.circle.fill
 drop.slash
@@ -1056,6 +1087,9 @@ dumbbell.slash
 dumbbell.slash.fill
 dumbbell.square
 dumbbell.square.fill
+eject
+eject.fill
+ellipses.bubble
 ellipsis.bubble.circle
 ellipsis.bubble.circle.fill
 ellipsis.bubble.slash
@@ -1066,8 +1100,10 @@ ellipsis.slash
 ellipsis.slash.fill
 ellipsis.square
 ellipsis.square.fill
+envelope.and.arrow.trianglehead.branch
 envelope.badge.circle
 envelope.badge.circle.fill
+envelope.badge.shield.half.filled
 envelope.badge.slash
 envelope.badge.slash.fill
 envelope.badge.square
@@ -1103,6 +1139,7 @@ eurosign.slash.fill
 eurosign.square
 eurosign.square.fill
 examine
+exclamationmark.arrow.triangle.2.circlepath
 exclamationmark.bubble.circle
 exclamationmark.bubble.circle.fill
 exclamationmark.bubble.slash
@@ -1132,14 +1169,18 @@ exclamationmark.triangle.slash
 exclamationmark.triangle.slash.fill
 exclamationmark.triangle.square
 exclamationmark.triangle.square.fill
+externaldrive.badge.arrow.down
 externaldrive.badge.exclamationmark.circle
 externaldrive.badge.exclamationmark.circle.fill
 externaldrive.badge.exclamationmark.slash
 externaldrive.badge.exclamationmark.slash.fill
 externaldrive.badge.exclamationmark.square
 externaldrive.badge.exclamationmark.square.fill
+externaldrive.badge.icloud
+externaldrive.badge.key
 externaldrive.circle
 externaldrive.circle.fill
+externaldrive.connected.to.line.below
 externaldrive.slash
 externaldrive.slash.fill
 externaldrive.square
@@ -1155,6 +1196,7 @@ eyedropper.slash
 eyedropper.slash.fill
 eyedropper.square
 eyedropper.square.fill
+f.circle.fill
 face.smiling.circle
 face.smiling.circle.fill
 face.smiling.slash
@@ -1173,6 +1215,7 @@ ferry.slash
 ferry.slash.fill
 ferry.square
 ferry.square.fill
+fibrechannel
 figure.run.circle
 figure.run.circle.fill
 figure.run.slash
@@ -1224,6 +1267,8 @@ flashlight.on.slash
 flashlight.on.slash.fill
 flashlight.on.square
 flashlight.on.square.fill
+flask
+flask.fill
 folder.badge.gearshape.circle
 folder.badge.gearshape.circle.fill
 folder.badge.gearshape.slash
@@ -1242,6 +1287,7 @@ folder.badge.plus.slash
 folder.badge.plus.slash.fill
 folder.badge.plus.square
 folder.badge.plus.square.fill
+folder.badge.questionmark
 folder.circle
 folder.circle.fill
 folder.slash
@@ -1262,6 +1308,7 @@ forward.end.slash
 forward.end.slash.fill
 forward.end.square
 forward.end.square.fill
+forward.frame.fill
 forward.slash
 forward.slash.fill
 forward.square
@@ -1297,6 +1344,7 @@ gauge.with.dots.needle.67percent.slash.fill
 gauge.with.dots.needle.67percent.square
 gauge.with.dots.needle.67percent.square.fill
 gauge.with.dots.needle.bottom.50percent.badge.plus
+gear
 gear.circle
 gear.circle.fill
 gear.slash
@@ -1329,6 +1377,8 @@ globe.americas.square
 globe.americas.square.fill
 globe.circle
 globe.circle.fill
+globe.europe.africa
+globe.europe.africa.fill
 globe.fill
 globe.slash
 globe.slash.fill
@@ -1364,6 +1414,7 @@ goforward.30.slash
 goforward.30.slash.fill
 goforward.30.square
 goforward.30.square.fill
+goforward.5
 goforward.circle
 goforward.circle.fill
 goforward.slash
@@ -1434,6 +1485,7 @@ headphones.slash
 headphones.slash.fill
 headphones.square
 headphones.square.fill
+heart.rectangle
 heart.square
 heart.square.fill
 heart.text
@@ -1541,6 +1593,7 @@ ladybug.slash
 ladybug.slash.fill
 ladybug.square
 ladybug.square.fill
+laptopcomputer.and.iphone
 laptopcomputer.circle
 laptopcomputer.circle.fill
 laptopcomputer.slash
@@ -1642,6 +1695,8 @@ lock.open.slash
 lock.open.slash.fill
 lock.open.square
 lock.open.square.fill
+lock.open.trianglebadge.exclamationmark
+lock.rectangle.stack
 lock.rotation.circle
 lock.rotation.circle.fill
 lock.rotation.slash
@@ -1656,6 +1711,7 @@ lock.shield.square
 lock.shield.square.fill
 lock.square
 lock.square.fill
+macwindow
 magnifyingglass.circle
 magnifyingglass.circle.fill
 magnifyingglass.fill
@@ -1685,6 +1741,7 @@ medal.slash
 medal.slash.fill
 medal.square
 medal.square.fill
+megaphone
 memories.circle
 memories.circle.fill
 memories.slash
@@ -1794,8 +1851,11 @@ number.slash.fill
 number.square
 number.square.fill
 oval.portrait
+oval.portrait.fill
 paintbrush.circle
 paintbrush.circle.fill
+paintbrush.pointed
+paintbrush.pointed.fill
 paintbrush.slash
 paintbrush.slash.fill
 paintbrush.square
@@ -1838,6 +1898,8 @@ percent.slash
 percent.slash.fill
 percent.square
 percent.square.fill
+person.2.badge.plus
+person.2.badge.plus.fill
 person.2.circle
 person.2.circle.fill
 person.2.slash
@@ -1850,6 +1912,8 @@ person.3.slash
 person.3.slash.fill
 person.3.square
 person.3.square.fill
+person.badge.clock
+person.badge.key
 person.badge.minus.circle
 person.badge.minus.circle.fill
 person.badge.minus.slash
@@ -1872,6 +1936,10 @@ person.crop.badge.plus.slash.fill
 person.crop.badge.plus.square
 person.crop.badge.plus.square.fill
 person.crop.circle.badge.checkmark
+person.crop.circle.badge.magnifyingglass
+person.crop.circle.badge.minus
+person.crop.circle.badge.questionmark
+person.crop.circle.badge.xmark
 person.crop.fill
 person.crop.rectangle.circle
 person.crop.rectangle.circle.fill
@@ -1879,6 +1947,7 @@ person.crop.rectangle.slash
 person.crop.rectangle.slash.fill
 person.crop.rectangle.square
 person.crop.rectangle.square.fill
+person.crop.rectangle.stack
 person.crop.slash
 person.crop.slash.fill
 person.fill.viewfinder
@@ -1900,6 +1969,8 @@ person.text.rectangle.slash
 person.text.rectangle.slash.fill
 person.text.rectangle.square
 person.text.rectangle.square.fill
+person.wave.2
+person.wave.2.fill
 personalhotspot.circle
 personalhotspot.circle.fill
 personalhotspot.slash
@@ -1918,6 +1989,8 @@ phone.slash
 phone.slash.fill
 phone.square
 phone.square.fill
+photo.badge.arrow.down
+photo.badge.exclamationmark
 photo.circle
 photo.circle.fill
 photo.on.rectangle.angled.circle
@@ -1954,14 +2027,19 @@ pin.square
 pin.square.fill
 pip.circle
 pip.circle.fill
+pip.exit
 pip.slash
 pip.slash.fill
 pip.square
 pip.square.fill
+play.rectangle
+play.rectangle.on.rectangle
+play.rectangle.on.rectangle.fill
 play.slash
 play.slash.fill
 play.square
 play.square.fill
+play.square.stack
 play.tv.circle
 play.tv.circle.fill
 play.tv.slash
@@ -1980,6 +2058,8 @@ plus.app.slash
 plus.app.slash.fill
 plus.app.square
 plus.app.square.fill
+plus.bubble
+plus.bubble.fill
 plus.forwardslash.minus.circle
 plus.forwardslash.minus.circle.fill
 plus.forwardslash.minus.slash
@@ -2008,6 +2088,7 @@ plus.rectangle.on.rectangle.square
 plus.rectangle.on.rectangle.square.fill
 plus.slash
 plus.slash.fill
+plus.slash.minus
 plus.viewfinder.circle
 plus.viewfinder.circle.fill
 plus.viewfinder.slash
@@ -2018,6 +2099,7 @@ plusminus.slash
 plusminus.slash.fill
 plusminus.square
 plusminus.square.fill
+point.topleft.down.curvedto.point.bottomright.up
 popcorn.circle
 popcorn.circle.fill
 popcorn.slash
@@ -2094,6 +2176,7 @@ record.slash
 record.slash.fill
 record.square
 record.square.fill
+recordingtape
 rectangle.2.swap
 rectangle.3.group.circle
 rectangle.3.group.circle.fill
@@ -2101,6 +2184,7 @@ rectangle.3.group.slash
 rectangle.3.group.slash.fill
 rectangle.3.group.square
 rectangle.3.group.square.fill
+rectangle.and.paperclip
 rectangle.badge.checkmark.circle
 rectangle.badge.checkmark.circle.fill
 rectangle.badge.checkmark.slash
@@ -2167,6 +2251,7 @@ rectangle.stack.badge.plus.square
 rectangle.stack.badge.plus.square.fill
 rectangle.stack.circle
 rectangle.stack.circle.fill
+rectangle.stack.fill.badge.plus
 rectangle.stack.slash
 rectangle.stack.slash.fill
 rectangle.stack.square
@@ -2184,6 +2269,8 @@ repeat.slash
 repeat.slash.fill
 repeat.square
 repeat.square.fill
+return
+return.left
 rosette.circle
 rosette.circle.fill
 rosette.slash
@@ -2253,6 +2340,7 @@ shield.slash
 shield.slash.fill
 shield.square
 shield.square.fill
+shippingbox.and.arrow.backward
 shippingbox.circle
 shippingbox.circle.fill
 shippingbox.slash
@@ -2283,18 +2371,25 @@ sidebar.right.slash
 sidebar.right.slash.fill
 sidebar.right.square
 sidebar.right.square.fill
+signpost.right
+signpost.right.fill
 slider.horizontal.3.circle
 slider.horizontal.3.circle.fill
 slider.horizontal.3.slash
 slider.horizontal.3.slash.fill
 slider.horizontal.3.square
 slider.horizontal.3.square.fill
+slider.horizontal.below.square.and.square.filled
+slider.horizontal.below.square.filled.and.square
+slider.horizontal.below.text.and.square.filled
 slowmo.circle
 slowmo.circle.fill
 slowmo.slash
 slowmo.slash.fill
 slowmo.square
 slowmo.square.fill
+smallcircle.filled.circle
+smallcircle.filled.circle.fill
 snow.circle
 snow.circle.fill
 snow.slash
@@ -2307,8 +2402,10 @@ snowflake.slash
 snowflake.slash.fill
 snowflake.square
 snowflake.square.fill
+sparkle.magnifyingglass
 sparkles.circle
 sparkles.circle.fill
+sparkles.rectangle.stack
 sparkles.slash
 sparkles.slash.fill
 sparkles.square
@@ -2409,6 +2506,7 @@ square.grid.3x3.slash
 square.grid.3x3.slash.fill
 square.grid.3x3.square
 square.grid.3x3.square.fill
+square.grid.3x3.topleft.filled
 square.leadingthird.inseted
 square.leadingthird.inseted.circle
 square.leadingthird.inseted.circle.fill
@@ -2435,6 +2533,7 @@ square.split.horizontal.plus
 square.split.vertical.plus
 square.square
 square.square.fill
+square.stack.3d.down.right
 square.stack.3d.up.circle
 square.stack.3d.up.circle.fill
 square.stack.3d.up.slash
@@ -2463,6 +2562,8 @@ square.trailingthird.inseted.slash
 square.trailingthird.inseted.slash.fill
 square.trailingthird.inseted.square
 square.trailingthird.inseted.square.fill
+squareshape.split.2x2
+squareshape.split.3x3
 star.circle
 star.circle.fill
 star.leadinghalfed
@@ -2475,6 +2576,7 @@ star.leadinghalfed.square
 star.leadinghalfed.square.fill
 star.square
 star.square.fill
+star.square.on.square
 stethoscope.circle
 stethoscope.circle.fill
 stethoscope.slash
@@ -2548,6 +2650,7 @@ terminal.slash
 terminal.slash.fill
 terminal.square
 terminal.square.fill
+testtube.2
 text.aligncenter.circle
 text.aligncenter.circle.fill
 text.aligncenter.slash
@@ -2572,12 +2675,16 @@ text.append.slash
 text.append.slash.fill
 text.append.square
 text.append.square.fill
+text.badge.checkmark
+text.badge.star
+text.badge.xmark
 text.bubble.circle
 text.bubble.circle.fill
 text.bubble.slash
 text.bubble.slash.fill
 text.bubble.square
 text.bubble.square.fill
+text.cursor
 text.line.first.and.arrowtriangle.forward.circle
 text.line.first.and.arrowtriangle.forward.circle.fill
 text.line.first.and.arrowtriangle.forward.slash
@@ -2596,12 +2703,16 @@ text.viewfinder.slash
 text.viewfinder.slash.fill
 text.viewfinder.square
 text.viewfinder.square.fill
+text.word.spacing
+textformat.alt
 textformat.circle
 textformat.circle.fill
 textformat.size.circle
 textformat.size.circle.fill
+textformat.size.larger
 textformat.size.slash
 textformat.size.slash.fill
+textformat.size.smaller
 textformat.size.square
 textformat.size.square.fill
 textformat.slash
@@ -2699,6 +2810,7 @@ tray.2.slash
 tray.2.slash.fill
 tray.2.square
 tray.2.square.fill
+tray.and.arrow.down.fill
 tray.and.arrow.up.fill
 tray.circle
 tray.circle.fill
@@ -2744,6 +2856,7 @@ underline.slash.fill
 underline.square
 underline.square.fill
 vault
+video.badge.plus
 video.circle
 video.circle.fill
 video.square
@@ -2789,6 +2902,8 @@ wave.3.right.slash
 wave.3.right.slash.fill
 wave.3.right.square
 wave.3.right.square.fill
+waveform.and.mic
+waveform.badge.exclamationmark
 waveform.circle
 waveform.circle.fill
 waveform.path.ecg.circle
@@ -2847,8 +2962,11 @@ xmark.octagon.slash
 xmark.octagon.slash.fill
 xmark.octagon.square
 xmark.octagon.square.fill
+xmark.shield
+xmark.shield.fill
 xmark.slash
 xmark.slash.fill
 xmark.square
 xmark.square.fill
 youtube
+z.square.fill

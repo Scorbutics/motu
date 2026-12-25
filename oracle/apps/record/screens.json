@@ -391,6 +391,20 @@
       ]
     },
     {
+      "app": "motu/Glass", "local": "Glass", "pin": "", "ios": "17.0",
+      "project": "Glass.xcodeproj", "scheme": "Glass", "bundle": "dev.motu.glass",
+      "screens": [
+        { "name": "white" },
+        { "name": "black", "ios": ["next"] },
+        { "name": "gray", "ios": ["next"] },
+        { "name": "red", "ios": ["next"] },
+        { "name": "blue", "ios": ["next"] },
+        { "name": "orange", "ios": ["next"] },
+        { "name": "bands", "ios": ["next"] },
+        { "name": "blurs", "ios": ["next"] }
+      ]
+    },
+    {
       "app": "motu/Groups", "recorded": "51686305829", "local": "Groups", "pin": "", "ios": "17.0",
       "project": "Groups.xcodeproj", "scheme": "Groups", "bundle": "dev.motu.groups",
       "screens": [

@@ -227,8 +227,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === '--measured') {
     const value = { light: -0.4, regular: 0, semibold: 0.3, bold: 0.4 };
     const lines = Object.entries(Object.assign({}, ...process.argv.slice(3).map((file) => JSON.parse(readFileSync(file, 'utf8')).symbols))).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, sizes]) => `  ${JSON.stringify(name)}: ${JSON.stringify(
-      sizes.map((s) => [value[s.weight], s.scale, ...[...s.size, s.size[1] - s.baseline, ...s.ink].map(round)]))}`);
-    writeFileSync(join(here, 'uikit-metrics.json'), `{\n "about": "UIImage(systemName:) at 17 points, measured on iOS (oracle/metrics/Measure.swift): weight, scale, width, height, baseline from the top, and the ink's x, y, width, height.",\n "symbols": {\n${lines.join(',\n')}\n }\n}\n`);
+      sizes.map((s) => {
+        // SwiftUI lays an image out by its alignment rectangle's width: a badge or a slash hangs over (swiftui.json: 1129 symbols at three scales).
+        const [, left, , right] = s.insets ?? [0, 0, 0, 0], [x, ...ink] = s.ink;
+        return [value[s.weight], s.scale, ...[s.size[0] - left - right, s.size[1], s.size[1] - s.baseline, x - left, ...ink].map(round)];
+      }))}`);
+    writeFileSync(join(here, 'uikit-metrics.json'), `{\n "about": "UIImage(systemName:) at 17 points, measured on iOS (oracle/metrics/Measure.swift): weight, scale, width without what hangs over, height, baseline from the top, and the ink's x, y, width, height.",\n "symbols": {\n${lines.join(',\n')}\n }\n}\n`);
   }
   if (process.argv[2] === '--take') {
     const taken = {};

@@ -391,7 +391,7 @@
       ]
     },
     {
-      "app": "motu/Groups", "local": "Groups", "pin": "", "ios": "17.0",
+      "app": "motu/Groups", "recorded": "51686305829", "local": "Groups", "pin": "", "ios": "17.0",
       "project": "Groups.xcodeproj", "scheme": "Groups", "bundle": "dev.motu.groups",
       "screens": [
         { "name": "menu" },
@@ -440,7 +440,7 @@
       ]
     },
     {
-      "app": "qeude/Notflix", "unseen": 2, "pin": "f3ba7ee026d8d703b906e665405686a04998f95a", "xcode": "26", "ios": "15.0",
+      "app": "qeude/Notflix", "unseen": 2, "recorded": "it does not build on this image", "pin": "f3ba7ee026d8d703b906e665405686a04998f95a", "xcode": "26", "ios": "15.0",
       "project": "Notflix.xcworkspace", "scheme": "Notflix", "bundle": "com.qeude.Notflix",
       "screens": [
         { "name": "home" },
@@ -449,7 +449,7 @@
       ]
     },
     {
-      "app": "InfiniTimeOrg/InfiniLink", "unseen": 2, "pin": "4c48ddc954683eb6ad3a0a0f976cc4357fa949ec", "xcode": "26", "ios": "17.0",
+      "app": "InfiniTimeOrg/InfiniLink", "unseen": 2, "respells": [["InfiniLink/Core/Settings/SleepSettingsView.swift", "let radians = angle(minute).radians", "let radians = CGFloat(angle(minute).radians)"]], "pin": "4c48ddc954683eb6ad3a0a0f976cc4357fa949ec", "xcode": "26", "ios": "17.0",
       "project": "InfiniLink.xcodeproj", "scheme": "InfiniLink", "bundle": "com.alexemry.Infini-iOS",
       "screens": [
         { "name": "welcome" },
@@ -457,7 +457,7 @@
       ]
     },
     {
-      "app": "zssz/BerkananLite", "unseen": 2, "pin": "bc4e791cf5e06e286f2ac02e604a5b7cc2fa294d",
+      "app": "zssz/BerkananLite", "unseen": 2, "settings": ["WATCHOS_DEPLOYMENT_TARGET=8.0"], "pin": "bc4e791cf5e06e286f2ac02e604a5b7cc2fa294d",
       "project": "BerkananLite.xcodeproj", "scheme": "BerkananLite", "bundle": "company.ize.BerkananLite",
       "screens": [
         { "name": "terms" },
@@ -466,7 +466,7 @@
       ]
     },
     {
-      "app": "JoshuaShunk/reeve", "unseen": 2, "pin": "104def3bcc564b427fc3f8697470f0efefbfa1d6", "xcode": "26", "ios": "17.0",
+      "app": "JoshuaShunk/reeve", "unseen": 2, "recorded": "51686305829", "pin": "104def3bcc564b427fc3f8697470f0efefbfa1d6", "xcode": "26", "ios": "17.0",
       "project": "Reeve.xcodeproj", "scheme": "Reeve", "bundle": "com.reeveapp.app",
       "screens": [
         { "name": "servers" },
@@ -478,14 +478,14 @@
       ]
     },
     {
-      "app": "aheze/SwiftUICraft", "unseen": 2, "pin": "01d6fcea2e1ee0ce42e6545046b58ab814b5ea61", "ios": "16.0",
+      "app": "aheze/SwiftUICraft", "unseen": 2, "recorded": "51686305829", "pin": "01d6fcea2e1ee0ce42e6545046b58ab814b5ea61", "ios": "16.0",
       "project": "SwiftUICraft.xcodeproj", "scheme": "SwiftUICraft", "bundle": "com.aheze.SwiftUICraft",
       "screens": [
         { "name": "world" }
       ]
     },
     {
-      "app": "DatanoiseTV/ember-hackernews", "unseen": 2, "pin": "1ed87d7fcf2f3a6eeb466595f45300e10aba5267", "xcode": "26", "ios": "18.0", "xcodegen": ".",
+      "app": "DatanoiseTV/ember-hackernews", "unseen": 2, "recorded": "51686305829", "pin": "1ed87d7fcf2f3a6eeb466595f45300e10aba5267", "xcode": "26", "ios": "18.0", "xcodegen": ".",
       "project": "Ember.xcodeproj", "scheme": "Ember", "bundle": "com.datanoise.ember",
       "screens": [
         { "name": "welcome" },
@@ -502,14 +502,14 @@
       ]
     },
     {
-      "app": "Tomortec/ZhuJian", "unseen": 2, "pin": "7ec43aacfa9a182264852a459f4f4aafdb146a81", "xcode": "26", "ios": "15.0",
+      "app": "Tomortec/ZhuJian", "unseen": 2, "pin": "7ec43aacfa9a182264852a459f4f4aafdb146a81", "ios": "15.0",
       "project": "ZhuJian.xcworkspace", "scheme": "ZhuJian", "bundle": "com.Tomortec.ZhuJian",
       "screens": [
         { "name": "first" }
       ]
     },
     {
-      "app": "Frost-Forge-Labs-Inc/SeerrClient-iOS", "unseen": 2, "pin": "b5ff8521deda0ba7b6dce52a41173373a00a0fe7", "ios": "17.0",
+      "app": "Frost-Forge-Labs-Inc/SeerrClient-iOS", "unseen": 2, "xcode": "26", "pin": "b5ff8521deda0ba7b6dce52a41173373a00a0fe7", "ios": "17.0",
       "project": "SeerrClient.xcodeproj", "scheme": "SeerrClient", "bundle": "com.frostforgelabs.SeerrClient",
       "screens": [
         { "name": "servers" },
@@ -517,7 +517,7 @@
       ]
     },
     {
-      "app": "niochat/nio", "unseen": 2, "pin": "bccc7792f92a605009a3f6069e179300e5176c04", "ios": "15.0",
+      "app": "niochat/nio", "unseen": 2, "recorded": "it does not build on this image", "pin": "bccc7792f92a605009a3f6069e179300e5176c04", "ios": "15.0",
       "project": "Nio.xcodeproj", "scheme": "Nio", "bundle": "chat.nio.iOS",
       "screens": [
         { "name": "sign in" },
@@ -526,7 +526,7 @@
       ]
     },
     {
-      "app": "sameersyd/Counder", "unseen": 2, "pin": "a09945e207d26e3950a898b40ce5ac392d7a8d57",
+      "app": "sameersyd/Counder", "unseen": 2, "recorded": "51686305829", "pin": "a09945e207d26e3950a898b40ce5ac392d7a8d57",
       "project": "Counder.xcodeproj", "scheme": "Counder", "bundle": "com.femargent.Counder",
       "screens": [
         { "name": "home" },
@@ -534,14 +534,14 @@
       ]
     },
     {
-      "app": "NiftyTreeStudios/Bean-Juice", "unseen": 2, "pin": "13d4ebb22279883caeed32f11d2a24582c146939", "ios": "17.0", "reserve": 1,
+      "app": "NiftyTreeStudios/Bean-Juice", "unseen": 2, "recorded": "51686305829", "pin": "13d4ebb22279883caeed32f11d2a24582c146939", "ios": "17.0", "reserve": 1,
       "project": "BeanJuice.xcodeproj", "scheme": "BeanJuice", "bundle": "com.niftytreestudios.beanjuice",
       "screens": [
         { "name": "methods" }
       ]
     },
     {
-      "app": "PankajGaikar/Instagram-Clone-SwiftUI", "unseen": 2, "pin": "4f375d3410d48e3ab9160b0cea54169534355af5", "reserve": 1,
+      "app": "PankajGaikar/Instagram-Clone-SwiftUI", "unseen": 2, "recorded": "51686305829", "pin": "4f375d3410d48e3ab9160b0cea54169534355af5", "reserve": 1,
       "project": "Instagram-SwiftUI.xcodeproj", "scheme": "Instagram-SwiftUI", "bundle": "com.pankajgaikar.Instagram-SwiftUI",
       "screens": [
         { "name": "feed" }

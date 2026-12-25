@@ -70,11 +70,12 @@ fi
 case "$project" in *.xcworkspace) kind=-workspace ;; *) kind=-project ;; esac
 # Older pods ask for an iOS this Xcode no longer builds for: raised to 15, or to the app's own
 # (`ios`), for all. The SDK follows the destination: an app may hold a watch's. Signed to run locally. A
-# runner is slow: the compiler is given longer for one expression.
+# runner is slow: the compiler is given longer for one expression. (`settings`: what else an app's targets need now.)
+settings=(); while IFS= read -r one; do [ -z "$one" ] || settings+=("$one"); done < <(node -e 'for (const s of require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).settings ?? []) console.log(s)' "$here/screens.json" "$app")
 if ! xcodebuild "$kind" "$src/$project" -scheme "$scheme" -configuration Debug \
   -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$work/dd" -skipPackagePluginValidation -skipMacroValidation \
   IPHONEOS_DEPLOYMENT_TARGET="${target:-15.0}" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
-  OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -solver-expression-time-threshold=1200' \
+  OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -solver-expression-time-threshold=1200' ${settings[@]+"${settings[@]}"} \
   build > "$out/build.log" 2>&1; then
   echo "::error::$app does not build"; grep -E 'error:' "$out/build.log" | sort -u | head -20; tail -5 "$out/build.log"; exit 2
 fi

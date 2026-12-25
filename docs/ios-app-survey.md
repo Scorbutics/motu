@@ -766,4 +766,4 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
   write their pixels in memory yet.
 - **Two faults no app's score had shown**: a loop whose `if` leaves an item out counted it all the same, so a picker had an option twice; and a picture drawn while a view is being made stopped the app (GoCycling draws its medals
   so).
-- 117 more symbol names have a stand-in, sized by iOS (run [51828801794](https://github.com/Scorbutics/motu/actions/runs/51828801794)); nine names apps use are not iOS 18's, and show nothing on either side.
+- 113 more symbol names have a stand-in, sized by iOS but for a few (run [51828801794](https://github.com/Scorbutics/motu/actions/runs/51828801794)); nine names apps use are not iOS 18's, and show nothing on either side.

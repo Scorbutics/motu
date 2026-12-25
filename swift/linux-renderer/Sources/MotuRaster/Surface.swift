@@ -34,6 +34,8 @@ public protocol Surface: AnyObject {
     /// Draws what `draw` draws (on the surface it is given) blurred by a Gaussian of `radius` points. `bounds` (points)
     /// holds all it draws; nil when that is not known.
     func blurred(radius: Double, bounds: (x: Double, y: Double, width: Double, height: Double)?, _ draw: (any Surface) -> Void)
+    /// Draws what `draw` draws together, then blends it with what is there: `mode` as Core Graphics numbers it.
+    func blended(_ mode: Int32, _ draw: (any Surface) -> Void)
     /// Draws the image file (PNG or JPEG) stretched to the rect (points); a template (`tint` given) in
     /// that colour. `tone`: a 4 × 5 matrix its colours go through. `smooth`: its pixels are blended where it is drawn at
     /// another size. False when this surface draws no images, or cannot read the file.
@@ -85,6 +87,8 @@ extension Canvas: Surface {
 
     /// MotuRaster blurs shadows and backdrops only: a drawing stays sharp.
     public func blurred(radius: Double, bounds: (x: Double, y: Double, width: Double, height: Double)?, _ draw: (any Surface) -> Void) { draw(self) }
+    /// Not blended here: this one draws over what is there, and not at all what would only take from it.
+    public func blended(_ mode: Int32, _ draw: (any Surface) -> Void) { if mode != 16, mode != 23 { draw(self) } }
 
     public func rgb() -> [UInt8] { pixels }
 }

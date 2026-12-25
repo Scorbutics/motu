@@ -79,6 +79,28 @@ final class SkiaTests: XCTestCase {
         XCTAssertEqual(r.any, 0)
     }
 
+    /// As Core Graphics numbers the modes: 14 takes the light of what is under it, 1 multiplies, 23 takes away.
+    func testADrawingIsBlendedWithWhatIsUnderIt() throws {
+        func pixel(_ mode: Int32, on background: RGBA) throws -> [UInt8] {
+            let s = try XCTUnwrap(SkiaSurface(width: 4, height: 4, scale: 1, background: background, typefaces: Typefaces()))
+            s.blended(mode) { $0.fill(.rect, x: 0, y: 0, width: 4, height: 4, shading: .solid(RGBA(red: 1, green: 0.8, blue: 0)), opacity: 1) }
+            return Array(s.rgb().prefix(3))
+        }
+        XCTAssertEqual(try pixel(14, on: .black), [0, 0, 0])
+        XCTAssertEqual(try pixel(0, on: .black), [255, 204, 0])
+        XCTAssertEqual(try pixel(1, on: .white), [255, 204, 0])
+        XCTAssertEqual(try pixel(23, on: .white), [0, 0, 0])
+    }
+
+    func testAPictureKeepsWhatIsTransparentInIt() throws {
+        let s = try XCTUnwrap(SkiaSurface(width: 4, height: 4, scale: 1, background: RGBA(red: 0, green: 0, blue: 0, alpha: 0), typefaces: Typefaces()))
+        s.fill(.rect, x: 0, y: 0, width: 2, height: 4, shading: .solid(RGBA(red: 1, green: 0, blue: 0)), opacity: 1)
+        let png = [UInt8](try XCTUnwrap(s.picture()))
+        // IHDR's colour type: 6 has alpha, 2 has none.
+        XCTAssertEqual(png[25], 6)
+        XCTAssertEqual(try XCTUnwrap(s.livePNG(x: 0, y: 0, width: 4, height: 4))[25], 2)
+    }
+
     func testTextIsMotuRastersToTheBit() throws {
         guard fonts.path(italic: false) != nil else { throw XCTSkip("no font file to draw text from") }
         let r = try both(width: 200, height: 40) { s in

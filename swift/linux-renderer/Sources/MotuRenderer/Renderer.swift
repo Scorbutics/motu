@@ -85,6 +85,7 @@ final class Renderer {
         DeviceScreen.size = CGSize(width: Device.width, height: Device.height)
         DeviceScreen.scale = Device.scale
         UIKitCanvas.start(nil)
+        Pictures.start(fonts: fonts)
         self.registry = registry
         self.roots = roots
         self.recorder = recorder

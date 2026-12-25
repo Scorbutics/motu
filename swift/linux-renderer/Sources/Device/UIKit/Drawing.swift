@@ -1,8 +1,7 @@
 // UIKit's drawing, beyond its empty values: what a view draws in draw(_:), its fonts and strings, its
 // Bézier paths and colours. The context is a recording (MotuCoreGraphics), which SwiftUI's UIKitHosting
 // draws where the view is; strings are measured by the engine that draws them (MotuText).
-//   NOT HERE: an image drawn into (UIGraphicsImageRenderer, UIGraphicsBeginImageContext) has no pixels, and
-//   its drawing is not run.
+// An image drawn into (UIGraphicsImageRenderer, UIGraphicsBeginImageContext) is painted when it is asked for (CGPicture).
 import AppleStubs
 import AppleAdditions
 import MotuCoreGraphics
@@ -22,7 +21,55 @@ public struct UIKitString {
     public let wraps: Bool
 }
 
+/// An image being drawn into: UIGraphicsBeginImageContext's, or an image renderer's.
+struct UIKitImageContext {
+    let context = CGContext(), size: CGSize, scale: CGFloat, opaque: Bool
+
+    /// `scale` 0 is the screen's.
+    init(bounds: CGRect, scale: CGFloat, opaque: Bool) {
+        size = bounds.size; self.scale = scale > 0 ? scale : DeviceScreen.scale; self.opaque = opaque
+        CGRecording.begin(context, ctm: CGAffineTransform(translationX: -bounds.minX, y: -bounds.minY))
+        context.motuBlack()
+        UIKitDrawing.contexts.append(context)
+    }
+    var image: UIImage? {
+        CGPicture.image(CGRecording.drawings(in: context), size: size, scale: scale, opaque: opaque).map { UIImage(cgImage: $0, scale: scale, orientation: .up) }
+    }
+    func end() {
+        UIKitDrawing.contexts.removeAll { $0 === context }
+        CGRecording.end(context)
+    }
+}
+
+extension CGContext {
+    /// UIKit draws in black until a colour is set.
+    fileprivate func motuBlack() {
+        let black: [CGFloat] = [0, 0, 0, 1]
+        setFillColor(black); setStrokeColor(black)
+    }
+}
+
 public enum UIKitDrawing {
+    /// The images UIGraphicsBeginImageContext began, the current one last.
+    nonisolated(unsafe) private static var images: [UIKitImageContext] = []
+
+    /// What an image renderer's actions draw, or its image so far for its context's `currentImage`.
+    private static func rendered(_ renderer: UIGraphicsImageRenderer, _ actions: (UIGraphicsImageRendererContext) -> Void) -> UIImage? {
+        let format = renderer._stubValues.stored("UIGraphicsRenderer.format") as? UIGraphicsImageRendererFormat
+        let bounds = renderer._stubValues.stored("UIGraphicsRenderer.bounds") as? CGRect ?? .zero
+        let drawn = UIKitImageContext(
+            bounds: bounds, scale: format?._stubValues.stored("UIGraphicsImageRendererFormat.scale") as? CGFloat ?? 0,
+            opaque: format?._stubValues.stored("UIGraphicsImageRendererFormat.opaque") as? Bool ?? false
+        )
+        defer { drawn.end() }
+        let context = UIGraphicsImageRendererContext()
+        context._stubValues.set("UIGraphicsRendererContext.cgContext", drawn.context)
+        context._stubValues.set("UIGraphicsRendererContext.drawn", drawn)
+        if let format { context._stubValues.set("UIGraphicsRendererContext.format", format) }
+        actions(context)
+        return drawn.image
+    }
+
     /// The contexts UIKit's own functions draw in, the current one last.
     nonisolated(unsafe) static var contexts: [CGContext] = []
     /// Red, green, blue and alpha of a colour by its name: SwiftUI's, which knows the catalogs and the system's.
@@ -39,9 +86,7 @@ public enum UIKitDrawing {
     @MainActor public static func drawings(of view: UIView) -> [CGDrawing] {
         CGRecording.record { context in
             contexts.append(context)
-            context.setAllowsAntialiasing(true)
-            let black: [CGFloat] = [0, 0, 0, 1]
-            context.setFillColor(black); context.setStrokeColor(black)
+            context.motuBlack()
             context.saveGState()
             view.draw(view.bounds)
             context.restoreGState()
@@ -72,6 +117,12 @@ public enum UIKitDrawing {
         let font = a.first as? UIFont, d = a.first as? UIFontDescriptor, path = a.first as? UIBezierPath
         switch name {
         case "UIGraphicsGetCurrentContext()": return contexts.last
+        case "UIGraphicsGetImageFromCurrentImageContext()": return images.last?.image
+        case "UIGraphicsImageRenderer.image(actions:)", "UIGraphicsImageRenderer.pngData(actions:)", "UIGraphicsImageRenderer.jpegData(withCompressionQuality:actions:)":
+            guard let renderer = a.first as? UIGraphicsImageRenderer, let actions = a.last as? (UIGraphicsImageRendererContext) -> Void, let image = rendered(renderer, actions) else { return nil }
+            return name.contains(".image(") ? image : image.pngData()
+        case "UIGraphicsImageRendererContext.currentImage": return ((a.first as? UIGraphicsImageRendererContext)?._stubValues.stored("UIGraphicsRendererContext.drawn") as? UIKitImageContext)?.image
+        case "UIGraphicsImageRendererFormat.scale": return DeviceScreen.scale
         case "UIColor.cgColor":
             guard let color = a.first as? UIColor else { return nil }
             let c = components(color)
@@ -156,6 +207,23 @@ public enum UIKitDrawing {
         case "UIColor.setStroke()": color.map { context?.setStrokeColor($0.cgColor) }
         case "UIColor.init(cgColor:)":
             if let color, let c = Arguments.get(a, 1, CGColor.self) { color._stubValues.set("UIColor.rgba", c.motuComponents.map { Double($0) }) }
+        case "UIGraphicsBeginImageContext(_:)", "UIGraphicsBeginImageContextWithOptions(_:_:_:)":
+            // The older one's pixels are points.
+            images.append(UIKitImageContext(bounds: CGRect(origin: .zero, size: Arguments.get(a, 0) ?? .zero), scale: Arguments.get(a, 2) ?? (a.count > 1 ? 0 : 1), opaque: Arguments.get(a, 1) ?? false))
+        case "UIGraphicsEndImageContext()": images.popLast()?.end()
+        case "UIGraphicsImageRenderer.init(size:)", "UIGraphicsImageRenderer.init(size:format:)":
+            (a.first as? UIGraphicsImageRenderer)?._stubValues.set("UIGraphicsRenderer.bounds", CGRect(origin: .zero, size: Arguments.get(a, 1) ?? .zero))
+            if let format = Arguments.get(a, 2, UIGraphicsImageRendererFormat.self) { (a.first as? UIGraphicsImageRenderer)?._stubValues.set("UIGraphicsRenderer.format", format) }
+        case "UIGraphicsRenderer.init(bounds:)", "UIGraphicsRenderer.init(bounds:format:)", "UIGraphicsImageRenderer.init(bounds:format:)", "UIGraphicsImageRenderer.init(bounds:)":
+            (a.first as? UIGraphicsRenderer)?._stubValues.set("UIGraphicsRenderer.bounds", rect)
+            if let format = Arguments.get(a, 2, UIGraphicsRendererFormat.self) { (a.first as? UIGraphicsRenderer)?._stubValues.set("UIGraphicsRenderer.format", format) }
+        case "UIGraphicsRendererContext.fill(_:)", "UIGraphicsRendererContext.fill(_:blendMode:)", "UIGraphicsRendererContext.stroke(_:)", "UIGraphicsRendererContext.stroke(_:blendMode:)", "UIGraphicsRendererContext.clip(to:)":
+            guard let drawn = (a.first as? UIGraphicsRendererContext)?.cgContext else { return }
+            if name.contains(".clip") { drawn.clip(to: rect); return }
+            drawn.saveGState()
+            if let mode = Arguments.get(a, 2, CGBlendMode.self) { drawn.setBlendMode(mode) }
+            if name.contains(".fill") { drawn.fill(rect) } else { drawn.stroke(rect) }
+            drawn.restoreGState()
         case "UIRectFill(_:)": context?.fill(Arguments.get(a, 0, CGRect.self) ?? .zero)
 
         case "UIFont.init(name:size:)":

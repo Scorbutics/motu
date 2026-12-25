@@ -66,7 +66,13 @@ extension CGImage {
     public var utType: CFString? { nil }
     public func copy() -> CGImage? { self }
     public func copy(colorSpace space: CGColorSpace) -> CGImage? { self }
-    public func cropping(to rect: CGRect) -> CGImage? { nil }
+    /// The part of its pixels in the rectangle.
+    public func cropping(to rect: CGRect) -> CGImage? {
+        guard let file = BitmapFile.of(self), file.width > 0 else { return nil }
+        let part = rect.integral.intersection(CGRect(x: 0, y: 0, width: file.width, height: file.height))
+        guard !part.isNull, part.width > 0, part.height > 0 else { return nil }
+        return CGPicture.image([CGDrawing(.image(self, CGRect(x: -part.minX, y: -part.minY, width: CGFloat(file.width), height: CGFloat(file.height))))], size: part.size, scale: 1)
+    }
     public func masking(_ mask: CGImage) -> CGImage? { nil }
 }
 
@@ -161,19 +167,23 @@ public enum CGTextDrawingMode: Int32, Sendable { case fill = 0, stroke, fillStro
 public enum CGInterpolationQuality: Int32, Sendable { case `default` = 0, none, low, high, medium }
 
 extension CGContext {
-    public convenience init?(data: UnsafeMutableRawPointer?, width: Int, height: Int, bitsPerComponent: Int, bytesPerRow: Int, space: CGColorSpace, bitmapInfo: UInt32) { return nil }
+    /// A bitmap of its own, whose pixels its image has (makeImage()). One in the app's memory is not made: nothing would
+    /// be written there.
+    public convenience init?(data: UnsafeMutableRawPointer?, width: Int, height: Int, bitsPerComponent: Int, bytesPerRow: Int, space: CGColorSpace, bitmapInfo: UInt32) {
+        guard data == nil, width > 0, height > 0 else { return nil }
+        self.init()
+        // Its y goes up, from its bottom.
+        CGRecording.begin(self, ctm: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(height)), bitmap: (width, height))
+    }
     public convenience init?(_ url: CFURL, mediaBox: UnsafePointer<CGRect>?, _ auxiliaryInfo: CFDictionary?) { return nil }
     public convenience init?(consumer: CGDataConsumer, mediaBox: UnsafePointer<CGRect>?, _ auxiliaryInfo: CFDictionary?) { return nil }
     public var data: UnsafeMutableRawPointer? { nil }
-    public var width: Int { 0 }
-    public var height: Int { 0 }
-    public var bitsPerComponent: Int { 0 }
-    public var bitsPerPixel: Int { 0 }
-    public var bytesPerRow: Int { 0 }
+    public var bitsPerComponent: Int { width > 0 ? 8 : 0 }
+    public var bitsPerPixel: Int { width > 0 ? 32 : 0 }
+    public var bytesPerRow: Int { width * 4 }
     public var colorSpace: CGColorSpace? { nil }
     public var alphaInfo: CGImageAlphaInfo { .none }
     public var bitmapInfo: CGBitmapInfo { [] }
-    public func makeImage() -> CGImage? { nil }
 }
 
 // MARK: - PDF

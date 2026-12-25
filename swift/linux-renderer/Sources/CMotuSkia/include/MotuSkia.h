@@ -54,9 +54,9 @@ void motu_sk_surface_read_rgba(motu_sk_surface *surface, int x, int y, int width
 void motu_sk_begin_damage(motu_sk_surface *surface, int x, int y, int width, int height, const float background[4]);
 void motu_sk_end_damage(motu_sk_surface *surface);
 
-/// The rectangle (device pixels) as a PNG of RGB pixels, for a LIVE frame: Sub filter and zlib level 1
+/// The rectangle (device pixels) as a PNG of RGB pixels, or of RGBA ones (`alpha`), for a LIVE frame: Sub filter and zlib level 1
 /// (fast, not small). `*out` is malloc'd (free with `motu_sk_free`); returns its size, 0 on failure.
-size_t motu_sk_encode_png(motu_sk_surface *surface, int x, int y, int width, int height, uint8_t **out);
+size_t motu_sk_encode_png(motu_sk_surface *surface, int x, int y, int width, int height, bool alpha, uint8_t **out);
 void motu_sk_free(void *bytes);
 
 void motu_sk_save(motu_sk_surface *surface);
@@ -104,6 +104,8 @@ void motu_sk_begin_shadow(motu_sk_surface *surface, const float color[4], float 
 void motu_sk_end_shadow(motu_sk_surface *surface);
 /// What is drawn until the matching `motu_sk_end_shadow` is drawn blurred by a Gaussian of `sigma` points;
 /// all of it in the rect (points), where one is given (a width and a height above 0).
+/// (motu_sk_begin_blend: blended with what is there, by Core Graphics's number of the mode.)
+void motu_sk_begin_blend(motu_sk_surface *surface, int mode);
 void motu_sk_begin_blur(motu_sk_surface *surface, float sigma, float x, float y, float width, float height);
 
 /// Draws the image file at `path` (PNG or JPEG, decoded once and kept) stretched to the rect

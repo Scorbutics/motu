@@ -1,6 +1,7 @@
 // What a view draws in a CGContext (UIView's draw(_:), CALayer's draw(in:)), kept as a list of drawings for
 // SwiftUI's Canvas to draw where the view is (SwiftUI's UIKitHosting). A context made any other way keeps
-// nothing: there is no bitmap behind it.
+// nothing. An image drawn into (UIKit's image contexts, a bitmap context) is a recording too, which the renderer paints
+// into a file when its image is asked for (CGPicture).
 import Foundation
 @_exported import OpenCoreGraphicsShims
 import AppleAdditions
@@ -40,6 +41,36 @@ public struct CGDrawing: @unchecked Sendable {
     public init(_ what: What) { self.what = what }
 }
 
+/// Drawings painted into an image: a file, as every image here is (BitmapFile).
+public enum CGPicture {
+    /// The renderer's: a PNG of the drawings, in points of a page of a size, so many pixels to a point.
+    nonisolated(unsafe) public static var paint: ((_ drawings: [CGDrawing], _ size: CGSize, _ scale: CGFloat, _ opaque: Bool) -> Data?)?
+    nonisolated(unsafe) private static var made = 0
+    nonisolated(unsafe) private static var files: [Int: [(data: Data, name: String)]] = [:]
+    private static let lock = NSLock()
+
+    public static func image(_ drawings: [CGDrawing], size: CGSize, scale: CGFloat, opaque: Bool = false) -> CGImage? {
+        guard size.width > 0, size.height > 0, let data = paint?(drawings, size, scale, opaque) else { return nil }
+        return image(data, scale: scale)
+    }
+    /// The image a PNG or a JPEG holds, its scale in the file's name where it has a name for it (`@2x`, `@3x`).
+    public static func image(_ data: Data, scale: CGFloat = 1) -> CGImage? {
+        // The same picture is the same file: a row that draws its own does at each update.
+        let name = lock.withLock { () -> String in
+            let known = files[data.hashValue, default: []].first { $0.data == data }?.name
+            if let known { return known }
+            made += 1
+            let name = "motu-picture-\(ProcessInfo.processInfo.processIdentifier)-\(made)"
+            // Data hashes its first bytes only: those that begin alike are told apart by all of theirs.
+            files[data.hashValue, default: []].append((data, name))
+            return name
+        }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(name)\([2, 3].contains(scale) ? "@\(Int(scale))x" : "").png")
+        guard FileManager.default.fileExists(atPath: file.path) || (try? data.write(to: file)) != nil else { return nil }
+        return BitmapFile.image(named: file.path)
+    }
+}
+
 public final class CGRecording: @unchecked Sendable {
     struct State {
         var ctm = CGAffineTransform.identity, alpha: CGFloat = 1
@@ -72,13 +103,29 @@ public final class CGRecording: @unchecked Sendable {
 
     /// What `body` draws in the context it is given.
     public static func record(_ body: (CGContext) -> Void) -> [CGDrawing] {
-        let context = CGContext(), recording = CGRecording()
-        lock.withLock { all[ObjectIdentifier(context)] = recording }
-        defer { lock.withLock { _ = all.removeValue(forKey: ObjectIdentifier(context)) } }
+        let context = CGContext()
+        begin(context)
         body(context)
+        return end(context)
+    }
+
+    /// From here on what is drawn in the context is kept; its matrix starts as `ctm`.
+    public static func begin(_ context: CGContext, ctm: CGAffineTransform = .identity, bitmap: (width: Int, height: Int)? = nil) {
+        let recording = CGRecording()
+        recording.state.ctm = ctm; recording.bitmap = bitmap
+        lock.withLock { all[ObjectIdentifier(context)] = recording }
+    }
+    /// What was drawn in the context so far.
+    public static func drawings(in context: CGContext) -> [CGDrawing] { of(context)?.drawings ?? [] }
+    @discardableResult
+    public static func end(_ context: CGContext) -> [CGDrawing] {
+        guard let recording = of(context) else { return [] }
         while !recording.groups.isEmpty { context.endTransparencyLayer() }
+        lock.withLock { _ = all.removeValue(forKey: ObjectIdentifier(context)) }
         return recording.drawings
     }
+    /// A bitmap context's size, in pixels.
+    var bitmap: (width: Int, height: Int)?
 
     func add(_ what: CGDrawing.What, _ transform: CGAffineTransform = .identity) {
         var d = CGDrawing(what)
@@ -231,7 +278,17 @@ extension CGContext {
     /// To the rectangle: the mask's pixels are not known.
     public func clip(to rect: CGRect, mask: CGImage) { clip(to: rect) }
     public func resetClip() { r?.state.clips = [] }
-    public func draw(_ image: CGImage, in rect: CGRect, byTiling: Bool = false) { r.map { $0.add(.image(image, rect), $0.state.ctm) } }
+    /// Upright where y goes up, as Core Graphics draws it: upside down in UIKit's contexts, unless they are turned over.
+    public func draw(_ image: CGImage, in rect: CGRect, byTiling: Bool = false) {
+        r.map { $0.add(.image(image, rect), CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: 2 * rect.midY).concatenating($0.state.ctm)) }
+    }
+    /// A bitmap context's own size, and what is drawn in it so far.
+    fileprivate var bitmap: (width: Int, height: Int)? { r?.bitmap }
+    public var width: Int { bitmap?.width ?? 0 }
+    public var height: Int { bitmap?.height ?? 0 }
+    public func makeImage() -> CGImage? {
+        bitmap.flatMap { CGPicture.image(CGRecording.drawings(in: self), size: CGSize(width: $0.width, height: $0.height), scale: 1) }
+    }
     public func draw(_ layer: CGLayer, in rect: CGRect) {}
     public func draw(_ layer: CGLayer, at point: CGPoint) {}
     // A gradient fills what the clip leaves: a square large enough to be all of any view.

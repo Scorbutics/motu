@@ -288,6 +288,13 @@ public final class SkiaSurface: Surface {
         motu_sk_end_shadow(surface)
     }
 
+    public func blended(_ mode: Int32, _ draw: (any Surface) -> Void) {
+        guard measured == nil else { return draw(self) }
+        motu_sk_begin_blend(surface, mode)
+        draw(self)
+        motu_sk_end_shadow(surface)
+    }
+
     public func backdrop(x: Double, y: Double, width w: Double, height h: Double, blur: Double, saturation: Double, curve: [Double], opacity: Double) {
         guard opacity > 0, let r = pixelRect(x: x, y: y, width: w, height: h) else { return }
         var under = [UInt8](repeating: 255, count: r.width * r.height * 4)
@@ -325,10 +332,19 @@ public final class SkiaSurface: Surface {
     /// Sub filter, zlib level 1). Nil when it could not be encoded.
     public func livePNG(x: Int, y: Int, width w: Int, height h: Int) -> [UInt8]? {
         var out: UnsafeMutablePointer<UInt8>?
-        let size = motu_sk_encode_png(surface, Int32(x), Int32(y), Int32(w), Int32(h), &out)
+        let size = motu_sk_encode_png(surface, Int32(x), Int32(y), Int32(w), Int32(h), false, &out)
         guard size > 0, let out else { return nil }
         defer { motu_sk_free(out) }
         return Array(UnsafeBufferPointer(start: out, count: size))
+    }
+
+    /// The whole picture as a PNG that keeps what is transparent in it.
+    public func picture() -> Data? {
+        var out: UnsafeMutablePointer<UInt8>?
+        let size = motu_sk_encode_png(surface, 0, 0, Int32(width), Int32(height), true, &out)
+        guard size > 0, let out else { return nil }
+        defer { motu_sk_free(out) }
+        return Data(bytes: out, count: size)
     }
 
     /// Calls `body` with `shading` as the C face takes it, its stops alive for the call.

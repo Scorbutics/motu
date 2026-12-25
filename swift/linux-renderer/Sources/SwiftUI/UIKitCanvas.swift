@@ -8,6 +8,12 @@ import MotuCoreGraphics
 import MotuQuartzCore
 import UIKit
 
+/// The renderer's part in an image an app draws: a view painted into a PNG, in a page of a size (points), so many pixels
+/// to a point.
+public enum UIKitPictures {
+    nonisolated(unsafe) public static var paint: ((_ view: AnyView, _ size: CGSize, _ scale: CGFloat, _ opaque: Bool) -> Data?)?
+}
+
 public struct UIKitCanvas: View {
     let view: UIView
     let updates: Int
@@ -26,14 +32,16 @@ public struct UIKitCanvas: View {
             let drawings = MainActor.assumeIsolated { UIKitDrawing.drawings(of: view) }
             for drawing in drawings { Self.draw(drawing, in: context) }
         }
+        // What it clears is its own drawing, not what is behind the view.
+        .compositingGroup()
     }
 
     // MARK: Drawing
 
     static func draw(_ drawing: CGDrawing, in context: GraphicsContext) {
-        // What clears leaves the view's background, which is not in the canvas: nothing to draw.
-        guard drawing.blendMode != .clear, drawing.alpha > 0 else { return }
+        guard drawing.alpha > 0 else { return }
         var c = context
+        c.blendMode = GraphicsContext.BlendMode(rawValue: drawing.blendMode.rawValue)
         for clip in drawing.clips { c.clip(to: path(clip.path), style: FillStyle(eoFill: clip.evenOdd)) }
         c.opacity *= Double(drawing.alpha)
         switch drawing.what {
@@ -143,6 +151,9 @@ public struct UIKitCanvas: View {
         if let environment { self.environment = environment }
         guard !started else { return }
         started = true
+        CGPicture.paint = { drawings, size, scale, opaque in
+            UIKitPictures.paint?(AnyView(Canvas { context, _ in for drawing in drawings { draw(drawing, in: context) } }.frame(width: size.width, height: size.height)), size, scale, opaque)
+        }
         MotuText.metrics = { face in
             let m = _HeadlessText.metrics(of: font(face))
             return MotuFontMetrics(ascent: m.ascent, descent: m.descent, leading: m.leading, capHeight: m.capHeight, xHeight: face.size * 0.53)

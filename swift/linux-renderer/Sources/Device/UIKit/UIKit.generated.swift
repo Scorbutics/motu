@@ -6487,9 +6487,9 @@ open class UIGraphicsImageRenderer: UIGraphicsRenderer {
     nonisolated open override class func _stubMake() -> Any { Stub.made { UIGraphicsImageRenderer() } }
     public convenience init(size: CGSize) { self.init(); Behaviour.call("UIKit.UIGraphicsImageRenderer.init(size:)", [self, size]) }
     public init(size: CGSize, format: UIGraphicsImageRendererFormat) { super.init(); Behaviour.call("UIKit.UIGraphicsImageRenderer.init(size:format:)", [self, size, format]) }
-    open func image(actions: (UIGraphicsImageRendererContext) -> Void) -> UIImage { Stub.answer(Behaviour.value("UIKit.UIGraphicsImageRenderer.image(actions:)", [self, "<closure>"]), "UIKit.UIGraphicsImageRenderer.image(actions:)") }
-    open func pngData(actions: (UIGraphicsImageRendererContext) -> Void) -> Data { Stub.answer(Behaviour.value("UIKit.UIGraphicsImageRenderer.pngData(actions:)", [self, "<closure>"]), "UIKit.UIGraphicsImageRenderer.pngData(actions:)") }
-    open func jpegData(withCompressionQuality compressionQuality: CGFloat, actions: (UIGraphicsImageRendererContext) -> Void) -> Data { Stub.answer(Behaviour.value("UIKit.UIGraphicsImageRenderer.jpegData(withCompressionQuality:actions:)", [self, compressionQuality, "<closure>"]), "UIKit.UIGraphicsImageRenderer.jpegData(withCompressionQuality:actions:)") }
+    open func image(actions: (UIGraphicsImageRendererContext) -> Void) -> UIImage { withoutActuallyEscaping(actions) { actions in Stub.answer(Behaviour.value("UIKit.UIGraphicsImageRenderer.image(actions:)", [self, actions]) as Any?, "UIKit.UIGraphicsImageRenderer.image(actions:)") as UIImage } }
+    open func pngData(actions: (UIGraphicsImageRendererContext) -> Void) -> Data { withoutActuallyEscaping(actions) { actions in Stub.answer(Behaviour.value("UIKit.UIGraphicsImageRenderer.pngData(actions:)", [self, actions]) as Any?, "UIKit.UIGraphicsImageRenderer.pngData(actions:)") as Data } }
+    open func jpegData(withCompressionQuality compressionQuality: CGFloat, actions: (UIGraphicsImageRendererContext) -> Void) -> Data { withoutActuallyEscaping(actions) { actions in Stub.answer(Behaviour.value("UIKit.UIGraphicsImageRenderer.jpegData(withCompressionQuality:actions:)", [self, compressionQuality, actions]) as Any?, "UIKit.UIGraphicsImageRenderer.jpegData(withCompressionQuality:actions:)") as Data } }
     public override init(bounds: CGRect, format: UIGraphicsRendererFormat) { super.init(bounds: bounds, format: format) }
 }
 open class UIGraphicsPDFRendererFormat: UIGraphicsRendererFormat {

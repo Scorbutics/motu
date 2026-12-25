@@ -307,7 +307,7 @@ nothing here drew. Now they do: the pie chart on its screen is Charts' own code.
 19 screens walked, no crash; the other eleven apps were walked again with their forms filled, without one either. An expense typed in is saved, listed and in the chart.
 
 **Still wrong or missing.** Layers are not animated: Lottie shows its first frame. A compact date picker does not
-open. `Canvas` ignores blend modes and shadows. No field shows a caret or a focus. None of this section's drawing
+open. `Canvas` ignores shadows. No field shows a caret or a focus. None of this section's drawing
 was compared with iOS: no recording has a `UIView` that draws itself.
 
 ## dime and Harbour, the thirteenth and the fourteenth (2026-12-23)
@@ -746,3 +746,24 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Looking right is not**: none of the six passes, and five of them for what is drawn. Of the 66 things paired by what they say outside the random board, 52 are within 4 points, and the 14 others are mostly one cause: **the spacing of
   a navigation bar's buttons**, in both apps that have several.
 - **The causes are few and general**: the bar's buttons, a root's colour scheme, a picture drawn with Core Graphics, prompts' alignment, a sheet's swipe, three icons.
+
+### After fixing what those six apps showed (2026-12-25)
+
+**This is not a new score: these apps are no longer unseen.** The table above stands as the fourth ten's result, 0 of 9. What follows says whether the causes it found are gone.
+
+| App | Within 4 points, before | Now | By eye |
+| --- | --- | --- | --- |
+| Candy-Crush-iOS-Game | 8 of 8 | 8 of 8 beside the random board | its candies are iOS's |
+| LightBulb | 3 of 3 | 3 of 3 | dark, and its light tints the words as on iOS |
+| GenerativeArt-SwiftUI | 18 of 18 | 18 of 18 | its picture is drawn; Share opens an empty sheet, where iOS has its own |
+| KnotClock | 9 of 14 | 46 of 46 (its settings are compared now) | the same |
+| Cards | 11 of 20 | 18 of 20 | the card's material within two levels of 255 of iOS's colour; the two left are icons 3 points off |
+| tube-status-ios | 3 of 3, empty | 6 of 8, with its lines (the server answered this time) | the same; the first two lines 5 to 6 points lower |
+
+- **What iOS does with a bar's items** was asked by a small app of motu's, `oracle/apps/record/Bars` (18 pages, run [51826904194](https://github.com/Scorbutics/motu/actions/runs/51826904194)): 8 points on each side of every button, 8 between
+  items, and only the outermost item at each edge gives up its outer 8. A `Label` has 11, and hangs in the margin. Every page matches, but for the middle item of a bottom bar (7 points) and sizes of 1 to 3 points.
+- **Pictures an app draws** (`UIGraphicsImageRenderer`, `UIGraphicsBeginImageContext`, a bitmap `CGContext`, `ImageRenderer.uiImage`, `CGImage.cropping`) are recorded, painted by Skia and given back as an image. Nobody can read or
+  write their pixels in memory yet.
+- **Two faults no app's score had shown**: a loop whose `if` leaves an item out counted it all the same, so a picker had an option twice; and a picture drawn while a view is being made stopped the app (GoCycling draws its medals
+  so).
+- 117 more symbol names have a stand-in, sized by iOS (run [51828801794](https://github.com/Scorbutics/motu/actions/runs/51828801794)); nine names apps use are not iOS 18's, and show nothing on either side.

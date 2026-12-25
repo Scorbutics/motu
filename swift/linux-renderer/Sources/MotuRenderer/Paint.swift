@@ -9,6 +9,21 @@ enum Paint {
     static func draw(_ items: [_HeadlessSnapshot.Item], on canvas: any Surface, fonts: FontSource) {
         var rest = items[...]
         while let item = rest.first {
+            if let blend = item.blends?.first, item.blur.map({ $0.id > blend.id }) ?? true {
+                // What one blend holds is drawn together, in the clips inside it, then blended, in those around it.
+                let group = rest.prefix { $0.blends?.first == blend }
+                rest.removeFirst(group.count)
+                let inside = group.map { item in
+                    var item = item
+                    item.blends = item.blends.flatMap { $0.count > 1 ? $0.dropFirst().map { inner($0, of: blend.around) } : nil }
+                    if let around = item.blur?.around { item.blur?.around = max(0, around - blend.around) }
+                    return inner(item, of: blend.around)
+                }
+                canvas.clipped(to: paths(item.clips.map { Array($0.prefix(blend.around)) })) {
+                    canvas.blended(blend.mode) { layer in draw(inside, on: layer, fonts: fonts) }
+                }
+                continue
+            }
             guard let blur = item.blur else {
                 rest.removeFirst()
                 guard let projection = item.projection else {
@@ -29,9 +44,8 @@ enum Paint {
             let inside = group.map { item in
                 var item = item
                 item.blur = nil
-                if let around = item.projection?.around { item.projection?.around = max(0, around - blur.around) }
-                item.clips = item.clips.map { Array($0.dropFirst(blur.around)) }
-                return item
+                item.blends = item.blends?.map { inner($0, of: blur.around) }
+                return inner(item, of: blur.around)
             }
             canvas.clipped(to: paths(item.clips.map { Array($0.prefix(blur.around)) })) {
                 // Where that is: what each item may touch, the blur's own spread aside.
@@ -40,6 +54,19 @@ enum Paint {
                 canvas.blurred(radius: Double(blur.radius), bounds: bounds) { layer in draw(inside, on: layer, fonts: fonts) }
             }
         }
+    }
+
+    /// The item, or a blend, in a drawing whose own clips begin after the first `around`.
+    private static func inner(_ item: _HeadlessSnapshot.Item, of around: Int) -> _HeadlessSnapshot.Item {
+        var item = item
+        if let there = item.projection?.around { item.projection?.around = max(0, there - around) }
+        item.clips = item.clips.map { Array($0.dropFirst(around)) }
+        return item
+    }
+    private static func inner(_ blend: _HeadlessSnapshot.Blend, of around: Int) -> _HeadlessSnapshot.Blend {
+        var blend = blend
+        blend.around = max(0, blend.around - around)
+        return blend
     }
 
     private static func paths(_ clips: [_HeadlessSnapshot.Clip]?) -> [(svg: String, evenOdd: Bool)] {

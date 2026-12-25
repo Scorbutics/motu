@@ -1,6 +1,7 @@
 // UIKit's gesture recognizers in SwiftUI (iOS 18), and an ImageRenderer's UIImage, as SwiftUI declares them.
 // Status: names only. A recognizer is not made, and its gesture never begins; no image is rendered.
 @_spi(Headless) import OpenSwiftUI
+import MotuCoreGraphics
 import UIKit
 
 @MainActor @preconcurrency public protocol UIGestureRecognizerRepresentable {
@@ -41,7 +42,13 @@ extension View {
 }
 
 extension ImageRenderer {
-    @MainActor public var uiImage: UIImage? { nil }
+    /// The view at the size it takes of the one proposed, painted now.
+    @MainActor public var uiImage: UIImage? {
+        var size = CGSize.zero
+        render { taken, _ in size = taken }
+        guard size.width > 0, size.height > 0, let data = UIKitPictures.paint?(AnyView(content.frame(width: size.width, height: size.height)), size, scale, isOpaque) else { return nil }
+        return CGPicture.image(data, scale: scale).map { UIImage(cgImage: $0, scale: scale, orientation: .up) }
+    }
 }
 
 // The engine has the text input traits' types for want of a UIKit: here there is one, and they are its.

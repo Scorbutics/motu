@@ -329,6 +329,22 @@ void motu_sk_begin_blur(motu_sk_surface *s, float sigma, float x, float y, float
     canvas(s)->saveLayer(width > 0 && height > 0 ? &bounds : nullptr, &layer);
 }
 
+void motu_sk_begin_blend(motu_sk_surface *s, int mode) {
+    // In CGBlendMode's order, from the normal one.
+    static const SkBlendMode modes[] = {
+        SkBlendMode::kSrcOver, SkBlendMode::kMultiply, SkBlendMode::kScreen, SkBlendMode::kOverlay,
+        SkBlendMode::kDarken, SkBlendMode::kLighten, SkBlendMode::kColorDodge, SkBlendMode::kColorBurn,
+        SkBlendMode::kSoftLight, SkBlendMode::kHardLight, SkBlendMode::kDifference, SkBlendMode::kExclusion,
+        SkBlendMode::kHue, SkBlendMode::kSaturation, SkBlendMode::kColor, SkBlendMode::kLuminosity,
+        SkBlendMode::kClear, SkBlendMode::kSrc, SkBlendMode::kSrcIn, SkBlendMode::kSrcOut,
+        SkBlendMode::kSrcATop, SkBlendMode::kDstOver, SkBlendMode::kDstIn, SkBlendMode::kDstOut,
+        SkBlendMode::kDstATop, SkBlendMode::kXor, SkBlendMode::kSrcOver /* plus darker */, SkBlendMode::kPlus,
+    };
+    SkPaint layer;
+    if (mode >= 0 && mode < int(std::size(modes))) layer.setBlendMode(modes[mode]);
+    canvas(s)->saveLayer(nullptr, &layer);
+}
+
 void motu_sk_end_shadow(motu_sk_surface *s) { canvas(s)->restore(); }
 
 motu_sk_typeface *motu_sk_typeface_file(const char *path, float css_weight) {
@@ -384,7 +400,7 @@ void motu_sk_draw_glyphs(motu_sk_surface *s, motu_sk_typeface *t, float size, in
 
 }  // extern "C"
 
-size_t motu_sk_encode_png(motu_sk_surface *s, int x, int y, int width, int height, uint8_t **out) {
+size_t motu_sk_encode_png(motu_sk_surface *s, int x, int y, int width, int height, bool alpha, uint8_t **out) {
     *out = nullptr;
     SkPixmap pixmap, rect;
     if (!s->surface->peekPixels(&pixmap)) return 0;
@@ -395,7 +411,7 @@ size_t motu_sk_encode_png(motu_sk_surface *s, int x, int y, int width, int heigh
     options.fFilterFlags = SkPngEncoder::FilterFlag::kSub;
     options.fZLibLevel = 1;
     SkDynamicMemoryWStream stream;
-    if (!SkPngEncoder::Encode(&stream, opaque, options)) return 0;
+    if (!SkPngEncoder::Encode(&stream, alpha ? rect : opaque, options)) return 0;
     size_t size = stream.bytesWritten();
     *out = static_cast<uint8_t *>(malloc(size));
     if (!*out) return 0;

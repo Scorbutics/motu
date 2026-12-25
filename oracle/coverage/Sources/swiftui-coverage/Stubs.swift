@@ -494,6 +494,9 @@ final class StubWriter {
                 switch returns {
                 case nil, "Void", "()": body = "{ Behaviour.call(\(symbol), \(args)) }"
                 case "Never": body = "{ Stub.unanswered(\(symbol)) }"
+                // An image renderer's actions are run before it returns: Behaviour may have them that long.
+                case let some? where m.id.hasPrefix("UIGraphicsImageRenderer.") && f.signature.parameterClause.parameters.last?.firstName.text == "actions":
+                    body = "{ withoutActuallyEscaping(actions) { actions in Stub.answer(Behaviour.value(\(symbol), \(args.replacingOccurrences(of: "\"<closure>\"", with: "actions"))) as Any?, \(symbol)) as \(some) } }"
                 // A view modifier of the framework's leaves its view as it is; any other view is empty.
                 case let some? where some.hasPrefix("some ") && some.hasSuffix("View"): body = m.owner == "View" ? "{ self }" : "{ EmptyView() }"
                 case _ where f.name.text == "==":

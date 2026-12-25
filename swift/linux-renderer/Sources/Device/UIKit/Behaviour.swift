@@ -94,6 +94,10 @@ enum Behaviour {
             guard let image = Arguments.get(arguments, 0, UIImage.self), let file = image.cgImage.flatMap(BitmapFile.of), file.width > 0 else { return nil }
             let scale = max(image.scale, 1)
             return CGSize(width: CGFloat(file.width) / scale, height: CGFloat(file.height) / scale)
+        case "UIKit.UIImage.pngData()", "UIKit.UIImage.jpegData(compressionQuality:)":
+            // The file it is, whichever of the two that is.
+            guard let name = Arguments.get(arguments, 0, UIImage.self)?._stubValues.stored("UIImage.named") as? String, name.hasPrefix("/") else { return nil }
+            return FileManager.default.contents(atPath: name)
         case "UIKit.UIImage.preparingForDisplay()", "UIKit.UIImage.byPreparingForDisplay()": return Arguments.get(arguments, 0, UIImage.self)
         case "UIKit.UIScreen.bounds": return CGRect(origin: .zero, size: DeviceScreen.size)
         case "UIKit.UIScreen.scale", "UIKit.UIScreen.nativeScale": return DeviceScreen.scale
@@ -256,6 +260,7 @@ enum Behaviour {
         case "UIKit.UIImage.init(cgImage:)", "UIKit.UIImage.init(cgImage:scale:orientation:)":
             if let image = Arguments.get(arguments, 0, UIImage.self), let file = Arguments.get(arguments, 1, CGImage.self).flatMap(BitmapFile.of) {
                 image._stubValues.set("UIImage.named", file.name)
+                if let scale = Arguments.get(arguments, 2, CGFloat.self), scale > 0 { image._stubValues.set("UIImage.scale", scale) }
             }
         case "UIKit.UIColor.init(red:green:blue:alpha:)":
             if let color = Arguments.get(arguments, 0, UIColor.self) {

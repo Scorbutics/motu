@@ -30,6 +30,52 @@ private final class Dial: UIView {
 
 // (Each is on the main actor by hand: corelibs-XCTest cannot list a class whose tests are declared so.)
 final class DrawingTests: XCTestCase {
+    /// What an app draws into an image is painted when it asks for the image (the renderer does it: here, one that notes it).
+    func testAnImageIsWhatIsDrawnIntoIt() { MainActor.assumeIsolated {
+        nonisolated(unsafe) var painted: [(count: Int, size: CGSize, scale: CGFloat, opaque: Bool)] = []
+        let before = CGPicture.paint
+        CGPicture.paint = { painted.append(($0.count, $1, $2, $3)); return Data([1]) }
+        defer { CGPicture.paint = before }
+
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2; format.opaque = true
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 30, height: 20), format: format).image { context in
+            XCTAssertTrue(UIGraphicsGetCurrentContext() === context.cgContext)
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 5, height: 5))
+            context.cgContext.fillEllipse(in: CGRect(x: 5, y: 5, width: 5, height: 5))
+        }
+        XCTAssertNil(UIGraphicsGetCurrentContext())
+        XCTAssertEqual(painted.last?.count, 2)
+        XCTAssertEqual(painted.last?.size, CGSize(width: 30, height: 20))
+        XCTAssertEqual(painted.last?.scale, 2)
+        XCTAssertEqual(painted.last?.opaque, true)
+        XCTAssertEqual(image.scale, 2)
+        XCTAssertEqual(image.pngData(), Data([1]))
+
+        // The older way, one inside another; without options a pixel is a point.
+        UIGraphicsBeginImageContext(CGSize(width: 8, height: 8))
+        UIGraphicsBeginImageContextWithOptions(CGSize(width: 4, height: 4), false, 0)
+        UIRectFill(CGRect(x: 0, y: 0, width: 1, height: 1))
+        XCTAssertNotNil(UIGraphicsGetImageFromCurrentImageContext())
+        XCTAssertEqual(painted.last?.scale, 3)
+        UIGraphicsEndImageContext()
+        XCTAssertNotNil(UIGraphicsGetImageFromCurrentImageContext())
+        XCTAssertEqual(painted.last?.count, 0)
+        XCTAssertEqual(painted.last?.scale, 1)
+        UIGraphicsEndImageContext()
+        XCTAssertNil(UIGraphicsGetImageFromCurrentImageContext())
+
+        // A bitmap context of its own, whose y goes up.
+        let bitmap = CGContext(data: nil, width: 10, height: 6, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: 1)
+        bitmap?.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+        XCTAssertEqual(bitmap?.width, 10)
+        if let bitmap, case let .fill(path, _, _)? = CGRecording.drawings(in: bitmap).first?.what {
+            XCTAssertEqual(path.boundingBox, CGRect(x: 0, y: 5, width: 1, height: 1))
+        } else { XCTFail("nothing drawn") }
+        XCTAssertNotNil(bitmap?.makeImage())
+    } }
+
     func testADrawnViewIsRecordedInItsOwnCoordinates() { MainActor.assumeIsolated {
         let view = Dial(); view.frame = CGRect(x: 50, y: 50, width: 100, height: 40)
         let drawn = UIKitDrawing.drawings(of: view)

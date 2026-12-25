@@ -391,7 +391,7 @@
       ]
     },
     {
-      "app": "motu/Glass", "local": "Glass", "pin": "", "ios": "17.0",
+      "app": "motu/Glass", "recorded": "51697257631", "local": "Glass", "pin": "", "ios": "17.0",
       "project": "Glass.xcodeproj", "scheme": "Glass", "bundle": "dev.motu.glass",
       "screens": [
         { "name": "white" },
@@ -463,7 +463,7 @@
       ]
     },
     {
-      "app": "InfiniTimeOrg/InfiniLink", "unseen": 2, "settings": ["OTHER_SWIFT_FLAGS=$(inherited) -Xfrontend -solver-expression-time-threshold=1200 -Xfrontend -solver-memory-threshold=4000000000"], "respells": [["InfiniLink/Core/Settings/SleepSettingsView.swift", "let radians = angle(minute).radians", "let radians = CGFloat(angle(minute).radians)"]], "pin": "4c48ddc954683eb6ad3a0a0f976cc4357fa949ec", "xcode": "26", "ios": "17.0",
+      "app": "InfiniTimeOrg/InfiniLink", "unseen": 2, "settings": ["OTHER_SWIFT_FLAGS=$(inherited) -Xfrontend -solver-expression-time-threshold=1200 -Xfrontend -solver-memory-threshold -Xfrontend 4000000000"], "respells": [["InfiniLink/Core/Settings/SleepSettingsView.swift", "let radians = angle(minute).radians", "let radians = CGFloat(angle(minute).radians)"]], "pin": "4c48ddc954683eb6ad3a0a0f976cc4357fa949ec", "xcode": "26", "ios": "17.0",
       "project": "InfiniLink.xcodeproj", "scheme": "InfiniLink", "bundle": "com.alexemry.Infini-iOS",
       "screens": [
         { "name": "welcome" },
@@ -562,14 +562,14 @@
       ]
     },
     {
-      "app": "Impressia/Impressia", "unseen": 2, "pin": "55396d995289cad30b13ea63ce075d7cbf1001e4", "xcode": "26", "ios": "17.0", "reserve": 2,
+      "app": "Impressia/Impressia", "unseen": 2, "settings": ["OTHER_SWIFT_FLAGS=$(inherited) -Xfrontend -solver-expression-time-threshold=1200 -Xfrontend -solver-memory-threshold -Xfrontend 4000000000"], "pin": "55396d995289cad30b13ea63ce075d7cbf1001e4", "xcode": "26", "ios": "17.0", "reserve": 2,
       "project": "Impressia.xcodeproj", "scheme": "Impressia", "bundle": "dev.mczachurski.vernissage",
       "screens": [
         { "name": "sign in" }
       ]
     },
     {
-      "app": "jpsim/Milestones", "unseen": 2, "pin": "55f12be2879b398588af3a462146d048f572e5cb", "reserve": 2,
+      "app": "jpsim/Milestones", "unseen": 2, "recorded": "51697257631", "pin": "55f12be2879b398588af3a462146d048f572e5cb", "reserve": 2,
       "project": "Milestones.xcodeproj", "scheme": "Milestones", "bundle": "com.jpsim.milestones",
       "screens": [
         { "name": "milestones" },
@@ -578,7 +578,7 @@
       ]
     },
     {
-      "app": "unixzii/SwiftUI-2048", "unseen": 2, "pin": "34f315a4103527eac366403b9e4632326cc2f257", "reserve": 2,
+      "app": "unixzii/SwiftUI-2048", "unseen": 2, "recorded": "51697257631", "pin": "34f315a4103527eac366403b9e4632326cc2f257", "reserve": 2,
       "project": "SwiftUI2048.xcodeproj", "scheme": "2048", "bundle": "com.cyandev.SwiftUI2048",
       "screens": [
         { "name": "a new game" }

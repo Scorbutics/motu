@@ -21,7 +21,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { aliases, appUnits, implicitImports } from './units.mjs';
+import { identifier, moduleMap, aliases, appUnits, implicitImports } from './units.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -95,9 +95,11 @@ async function survey(app) {
   for (const m of Object.keys(missing)) await run(swiftc, ['-emit-module', '-parse-as-library', '-module-name', m, '-emit-module-path', join(work, 'modules', `${m}.swiftmodule`), join(work, 'empty.swift')]);
   const own = new Set(); for (const u of order) for (const f of u.files) for (const d of readFileSync(f, 'utf8').matchAll(/\b(?:class|struct|enum|protocol|typealias|func|var|let|case|actor)\s+`?(\w+)/g)) own.add(d[1]);
   const errors = []; const unchecked = []; let crashed = null; const t0 = Date.now();
+  const cFlags = order.filter((u) => u.c).flatMap((u) => ['-Xcc', `-fmodule-map-file=${moduleMap(u, join(work, 'maps'))}`, '-Xcc', '-I', '-Xcc', u.c.include]);
   for (const u of order) {
+    if (u.c) continue;
     // Swift 6 apps too are read as Swift 5: concurrency checks are not what stops them on Linux.
-    const flags = ['-I', join(work, 'modules'), ...shared, '-swift-version', '5', '-module-name', u.name, ...u.defines.map((c) => `-D${c}`)];
+    const flags = ['-I', join(work, 'modules'), ...shared, ...cFlags, '-package-name', u.third ? identifier(u.third) : 'app', ...(u.features ?? []).flatMap((f) => f.split(' ')), '-swift-version', '5', '-module-name', u.name, ...u.defines.map((c) => `-D${c}`)];
     if (target.bareSlashRegex) flags.push('-enable-bare-slash-regex');
     // One unit, going on after errors: in batches the compiler stops at the first file that fails, and
     // the rest reads as clean.

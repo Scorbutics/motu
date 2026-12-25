@@ -2,16 +2,32 @@
 // survey.mjs and launch.mjs, so that what is surveyed is what is built.
 import { stripped } from '../../swift/linux-renderer/objc-free.mjs';
 
-const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFPropertyList', 'CFUUID', 'CFAttributedString'].map((n) => ['typealias', n]), ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n]), ['class', 'DateComponentsFormatter']];
+const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFDate', 'CFPropertyList', 'CFUUID', 'CFAttributedString', 'CFNotificationCallback'].map((n) => ['typealias', n]), ['typealias', 'fpos_t'], ['typealias', 'CFStringEncoding'], ['enum', 'CFStringEncodings'], ['class', 'CFNotificationCenter'], ['struct', 'CFNotificationName'], ['enum', 'CFNotificationSuspensionBehavior'], ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n]), ['class', 'DateComponentsFormatter']];
 
 /** The source rewritten: no Objective-C names, submodules as their framework, `os(iOS)` read as true. */
-export function linuxSource(text) {
+export function linuxSource(text, { beside = false } = {}) {
+  // Beside C of its own a package's Swift is Linux's: the C is compiled as Linux's, and the two halves must agree.
+  if (beside) return { text: (stripped(text) ?? text).replace(/^(\s*import\s+)Darwin(?:\.[\w.]+)?[ \t]*$/gm, '$1Glibc'), objc: false, osIOS: false };
   // An Objective-C protocol is a class's: what `@objc` said, said in Swift before it is taken out.
   text = text.replace(/(@objc(?:\([^)]*\))?\s+(?:(?:public|internal|private|fileprivate|@\w+)\s+)*protocol\s+\w+)(\s*:\s*)?([^{]*)\{/g, (all, head, colon, bases) => (/\b(AnyObject|class)\b/.test(bases) ? all : `${head}: AnyObject${colon ? ', ' : ' '}${bases}{`));
   const free = stripped(text); const objc = free !== null; if (objc) text = free;
   text = olderSystem(text);
+  // Interface Builder's marks: no storyboard is read here, and Objective-C's classes are none.
+  text = text.replace(/@(?:IBOutlet|IBInspectable|IBDesignable|IBAction|IBSegueAction|NSApplicationMain)\b[ \t]*/g, '');
+  // Colours and pictures written by Xcode's editor (UIKit's Everyday.swift).
+  text = text.replace(/#colorLiteral\s*\(/g, 'UIColor._literal(').replace(/#imageLiteral\s*\(/g, 'UIImage._literal(');
+  // swift-crypto, by its own name: CryptoKit is it here.
+  text = text.replace(/^(\s*(?:@\w+\s+)*import\s+)Crypto\b/gm, '$1CryptoKit').replace(/(?<![\w.])Crypto\.(?=[A-Z])/g, 'CryptoKit.');
+  // A sum worked out from its text: Foundation has none on Linux.
+  if (/\bexpressionValue\s*\(\s*with:/.test(text)) text = text.replace(/\bNSExpression\b/g, 'MotuExpression');
+  // UIKit's font is Core Text's on iOS.
+  text = text.replace(/\s+as\s+CTFont\b/g, '._ctFont');
   // Darwin's own names are AppleAdditions' (Darwin.swift); the rest of its C library is Linux's.
   text = text.replace(/^(\s*import\s+)Darwin(?:\.[\w.]+)?[ \t]*$/gm, '$1Glibc');
+  // Threads by Linux's names: a mutex's kinds are an Int32 to what takes one, and a turn is yielded so.
+  text = text.replace(/(?<![\w.])PTHREAD_MUTEX_(NORMAL|RECURSIVE|ERRORCHECK|DEFAULT)\b/g, 'Int32(Glibc.PTHREAD_MUTEX_$1)').replace(/(?<![\w.])pthread_yield_np\(/g, 'sched_yield(');
+  // A file's times in `stat`, by Linux's names.
+  text = text.replace(/\bst_([amc])timespec\b/g, 'st_$1tim');
   // Linux's ProcessInfo has the one process's, and its DateFormatter's names are never nil.
   text = text.replace(/\bProcessInfo\(\)/g, 'ProcessInfo.processInfo').replace(/\b(\w+(?:\.\w+)*\.\w+Symbols)\?(?=\[)/g, 'Optional($1)?');
   // An Objective-C protocol conforms to itself, which Swift's do not: what is fetched is asked for nothing.
@@ -29,20 +45,20 @@ export function linuxSource(text) {
   if (/^\s*import\s+TipKit\b/m.test(text)) text = text.replace(/@Parameter\b/g, '@Tips.Parameter').replace(/#Rule\(/g, 'Tips.Rule(');
   // An Objective-C class's empty initializer, which Linux's NSError has none of: an error of no domain.
   text = text.replace(/(?<![\w.])NSError\(\)/g, 'NSError(domain: "", code: 0)');
+  // SwiftData's `@Query` is a macro, whose property an initializer never asks for; the stand-in, a wrapper, once it is made.
+  text = text.replace(/(@Query)(?=\s+(?:(?:private|fileprivate|public|internal)(?:\(set\))?\s+)*var\b)/g, '$1()');
   // A formatter's reading of a text, by Objective-C's out parameter: Linux's formatter has none to override.
   text = text.replace(/\boverride\s+(func\s+getObjectValue\()/g, '$1');
   // A framework's submodule (`import os.log`, `import UIKit.UIDevice`): the framework.
   text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.[\w.]+[ \t]*$/gm, '$1');
   // Foundation's own on iOS, and the engine's here: a file that names it asks for SwiftUI too.
   if (/\bInlinePresentationIntent\b|\binlinePresentationIntent\b/.test(text) && !/^\s*import\s+(?:SwiftUI|UIKit)\b/m.test(text)) text = text.replace(/^(\s*import\s+Foundation\b.*)$/m, '$1; import SwiftUI');
-  // Progress() is NSObject's on iOS, and Linux's Progress has none (an app's own Progress is another).
-  if (!/\b(?:class|struct|enum)\s+Progress\b/.test(text)) text = text.replace(/\bProgress\(\)/g, 'Progress(totalUnitCount: 0)').replace(/(:\s*Progress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)').replace(/(\bprogress\s*=\s*)\.init\(\)/g, '$1.init(totalUnitCount: 0)');
   // An Objective-C class's type arguments are not there as it runs: a cast from one to another is allowed.
   text = text.replace(/(?<=[\w)])\s+as([!?])\s+(NSFetchRequest<[\w.]+>)(\??)/g, (_, how, type, optional) => `.retyped() as ${type}${how === '?' ? '?' : optional}`);
   // Linux's CGFloat has a static abs, which hides Swift's in an extension of it.
   if (/\bextension\s+CGFloat\b/.test(text)) text = text.replace(/(?<![\w.])abs\(/g, 'Swift.abs(');
   // A scoped import does not win over an overload: these are called by their module.
-  text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFURLCreateWithString|sysctlbyname)(?=\s*\()/g, 'AppleAdditions.$1').replace(/(?<![\w.])NSURLAuthenticationMethodClientCertificate\b/g, 'AppleAdditions.$&');
+  text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFURLCreateWithString|sysctlbyname|CFAbsoluteTimeGetCurrent|CFNotificationCenter(?:Get(?:DarwinNotify|Local)Center|AddObserver|RemoveObserver|RemoveEveryObserver|PostNotification))(?=\s*\()/g, 'AppleAdditions.$1').replace(/(?<![\w.])NSURLAuthenticationMethodClientCertificate\b/g, 'AppleAdditions.$&');
   // Declared by LinkPresentation, which UIKit is not made with here: only the share sheet calls it.
   text = text.replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+activityViewControllerLinkMetadata\b)/g, '$1');
   // Foundation's networking is a module of its own on Linux.
@@ -61,9 +77,12 @@ export function linuxSource(text) {
   // UIKit brings CoreImage, ImageIO and Security on iOS; here CoreImage is made with UIKit.
   // (UserNotifications too; CoreSpotlight brings UniformTypeIdentifiers, and TipKit SwiftUI.)
   const imports = (names) => new RegExp(`^\\s*(?:@\\w+\\s+)*import\\s+(?:${names})\\b`, 'm').test(ios);
-  const also = [['CoreText', 'UIKit', /\bk?CT(?:Font|Line|Frame|Run|Paragraph)[A-Z]?/], ['CoreGraphics', 'Foundation', /\bCG(?:AffineTransform|Color|ColorSpace|Image|Path|MutablePath|Context)\b/], ['UserNotifications', 'UIKit', /\bUN[A-Z]\w+/], ['UniformTypeIdentifiers', 'CoreSpotlight|SwiftUI', /\bUTType\b/], ['SwiftUI', 'TipKit', /\bView\b/], ['Security', 'Foundation|CommonCrypto|CryptoKit', /\bSec[A-Z]\w+\(|\bkSec[A-Z]|\bSec(?:Trust|Policy|Certificate|Key|Identity)\b/]].filter(([m, by, r]) => imports(by) && !imports(m) && r.test(ios)).map(([m]) => `import ${m}; `).join('');
+  const also = [['AudioToolbox', 'AVFoundation|AVFAudio|AVKit|UIKit', /\bAudioServices[A-Z]\w+\(|\bSystemSoundID\b/], ['CoreText', 'UIKit|SwiftUI', /\bk?CT(?:Font|Line|Frame|Run|Paragraph)[A-Z]?/], ['CoreGraphics', 'Foundation', /\bCG(?:AffineTransform|Color|ColorSpace|Image|Path|MutablePath|Context)\b/], ['UserNotifications', 'UIKit', /\bUN[A-Z]\w+/], ['UniformTypeIdentifiers', 'CoreSpotlight|SwiftUI', /\bUTType\b/], ['SwiftUI', 'TipKit', /\bView\b/], ['Security', 'Foundation|CommonCrypto|CryptoKit', /\bSec[A-Z]\w+\(|\bkSec[A-Z]|\bSec(?:Trust|Policy|Certificate|Key|Identity)\b/]].filter(([m, by, r]) => imports(by) && !imports(m) && r.test(ios)).map(([m]) => `import ${m}; `).join('');
+  const orientation = !imports('ImageIO') && imports('CoreImage|Vision|AVFoundation') && /\bCGImagePropertyOrientation\b/.test(ios) ? 'import ImageIO; ' : '';
   const brought = also + (imports('SwiftUI|UIKit') ? [['CoreImage', /\bCI(?:Image|Filter|Context|Color|Vector)\b/], ['ImageIO', /\bk?CGImage(?:Source|Destination|Property)/], ['Security', /\bSec[A-Z]\w+\(|\bkSec[A-Z]/]].filter(([m]) => !also.includes(`import ${m};`)).filter(([, r]) => r.test(ios)).map(([m]) => `import ${m}; `).join('') : '');
-  const head = brought + cf;
+  // Core Text's font, where the engine's own of that name is seen too.
+  const font = /\bCTFont\b/.test(ios) && (imports('CoreText') || also.includes('CoreText')) ? 'import class CoreText.CTFont; ' : '';
+  const head = brought + (brought.includes('ImageIO;') ? '' : orientation) + font + cf;
   if (head) return { text: head + (/^\s*#/.test(ios) ? '\n' : '') + ios, objc, osIOS: ios !== text };
   return { text: ios, objc, osIOS: ios !== text };
 }
@@ -164,6 +183,13 @@ function layerProperties(files) {
   });
 }
 
+/** The types a place is in, the outermost first. */
+function enclosing(text, at) {
+  const names = [];
+  for (let i = at - 1, depth = 0; i >= 0; i--) { if (text[i] === '}') depth++; else if (text[i] === '{' && !depth--) { depth = 0; const t = /\b(?:class|struct|enum|actor|extension)\s+([\w.]+)[^{}]*$/.exec(text.slice(Math.max(0, i - 300), i)); if (t) names.unshift(t[1]); } }
+  return names;
+}
+
 /** A class that observes by a property's name, below one of the module that does: it overrides that one's method. */
 function observers(files) {
   const method = /\bfunc\s+observeValue\s*\(\s*forKeyPath\b/, bases = new Map(), observing = new Set();
@@ -175,7 +201,7 @@ function observers(files) {
   return files.map(([f, text]) => {
     if (!/observeValue/.test(text)) return [f, text];
     const first = [];
-    text = each(text, (c, start, m) => { if (m && !below(c[2])) first.push(c[2]); return m && below(c[2]) ? start + m.index : -1; }).filter((i) => i >= 0).reverse().reduce((t, i) => `${t.slice(0, i)}override ${t.slice(i)}`, text);
+    text = each(text, (c, start, m) => { if (m && !below(c[2])) first.push([...enclosing(text, c.index), c[2]].join('.')); return m && below(c[2]) ? start + m.index : -1; }).filter((i) => i >= 0).reverse().reduce((t, i) => `${t.slice(0, i)}override ${t.slice(i)}`, text);
     // Said, so that what changes finds it (AppleAdditions' KeyPathObserving).
     return [f, `${text}${first.map((name) => `\nextension ${name}: KeyPathObserving {}`).join('')}\n`];
   });
@@ -188,8 +214,9 @@ function optionalMethods(files) {
     const edits = [];
     for (const p of text.matchAll(/\b(public\s+)?protocol\s+(\w+)[^{]*\{/g)) {
       const start = p.index + p[0].length, end = blockEnd(text, start), body = text.slice(start, end - 1), defaults = [];
-      const required = body.replace(/\boptional\s+(func\s+(\w+)\s*\([^)]*\))(?!\s*(?:throws\s*)?->)/g, (_, declared, name) => { names.add(name); defaults.push(declared.replace(/\s*\n\s*/g, ' ')); return declared; });
-      if (defaults.length) edits.push([start, end, `${required}}; extension ${p[2]} { ${defaults.map((d) => `${p[1] ?? ''}${d} {}`).join('; ')} }`]);
+      const required = body.replace(/\boptional\s+(func\s+(\w+)\s*\((?:[^()]|\([^()]*\))*\))(\s*(?:throws\s*)?->\s*[^\n;]+)?/g, (_, declared, name, result = '') => { names.add(name); defaults.push(`${declared.replace(/\s*\n\s*/g, ' ')}${result.replace(/\/\/.*/, '')}${result ? ' { AppleAdditions._unanswered() }' : ' {}'}`); return declared + result; })
+        .replace(/\boptional\s+(var\s+\w+\s*:\s*)([^{\n]+?)(\s*\{[^}]*\})/g, (_, head, type, access) => { defaults.push(`${head}${type} { ${/\bset\b/.test(access) ? 'get { AppleAdditions._unanswered() } set {}' : 'AppleAdditions._unanswered()'} }`); return head + type + access; });
+      if (defaults.length) edits.push([start, end, `${required}}; extension ${p[2]} { ${defaults.map((d) => `${p[1] ?? ''}${d}`).join('; ')} }`]);
     }
     return [f, edits.reverse().reduce((t, [a, b, code]) => t.slice(0, a) + code + t.slice(b), text)];
   });
@@ -229,6 +256,8 @@ function foldedExtensions(files) {
  *  stand-in's is a designated one, which is not. A class that overrides one of UIKit's gets it back, on its own
  *  line, unless a class above it in the module has; one that declares its own `init()` overrides the stand-in's. */
 const conveniences = [[/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*frame\b(?:\s+\w+)?\s*:\s*CGRect\s*\)/, 'frame: .zero'],
+  [/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*frame\b(?:\s+\w+)?\s*:\s*CGRect\s*,\s*style\b[^,)]*\)/, 'frame: .zero, style: .plain'],
+  [/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*frame\b(?:\s+\w+)?\s*:\s*CGRect\s*,\s*textContainer\b[^,)]*\)/, 'frame: .zero, textContainer: nil'],
   [/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*nibName\b/, 'nibName: nil, bundle: nil'],
   [/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*style\b[^)]*\breuseIdentifier\b/, 'style: .default, reuseIdentifier: nil']];
 function plainInits(files) {
@@ -251,7 +280,7 @@ function plainInits(files) {
     if (c.plain) {
       // Its own designated `init()`, under UIKit's.
       const word = /(?<![.\w])init\s*\(\s*\)$/.exec(c.plain[0]);
-      if (/^UI[A-Z]/.test(root) && !/\b(override|convenience)\b/.test(c.plain[0]) && !chain.some((b) => b.args && !b.plain)) edit(c.f, c.start + c.plain.index + word.index, 0, 'override ');
+      if (/^UI(?!HostingController)[A-Z]/.test(root) && !/\b(override|convenience)\b/.test(c.plain[0]) && !chain.some((b) => b.args && !b.plain)) edit(c.f, c.start + c.plain.index + word.index, 0, 'override ');
     } else if (c.args && !chain.some((b) => b.plain || b.args)) edit(c.f, c.start, 0, ` ${c.open ? 'public ' : ''}override convenience init() { self.init(${c.args}) }; `);
   }
   return files.map(([f, text]) => [f, (edits.get(f) ?? []).sort((a, b) => b[0] - a[0]).reduce((t, [at, n, code]) => t.slice(0, at) + code + t.slice(at + n), text)]);
@@ -262,6 +291,12 @@ function blockEnd(text, at) { let depth = 1, i = at; while (i < text.length && d
 
 /** The iOS the oracle's pictures are of: what an app keeps for a newer one is not reached here. */
 const system = 18.5;
+
+/** Whether a place is right in the braces of `.toolbar { … }`, whose content cannot be nothing. */
+function inToolbar(text, at) {
+  for (let i = at - 1, depth = 0; i >= 0; i--) { if (text[i] === '}') depth++; else if (text[i] === '{' && !depth--) return /\.toolbar\s*(?:\([^{}]*\))?\s*$/.test(text.slice(Math.max(0, i - 200), i)); }
+  return false;
+}
 
 /** A source as a device of that iOS runs it: a branch for a newer iOS is empty, and a type of its own is not there
  *  (its API is in no interface this port is made from). */
@@ -279,7 +314,9 @@ function olderSystem(text) {
       // some type keeps the branch that names the type, though it is never taken.
       const type = /^[^]*\bsome\s+(\w+)(\)\?)?/.exec(text.slice(0, start)), other = /^\s*else\s*\{/.exec(text.slice(close));
       if (type?.[2] && /^\s*\w+\(\)\s*$/.test(text.slice(open + 1, close - 1))) { text = `${text.slice(0, start)}if false ${text.slice(open)}`; continue; }
-      if (other && (/ToolbarContent$/.test(type?.[1] ?? '') || /(?::|->)\s*(?!some\b|Void\b)[\w.<>?\[\]]+\s*\{\s*$/.test(text.slice(0, start)))) {
+      const toolbar = inToolbar(text, start);
+      if (!other && toolbar) { text = `${text.slice(0, start)}${'\n'.repeat(text.slice(start, close).split('\n').length - 1)}${text.slice(close)}`; continue; }
+      if (other && (toolbar || /ToolbarContent$/.test(type?.[1] ?? '') || /(?::|->)\s*(?!some\b|Void\b)[\w.<>?\[\]]+\s*\{\s*$/.test(text.slice(0, start)))) {
         const then = close + other[0].length, end = blockEnd(text, then);
         text = `${text.slice(0, start)}${'\n'.repeat(text.slice(open, then).split('\n').length - 1)}${text.slice(then, end - 1)}${text.slice(end)}`; continue;
       }

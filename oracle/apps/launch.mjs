@@ -15,7 +15,7 @@
 // tap), 2 when it could not run. Held-out apps are refused.
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileCatalogs, infoPlist } from './bundle.mjs';
 import { aliases, appUnits, implicitImports } from './units.mjs';
@@ -41,18 +41,25 @@ async function build(appsDir, work, apps) {
   const swiftc = realpathSync(spawnSync('sh', ['-c', 'command -v swiftc'], { encoding: 'utf8' }).stdout.trim());
   const have = new Set([...Object.keys(aliases), 'Swift', 'Glibc', 'CoreFoundation', ...[join(dirname(swiftc), '../lib/swift/linux'), join(host, 'Modules')].flatMap((d) => readdirSync(d)).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
   rmSync(join(work, 'Sources'), { recursive: true, force: true });
-  const targets = [], entries = [], models = [], hostUses = [];
+  const targets = [], cTargets = new Set(), entries = [], models = [], hostUses = [], modules = [];
   for (const app of apps) {
     const name = module(app), scratch = join(work, 'units', name); rmSync(scratch, { recursive: true, force: true }); mkdirSync(scratch, { recursive: true });
     const { target: t, units, missing, error } = await appUnits(app, { appsDir, work: scratch, have, codegen: join(host, 'motu-coredata-codegen-tool') });
     if (error) { console.error(`${app}: ${error}`); process.exit(2); }
     // Each module under a name of its own (`<App>_<Module>`): two apps bring two versions of one package, and
     // an app's Charts is not motu's. Its sources find it by alias.
-    const linked = new Map(units.filter((u) => !u.app).map((u) => [u.name, `${name}_${u.name}`]));
+    const linked = new Map(units.filter((u) => !u.app && !u.c).map((u) => [u.name, `${name}_${u.name}`]));
+    // (An app that shows a library of its own name: the app's module takes another.)
+    const self = linked.has(name) ? `${name}_App` : name; modules.push(self);
     const bundle = join(work, 'bundles', name); rmSync(bundle, { recursive: true, force: true }); mkdirSync(bundle, { recursive: true });
     const catalogs = [];
+    // (C has no module alias: a C module keeps its name, one for every app.)
+    const linkC = (u) => { if (cTargets.has(u.name)) return; cTargets.add(u.name); const to = join(work, 'Sources', `C_${u.name}`); cpSync(u.c.base, to, { recursive: true, filter: (f) => !/\/\.git(\/|$)/.test(f) });
+      const list = (l) => `[${l.map((x) => JSON.stringify(x)).join(', ')}]`;
+      targets.push(`.target(name: "${u.name}", dependencies: ${list(u.c.needs.filter((n) => units.some((x) => x.name === n && x.c)))}, path: "Sources/C_${u.name}", exclude: ${list(u.c.exclude.filter((e) => existsSync(join(to, e))))}, publicHeadersPath: ${JSON.stringify(relative(u.c.base, u.c.include))}, cSettings: [${u.c.search.map((s) => `.headerSearchPath(${JSON.stringify(s)})`).join(', ')}])`); };
     for (const u of units) {
-      const as = u.app ? name : linked.get(u.name), dir = join(work, 'Sources', as); mkdirSync(dir, { recursive: true });
+      if (u.c) { linkC(u); continue; }
+      const as = u.app ? self : linked.get(u.name), dir = join(work, 'Sources', as); mkdirSync(dir, { recursive: true });
       const uses = new Set(['SwiftUI', 'UIKit', 'CoreData', 'Observation', 'AppleAdditions', 'Combine', 'MotuCoreGraphics']); let main = null, scene = null, delegate = null;
       for (const f of u.files) {
         let text = readFileSync(f, 'utf8');
@@ -70,7 +77,7 @@ async function build(appsDir, work, apps) {
         writeFileSync(join(dir, basename(f)), text);
       }
       const own = [];
-      for (const m of u.imports.keys()) { if (linked.has(m)) own.push(linked.get(m)); else if (products.has(by[m] ?? m)) uses.add(by[m] ?? m); else if (missing[m]) { console.error(`${app}: ${m} is not there (${missing[m].why ?? 'nothing gives it'})`); process.exit(2); } }
+      for (const m of u.imports.keys()) { if (linked.has(m)) own.push(linked.get(m)); else if (units.some((x) => x.c && x.name === m)) own.push(m); else if (products.has(by[m] ?? m)) uses.add(by[m] ?? m); else if (missing[m]) { console.error(`${app}: ${m} is not there (${missing[m].why ?? 'nothing gives it'})`); process.exit(2); } }
       if (u.app) {
         if (!main && !scene && !delegate) { console.error(`${app}: neither an App, nor a scene delegate, nor an app delegate`); process.exit(2); }
         // Made in the app's own module, where its types need no module's name (Weather has a type Weather).
@@ -78,7 +85,7 @@ async function build(appsDir, work, apps) {
         entries.push(`    "${name}": ${name}_motuEntry,`);
       }
       const quoted = (l) => `[${[...l].map((x) => `"${x}"`).join(', ')}]`;
-      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')})`);
+      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted((u.features ?? []).flatMap((f) => f.split(' ')))})`);
       // Its bundle: on iOS every resource is at the top of the app's folder.
       for (const r of u.resources) { if (r.endsWith('.xcstrings')) { catalogs[u.app ? 'unshift' : 'push']({ file: r, table: basename(r, '.xcstrings') }); continue; } const lproj = /\/([\w-]+\.lproj)\//.exec(r)?.[1]; if (existsSync(r) && (!statSync(r).isDirectory() || r.endsWith('.xcassets'))) { const to = join(bundle, lproj ?? '', basename(r)); cpSync(r, existsSync(to) ? join(bundle, lproj ?? '', `${u.name}~${basename(r)}`) : to, { recursive: true }); } }
     }
@@ -86,10 +93,10 @@ async function build(appsDir, work, apps) {
     writeFileSync(join(bundle, 'Info.plist'), infoPlist(t.info, t.name));
     // The accessors Core Data gives the app's @NSManaged properties at run time (managed-accessors.mjs).
     for (const m of t.models) cpSync(m, join(bundle, basename(m)), { recursive: true });
-    if (t.models.length) { models.push(name); const dir = join(work, 'Sources', `${name}_Accessors`); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'Accessors.swift'), ''); targets.push(`.target(name: "${name}_Accessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")])`); hostUses.push(`${name}_Accessors`); }
+    if (t.models.length) { models.push(self); const dir = join(work, 'Sources', `${self}_Accessors`); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'Accessors.swift'), ''); targets.push(`.target(name: "${self}_Accessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")])`); hostUses.push(`${self}_Accessors`); }
   }
   const host_ = join(work, 'Sources/AppsHost'); mkdirSync(host_, { recursive: true });
-  writeFileSync(join(host_, 'main.swift'), `import MotuRenderer\nimport SwiftUI\n${apps.map((a) => `import ${module(a)}`).join('\n')}\n\nMotuLagoon(registry: [\n${entries.join('\n')}\n]).run()\n`);
+  writeFileSync(join(host_, 'main.swift'), `import MotuRenderer\nimport SwiftUI\n${modules.map((m) => `import ${m}`).join('\n')}\n\nMotuLagoon(registry: [\n${entries.join('\n')}\n]).run()\n`);
   writeFileSync(join(work, 'Package.swift'), `// swift-tools-version:6.0
 // Generated by oracle/apps/launch.mjs.
 import Foundation
@@ -100,9 +107,9 @@ let engine: Package.Dependency = ProcessInfo.processInfo.environment["MOTU_OPENS
 let aliases = [${Object.entries(aliases).map(([k, v]) => `"${k}=${v}"`).join(', ')}].flatMap { ["-module-alias", $0] }
 // What Foundation and SwiftUI bring on iOS (units.mjs).
 let implicit = [${implicitImports.map((m) => `"${m}"`).join(', ')}].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] }
-func app(_ name: String, of own: [String], uses: [String], defines: [String], modules: [String], regex: Bool, crypto: Bool) -> Target {
+func app(_ name: String, of own: [String], uses: [String], defines: [String], modules: [String], regex: Bool, crypto: Bool, features: [String]) -> Target {
     .target(name: name, dependencies: own.map { .target(name: $0) } + (uses + ["MotuRenderer"]).map { .product(name: $0, package: "linux-renderer") } + (crypto ? [.product(name: "Crypto", package: "swift-crypto")] : []), swiftSettings: [
-        .swiftLanguageMode(.v5), .unsafeFlags(aliases + modules.flatMap { ["-module-alias", $0] } + implicit + defines.map { "-D\\($0)" } + (regex ? ["-enable-bare-slash-regex"] : []) + ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", name + "_main"]),
+        .swiftLanguageMode(.v5), .unsafeFlags(aliases + modules.flatMap { ["-module-alias", $0] } + implicit + defines.map { "-D\\($0)" } + (regex ? ["-enable-bare-slash-regex"] : []) + features + ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", name + "_main"]),
     ])
 }
 let package = Package(
@@ -110,7 +117,7 @@ let package = Package(
     dependencies: [.package(path: "${renderer}"), engine, .package(url: "https://github.com/apple/swift-crypto.git", from: "3.8.0")],
     targets: [
         ${targets.join(',\n        ')},
-        .executableTarget(name: "AppsHost", dependencies: [${[...apps.map(module), ...hostUses].map((a) => `"${a}"`).join(', ')}, .product(name: "SwiftUI", package: "linux-renderer"), .product(name: "MotuRenderer", package: "linux-renderer")], swiftSettings: [.unsafeFlags(aliases)]),
+        .executableTarget(name: "AppsHost", dependencies: [${[...modules, ...hostUses].map((a) => `"${a}"`).join(', ')}, .product(name: "SwiftUI", package: "linux-renderer"), .product(name: "MotuRenderer", package: "linux-renderer")], swiftSettings: [.unsafeFlags(aliases)]),
     ],
     swiftLanguageModes: [.v5]
 )

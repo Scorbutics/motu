@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { intentClasses } from './intents.mjs';
-import { packageModules } from './packages.mjs';
+import { manifest, packageModules, sources } from './packages.mjs';
 import { moduleSources, importsOf, linuxSource } from './sources.mjs';
 import { appTargets, libraryTargets, walk } from './xcode.mjs';
 
@@ -69,9 +69,9 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   const target = projects.flatMap(appTargets).sort((a, b) => b.swiftFiles.length - a.swiftFiles.length)[0];
   if (!target) return { error: 'no iOS application target' };
   const rewriting = { objc: 0, osIOS: 0 };
-  const copy = (files, dir) => {
+  const copy = (files, dir, beside) => {
     mkdirSync(dir, { recursive: true });
-    const texts = files.map((f, i) => { const { text, objc, osIOS } = linuxSource(readFileSync(f, 'utf8')); if (objc) rewriting.objc++; if (osIOS) rewriting.osIOS++; return [join(dir, `${i}~${basename(f)}`), text]; });
+    const texts = files.map((f, i) => { const { text, objc, osIOS } = linuxSource(readFileSync(f, 'utf8'), { beside }); if (objc) rewriting.objc++; if (osIOS) rewriting.osIOS++; return [join(dir, `${i}~${basename(f)}`), text]; });
     for (const [to, text] of moduleSources(texts)) writeFileSync(to, text);
     return texts.map(([to]) => to);
   };
@@ -79,16 +79,24 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   // What SwiftPM and Xcode generate for a package's resources.
   const generated = (u) => {
     const symbols = assetSymbols(u.resources.filter((r) => r.endsWith('.xcassets')), 'Bundle.module', false);
-    if (symbols || u.files.some((f) => /\bBundle\.module\b|bundle: \.module|\bBundle\s*=\s*\.module/.test(readFileSync(f, 'utf8')))) add(u, 'Bundle~module.swift', 'import Foundation\nextension Bundle { static let module = Bundle.main }\n');
+    const declared = u.files.some((f) => /\bstatic\s+(?:let|var)\s+module\b/.test(readFileSync(f, 'utf8')));
+    if (!declared && (symbols || u.files.some((f) => /\bBundle\.module\b|bundle: \.module|\bBundle\s*=\s*\.module/.test(readFileSync(f, 'utf8'))))) add(u, 'Bundle~module.swift', 'import Foundation\nextension Bundle { static let module = Bundle.main }\n');
     if (symbols) add(u, 'Asset~symbols.swift', symbols);
   };
 
-  // The app's local packages: each Sources/<Module>.
-  const units = [];
-  walk(root, (p, dir) => { if (dir) return !/\/(Pods|Carthage)$/.test(p); if (basename(p) !== 'Package.swift') return; const src = join(dirname(p), 'Sources'); if (!existsSync(src)) return;
-    for (const m of readdirSync(src, { withFileTypes: true })) if (m.isDirectory() && !units.some((u) => u.name === m.name)) {
+  // The app's local packages, and the package an example app is the example of: each target its manifest names, else each
+  // Sources/<Module>.
+  const units = [], cUnit = (name, c, more = {}) => ({ name, files: [], resources: [], defines: [], c, imports: new Map(c.needs.map((n) => [n, 1])), ...more });
+  walk(root, (p, dir) => { if (dir) return !/\/(Pods|Carthage)$/.test(p); if (basename(p) !== 'Package.swift') return;
+    const given = new Set();
+    for (const t of manifest(readFileSync(p, 'utf8')).targets) { const id = identifier(t.name), s = sources(dirname(p), t); if (s.why || units.some((u) => u.name === id)) continue;
+      if (s.c) { units.push(cUnit(id, s.c)); continue; }
+      s.files.forEach((f) => given.add(f));
+      const u = { name: id, files: copy(s.files, join(work, id)), resources: s.resources, own: s.defines, features: s.features }; generated(u); units.push(u); }
+    const src = join(dirname(p), 'Sources'); if (!existsSync(src)) return;
+    for (const m of readdirSync(src, { withFileTypes: true })) if (m.isDirectory() && !units.some((u) => u.name === identifier(m.name))) {
       const files = [], resources = []; walk(join(src, m.name), (f, d) => { if (d) { if (f.endsWith('.xcassets')) { resources.push(f); return false; } return !f.endsWith('.docc'); } (f.endsWith('.swift') ? files : resources).push(f); });
-      if (files.length) { const u = { name: m.name, files: copy(files, join(work, m.name)), resources }; generated(u); units.push(u); }
+      if (files.length && !files.some((f) => given.has(f))) { const u = { name: m.name, files: copy(files, join(work, m.name)), resources }; generated(u); units.push(u); }
     } });
   // The frameworks its project builds beside it, each a module.
   for (const l of projects.flatMap(libraryTargets)) if (l.swiftFiles.length && l.module !== identifier(target.name) && !units.some((u) => u.name === l.module)) {
@@ -105,16 +113,19 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   // What a file imports where its `#if`s hold: what only the Mac's or the watch's branch imports is not missing
   // (an empty AppKit would turn that branch on).
   const there = new Set([...have, ...units.map((u) => u.name), ...third.modules.keys(), ...third.without.keys()]);
-  for (const u of units) u.defines = [...new Set(['DEBUG', ...target.conditions.split(/\s+/).filter((c) => /^\w+$/.test(c))])];
+  for (const u of units) if (!u.c) u.defines = [...new Set(['DEBUG', ...(u.own ?? []), ...target.conditions.split(/\s+/).filter((c) => /^\w+$/.test(c))])];
   const imports = (u) => { const s = new Map(); for (const f of u.files) for (const m of importsOf(readFileSync(f, 'utf8'), { canImport: (m) => there.has(m), flags: new Set(u.defines) })) if (m !== u.name) s.set(m, (s.get(m) ?? 0) + 1); return s; };
-  for (const u of units) u.imports = imports(u);
+  for (const u of units) u.imports ??= imports(u);
   for (let i = 0; i < units.length; i++) for (const name of units[i].imports.keys()) {
     // One in C or Objective-C, or a binary, by what stands for it here (standins/): its names, and nothing it does.
     const standin = join(here, 'standins', `${name}.swift`);
-    const m = third.modules.get(name) ?? (third.without.has(name) && existsSync(standin) ? { files: [standin], from: 'stand-in' } : null); if (!m || (have.has(name) && !stubs.has(name)) || units.some((u) => u.name === name)) continue;
-    const u = { name, files: copy(m.files, join(work, name)), resources: m.resources ?? [], third: m.from, defines: [...new Set(['DEBUG', ...(m.defines ?? [])])] };
+    const m = existsSync(standin) && (third.without.has(name) || third.modules.has(name) || units[i].from === 'stand-in') ? { files: [standin], from: 'stand-in' } : third.modules.get(name); if (!m || (have.has(name) && !stubs.has(name)) || units.some((u) => u.name === name)) continue;
+    if (m.c) { units.push(cUnit(name, m.c, { third: m.from })); continue; }
+    const u = { name, from: m.from, files: copy(m.files, join(work, name), m.beside), resources: m.resources ?? [], third: m.from, features: m.features, defines: [...new Set(['DEBUG', ...(m.defines ?? [])])] };
     generated(u); u.imports = imports(u); units.push(u);
   }
+  // The compiler's own, by a feature it turns on.
+  for (const u of units) { if (u.imports.has('Builtin')) u.features = [...new Set([...(u.features ?? []), '-enable-experimental-feature BuiltinModule'])]; u.imports.delete('Builtin'); u.imports.delete('SwiftShims'); }
 
   // Imported modules first.
   const order = []; const visit = (u, seen = new Set()) => { if (order.includes(u) || seen.has(u)) return; seen.add(u); for (const m of u.imports.keys()) { const d = units.find((x) => x.name === m && x !== u); if (d) visit(d, seen); } if (!order.includes(u)) order.push(u); };
@@ -122,4 +133,12 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   const names = new Set(order.map((u) => u.name)), missing = {};
   for (const u of order) for (const [m, n] of u.imports) if (!have.has(m) && !names.has(m)) { (missing[m] ??= { files: 0, why: third.without.get(m) }).files += n; if (!u.third) missing[m].app = true; }
   return { target, units: order, missing, rewriting };
+}
+
+/** The module map a C target is imported by: its own, else one that takes every header of its include folder (SwiftPM's). */
+export function moduleMap(u, dir) {
+  const { include } = u.c, own = join(include, 'module.modulemap'); if (existsSync(own)) return own;
+  const named = join(include, `${u.name}.h`); mkdirSync(dir, { recursive: true });
+  const to = join(dir, `${u.name}.modulemap`); writeFileSync(to, `module ${u.name} {\n    umbrella ${existsSync(named) ? 'header ' : ''}${JSON.stringify(existsSync(named) ? named : include)}\n    export *\n}\n`);
+  return to;
 }

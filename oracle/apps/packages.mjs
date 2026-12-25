@@ -32,10 +32,19 @@ export function manifest(source) {
   const calls = (name) => [...text.matchAll(new RegExp(`\\.${name}\\s*\\(`, 'g'))].map((m) => inside(text, m.index + m[0].length - 1));
   const string = (body, label) => new RegExp(`\\b${label}:\\s*"([^"]+)"`).exec(body)?.[1];
   const list = (body, label) => { const m = new RegExp(`\\b${label}:\\s*\\[`).exec(body); return m ? [...inside(body, m.index + m[0].length - 1).matchAll(/"([^"]+)"/g)].map((x) => x[1]) : null; };
+  // The targets one depends on, by name or by product.
+  const targetNames = (body) => { const m = /\bdependencies:\s*\[/.exec(body); return m ? [...inside(body, m.index + m[0].length - 1).matchAll(/(?:^|[\s,[(])(?:\.(?:product|target|byName)\s*\(\s*name:\s*)?"([^"]+)"/g)].map((x) => x[1].replace(/\W/g, '_')) : []; };
+  // A target's own settings, or those its manifest gives them all by a name.
+  const settings = (body) => /\bswiftSettings:\s*(?!\[)/.test(body) ? text : body;
+  const defines = (s) => [...new Set([...s.matchAll(/\.define\(\s*"(\w+)"/g)].map((m) => m[1]))];
+// (The upcoming ones only refuse more, but for the regex literals.)
+  // A package of Swift 6's tools is in Swift 6's mode, where `/…/` is a regular expression, unless it asks for an older one.
+  const swift6 = (s) => parseFloat(/swift-tools-version:\s*([\d.]+)/.exec(s)?.[1]) >= 6 && !/swiftLanguage(?:Mode|Version)s?\b[^\n]*(?:\.v[45]|"[45])/.test(s);
+  const features = (s) => [...new Set([...s.matchAll(/\.enable(?:Experimental|Upcoming)Feature\(\s*"(\w+)"/g)].filter((m) => /Exp/.test(m[0]) || m[1] === 'BareSlashRegexLiterals').map((m) => `-enable-${/Exp/.test(m[0]) ? 'experimental' : 'upcoming'}-feature ${m[1]}`))];
   const targets = [...calls('target').map((b) => ({ body: b })), ...calls('binaryTarget').map((b) => ({ body: b, binary: true })), ...calls('macro').map((b) => ({ body: b, macro: true }))]
     // `.target(name: "X")` is also how a target names a dependency: the fuller of the two is kept.
     .sort((a, b) => a.body.length - b.body.length)
-    .map(({ body, binary, macro }) => ({ name: string(body, 'name'), path: string(body, 'path'), exclude: list(body, 'exclude') ?? [], sources: list(body, 'sources'), defines: [...body.matchAll(/\.define\(\s*"(\w+)"/g)].map((m) => m[1]), binary, macro }))
+    .map(({ body, binary, macro }) => ({ name: string(body, 'name'), path: string(body, 'path'), exclude: list(body, 'exclude') ?? [], sources: list(body, 'sources'), defines: defines(settings(body)), features: [...features(text), ...(swift6(text) ? ['-enable-bare-slash-regex'] : [])], binary, macro, include: string(body, 'publicHeadersPath'), needs: targetNames(body), search: [...body.matchAll(/\.headerSearchPath\(\s*"([^"]+)"/g)].map((m) => m[1]) }))
     .filter((t) => t.name);
   const packages = calls('package').map((b) => ({ url: string(b, 'url'), from: /(?:from:|upToNextMajor\(from:)\s*"([^"]+)"/.exec(b)?.[1], minor: /upToNextMinor\(from:\s*"([^"]+)"/.exec(b)?.[1], exact: /(?:exact:|\.exact\()\s*"([^"]+)"/.exec(b)?.[1], branch: /(?:branch:|\.branch\()\s*"([^"]+)"/.exec(b)?.[1], revision: /(?:revision:|\.revision\()\s*"([^"]+)"/.exec(b)?.[1], range: /"([\d.]+)"\s*\.\.[.<]/.exec(b)?.[1] })).filter((p) => p.url);
   return { targets: [...new Map(targets.map((t) => [t.name, t])).values()], packages };
@@ -65,8 +74,8 @@ function clone(url, rev, cache) {
   return clones.get(dir);
 }
 
-/** The Swift files of a target, and why it cannot be given when it cannot. */
-function sources(dir, t) {
+/** The Swift files of a target (or its C ones: `c`), and why it cannot be given when it cannot. */
+export function sources(dir, t) {
   if (t.binary) return { why: 'a binary' };
   if (t.macro) return { why: 'a macro' };
   const base = [t.path, `Sources/${t.name}`, `Source/${t.name}`, `src/${t.name}`].filter((p) => p !== undefined).map((p) => join(dir, p)).find((p) => existsSync(p));
@@ -75,8 +84,19 @@ function sources(dir, t) {
   const under = (p, l) => l.some((x) => p === x || p.startsWith(x.replace(/\/$/, '') + '/'));
   const files = [], other = [], resources = [];
   walk(base, (p, isDir) => { if (under(p, out)) return false; if (isDir) { if (p.endsWith('.xcassets')) { resources.push(p); return false; } return !/\.docc$/.test(p); } if (only && !under(p, only)) return; if (p.endsWith('.swift') && basename(p) !== 'Package.swift') files.push(p); else if (/\.(m|mm|c|cc|cpp)$/.test(p)) other.push(p); else if (!/\.(h|modulemap|md|swift)$/.test(p)) resources.push(p); });
-  if (!files.length) return { why: other.length ? 'C or Objective-C' : 'no Swift sources' };
-  return { files, resources, defines: t.defines };
+  if (!files.length) {
+    // Plain C is built here as anywhere: its headers are what is imported.
+    const include = join(base, t.include ?? 'include');
+    if (existsSync(include) && !other.some((f) => /\.(m|mm|cc|cpp)$/.test(f)) && plainC(include)) return { files: [], c: { base, include, files: other, exclude: t.exclude, needs: t.needs, search: t.search }, resources: [], defines: t.defines };
+    return { why: other.length ? 'C or Objective-C' : 'no Swift sources' };
+  }
+  return { files, resources, defines: t.defines, features: t.features };
+}
+
+/** No Objective-C, no C++ and nothing of Apple's in its headers. */
+function plainC(include) {
+  let plain = true; walk(include, (p, isDir) => { if (!isDir && p.endsWith('.h') && /^\s*(?:@interface|@protocol|@class|#\s*import\b|#\s*include\s*<(?:Foundation|UIKit|objc|os|mach|TargetConditionals)\b)/m.test(readFileSync(p, 'latin1').replace(/#\s*if(?:def)?[^\n]*(?:__APPLE__|__OBJC__)[\s\S]*?#\s*endif/g, ''))) plain = false; });
+  return plain;
 }
 
 /** Every module the app at `root` (its Xcode `projects`) can import from its packages and pods:
@@ -100,7 +120,10 @@ export async function packageModules(root, projects, cache) {
         const rev = pins.get(key(url)) ?? await revision(normal(url), need); const dir = await clone(url, rev, cache);
         if (!existsSync(join(dir, 'Package.swift'))) { without.set(name, 'no Package.swift'); return; }
         const m = manifest(readFileSync(join(dir, 'Package.swift'), 'utf8'));
-        for (const t of m.targets) { const s = sources(dir, t); const id = t.name.replace(/\W/g, '_'); if (s.files) modules.set(id, { ...s, from: `${name}@${rev.slice(0, 12)}` }); else without.set(id, s.why); }
+        const read = m.targets.map((t) => [t, sources(dir, t)]);
+        // Half in C, and none of it a view's: what its Swift is told of the system, its C is.
+        const beside = read.some(([, s]) => s.c) && !read.some(([, s]) => s.files?.some((f) => /^\s*(?:@\w+\s+)*import\s+(?:UIKit|SwiftUI)\b/m.test(readFileSync(f, 'utf8'))));
+        for (const [t, s] of read) { const id = t.name.replace(/\W/g, '_'); if (s.files) modules.set(id, { ...s, beside, from: `${name}@${rev.slice(0, 12)}` }); else without.set(id, s.why); }
         for (const d of m.packages) want(d.url, d);
       } catch (e) { without.set(name, e.message); }
     }));

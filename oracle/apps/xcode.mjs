@@ -86,7 +86,7 @@ function targetsOf(projectDir, type) {
     const present = [...new Set(files)].filter((p) => existsSync(p));
     return {
       name: t.name, module: (setting('PRODUCT_MODULE_NAME') ?? t.name).replace(/\$\(\w+(?::\w+)?\)/g, t.name).replace(/\W/g, '_'), sdk: setting('SDKROOT'), platforms: setting('SUPPORTED_PLATFORMS'), swift: setting('SWIFT_VERSION'),
-      bareSlashRegex: setting('SWIFT_ENABLE_BARE_SLASH_REGEX') === 'YES' || parseFloat(setting('SWIFT_VERSION')) >= 6,
+      bareSlashRegex: setting('SWIFT_ENABLE_BARE_SLASH_REGEX') !== 'NO',
       bridging: setting('SWIFT_OBJC_BRIDGING_HEADER') ?? null, conditions: setting('SWIFT_ACTIVE_COMPILATION_CONDITIONS') ?? '',
       assetExtensions: setting('ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS') === 'YES',
       info: { file: setting('INFOPLIST_FILE') && resolve(root, setting('INFOPLIST_FILE').replace(/\$\((?:SRCROOT|PROJECT_DIR)\)\/?/g, '')), setting },

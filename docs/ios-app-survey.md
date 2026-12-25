@@ -783,3 +783,27 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Standing in, in this order**, only for one that iOS's side cannot build or run: Backtrack, QuickCode, QR-Share-Pro, StitchCounter.
 - **Three lean on hardware**: LatteCam (camera, a streaming package), Lingo-lens (ARKit, Core ML) and box2boxcam-ios (camera, DockKit). They stay: the rules do not pass over them, and an app that does not compile fails.
 - **Their screens** (`screens.json`, `"unseen": 5`) were chosen from their sources. The bar is the same. The camera, the microphone and the like are refused beforehand on both sides.
+
+- **iOS's side cannot build four of the fourteen** (run [51857508525](https://github.com/Scorbutics/motu/actions/runs/51857508525)): box2boxcam-ios (its models are not in its repository, which its sources did not say), yuyin (the image's compiler
+  finds an operator ambiguous), NSChat (one of its packages is gone) and QR-Share-Pro (Xcode refuses its shortcuts' phrases). Backtrack, QuickCode and StitchCounter are in, in the order written. The three taken out would not have compiled on Linux either.
+- **Recap is asked again in a second run** ([51862506462](https://github.com/Scorbutics/motu/actions/runs/51862506462), not finished when this was written; it does not compile on Linux, whatever iOS shows): its scheme bears another name than its project, which was written wrong here.
+
+**The score, with nothing fixed: 1 of 10 passes; 2 of 10 compile, and one of the two never shows a screen** (2026-12-25, motu `c51dd730`, the engine at `5ca5209f`).
+
+| App | On Linux | Within 4 points | Its main task | What fails it |
+| --- | --- | --- | --- | --- |
+| **StitchCounter** | runs, 0 crashes | 52 of 52, all within 1.5 | patterns typed, counted as its own rules count them, cleared | **passes**. By eye its two screens are iOS's |
+| rick-and-morty-app | compiles, then never answers | - | - | its grid (`LazyVGrid`) is given an endless height, and its layout is made again without end |
+| ProFlix | does not compile, 1 error | - | - | a Core Data class's `init()` with no context (in a preview) |
+| XiaoWaiStudio-iOS | does not compile, 2 errors | - | - | a picture saved to Photos, and Core Image's QR code maker |
+| Backtrack | does not compile, 2 errors | - | - | an Objective-C trick to change its icon |
+| SwiftLift | does not compile, 5 errors | - | - | one cause: SwiftData's `PersistentIdentifier.id` |
+| Recap | does not compile, 1 error of its own, 5 of its packages' | - | - | one expression the compiler gives up on; `CTFontCreateWithGraphicsFont`; `URLSession.AsyncBytes` |
+| QuickCode | does not compile, 9 errors | - | - | one cause for most: `DocumentGroup`, the scene of apps that open documents |
+| Lingo-lens | does not compile, 73 errors | - | - | ARKit and SceneKit |
+| LatteCam | not tried by the compiler | - | - | it has no Xcode project, only xcodegen's description; its streaming package needs VideoToolbox, which is not there |
+
+- **The first unseen app that passes, in five rounds.** It is also the smallest of these (691 lines), and a stand-in: of the ten first chosen, none passes.
+- **Fewer compile than in the fourth ten**, 2 of 10 after 6 of 9. What the hundred apps taught does not carry to every app; and these are another kind of app, newer and leaning more on hardware and services.
+- **Compiling is again what decides**: five of the eight that do not are stopped by 1 to 6 errors each, about ten causes in all, most of them small. Two need whole frameworks (Lingo-lens, LatteCam).
+- An error count is a lower bound, as ever: what lies behind the first errors is seen once they are gone.

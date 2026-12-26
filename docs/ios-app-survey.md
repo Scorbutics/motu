@@ -925,3 +925,25 @@ rick-and-morty-app 60 of 60. The last one is slow: 7 to 14 seconds of work for a
 - **Standing in, in this order**, only for one that iOS's side cannot build or run: CardWise, WeatherAPP, Subscription-Manager.
 - **What may weigh on the score**: Msea and CookieJar are forums, and Quizzo asks a random question: what they say changes between one recording and the next, so only what stays the same is measured, and the rest is judged by eye. Poliplanner is made with ten pods, one of which writes code as it builds. ClockApp shows the time.
 - **Their screens** (`screens.json`, `"unseen": 7`) were chosen from their sources. The bar is the same.
+
+- **iOS's side cannot use three of the thirteen** (run [51936490132](https://github.com/Scorbutics/motu/actions/runs/51936490132)): Poliplanner-iOS, CardWise and WeatherAPP do not compile there. The last stand-in, Subscription-Manager, takes Poliplanner's place, so **ten are scored**. None of the three compiles on Linux either.
+
+**The score, with nothing fixed: 2 of 10 pass; 5 of 10 compile, and one of the five stops as it opens** (2026-12-26, motu `b1b1fd16`, the engine at `b167258a`).
+
+| App | On Linux | Within 4 points | Its main task | What fails it |
+| --- | --- | --- | --- | --- |
+| ToDoAppCoreData | runs, 0 crashes | 41 of 41 | a task written, given its icon, added and listed | **passes**. One icon is another drawing (`checklist`: two ticks, where iOS has a ticked circle over an empty one) |
+| Quizzo | runs, 0 crashes | 10 of 10 | a whole game, ten questions to its results | **passes** (how it was measured is below) |
+| StrikeOut | runs, 0 crashes | 24 of 27, **89 %** | a list made, an item added and ticked | one element short of the bar. Two of the three are rows of a colour picker, read with another frame though drawn in place; the third is a text editor's placeholder, 5 points low. A tab in a text is drawn as an empty box. Its sheet for a new item takes 4 to 5 seconds |
+| ClockApp | runs, 0 crashes | 72 of 94 | an alarm set, the stopwatch run | the app asks for Courier, and gets a font that is neither it nor of one width: its big time looks different and pushes what is under it 10 points down. **11 to 16 seconds for a tap** on the alarm's page, about 4 on the others |
+| Subscription-Manager | compiles, **stops as it opens** | - | - | its scene delegate asks for the application's delegate, and there is none |
+| TricksHighlighter | does not compile, 3 errors, all in a package | - | - | a syntax highlighter; `TextFormattingCommands` |
+| CookieJar | does not compile, 11 errors | - | - | `backtrace`, the SwiftUI attributes of an `AttributedString`'s runs, a sheet's delegate |
+| Racoon-Account-Book | does not compile, 14 errors, all in packages | - | - | SwiftDate; SwiftSpeech's entries for Xcode's library (`LibraryContentProvider`) |
+| maby | does not compile, 17 errors | - | - | two causes: `Date.ComponentsFormatStyle`, `SectionedFetchRequest` |
+| Msea | does not compile, over 200 errors | - | - | Kanna, an HTML reader over libxml2; Umeng's analytics; `IntentsUI` |
+
+- **How Quizzo was measured**: its questions come at random. In the first shot Linux drew one of three lines and two answers where iOS had four lines and four answers, and 5 of 8 were in place. In a second game Linux's first question had iOS's shape; that one is the 10 of 10. The words of the question and its answers are not the same, so they are not counted.
+- **Speed is not in the bar, and should be.** ClockApp would fail without it. An app that answers after ten seconds cannot be used, whatever its layout.
+- **Seven rounds, 67 unseen apps, four that pass**, two of them in this one, the best so far. Ten apps are few: from 0 of 9 to 2 of 10 may be chance. Half compile, as in the survey of 185 (55 %), against a third in the sixth ten.
+- **The bar of 8 of 10 is far**: were all four that open to pass, it would be 4.

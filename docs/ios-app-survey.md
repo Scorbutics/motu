@@ -807,3 +807,15 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Fewer compile than in the fourth ten**, 2 of 10 after 6 of 9. What the hundred apps taught does not carry to every app; and these are another kind of app, newer and leaning more on hardware and services.
 - **Compiling is again what decides**: five of the eight that do not are stopped by 1 to 6 errors each, about ten causes in all, most of them small. Two need whole frameworks (Lingo-lens, LatteCam).
 - An error count is a lower bound, as ever: what lies behind the first errors is seen once they are gone.
+
+## A sixth ten, unseen (chosen 2026-12-26)
+
+**Written before any of them was run, on iOS or on Linux.** From the fifth ten's search and by the same rules, from where that stopped: the 116th of the 543, in the order of the SHA-256 of their names.
+
+- **Passed over among the next 89**: the libraries, samples, demos and tools for makers, by what they say of themselves (kieranb662/Wordle-Guesser and DeimanteValunaite/SwiftUI-Expense-Tracker, which has no project either, among them); what asks for iOS 26 or later (My-Assets,
+  Chogumi-iOS); over 30,000 lines (gaal-health); what needs keys, a server of one's own, a model or data its repository leaves out (agentslate, Control, god-ios, my-links, opencodex, metropolist, EPGPlayer, local-ai, anyssh, swiftbible, cairn,
+  healthysync, my-finance, GenauTapi, rarime-ios-app); mostly UIKit (TextGenius); and what goes around a filter, a service or iOS's own installs (brownbear, Mandela-Legacy, BatSign). Those read no further than their descriptions are not all listed.
+- **The ten**: ZoneInfo, BoulderLogbook, open-habit, Google-Blogger-iOS-App, pelicula, TempBox-SwiftUI, XCAWAStickerMaker, minesweeper_swiftui, Wordle-Like-iOS-Game, GeoBus-iOS. They have 795 to 21,700 lines.
+- **Standing in, in this order**, only for one that iOS's side cannot build or run: live-wallpaper, IDResistors, Tsuki.
+- **What may weigh on the score**: ZoneInfo is one map with pins, and GeoBus is mostly a map: Apple's tiles are not to be had here. BoulderLogbook is made with the Composable Architecture, a big package of macros. They stay: the rules do not pass over them.
+- **Their screens** (`screens.json`, `"unseen": 6`) were chosen from their sources. The bar is the same.

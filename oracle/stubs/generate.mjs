@@ -128,6 +128,9 @@ for (const name of names) {
   for (const e of exports) imported.add(e);
   // An import the interface leaves out (frameworks.json `imports`: Speech's API names AVFAudio's types).
   for (const i of catalog.find((f) => f.name === name)?.imports ?? []) imported.add(i);
+  // What motu's own files beside the generated one import: a build that starts from nothing needs it said.
+  const beside = join(here, '../../swift/linux-renderer/Sources/Device', name);
+  if (existsSync(beside)) for (const f of readdirSync(beside)) if (f.endsWith('.swift') && !f.endsWith('.generated.swift')) for (const m of readFileSync(join(beside, f), 'utf8').matchAll(/^(?:@\w+\s+)*(?:public\s+)?import\s+(?:class\s+|struct\s+|enum\s+|protocol\s+)?(\w+)/gm)) imported.add(m[1]);
   // An Objective-C framework re-exports what its headers import (MapKit brings CoreLocation).
   const reexported = new Set([...(catalog.find((f) => f.name === name)?.imports ?? []), ...files.filter((f) => f.endsWith('.synthesized.swift')).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^import\s+(\w+)/gm)].map((m) => m[1]))]);
   const swiftUI = !!catalog.find((f) => f.name === name)?.swiftUI;

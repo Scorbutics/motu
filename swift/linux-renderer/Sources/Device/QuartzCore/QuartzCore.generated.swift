@@ -21,6 +21,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import Metal
 @_exported import MotuCoreGraphics
 
 public struct CAAnimationCalculationMode: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
@@ -460,14 +461,19 @@ open class CAMetalDisplayLink: NSObject {
 }
 extension CAMetalDisplayLink.Update: _StubMakeable {}
 extension CAMetalDisplayLink: _StubMakeable {}
-public protocol CAMetalDrawable: AnyObject {
+public protocol CAMetalDrawable: AnyObject, MTLDrawable {
+    var texture: any MTLTexture { get }
     var layer: CAMetalLayer { get }
 }
 extension CAMetalDrawable {
+    public var texture: any MTLTexture { get { Stub.answer(Behaviour.value("QuartzCore.CAMetalDrawable.texture", [self]), "QuartzCore.CAMetalDrawable.texture") } }
     public var layer: CAMetalLayer { get { Stub.answer(Behaviour.value("QuartzCore.CAMetalDrawable.layer", [self]), "QuartzCore.CAMetalDrawable.layer") } }
 }
 open class CAMetalLayer: CALayer {
     nonisolated open override class func _stubMake() -> Any { Stub.made { CAMetalLayer() } }
+    open var device: (any MTLDevice)? { get { _stubValues.get("CAMetalLayer.device", "QuartzCore.CAMetalLayer.device", Behaviour.value("QuartzCore.CAMetalLayer.device", [self])) } set { _stubValues.set("CAMetalLayer.device", newValue); Behaviour.call("QuartzCore.CAMetalLayer.device=", [self, newValue]) } }
+    open var preferredDevice: (any MTLDevice)? { get { _stubValues.get("CAMetalLayer.preferredDevice", "QuartzCore.CAMetalLayer.preferredDevice", Behaviour.value("QuartzCore.CAMetalLayer.preferredDevice", [self])) } }
+    open var pixelFormat: MTLPixelFormat { get { _stubValues.get("CAMetalLayer.pixelFormat", "QuartzCore.CAMetalLayer.pixelFormat", Behaviour.value("QuartzCore.CAMetalLayer.pixelFormat", [self])) } set { _stubValues.set("CAMetalLayer.pixelFormat", newValue); Behaviour.call("QuartzCore.CAMetalLayer.pixelFormat=", [self, newValue]) } }
     open var framebufferOnly: Bool { get { _stubValues.get("CAMetalLayer.framebufferOnly", "QuartzCore.CAMetalLayer.framebufferOnly", Behaviour.value("QuartzCore.CAMetalLayer.framebufferOnly", [self])) } set { _stubValues.set("CAMetalLayer.framebufferOnly", newValue); Behaviour.call("QuartzCore.CAMetalLayer.framebufferOnly=", [self, newValue]) } }
     open var drawableSize: CGSize { get { _stubValues.get("CAMetalLayer.drawableSize", "QuartzCore.CAMetalLayer.drawableSize", Behaviour.value("QuartzCore.CAMetalLayer.drawableSize", [self])) } set { _stubValues.set("CAMetalLayer.drawableSize", newValue); Behaviour.call("QuartzCore.CAMetalLayer.drawableSize=", [self, newValue]) } }
     open func nextDrawable() -> (any CAMetalDrawable)? { Stub.answer(Behaviour.value("QuartzCore.CAMetalLayer.nextDrawable()", [self]), "QuartzCore.CAMetalLayer.nextDrawable()") }
@@ -483,6 +489,7 @@ open class CARenderer: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { CARenderer() } }
+    public init(mtlTexture tex: any MTLTexture, options dict: [AnyHashable : Any]? = nil) { super.init(); Behaviour.call("QuartzCore.CARenderer.init(mtlTexture:options:)", [self, tex, dict]) }
     open var layer: CALayer? { get { _stubValues.get("CARenderer.layer", "QuartzCore.CARenderer.layer", Behaviour.value("QuartzCore.CARenderer.layer", [self])) } set { _stubValues.set("CARenderer.layer", newValue); Behaviour.call("QuartzCore.CARenderer.layer=", [self, newValue]) } }
     open var bounds: CGRect { get { _stubValues.get("CARenderer.bounds", "QuartzCore.CARenderer.bounds", Behaviour.value("QuartzCore.CARenderer.bounds", [self])) } set { _stubValues.set("CARenderer.bounds", newValue); Behaviour.call("QuartzCore.CARenderer.bounds=", [self, newValue]) } }
     open func updateBounds() -> CGRect { Stub.answer(Behaviour.value("QuartzCore.CARenderer.updateBounds()", [self]), "QuartzCore.CARenderer.updateBounds()") }
@@ -490,6 +497,7 @@ open class CARenderer: NSObject {
     open func render() { Behaviour.call("QuartzCore.CARenderer.render()", [self]) }
     open func nextFrameTime() -> CFTimeInterval { Stub.answer(Behaviour.value("QuartzCore.CARenderer.nextFrameTime()", [self]), "QuartzCore.CARenderer.nextFrameTime()") }
     open func endFrame() { Behaviour.call("QuartzCore.CARenderer.endFrame()", [self]) }
+    open func setDestination(_ tex: any MTLTexture) { Behaviour.call("QuartzCore.CARenderer.setDestination(_:)", [self, tex]) }
 }
 extension CARenderer: _StubMakeable {}
 open class CAReplicatorLayer: CALayer {
@@ -671,7 +679,7 @@ extension CAEmitterLayerRenderMode {
     public static var additive: CAEmitterLayerRenderMode { CAEmitterLayerRenderMode(rawValue: "additive") }
 }
 extension CAFrameRateRange {
-    public init(minimum: Float, maximum: Float, preferred: Float? = nil) { self = Stub.value("QuartzCore.CAFrameRateRange.init(minimum:maximum:preferred:)") }
+    public init(minimum: Float, maximum: Float, preferred: Float? = nil) { self = Stub.answer(Behaviour.value("QuartzCore.CAFrameRateRange.init(minimum:maximum:preferred:)", [minimum, maximum, preferred]), "QuartzCore.CAFrameRateRange.init(minimum:maximum:preferred:)") }
     public var preferred: Float? { get { Stub.answer(Behaviour.value("QuartzCore.CAFrameRateRange.preferred", [self]), "QuartzCore.CAFrameRateRange.preferred") } set { Behaviour.call("QuartzCore.CAFrameRateRange.preferred=", [self, newValue]) } }
 }
 extension CAFrameRateRange {

@@ -12,7 +12,7 @@
 #   MOTU_LINUX_CONFIG  debug (default: quicker to build, what the checks use) or release (what live use
 #                      wants: a page streaming the app at 60 frames a second; the first build takes ~10 min)
 #
-# Needs Swift 6.3 and libharfbuzz-dev, libfreetype-dev, zlib1g-dev, pkg-config. Generates the registry
+# Needs Swift 6.3 and libharfbuzz-dev, libfreetype-dev, zlib1g-dev, libsqlite3-dev, pkg-config. Generates the registry
 # from the islands' targets (as the iOS host does), builds the host, and runs it attached: prints
 # MOTU_RENDERER_READY port=<n> once it accepts connections.
 set -euo pipefail

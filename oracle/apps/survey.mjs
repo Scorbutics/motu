@@ -59,6 +59,8 @@ shared.push('-I', modules, '-Xfrontend', '-load-plugin-executable', '-Xfrontend'
 // Foundation (SwiftUI, UIKit and Combine re-export it), URLSession (Foundation's own on iOS, in
 // FoundationNetworking on Linux), @FetchRequest (SwiftUI's on iOS, in motu's CoreData module). OUR HOSTS
 // DO NOT GIVE THE LAST TWO: each is an implicit import to add there.
+// SQLite, the system's own: SQLite3 hands its C module on.
+shared.push('-Xcc', `-fmodule-map-file=${join(repo, 'swift/linux-renderer/Sources/CMotuSQLite/module.modulemap')}`);
 for (const m of implicitImports) shared.push('-Xfrontend', '-import-module', '-Xfrontend', m);
 for (const [name, module] of Object.entries(aliases)) shared.push('-module-alias', `${name}=${module}`);
 shared.push('-parse-as-library', '-suppress-warnings');

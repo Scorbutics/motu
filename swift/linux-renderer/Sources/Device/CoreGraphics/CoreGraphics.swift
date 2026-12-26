@@ -149,10 +149,36 @@ public final class CGGradient: NSObject, @unchecked Sendable {
 }
 
 public final class CGFont: NSObject, @unchecked Sendable {
-    public init?(_ provider: CGDataProvider) { return nil }
+    /// The font's file, as it was given.
+    public let motuFile: Data?
+    public init?(_ provider: CGDataProvider) {
+        guard let data = provider.data as Data?, data.count > 12, [0x0001_0000, 0x4F54_544F, 0x7472_7565].contains(Self.number(data, 0, 4)) else { return nil }
+        motuFile = data
+    }
     public init?(_ name: CFString) { return nil }
-    public var postScriptName: CFString? { nil }
-    public var fullName: CFString? { nil }
+    public var postScriptName: CFString? { name(6) }
+    public var fullName: CFString? { name(4) }
+
+    private static func number(_ data: Data, _ at: Int, _ count: Int) -> Int {
+        guard at >= 0, at + count <= data.count else { return 0 }
+        return data[(data.startIndex + at)..<(data.startIndex + at + count)].reduce(0) { $0 << 8 | Int($1) }
+    }
+    /// One of the names in the file's `name` table (the OpenType specification's).
+    private func name(_ id: Int) -> CFString? {
+        guard let data = motuFile else { return nil }
+        for table in 0..<Self.number(data, 4, 2) where Self.number(data, 12 + table * 16, 4) == 0x6E61_6D65 {
+            let start = Self.number(data, 12 + table * 16 + 8, 4), strings = start + Self.number(data, start + 4, 2)
+            for record in 0..<Self.number(data, start + 2, 2) {
+                let at = start + 6 + record * 12
+                guard Self.number(data, at + 6, 2) == id else { continue }
+                let from = strings + Self.number(data, at + 10, 2), length = Self.number(data, at + 8, 2)
+                guard from + length <= data.count else { continue }
+                let bytes = data[(data.startIndex + from)..<(data.startIndex + from + length)]
+                if let text = String(data: bytes, encoding: Self.number(data, at, 2) == 1 ? .macOSRoman : .utf16BigEndian), !text.isEmpty { return text as NSString }
+            }
+        }
+        return nil
+    }
 }
 
 public final class CGLayer: NSObject, @unchecked Sendable {
@@ -254,3 +280,8 @@ extension CGColorSpace {
 /// Passed as a function (`reduce(.null, CGRectUnion)`).
 public func CGRectUnion(_ a: CGRect, _ b: CGRect) -> CGRect { a.union(b) }
 public func CGRectIntersection(_ a: CGRect, _ b: CGRect) -> CGRect { a.intersection(b) }
+
+/// Core Graphics' C functions of these names, which newer SDKs give Swift too.
+public func CGPointMake(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+public func CGSizeMake(_ width: CGFloat, _ height: CGFloat) -> CGSize { CGSize(width: width, height: height) }
+public func CGRectMake(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect { CGRect(x: x, y: y, width: width, height: height) }

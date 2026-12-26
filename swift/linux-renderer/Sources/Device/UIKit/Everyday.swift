@@ -1,5 +1,7 @@
 import AppleAdditions
 import Foundation
+// UIKit hands its notifications on: an app that imports SwiftUI alone asks for them (MoneyTracker, CoffApp).
+@_exported import UserNotifications
 
 // What UIKit's Swift overlay adds to its classes (its public interface), and what an app draws of them.
 

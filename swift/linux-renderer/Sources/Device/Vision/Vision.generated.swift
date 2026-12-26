@@ -28,6 +28,7 @@ import FoundationNetworking
 @_exported import CoreVideo
 @_exported import MotuImageIO
 @_exported import MotuCoreGraphics
+@_exported import MotuSimd
 
 public struct HumanObservation: VisionObservation, BoundingBoxProviding {
     public init() {}
@@ -145,6 +146,7 @@ public struct TrajectoryObservation: VisionObservation {
     public init() {}
     public var detectedPoints: [NormalizedPoint] = Stub.value("Vision.TrajectoryObservation.detectedPoints")
     public var projectedPoints: [NormalizedPoint] = Stub.value("Vision.TrajectoryObservation.projectedPoints")
+    public var equationCoefficients: simd_float3 = Stub.value("Vision.TrajectoryObservation.equationCoefficients")
     public var movingAverageRadius: CGFloat = Stub.value("Vision.TrajectoryObservation.movingAverageRadius")
     public var uuid: UUID = Stub.value("Vision.TrajectoryObservation.uuid")
     public var confidence: Float = Stub.value("Vision.TrajectoryObservation.confidence")
@@ -1013,6 +1015,7 @@ public struct HumanBodyPose3DObservation: VisionObservation {
     public init() {}
     public var heightEstimationTechnique: HumanBodyPose3DObservation.EstimationTechnique = Stub.value("Vision.HumanBodyPose3DObservation.heightEstimationTechnique")
     public var bodyHeight: Measurement<UnitLength> = Stub.value("Vision.HumanBodyPose3DObservation.bodyHeight")
+    public var cameraOriginMatrix: simd_float4x4 = Stub.value("Vision.HumanBodyPose3DObservation.cameraOriginMatrix")
     public var availableJointNames: [HumanBodyPose3DObservation.JointName] { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.availableJointNames", [self]), "Vision.HumanBodyPose3DObservation.availableJointNames") } }
     public var availableJointsGroupNames: [HumanBodyPose3DObservation.JointsGroupName] { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.availableJointsGroupNames", [self]), "Vision.HumanBodyPose3DObservation.availableJointsGroupNames") } }
     public var uuid: UUID = Stub.value("Vision.HumanBodyPose3DObservation.uuid")
@@ -1024,6 +1027,7 @@ public struct HumanBodyPose3DObservation: VisionObservation {
     public func allJoints(in groupName: HumanBodyPose3DObservation.JointsGroupName? = nil) -> [HumanBodyPose3DObservation.JointName : Joint3D] { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.allJoints(in:)", [self, groupName]), "Vision.HumanBodyPose3DObservation.allJoints(in:)") }
     public func pointInImage(for jointName: HumanBodyPose3DObservation.JointName) -> NormalizedPoint { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.pointInImage(for:)", [self, jointName]), "Vision.HumanBodyPose3DObservation.pointInImage(for:)") }
     public func parentJointName(for jointName: HumanBodyPose3DObservation.JointName) -> HumanBodyPose3DObservation.JointName { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.parentJointName(for:)", [self, jointName]), "Vision.HumanBodyPose3DObservation.parentJointName(for:)") }
+    public func cameraRelativePosition(for jointName: HumanBodyPose3DObservation.JointName) -> simd_float4x4 { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.cameraRelativePosition(for:)", [self, jointName]), "Vision.HumanBodyPose3DObservation.cameraRelativePosition(for:)") }
     public static func ==(a: HumanBodyPose3DObservation, b: HumanBodyPose3DObservation) -> Bool { Stub.equal(Behaviour.value("Vision.HumanBodyPose3DObservation.==(a:b:)", [a, b]), [a, b]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.HumanBodyPose3DObservation.hashValue", [self]), "Vision.HumanBodyPose3DObservation.hashValue") } }
     public enum EstimationTechnique: Sendable, Equatable, Codable, Hashable {
@@ -1364,6 +1368,7 @@ public struct ClassificationObservation: VisionObservation, @unchecked Sendable 
 extension ClassificationObservation: StubDefault { public static var stubDefault: ClassificationObservation { ClassificationObservation() } }
 public struct ImageHomographicAlignmentObservation: VisionObservation {
     public init() {}
+    public var warpTransform: matrix_float3x3 = Stub.value("Vision.ImageHomographicAlignmentObservation.warpTransform")
     public var uuid: UUID = Stub.value("Vision.ImageHomographicAlignmentObservation.uuid")
     public var confidence: Float = Stub.value("Vision.ImageHomographicAlignmentObservation.confidence")
     public var timeRange: CMTimeRange? = Stub.value("Vision.ImageHomographicAlignmentObservation.timeRange")
@@ -1509,6 +1514,7 @@ public struct ContoursObservation: VisionObservation, @unchecked Sendable {
         public var indexPath: IndexPath { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.indexPath", [self]), "Vision.ContoursObservation.Contour.indexPath") } }
         public var normalizedPath: CGPath { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.normalizedPath", [self]), "Vision.ContoursObservation.Contour.normalizedPath") } }
         public var pointCount: Int { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.pointCount", [self]), "Vision.ContoursObservation.Contour.pointCount") } }
+        public var normalizedPoints: [simd_float2] { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.normalizedPoints", [self]), "Vision.ContoursObservation.Contour.normalizedPoints") } }
         public var childContours: [ContoursObservation.Contour] { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.childContours", [self]), "Vision.ContoursObservation.Contour.childContours") } }
         public var description: String { get { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.description", [self]), "Vision.ContoursObservation.Contour.description") } }
         public func calculateArea(useOrientedArea: Bool = false) -> Double { Stub.answer(Behaviour.value("Vision.ContoursObservation.Contour.calculateArea(useOrientedArea:)", [self, useOrientedArea]), "Vision.ContoursObservation.Contour.calculateArea(useOrientedArea:)") }
@@ -1731,11 +1737,14 @@ public struct OpticalFlowObservation: @unchecked Sendable {
 extension OpticalFlowObservation: StubDefault { public static var stubDefault: OpticalFlowObservation { OpticalFlowObservation() } }
 public struct Joint3D: Codable, Equatable, Hashable, Sendable {
     public init() {}
+    public var position: simd_float4x4 = Stub.value("Vision.Joint3D.position")
+    public var localPosition: simd_float4x4 = Stub.value("Vision.Joint3D.localPosition")
     public var identifier: String = Stub.value("Vision.Joint3D.identifier")
     public var parentJoint: String = Stub.value("Vision.Joint3D.parentJoint")
     public init(from decoder: any Decoder) throws {}
     public func encode(to encoder: any Encoder) throws { Behaviour.call("Vision.Joint3D.encode(to:)", [self, encoder]) }
     public func hash(into hasher: inout Hasher) { Behaviour.call("Vision.Joint3D.hash(into:)", [self, hasher]) }
+    public init(position: simd_float4x4, localPosition: simd_float4x4, identifer: String, parentJoint: String) { self.position = position ; self.localPosition = localPosition ; self.parentJoint = parentJoint }
     public static func ==(a: Joint3D, b: Joint3D) -> Bool { Stub.equal(Behaviour.value("Vision.Joint3D.==(a:b:)", [a, b]), [a, b]) }
     public var hashValue: Int { get { Stub.answer(Behaviour.value("Vision.Joint3D.hashValue", [self]), "Vision.Joint3D.hashValue") } }
 }
@@ -2269,6 +2278,8 @@ open class VNPoint3D: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { VNPoint3D() } }
+    public init?(position: simd_float4x4) { super.init(); _stubValues.set("VNPoint3D.position", position as simd_float4x4); Behaviour.call("Vision.VNPoint3D.init(position:)", [self, position]) }
+    open var position: simd_float4x4 { get { _stubValues.get("VNPoint3D.position", "Vision.VNPoint3D.position", Behaviour.value("Vision.VNPoint3D.position", [self])) } }
 }
 extension VNPoint3D: _StubMakeable {}
 open class VNVector: NSObject {
@@ -2326,12 +2337,14 @@ open class VNGeometryUtils: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { VNGeometryUtils() } }
     open class func boundingCircle(for contour: VNContour) throws -> VNCircle { Stub.answer(Behaviour.value("Vision.VNGeometryUtils.boundingCircle(for:)", [contour]), "Vision.VNGeometryUtils.boundingCircle(for:)") }
     open class func boundingCircle(for points: [VNPoint]) throws -> VNCircle { Stub.answer(Behaviour.value("Vision.VNGeometryUtils.boundingCircle(for:)", [points]), "Vision.VNGeometryUtils.boundingCircle(for:)") }
+    open class func boundingCircle(forSIMDPoints points: UnsafePointer<simd_float2>, pointCount: Int) throws -> VNCircle { Stub.answer(Behaviour.value("Vision.VNGeometryUtils.boundingCircle(forSIMDPoints:pointCount:)", [points, pointCount]), "Vision.VNGeometryUtils.boundingCircle(forSIMDPoints:pointCount:)") }
     open class func calculateArea(_ area: UnsafeMutablePointer<Double>, for contour: VNContour, orientedArea: Bool) throws { Behaviour.call("Vision.VNGeometryUtils.calculateArea(_:for:orientedArea:)", [area, contour, orientedArea]) }
     open class func calculatePerimeter(_ perimeter: UnsafeMutablePointer<Double>, for contour: VNContour) throws { Behaviour.call("Vision.VNGeometryUtils.calculatePerimeter(_:for:)", [perimeter, contour]) }
 }
 extension VNGeometryUtils: _StubMakeable {}
 open class VNHumanBodyRecognizedPoint3D: VNRecognizedPoint3D {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNHumanBodyRecognizedPoint3D() } }
+    open var localPosition: simd_float4x4 { get { _stubValues.get("VNHumanBodyRecognizedPoint3D.localPosition", "Vision.VNHumanBodyRecognizedPoint3D.localPosition", Behaviour.value("Vision.VNHumanBodyRecognizedPoint3D.localPosition", [self])) } }
     open var parentJoint: VNHumanBodyPose3DObservation.JointName { get { _stubValues.get("VNHumanBodyRecognizedPoint3D.parentJoint", "Vision.VNHumanBodyRecognizedPoint3D.parentJoint", Behaviour.value("Vision.VNHumanBodyRecognizedPoint3D.parentJoint", [self])) } }
 }
 open class VNImageRegistrationRequest: VNTargetedImageRequest {
@@ -2405,6 +2418,7 @@ open class VNTrajectoryObservation: VNObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNTrajectoryObservation() } }
     open var detectedPoints: [VNPoint] { get { _stubValues.get("VNTrajectoryObservation.detectedPoints", "Vision.VNTrajectoryObservation.detectedPoints", Behaviour.value("Vision.VNTrajectoryObservation.detectedPoints", [self])) } }
     open var projectedPoints: [VNPoint] { get { _stubValues.get("VNTrajectoryObservation.projectedPoints", "Vision.VNTrajectoryObservation.projectedPoints", Behaviour.value("Vision.VNTrajectoryObservation.projectedPoints", [self])) } }
+    open var equationCoefficients: simd_float3 { get { _stubValues.get("VNTrajectoryObservation.equationCoefficients", "Vision.VNTrajectoryObservation.equationCoefficients", Behaviour.value("Vision.VNTrajectoryObservation.equationCoefficients", [self])) } }
     open var movingAverageRadius: CGFloat { get { _stubValues.get("VNTrajectoryObservation.movingAverageRadius", "Vision.VNTrajectoryObservation.movingAverageRadius", Behaviour.value("Vision.VNTrajectoryObservation.movingAverageRadius", [self])) } }
 }
 open class VNTextObservation: VNRectangleObservation {
@@ -2450,6 +2464,7 @@ open class VNImageTranslationAlignmentObservation: VNImageAlignmentObservation {
 }
 open class VNImageHomographicAlignmentObservation: VNImageAlignmentObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNImageHomographicAlignmentObservation() } }
+    open var warpTransform: matrix_float3x3 { get { _stubValues.get("VNImageHomographicAlignmentObservation.warpTransform", "Vision.VNImageHomographicAlignmentObservation.warpTransform", Behaviour.value("Vision.VNImageHomographicAlignmentObservation.warpTransform", [self])) } }
 }
 open class VNSaliencyImageObservation: VNPixelBufferObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNSaliencyImageObservation() } }
@@ -2516,6 +2531,7 @@ open class VNRecognizedPoints3DObservation: VNObservation {
 open class VNHumanBodyPose3DObservation: VNRecognizedPoints3DObservation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { VNHumanBodyPose3DObservation() } }
     open var heightEstimation: VNHumanBodyPose3DObservation.HeightEstimation { get { _stubValues.get("VNHumanBodyPose3DObservation.heightEstimation", "Vision.VNHumanBodyPose3DObservation.heightEstimation", Behaviour.value("Vision.VNHumanBodyPose3DObservation.heightEstimation", [self])) } }
+    open var cameraOriginMatrix: simd_float4x4 { get { _stubValues.get("VNHumanBodyPose3DObservation.cameraOriginMatrix", "Vision.VNHumanBodyPose3DObservation.cameraOriginMatrix", Behaviour.value("Vision.VNHumanBodyPose3DObservation.cameraOriginMatrix", [self])) } }
     open var availableJointsGroupNames: [VNHumanBodyPose3DObservation.JointsGroupName] { get { _stubValues.get("VNHumanBodyPose3DObservation.availableJointsGroupNames", "Vision.VNHumanBodyPose3DObservation.availableJointsGroupNames", Behaviour.value("Vision.VNHumanBodyPose3DObservation.availableJointsGroupNames", [self])) } }
     open var availableJointNames: [VNHumanBodyPose3DObservation.JointName] { get { _stubValues.get("VNHumanBodyPose3DObservation.availableJointNames", "Vision.VNHumanBodyPose3DObservation.availableJointNames", Behaviour.value("Vision.VNHumanBodyPose3DObservation.availableJointNames", [self])) } }
     open var bodyHeight: Float { get { _stubValues.get("VNHumanBodyPose3DObservation.bodyHeight", "Vision.VNHumanBodyPose3DObservation.bodyHeight", Behaviour.value("Vision.VNHumanBodyPose3DObservation.bodyHeight", [self])) } }
@@ -3124,4 +3140,6 @@ public func VNImageRectForNormalizedRect(_ normalizedRect: CGRect, _ imageWidth:
 public func VNImageRectForNormalizedRectUsingRegionOfInterest(_ normalizedRect: CGRect, _ imageWidth: Int, _ imageHeight: Int, _ roi: CGRect) -> CGRect { Stub.answer(Behaviour.value("Vision.VNImageRectForNormalizedRectUsingRegionOfInterest(_:_:_:_:)", [normalizedRect, imageWidth, imageHeight, roi]), "Vision.VNImageRectForNormalizedRectUsingRegionOfInterest(_:_:_:_:)") }
 public func VNNormalizedRectForImageRect(_ imageRect: CGRect, _ imageWidth: Int, _ imageHeight: Int) -> CGRect { Stub.answer(Behaviour.value("Vision.VNNormalizedRectForImageRect(_:_:_:)", [imageRect, imageWidth, imageHeight]), "Vision.VNNormalizedRectForImageRect(_:_:_:)") }
 public func VNNormalizedRectForImageRectUsingRegionOfInterest(_ imageRect: CGRect, _ imageWidth: Int, _ imageHeight: Int, _ roi: CGRect) -> CGRect { Stub.answer(Behaviour.value("Vision.VNNormalizedRectForImageRectUsingRegionOfInterest(_:_:_:_:)", [imageRect, imageWidth, imageHeight, roi]), "Vision.VNNormalizedRectForImageRectUsingRegionOfInterest(_:_:_:_:)") }
+public func VNNormalizedFaceBoundingBoxPointForLandmarkPoint(_ faceLandmarkPoint: vector_float2, _ faceBoundingBox: CGRect, _ imageWidth: Int, _ imageHeight: Int) -> CGPoint { Stub.answer(Behaviour.value("Vision.VNNormalizedFaceBoundingBoxPointForLandmarkPoint(_:_:_:_:)", [faceLandmarkPoint, faceBoundingBox, imageWidth, imageHeight]), "Vision.VNNormalizedFaceBoundingBoxPointForLandmarkPoint(_:_:_:_:)") }
+public func VNImagePointForFaceLandmarkPoint(_ faceLandmarkPoint: vector_float2, _ faceBoundingBox: CGRect, _ imageWidth: Int, _ imageHeight: Int) -> CGPoint { Stub.answer(Behaviour.value("Vision.VNImagePointForFaceLandmarkPoint(_:_:_:_:)", [faceLandmarkPoint, faceBoundingBox, imageWidth, imageHeight]), "Vision.VNImagePointForFaceLandmarkPoint(_:_:_:_:)") }
 public func VNElementTypeSize(_ elementType: VNElementType) -> Int { Stub.answer(Behaviour.value("Vision.VNElementTypeSize(_:)", [elementType]), "Vision.VNElementTypeSize(_:)") }

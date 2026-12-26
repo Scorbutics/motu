@@ -137,6 +137,10 @@ for (const name of names) {
   if (at >= 0) list[at] = entry; else list.push(entry);
   writeList();
 
+  // simd's vectors and matrices, by motu's own module (hand-written, Apple's is a C one): handed on where the interface imports it.
+  const texts = files.map((f) => readFileSync(f, 'utf8'));
+  const simd = texts.some((x) => /^import simd\b/m.test(x)) ? '--export' : texts.some((x) => /\b(?:simd|vector|matrix)_\w+/.test(x)) ? '--import' : null;
+
   // 3–4. Generate, compile, drop what does not compile, again.
   const out = join(renderer, 'Sources/Device', name); mkdirSync(out, { recursive: true });
   const generated = join(out, `${name}.generated.swift`);
@@ -152,7 +156,7 @@ for (const name of names) {
   const generate = () => {
     writeFileSync(join(work, 'used.json'), JSON.stringify(used));
     writeFileSync(join(work, 'drop.json'), JSON.stringify([...dropped.keys()]));
-    return run(tool, ['--framework', name, 'stubs', '--whole-under', String(WHOLE), ...(swiftUI ? ['--import', 'SwiftUI'] : []), ...reachable(entry.dependencies.filter((d) => d !== 'SwiftUI')).flatMap((d) => ['--external', join(renderer, 'Sources/Device', d, byHand(d) ? `${d}.swift` : `${d}.generated.swift`)]), ...entry.dependencies.filter((d) => d !== 'SwiftUI').flatMap((d) => [exports.includes(d) || reexported.has(d) ? '--export' : '--import', moduleOf(d)]), reexported.size || files.some((f) => f.endsWith('.synthesized.swift')) ? '--export' : '--import', 'MotuCoreGraphics', '--used', join(work, 'used.json'), '--drop', join(work, 'drop.json'), '--map', join(work, 'map.json'), ...files]);
+    return run(tool, ['--framework', name, 'stubs', '--whole-under', String(WHOLE), ...(swiftUI ? ['--import', 'SwiftUI'] : []), ...reachable(entry.dependencies.filter((d) => d !== 'SwiftUI')).flatMap((d) => ['--external', join(renderer, 'Sources/Device', d, byHand(d) ? `${d}.swift` : `${d}.generated.swift`)]), ...entry.dependencies.filter((d) => d !== 'SwiftUI').flatMap((d) => [exports.includes(d) || reexported.has(d) ? '--export' : '--import', moduleOf(d)]), reexported.size || files.some((f) => f.endsWith('.synthesized.swift')) ? '--export' : '--import', 'MotuCoreGraphics', ...(simd ? [simd, 'MotuSimd'] : []), '--used', join(work, 'used.json'), '--drop', join(work, 'drop.json'), '--map', join(work, 'map.json'), ...files]);
   };
   // `members` (frameworks.json): what motu adds inside a class, where a subclass can override it; written on
   // the class's own line, so the map's lines hold.
@@ -218,7 +222,8 @@ for (const name of names) {
       // Two printings of one declaration (a type's own and an extension's): the first stays.
       if (/^invalid redeclaration of /.test(message) && (!dropped.has(`again: ${id}`) || again.has(id))) { again.add(id); id = `again: ${id}`; }
       // A type that does not conform: the conformance goes, not the type.
-      const conformance = message.match(/^type '([^']+)' does not conform to protocol '([^']+)'/);
+      // (So does one the class above it has here already: MTKView's to CALayerDelegate, which is UIView's.)
+      const conformance = message.match(/^type '([^']+)' does not conform to protocol '([^']+)'/) ?? message.match(/^redundant conformance of '([^']+)' to protocol '([^']+)'/);
       // (Hashable and Comparable are Equatable: one that is not Equatable is not them either.)
       if (conformance && conformance[1].split('.').pop() === id.replace(/^extension /, '').split('.').pop()) {
         const without = `${id}: ${conformance[2].split('.').pop()}`;

@@ -74,6 +74,11 @@ public func os_log(_ message: StaticString, dso: UnsafeRawPointer? = nil, log: O
     let format = "\(message)".replacingOccurrences(of: "%\\{[^}]*\\}", with: "%", options: .regularExpression)
     Logger(log).log(level: type, OSLogMessage(stringLiteral: String(format: format, arguments: args)))
 }
+/// With what Objective-C bridges and Swift alone does not: a dictionary, an array.
+@_disfavoredOverload
+public func os_log(_ message: StaticString, dso: UnsafeRawPointer? = nil, log: OSLog = .default, type: OSLogType = .default, _ args: Any...) {
+    Logger(log).log(level: type, OSLogMessage(stringLiteral: (["\(message)"] + args.map { "\($0)" }).joined(separator: " ")))
+}
 /// A type before the C function's format string.
 public func os_log(_ type: OSLogType, dso: UnsafeRawPointer? = nil, log: OSLog = .default, _ message: StaticString, _ args: CVarArg...) {
     let format = "\(message)".replacingOccurrences(of: "%\\{[^}]*\\}", with: "%", options: .regularExpression)

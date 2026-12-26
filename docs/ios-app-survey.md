@@ -868,3 +868,47 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Left untouched**, neither fetched nor read, for unseen scores to come: the last 100 of the first and the last 268 of the second.
 - **What was thought wrong**: that the stubs of Apple's frameworks hold only what apps were counted to use. Nearly all are generated whole. What an app finds missing is what the generator dropped because it did not compile on Linux, what motu writes by hand (Core Data, SwiftData, Core Text), Foundation, or
   SwiftUI's own.
+
+**185 apps held up to those rules.** The engine at `b82cd10d` with motu at `3a589557` before, what this section is committed with after:
+
+| | Compile whole | Lost |
+| --- | --- | --- |
+| Before anything | 76 of 185 (41 %) | |
+| Round 1: SceneKit, ARKit and HealthKit whole; the dropped parts of AVFoundation, Core Image, Vision, CloudKit and others; SQLite | 94 of 185 | 1, by a name of ours that hid its own (mended) |
+| Round 2: StoreKit, Network and MetalKit with less dropped; iCloud's records and sharing; measures written as text | 101 of 185 | none |
+| Round 3: what one or two lines asked | **102 of 185 (55 %)** | none |
+
+**The first hundred, surveyed again: 99 of 166** (97 when they were left). They were not worked on.
+
+| An app's own files | Before | After |
+| --- | --- | --- |
+| 1 to 9 | 25 of 42 | 29 of 42 |
+| 10 to 29 | 34 of 70 | 41 of 70 |
+| 30 to 99 | 16 of 61 | 29 of 61 |
+| 100 and more | 1 of 11 | 3 of 11 |
+
+(One app is not read.) 5,403 of their 6,017 own files have no error.
+
+**The sixth ten, measured again: 5 of 9 compile** (3), **and all five open.** They are no longer unseen; what stopped them was worked on. Beside the iOS recordings of before, within 4 points or less:
+
+| App | Before | Now |
+| --- | --- | --- |
+| Wordle-Like-iOS-Game | stopped as it opened | 92 of 96: its lists of words are read, and an image inside a text (`Text(Image(…))`) is drawn; it was blank |
+| IDResistors | did not compile | 15 of 15: symbols of its own, saved again by a drawing program, were read at the wrong scale and made the page wider than the screen |
+| minesweeper_swiftui | 6 of 11 | 11 of 12: the back button is there (`navigationBarItems` was lost under a `.sheet`) |
+| pelicula | did not compile | its first screen, 5 of 5; no more was recorded that can be reached |
+| Tsuki | 17 of 21 | 17 of 21 |
+
+**Compiling is not running, so a sample was run**: every third by name of the 26 that compile now and did not. All nine build; **eight open and are walked without a stop, one stops** (Particlized: it draws with Metal, which there is none of).
+None has been compared with iOS. By eye, four are whole (CaptureFlow, MyCardBook, PrivacyScreen, plantly but for pictures the survey had not kept), and four have nothing to do here: CreateWorkoutSampleData says the device has no health data, the ARKit demo has no camera,
+Yamler edits documents and iOS's document browser is not made, CVAG is a sheet over an empty page, whose cause was not looked for.
+**So of nine that compile now, about four could be used.** The number of apps that compile says more than the number that work.
+
+**What stands in, and what it does not do.** SceneKit, ARKit, HealthKit, StoreKit, CloudKit and Core ML compile and answer with nothing: no scene, no camera, nothing to sell. SQLite is the system's own and works; HealthKit's units convert. A tab's badge is not drawn. `scrollPosition` and `scrollTargetBehavior` are made from Apple's
+documentation; no recording of iOS has checked them.
+
+**What still stops the other 83**: 21 have five errors or fewer, 42 twenty or fewer, 18 over a hundred. Most are alone in their reason: a file or key the app keeps out of its repository, a package in Objective-C or already compiled (Realm, Google's sign-in), Metal's own shaders, MIDI, code for the Mac.
+**No gap left is met in more than four of them, and nearly always beside others**, so another survey of this kind would not pay.
+
+**Nothing that worked is lost**: the corpus beside iOS is the same on every count (1595 · 1382 · 1361 · 1347 of 1652; held out 220 · 174 · 166 · 164 of 275; iPad 1380 · 1198 · 1158 · 1148), the 14 apps compared with iOS keep 567 of 581 elements within 4 points, SwiftLift 65 of 67, XiaoWaiStudio-iOS 19 of 19 and
+rick-and-morty-app 60 of 60. The last one is slow: 7 to 14 seconds of work for a page of 200 pictures, as before; its fourth screen was first shot before its rows had arrived.

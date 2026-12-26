@@ -24,6 +24,7 @@ import FoundationNetworking
 import SwiftUI
 @_exported import UIKit
 @_exported import MotuCoreGraphics
+@_exported import MotuSimd
 
 open class SK3DNode: SKNode {
     public override init() { super.init() }
@@ -32,6 +33,8 @@ open class SK3DNode: SKNode {
     required public init?(coder aDecoder: NSCoder) { super.init(); Behaviour.call("SpriteKit.SK3DNode.init(coder:)", [self, aDecoder]) }
     open var viewportSize: CGSize { get { _stubValues.get("SK3DNode.viewportSize", "SpriteKit.SK3DNode.viewportSize", Behaviour.value("SpriteKit.SK3DNode.viewportSize", [self])) } set { _stubValues.set("SK3DNode.viewportSize", newValue); Behaviour.call("SpriteKit.SK3DNode.viewportSize=", [self, newValue]) } }
     open var sceneTime: TimeInterval { get { _stubValues.get("SK3DNode.sceneTime", "SpriteKit.SK3DNode.sceneTime", Behaviour.value("SpriteKit.SK3DNode.sceneTime", [self])) } set { _stubValues.set("SK3DNode.sceneTime", newValue); Behaviour.call("SpriteKit.SK3DNode.sceneTime=", [self, newValue]) } }
+    open func projectPoint(_ point: vector_float3) -> vector_float3 { Stub.answer(Behaviour.value("SpriteKit.SK3DNode.projectPoint(_:)", [self, point]), "SpriteKit.SK3DNode.projectPoint(_:)") }
+    open func unprojectPoint(_ point: vector_float3) -> vector_float3 { Stub.answer(Behaviour.value("SpriteKit.SK3DNode.unprojectPoint(_:)", [self, point]), "SpriteKit.SK3DNode.unprojectPoint(_:)") }
     open var isPlaying: Bool { get { _stubValues.get("SK3DNode.isPlaying", "SpriteKit.SK3DNode.isPlaying", Behaviour.value("SpriteKit.SK3DNode.isPlaying", [self])) } set { _stubValues.set("SK3DNode.isPlaying", newValue); Behaviour.call("SpriteKit.SK3DNode.isPlaying=", [self, newValue]) } }
     open var loops: Bool { get { _stubValues.get("SK3DNode.loops", "SpriteKit.SK3DNode.loops", Behaviour.value("SpriteKit.SK3DNode.loops", [self])) } set { _stubValues.set("SK3DNode.loops", newValue); Behaviour.call("SpriteKit.SK3DNode.loops=", [self, newValue]) } }
     open var autoenablesDefaultLighting: Bool { get { _stubValues.get("SK3DNode.autoenablesDefaultLighting", "SpriteKit.SK3DNode.autoenablesDefaultLighting", Behaviour.value("SpriteKit.SK3DNode.autoenablesDefaultLighting", [self])) } set { _stubValues.set("SK3DNode.autoenablesDefaultLighting", newValue); Behaviour.call("SpriteKit.SK3DNode.autoenablesDefaultLighting=", [self, newValue]) } }
@@ -168,7 +171,13 @@ open class SKAttributeValue: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { SKAttributeValue() } }
     public convenience init(float value: Float) { self.init(); Behaviour.call("SpriteKit.SKAttributeValue.init(float:)", [self, value]) }
+    public convenience init(vectorFloat2 value: vector_float2) { self.init(); Behaviour.call("SpriteKit.SKAttributeValue.init(vectorFloat2:)", [self, value]) }
+    public convenience init(vectorFloat3 value: vector_float3) { self.init(); Behaviour.call("SpriteKit.SKAttributeValue.init(vectorFloat3:)", [self, value]) }
+    public convenience init(vectorFloat4 value: vector_float4) { self.init(); Behaviour.call("SpriteKit.SKAttributeValue.init(vectorFloat4:)", [self, value]) }
     open var floatValue: Float { get { _stubValues.get("SKAttributeValue.floatValue", "SpriteKit.SKAttributeValue.floatValue", Behaviour.value("SpriteKit.SKAttributeValue.floatValue", [self])) } set { _stubValues.set("SKAttributeValue.floatValue", newValue); Behaviour.call("SpriteKit.SKAttributeValue.floatValue=", [self, newValue]) } }
+    open var vectorFloat2Value: vector_float2 { get { _stubValues.get("SKAttributeValue.vectorFloat2Value", "SpriteKit.SKAttributeValue.vectorFloat2Value", Behaviour.value("SpriteKit.SKAttributeValue.vectorFloat2Value", [self])) } set { _stubValues.set("SKAttributeValue.vectorFloat2Value", newValue); Behaviour.call("SpriteKit.SKAttributeValue.vectorFloat2Value=", [self, newValue]) } }
+    open var vectorFloat3Value: vector_float3 { get { _stubValues.get("SKAttributeValue.vectorFloat3Value", "SpriteKit.SKAttributeValue.vectorFloat3Value", Behaviour.value("SpriteKit.SKAttributeValue.vectorFloat3Value", [self])) } set { _stubValues.set("SKAttributeValue.vectorFloat3Value", newValue); Behaviour.call("SpriteKit.SKAttributeValue.vectorFloat3Value=", [self, newValue]) } }
+    open var vectorFloat4Value: vector_float4 { get { _stubValues.get("SKAttributeValue.vectorFloat4Value", "SpriteKit.SKAttributeValue.vectorFloat4Value", Behaviour.value("SpriteKit.SKAttributeValue.vectorFloat4Value", [self])) } set { _stubValues.set("SKAttributeValue.vectorFloat4Value", newValue); Behaviour.call("SpriteKit.SKAttributeValue.vectorFloat4Value=", [self, newValue]) } }
 }
 extension SKAttributeValue: _StubMakeable {}
 open class SKAudioNode: SKNode {
@@ -301,18 +310,22 @@ open class SKFieldNode: SKNode {
     open var isEnabled: Bool { get { _stubValues.get("SKFieldNode.isEnabled", "SpriteKit.SKFieldNode.isEnabled", Behaviour.value("SpriteKit.SKFieldNode.isEnabled", [self])) } set { _stubValues.set("SKFieldNode.isEnabled", newValue); Behaviour.call("SpriteKit.SKFieldNode.isEnabled=", [self, newValue]) } }
     open var isExclusive: Bool { get { _stubValues.get("SKFieldNode.isExclusive", "SpriteKit.SKFieldNode.isExclusive", Behaviour.value("SpriteKit.SKFieldNode.isExclusive", [self])) } set { _stubValues.set("SKFieldNode.isExclusive", newValue); Behaviour.call("SpriteKit.SKFieldNode.isExclusive=", [self, newValue]) } }
     open var categoryBitMask: UInt32 { get { _stubValues.get("SKFieldNode.categoryBitMask", "SpriteKit.SKFieldNode.categoryBitMask", Behaviour.value("SpriteKit.SKFieldNode.categoryBitMask", [self])) } set { _stubValues.set("SKFieldNode.categoryBitMask", newValue); Behaviour.call("SpriteKit.SKFieldNode.categoryBitMask=", [self, newValue]) } }
+    open var direction: vector_float3 { get { _stubValues.get("SKFieldNode.direction", "SpriteKit.SKFieldNode.direction", Behaviour.value("SpriteKit.SKFieldNode.direction", [self])) } set { _stubValues.set("SKFieldNode.direction", newValue); Behaviour.call("SpriteKit.SKFieldNode.direction=", [self, newValue]) } }
     open var smoothness: Float { get { _stubValues.get("SKFieldNode.smoothness", "SpriteKit.SKFieldNode.smoothness", Behaviour.value("SpriteKit.SKFieldNode.smoothness", [self])) } set { _stubValues.set("SKFieldNode.smoothness", newValue); Behaviour.call("SpriteKit.SKFieldNode.smoothness=", [self, newValue]) } }
     open var animationSpeed: Float { get { _stubValues.get("SKFieldNode.animationSpeed", "SpriteKit.SKFieldNode.animationSpeed", Behaviour.value("SpriteKit.SKFieldNode.animationSpeed", [self])) } set { _stubValues.set("SKFieldNode.animationSpeed", newValue); Behaviour.call("SpriteKit.SKFieldNode.animationSpeed=", [self, newValue]) } }
     open var texture: SKTexture? { get { _stubValues.get("SKFieldNode.texture", "SpriteKit.SKFieldNode.texture", Behaviour.value("SpriteKit.SKFieldNode.texture", [self])) } set { _stubValues.set("SKFieldNode.texture", newValue); Behaviour.call("SpriteKit.SKFieldNode.texture=", [self, newValue]) } }
     open class func dragField() -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.dragField()", []), "SpriteKit.SKFieldNode.dragField()") }
     open class func vortexField() -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.vortexField()", []), "SpriteKit.SKFieldNode.vortexField()") }
     open class func radialGravityField() -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.radialGravityField()", []), "SpriteKit.SKFieldNode.radialGravityField()") }
+    open class func linearGravityField(withVector direction: vector_float3) -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.linearGravityField(withVector:)", [direction]), "SpriteKit.SKFieldNode.linearGravityField(withVector:)") }
+    open class func velocityField(withVector direction: vector_float3) -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.velocityField(withVector:)", [direction]), "SpriteKit.SKFieldNode.velocityField(withVector:)") }
     open class func velocityField(with velocityTexture: SKTexture) -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.velocityField(with:)", [velocityTexture]), "SpriteKit.SKFieldNode.velocityField(with:)") }
     open class func noiseField(withSmoothness smoothness: CGFloat, animationSpeed speed: CGFloat) -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.noiseField(withSmoothness:animationSpeed:)", [smoothness, speed]), "SpriteKit.SKFieldNode.noiseField(withSmoothness:animationSpeed:)") }
     open class func turbulenceField(withSmoothness smoothness: CGFloat, animationSpeed speed: CGFloat) -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.turbulenceField(withSmoothness:animationSpeed:)", [smoothness, speed]), "SpriteKit.SKFieldNode.turbulenceField(withSmoothness:animationSpeed:)") }
     open class func springField() -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.springField()", []), "SpriteKit.SKFieldNode.springField()") }
     open class func electricField() -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.electricField()", []), "SpriteKit.SKFieldNode.electricField()") }
     open class func magneticField() -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.magneticField()", []), "SpriteKit.SKFieldNode.magneticField()") }
+    open class func customField(evaluationBlock block: @escaping SKFieldForceEvaluator) -> SKFieldNode { Stub.answer(Behaviour.value("SpriteKit.SKFieldNode.customField(evaluationBlock:)", [block]), "SpriteKit.SKFieldNode.customField(evaluationBlock:)") }
 }
 public enum SKInterpolationMode: Int, @unchecked Sendable {
     case linear = 1
@@ -582,6 +595,7 @@ open class SKPhysicsWorld: NSObject {
     open func add(_ joint: SKPhysicsJoint) { Behaviour.call("SpriteKit.SKPhysicsWorld.add(_:)", [self, joint]) }
     open func remove(_ joint: SKPhysicsJoint) { Behaviour.call("SpriteKit.SKPhysicsWorld.remove(_:)", [self, joint]) }
     open func removeAllJoints() { Behaviour.call("SpriteKit.SKPhysicsWorld.removeAllJoints()", [self]) }
+    open func sampleFields(at position: vector_float3) -> vector_float3 { Stub.answer(Behaviour.value("SpriteKit.SKPhysicsWorld.sampleFields(at:)", [self, position]), "SpriteKit.SKPhysicsWorld.sampleFields(at:)") }
     open func body(at point: CGPoint) -> SKPhysicsBody? { Stub.answer(Behaviour.value("SpriteKit.SKPhysicsWorld.body(at:)", [self, point]), "SpriteKit.SKPhysicsWorld.body(at:)") }
     open func body(in rect: CGRect) -> SKPhysicsBody? { Stub.answer(Behaviour.value("SpriteKit.SKPhysicsWorld.body(in:)", [self, rect]), "SpriteKit.SKPhysicsWorld.body(in:)") }
     open func body(alongRayStart start: CGPoint, end: CGPoint) -> SKPhysicsBody? { Stub.answer(Behaviour.value("SpriteKit.SKPhysicsWorld.body(alongRayStart:end:)", [self, start, end]), "SpriteKit.SKPhysicsWorld.body(alongRayStart:end:)") }
@@ -953,6 +967,12 @@ open class SKTransformNode: SKNode {
     nonisolated open override class func _stubMake() -> Any { Stub.made { SKTransformNode() } }
     open var xRotation: CGFloat { get { _stubValues.get("SKTransformNode.xRotation", "SpriteKit.SKTransformNode.xRotation", Behaviour.value("SpriteKit.SKTransformNode.xRotation", [self])) } set { _stubValues.set("SKTransformNode.xRotation", newValue); Behaviour.call("SpriteKit.SKTransformNode.xRotation=", [self, newValue]) } }
     open var yRotation: CGFloat { get { _stubValues.get("SKTransformNode.yRotation", "SpriteKit.SKTransformNode.yRotation", Behaviour.value("SpriteKit.SKTransformNode.yRotation", [self])) } set { _stubValues.set("SKTransformNode.yRotation", newValue); Behaviour.call("SpriteKit.SKTransformNode.yRotation=", [self, newValue]) } }
+    open func setEulerAngles(_ euler: vector_float3) { Behaviour.call("SpriteKit.SKTransformNode.setEulerAngles(_:)", [self, euler]) }
+    open func eulerAngles() -> vector_float3 { Stub.answer(Behaviour.value("SpriteKit.SKTransformNode.eulerAngles()", [self]), "SpriteKit.SKTransformNode.eulerAngles()") }
+    open func setRotationMatrix(_ rotationMatrix: matrix_float3x3) { Behaviour.call("SpriteKit.SKTransformNode.setRotationMatrix(_:)", [self, rotationMatrix]) }
+    open func rotationMatrix() -> matrix_float3x3 { Stub.answer(Behaviour.value("SpriteKit.SKTransformNode.rotationMatrix()", [self]), "SpriteKit.SKTransformNode.rotationMatrix()") }
+    open func setQuaternion(_ quaternion: simd_quatf) { Behaviour.call("SpriteKit.SKTransformNode.setQuaternion(_:)", [self, quaternion]) }
+    open func quaternion() -> simd_quatf { Stub.answer(Behaviour.value("SpriteKit.SKTransformNode.quaternion()", [self]), "SpriteKit.SKTransformNode.quaternion()") }
 }
 public enum SKTransitionDirection: Int, @unchecked Sendable {
     case up = 0
@@ -1000,8 +1020,18 @@ open class SKUniform: NSObject {
     open var uniformType: SKUniformType { get { _stubValues.get("SKUniform.uniformType", "SpriteKit.SKUniform.uniformType", Behaviour.value("SpriteKit.SKUniform.uniformType", [self])) } }
     open var textureValue: SKTexture? { get { _stubValues.get("SKUniform.textureValue", "SpriteKit.SKUniform.textureValue", Behaviour.value("SpriteKit.SKUniform.textureValue", [self])) } set { _stubValues.set("SKUniform.textureValue", newValue); Behaviour.call("SpriteKit.SKUniform.textureValue=", [self, newValue]) } }
     open var floatValue: Float { get { _stubValues.get("SKUniform.floatValue", "SpriteKit.SKUniform.floatValue", Behaviour.value("SpriteKit.SKUniform.floatValue", [self])) } set { _stubValues.set("SKUniform.floatValue", newValue); Behaviour.call("SpriteKit.SKUniform.floatValue=", [self, newValue]) } }
+    open var vectorFloat2Value: vector_float2 { get { _stubValues.get("SKUniform.vectorFloat2Value", "SpriteKit.SKUniform.vectorFloat2Value", Behaviour.value("SpriteKit.SKUniform.vectorFloat2Value", [self])) } set { _stubValues.set("SKUniform.vectorFloat2Value", newValue); Behaviour.call("SpriteKit.SKUniform.vectorFloat2Value=", [self, newValue]) } }
+    open var vectorFloat3Value: vector_float3 { get { _stubValues.get("SKUniform.vectorFloat3Value", "SpriteKit.SKUniform.vectorFloat3Value", Behaviour.value("SpriteKit.SKUniform.vectorFloat3Value", [self])) } set { _stubValues.set("SKUniform.vectorFloat3Value", newValue); Behaviour.call("SpriteKit.SKUniform.vectorFloat3Value=", [self, newValue]) } }
+    open var vectorFloat4Value: vector_float4 { get { _stubValues.get("SKUniform.vectorFloat4Value", "SpriteKit.SKUniform.vectorFloat4Value", Behaviour.value("SpriteKit.SKUniform.vectorFloat4Value", [self])) } set { _stubValues.set("SKUniform.vectorFloat4Value", newValue); Behaviour.call("SpriteKit.SKUniform.vectorFloat4Value=", [self, newValue]) } }
+    open var matrixFloat3x3Value: matrix_float3x3 { get { _stubValues.get("SKUniform.matrixFloat3x3Value", "SpriteKit.SKUniform.matrixFloat3x3Value", Behaviour.value("SpriteKit.SKUniform.matrixFloat3x3Value", [self])) } set { _stubValues.set("SKUniform.matrixFloat3x3Value", newValue); Behaviour.call("SpriteKit.SKUniform.matrixFloat3x3Value=", [self, newValue]) } }
+    open var matrixFloat4x4Value: matrix_float4x4 { get { _stubValues.get("SKUniform.matrixFloat4x4Value", "SpriteKit.SKUniform.matrixFloat4x4Value", Behaviour.value("SpriteKit.SKUniform.matrixFloat4x4Value", [self])) } set { _stubValues.set("SKUniform.matrixFloat4x4Value", newValue); Behaviour.call("SpriteKit.SKUniform.matrixFloat4x4Value=", [self, newValue]) } }
     public init(name: String) { super.init(); _stubValues.set("SKUniform.name", name as String); Behaviour.call("SpriteKit.SKUniform.init(name:)", [self, name]) }
     public init(name: String, texture: SKTexture?) { super.init(); _stubValues.set("SKUniform.name", name as String); Behaviour.call("SpriteKit.SKUniform.init(name:texture:)", [self, name, texture]) }
+    public init(name: String, vectorFloat2 value: vector_float2) { super.init(); _stubValues.set("SKUniform.name", name as String); Behaviour.call("SpriteKit.SKUniform.init(name:vectorFloat2:)", [self, name, value]) }
+    public init(name: String, vectorFloat3 value: vector_float3) { super.init(); _stubValues.set("SKUniform.name", name as String); Behaviour.call("SpriteKit.SKUniform.init(name:vectorFloat3:)", [self, name, value]) }
+    public init(name: String, vectorFloat4 value: vector_float4) { super.init(); _stubValues.set("SKUniform.name", name as String); Behaviour.call("SpriteKit.SKUniform.init(name:vectorFloat4:)", [self, name, value]) }
+    public init(name: String, matrixFloat3x3 value: matrix_float3x3) { super.init(); _stubValues.set("SKUniform.name", name as String); Behaviour.call("SpriteKit.SKUniform.init(name:matrixFloat3x3:)", [self, name, value]) }
+    public init(name: String, matrixFloat4x4 value: matrix_float4x4) { super.init(); _stubValues.set("SKUniform.name", name as String); Behaviour.call("SpriteKit.SKUniform.init(name:matrixFloat4x4:)", [self, name, value]) }
 }
 extension SKUniform: _StubMakeable {}
 open class SKVideoNode: SKNode {
@@ -1069,6 +1099,8 @@ open class SKWarpGeometryGrid: SKWarpGeometry {
     open var numberOfColumns: Int { get { _stubValues.get("SKWarpGeometryGrid.numberOfColumns", "SpriteKit.SKWarpGeometryGrid.numberOfColumns", Behaviour.value("SpriteKit.SKWarpGeometryGrid.numberOfColumns", [self])) } }
     open var numberOfRows: Int { get { _stubValues.get("SKWarpGeometryGrid.numberOfRows", "SpriteKit.SKWarpGeometryGrid.numberOfRows", Behaviour.value("SpriteKit.SKWarpGeometryGrid.numberOfRows", [self])) } }
     open var vertexCount: Int { get { _stubValues.get("SKWarpGeometryGrid.vertexCount", "SpriteKit.SKWarpGeometryGrid.vertexCount", Behaviour.value("SpriteKit.SKWarpGeometryGrid.vertexCount", [self])) } }
+    open func sourcePosition(at index: Int) -> vector_float2 { Stub.answer(Behaviour.value("SpriteKit.SKWarpGeometryGrid.sourcePosition(at:)", [self, index]), "SpriteKit.SKWarpGeometryGrid.sourcePosition(at:)") }
+    open func destPosition(at index: Int) -> vector_float2 { Stub.answer(Behaviour.value("SpriteKit.SKWarpGeometryGrid.destPosition(at:)", [self, index]), "SpriteKit.SKWarpGeometryGrid.destPosition(at:)") }
     public func replacingBySourcePositions(positions source: [SIMD2<Float>]) -> SKWarpGeometryGrid { Stub.answer(Behaviour.value("SpriteKit.SKWarpGeometryGrid.replacingBySourcePositions(positions:)", [self, source]), "SpriteKit.SKWarpGeometryGrid.replacingBySourcePositions(positions:)") }
     public func replacingByDestinationPositions(positions destination: [SIMD2<Float>]) -> SKWarpGeometryGrid { Stub.answer(Behaviour.value("SpriteKit.SKWarpGeometryGrid.replacingByDestinationPositions(positions:)", [self, destination]), "SpriteKit.SKWarpGeometryGrid.replacingByDestinationPositions(positions:)") }
 }
@@ -1110,6 +1142,7 @@ extension SKAction {
     public convenience init?(named name: String, from url: URL) { self.init(); Behaviour.call("SpriteKit.SKAction.init(named:from:)", [self, name, url]) }
     public convenience init?(named name: String, from url: URL, duration: TimeInterval) { self.init(); _stubValues.set("SKAction.duration", duration as TimeInterval); Behaviour.call("SpriteKit.SKAction.init(named:from:duration:)", [self, name, url, duration]) }
 }
+public typealias SKFieldForceEvaluator = (vector_float3, vector_float3, Float, Float, TimeInterval) -> vector_float3
 extension UITouch {
     open func location(in node: SKNode) -> CGPoint { Stub.answer(Behaviour.value("SpriteKit.UITouch.location(in:)", [self, node]), "SpriteKit.UITouch.location(in:)") }
     open func previousLocation(in node: SKNode) -> CGPoint { Stub.answer(Behaviour.value("SpriteKit.UITouch.previousLocation(in:)", [self, node]), "SpriteKit.UITouch.previousLocation(in:)") }

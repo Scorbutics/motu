@@ -48,7 +48,7 @@ Git rules:
 ## Setup (what CI's `.github/workflows/ios-engine.yml` does, on Ubuntu 24.04)
 
 ```bash
-sudo apt-get install -y --no-install-recommends libharfbuzz-dev libfreetype-dev zlib1g-dev pkg-config libssl-dev uuid-dev
+sudo apt-get install -y --no-install-recommends libharfbuzz-dev libfreetype-dev zlib1g-dev libsqlite3-dev pkg-config libssl-dev uuid-dev
 curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz | tar xz -C ~/toolchains
 curl -fsSL -o /tmp/inter.zip https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
 unzip -j -o /tmp/inter.zip InterVariable.ttf -d ~/fonts           # Inter on BOTH sides (never SF Pro, never Wiggles' Sailec)

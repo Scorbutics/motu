@@ -21,6 +21,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import CoreLocation
 @_exported import MotuCoreGraphics
 
 final public class CKSyncEngine: Sendable {
@@ -234,8 +235,6 @@ extension CKSyncEngine.SendChangesOptions: StubDefault { public static var stubD
 extension CKSyncEngine.SendChangesContext: StubDefault { public static var stubDefault: CKSyncEngine.SendChangesContext { CKSyncEngine.SendChangesContext() } }
 extension CKSyncEngine.SyncReason: StubFirstCase { public static var stubDefault: CKSyncEngine.SyncReason { .scheduled } }
 extension CKSyncEngine: _StubMakeable {}
-public protocol CKRecordValueProtocol {
-}
 public protocol CKSyncEngineDelegate: AnyObject, Sendable {
     func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async
     func nextRecordZoneChangeBatch(_ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine) async -> CKSyncEngine.RecordZoneChangeBatch?
@@ -691,7 +690,9 @@ open class CKLocationSortDescriptor {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated open class func _stubMake() -> Any { Stub.made { CKLocationSortDescriptor() } }
+    public init(key: String, relativeLocation: CLLocation) { _stubValues.set("CKLocationSortDescriptor.relativeLocation", relativeLocation as CLLocation); Behaviour.call("CloudKit.CKLocationSortDescriptor.init(key:relativeLocation:)", [self, key, relativeLocation]) }
     required public init(coder aDecoder: NSCoder) { Behaviour.call("CloudKit.CKLocationSortDescriptor.init(coder:)", [self, aDecoder]) }
+    open var relativeLocation: CLLocation { get { _stubValues.get("CKLocationSortDescriptor.relativeLocation", "CloudKit.CKLocationSortDescriptor.relativeLocation", Behaviour.value("CloudKit.CKLocationSortDescriptor.relativeLocation", [self])) } }
 }
 extension CKLocationSortDescriptor: _StubMakeable {}
 open class CKModifyRecordZonesOperation: CKDatabaseOperation {
@@ -872,8 +873,6 @@ open class CKQueryOperation: CKDatabaseOperation {
     }
 }
 extension CKQueryOperation.Cursor: _StubMakeable {}
-public protocol __CKRecordObjCValue: AnyObject {
-}
 open class CKRecord: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -885,7 +884,6 @@ open class CKRecord: NSObject {
     open var lastModifiedUserRecordID: CKRecord.ID? { get { _stubValues.get("CKRecord.lastModifiedUserRecordID", "CloudKit.CKRecord.lastModifiedUserRecordID", Behaviour.value("CloudKit.CKRecord.lastModifiedUserRecordID", [self])) } }
     open var modificationDate: Date? { get { _stubValues.get("CKRecord.modificationDate", "CloudKit.CKRecord.modificationDate", Behaviour.value("CloudKit.CKRecord.modificationDate", [self])) } }
     open func allTokens() -> [String] { Stub.answer(Behaviour.value("CloudKit.CKRecord.allTokens()", [self]), "CloudKit.CKRecord.allTokens()") }
-    open subscript(key: String) -> (any __CKRecordObjCValue)? { get { Stub.value("CloudKit.CKRecord.subscript(key:)") } }
     open func encodeSystemFields(with coder: NSCoder) { Behaviour.call("CloudKit.CKRecord.encodeSystemFields(with:)", [self, coder]) }
     open var share: CKRecord.Reference? { get { _stubValues.get("CKRecord.share", "CloudKit.CKRecord.share", Behaviour.value("CloudKit.CKRecord.share", [self])) } }
     open var parent: CKRecord.Reference? { get { _stubValues.get("CKRecord.parent", "CloudKit.CKRecord.parent", Behaviour.value("CloudKit.CKRecord.parent", [self])) } set { _stubValues.set("CKRecord.parent", newValue); Behaviour.call("CloudKit.CKRecord.parent=", [self, newValue]) } }
@@ -893,10 +891,6 @@ open class CKRecord: NSObject {
     open func setParent(_ parentRecordID: CKRecord.ID?) { Behaviour.call("CloudKit.CKRecord.setParent(_:)", [self, parentRecordID]) }
     public func makeIterator() -> CKRecordKeyValueIterator { Stub.answer(Behaviour.value("CloudKit.CKRecord.makeIterator()", [self]), "CloudKit.CKRecord.makeIterator()") }
     @available(swift 4.2) public var recordType: CKRecord.RecordType { get { _stubValues.get("CKRecord.recordType", "CloudKit.CKRecord.recordType", Behaviour.value("CloudKit.CKRecord.recordType", [self])) } }
-    @available(swift 4.2) public func object(forKey key: CKRecord.FieldKey) -> (any __CKRecordObjCValue)? { Stub.answer(Behaviour.value("CloudKit.CKRecord.object(forKey:)", [self, key]), "CloudKit.CKRecord.object(forKey:)") }
-    @available(swift 4.2) public func setObject(_ object: (any __CKRecordObjCValue)?, forKey key: CKRecord.FieldKey) { Behaviour.call("CloudKit.CKRecord.setObject(_:forKey:)", [self, object, key]) }
-    @available(swift 4.2) public func allKeys() -> [CKRecord.FieldKey] { Stub.answer(Behaviour.value("CloudKit.CKRecord.allKeys()", [self]), "CloudKit.CKRecord.allKeys()") }
-    @available(swift 4.2) public func changedKeys() -> [CKRecord.FieldKey] { Stub.answer(Behaviour.value("CloudKit.CKRecord.changedKeys()", [self]), "CloudKit.CKRecord.changedKeys()") }
     open var encryptedValues: any CKRecordKeyValueSetting & Sendable { get { _stubValues.get("CKRecord.encryptedValues", "CloudKit.CKRecord.encryptedValues", Behaviour.value("CloudKit.CKRecord.encryptedValues", [self])) } }
     @available(swift 4.2) public enum SystemType {
         public static var userRecord: CKRecord.RecordType { get { Stub.statics.get("CKRecord.SystemType.userRecord", "CloudKit.CKRecord.SystemType.userRecord", Behaviour.value("CloudKit.CKRecord.SystemType.userRecord", [])) } }
@@ -936,20 +930,6 @@ open class CKRecord: NSObject {
 extension CKRecord.ID: _StubMakeable {}
 extension CKRecord.Reference: _StubMakeable {}
 extension CKRecord: _StubMakeable {}
-public protocol CKRecordKeyValueSetting: AnyObject {
-    func object(forKey key: String) -> (any __CKRecordObjCValue)?
-    func setObject(_ object: (any __CKRecordObjCValue)?, forKey key: String)
-    subscript(key: String) -> (any __CKRecordObjCValue)? { get set }
-    func allKeys() -> [String]
-    func changedKeys() -> [String]
-}
-extension CKRecordKeyValueSetting {
-    public func object(forKey key: String) -> (any __CKRecordObjCValue)? { Stub.answer(Behaviour.value("CloudKit.CKRecordKeyValueSetting.object(forKey:)", [key]), "CloudKit.CKRecordKeyValueSetting.object(forKey:)") }
-    public func setObject(_ object: (any __CKRecordObjCValue)?, forKey key: String) { Behaviour.call("CloudKit.CKRecordKeyValueSetting.setObject(_:forKey:)", [object, key]) }
-    public subscript(key: String) -> (any __CKRecordObjCValue)? { get { Stub.value("CloudKit.CKRecordKeyValueSetting.subscript(key:)") } set {} }
-    public func allKeys() -> [String] { Stub.answer(Behaviour.value("CloudKit.CKRecordKeyValueSetting.allKeys()", []), "CloudKit.CKRecordKeyValueSetting.allKeys()") }
-    public func changedKeys() -> [String] { Stub.answer(Behaviour.value("CloudKit.CKRecordKeyValueSetting.changedKeys()", []), "CloudKit.CKRecordKeyValueSetting.changedKeys()") }
-}
 open class CKRecordZone: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
@@ -1211,7 +1191,6 @@ extension CKRecordZone.ID {
 @available(swift, obsoleted: 4.2, renamed: "CKShare.SystemFieldKey.title") public var CKShareTitleKey: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKShareTitleKey", []), "CloudKit.CKShareTitleKey") } }
 @available(swift, obsoleted: 4.2, renamed: "CKShare.SystemFieldKey.thumbnailImageData") public var CKShareThumbnailImageDataKey: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKShareThumbnailImageDataKey", []), "CloudKit.CKShareThumbnailImageDataKey") } }
 @available(swift, obsoleted: 4.2, renamed: "CKShare.SystemFieldKey.shareType") public var CKShareTypeKey: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKShareTypeKey", []), "CloudKit.CKShareTypeKey") } }
-public typealias CKRecordValue = CloudKit.__CKRecordObjCValue
 extension CKSyncEngine.Configuration {
     public var description: Swift.String { get { Stub.answer(Behaviour.value("CloudKit.CKSyncEngine.Configuration.description", [self]), "CloudKit.CKSyncEngine.Configuration.description") } }
 }

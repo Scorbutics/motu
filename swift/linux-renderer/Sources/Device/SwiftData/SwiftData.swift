@@ -15,6 +15,7 @@
 // redraws the view that shows it.
 @_exported import Foundation
 @_exported import Observation
+import AppleAdditions
 
 // MARK: - Macros
 
@@ -42,6 +43,10 @@ public macro Unique<T>(_ constraints: [PartialKeyPath<T>]...) = #externalMacro(m
 
 @freestanding(declaration)
 public macro Index<T>(_ indices: [PartialKeyPath<T>]...) = #externalMacro(module: "SwiftDataMacros", type: "NoDeclarationMacro") where T: PersistentModel
+
+@attached(member, names: named(modelExecutor), named(modelContainer), named(init))
+@attached(extension, conformances: ModelActor)
+public macro ModelActor() = #externalMacro(module: "SwiftDataMacros", type: "ModelActorMacro")
 
 // MARK: - Models
 
@@ -241,11 +246,18 @@ public final class ModelContainer: Equatable, @unchecked Sendable {
 
     /// The context bound to the main actor, which a view's `modelContext` is.
     @MainActor public var mainContext: ModelContext {
-        if let main { return main }
-        let context = ModelContext(self)
-        main = context
-        return context
+        sharedContext
     }
+    /// The one context the store is, which a model actor works on too (its executor is the main actor's).
+    public var sharedContext: ModelContext {
+        lock.withLock {
+            if let main { return main }
+            let context = ModelContext(self)
+            main = context
+            return context
+        }
+    }
+    private let lock = NSLock()
 
     public func deleteAllData() { main?.removeAll() }
     public func erase() throws { main?.removeAll() }
@@ -350,7 +362,14 @@ public final class ModelContext: Equatable, Observable {
         }
     }
 
+    /// The changes made in the block, then saved.
+    public func transaction(block: () throws -> Void) throws {
+        try block()
+        try save()
+    }
+
     public func rollback() {}
+    public var undoManager: UndoManager?
     public func processPendingChanges() {}
 
     public func fetch<T: PersistentModel>(_ descriptor: FetchDescriptor<T>) throws -> [T] {
@@ -405,4 +424,30 @@ public final class ModelContext: Equatable, Observable {
     }
 
     public static func == (lhs: ModelContext, rhs: ModelContext) -> Bool { lhs === rhs }
+}
+
+// MARK: - Actors
+
+public protocol ModelExecutor: Executor {
+    var modelContext: ModelContext { get }
+}
+public protocol SerialModelExecutor: ModelExecutor, SerialExecutor {}
+
+/// The store is one context, the main actor's: an actor on it runs there too, so that nothing reads it while another
+/// writes.
+public final class DefaultSerialModelExecutor: SerialModelExecutor, @unchecked Sendable {
+    public let modelContext: ModelContext
+    public init(modelContext: ModelContext) { self.modelContext = modelContext }
+    public func enqueue(_ job: consuming ExecutorJob) { MainActor.shared.enqueue(UnownedJob(job)) }
+    public func asUnownedSerialExecutor() -> UnownedSerialExecutor { MainActor.sharedUnownedExecutor }
+}
+
+public protocol ModelActor: Actor {
+    nonisolated var modelContainer: ModelContainer { get }
+    nonisolated var modelExecutor: any ModelExecutor { get }
+}
+extension ModelActor {
+    public nonisolated var unownedExecutor: UnownedSerialExecutor { MainActor.sharedUnownedExecutor }
+    public var modelContext: ModelContext { modelExecutor.modelContext }
+    public subscript<T: PersistentModel>(id: PersistentIdentifier, as type: T.Type) -> T? { modelContext.registeredModel(for: id) }
 }

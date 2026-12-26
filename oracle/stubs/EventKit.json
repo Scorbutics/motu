@@ -11,13 +11,12 @@
   "EventKit.swiftinterface",
   "EventKit.synthesized.swift"
  ],
- "summary": "EventKit (whole): 37 types, 367 declarations written of 37 types",
+ "summary": "EventKit (whole): 37 types, 368 declarations written of 37 types",
  "whole": true,
  "used": 0,
  "dropped": {
   "EKError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "EKParticipant.abRecord(with:)": "cannot find type 'ABRecord' in scope",
-  "EKStructuredLocation.geoLocation": "cannot find type 'CLLocation' in scope",
   "EKStructuredLocation.init(mapItem:)": "cannot find type 'MKMapItem' in scope"
  }
 }

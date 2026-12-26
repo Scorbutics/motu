@@ -10,7 +10,7 @@
  "interfaces": [
   "MetalKit.synthesized.swift"
  ],
- "summary": "MetalKit (whole): 11 types, 62 declarations written of 12 types",
+ "summary": "MetalKit (whole): 12 types, 96 declarations written of 12 types",
  "whole": true,
  "used": 8,
  "dropped": {
@@ -35,8 +35,6 @@
   "MTKTextureLoader.newTexture(texture:options:completionHandler:)": "cannot find type 'MDLTexture' in scope",
   "MTKTextureLoader.newTextures(URLs:options:completionHandler:)": "'ArrayCallback' is not a member type of class 'MetalKit.MTKTextureLoader'",
   "MTKTextureLoader.newTextures(names:scaleFactor:bundle:options:completionHandler:)": "'ArrayCallback' is not a member type of class 'MetalKit.MTKTextureLoader'",
-  "MTKView": "redundant conformance of 'MTKView' to protocol 'CALayerDelegate'",
-  "MTKViewDelegate.draw(in:)": "cannot find type 'MTKView' in scope",
-  "MTKViewDelegate.mtkView(_:drawableSizeWillChange:)": "cannot find type 'MTKView' in scope"
+  "MTKView: CALayerDelegate": "redundant conformance of 'MTKView' to protocol 'CALayerDelegate'"
  }
 }

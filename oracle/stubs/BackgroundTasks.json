@@ -10,11 +10,12 @@
  "interfaces": [
   "BackgroundTasks.synthesized.swift"
  ],
- "summary": "BackgroundTasks (whole): 10 types, 25 members kept of 11 types",
+ "summary": "BackgroundTasks (whole): 11 types, 35 declarations written of 11 types",
  "whole": true,
  "used": 8,
  "dropped": {
-  "BGTaskScheduler.Error": "inheritance from non-protocol type 'BGTaskScheduler.Error'",
-  "BGTaskScheduler.register(forTaskWithIdentifier:using:launchHandler:)": "cannot find type 'dispatch_queue_t' in scope"
+  "BGTaskScheduler.Error.init(_nsError:)": "return from initializer without initializing all stored properties",
+  "BGTaskScheduler.register(forTaskWithIdentifier:using:launchHandler:)": "invalid redeclaration of 'register(forTaskWithIdentifier:using:launchHandler:)'",
+  "again: BGTaskScheduler.register(forTaskWithIdentifier:using:launchHandler:)": "invalid redeclaration of 'register(forTaskWithIdentifier:using:launchHandler:)'"
  }
 }

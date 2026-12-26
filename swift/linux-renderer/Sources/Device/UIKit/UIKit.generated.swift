@@ -1262,8 +1262,7 @@ open class NSDataAsset: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { NSDataAsset() } }
-    public convenience init?(name: NSDataAssetName) { self.init(); _stubValues.set("NSDataAsset.name", name as NSDataAssetName); Behaviour.call("UIKit.NSDataAsset.init(name:)", [self, name]) }
-    public init?(name: NSDataAssetName, bundle: Bundle) { super.init(); _stubValues.set("NSDataAsset.name", name as NSDataAssetName); Behaviour.call("UIKit.NSDataAsset.init(name:bundle:)", [self, name, bundle]) }
+    public init?(name: NSDataAssetName, bundle: Bundle) { super.init(); guard DataAsset.file(name) != nil else { return nil }; _stubValues.set("NSDataAsset.name", name as NSDataAssetName) }
     open var name: NSDataAssetName { get { _stubValues.get("NSDataAsset.name", "UIKit.NSDataAsset.name", Behaviour.value("UIKit.NSDataAsset.name", [self])) } }
     open var data: Data { get { _stubValues.get("NSDataAsset.data", "UIKit.NSDataAsset.data", Behaviour.value("UIKit.NSDataAsset.data", [self])) } }
     open var typeIdentifier: String { get { _stubValues.get("NSDataAsset.typeIdentifier", "UIKit.NSDataAsset.typeIdentifier", Behaviour.value("UIKit.NSDataAsset.typeIdentifier", [self])) } }
@@ -6417,7 +6416,19 @@ public enum NSRectAlignment: Int, @unchecked Sendable {
     public convenience init?(coder: NSCoder) { self.init(); Behaviour.call("UIKit.UIGestureRecognizer.init(coder:)", [self, coder]) }
     open func addTarget(_ target: Any, action: Selector) { Behaviour.call("UIKit.UIGestureRecognizer.addTarget(_:action:)", [self, target, action]) }
     open func removeTarget(_ target: Any?, action: Selector?) { Behaviour.call("UIKit.UIGestureRecognizer.removeTarget(_:action:)", [self, target, action]) }
-    open var state: UIGestureRecognizer.State { get { _stubValues.get("UIGestureRecognizer.state", "UIKit.UIGestureRecognizer.state", Behaviour.value("UIKit.UIGestureRecognizer.state", [self])) } }
+    open var state: UIGestureRecognizer.State { get { _stubValues.get("UIGestureRecognizer.state", "UIKit.UIGestureRecognizer.state", Behaviour.value("UIKit.UIGestureRecognizer.state", [self])) } set { _stubValues.set("UIGestureRecognizer.state", newValue); Behaviour.call("UIKit.UIGestureRecognizer.state=", [self, newValue]) } }
+    open func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {}
+    open func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {}
+    open func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {}
+    open func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {}
+    open func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
+    open func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
+    open func ignore(_ touch: UITouch, for event: UIEvent) {}
+    open func reset() {}
+    open func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { true }
+    open func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { true }
+    open func shouldRequireFailure(of otherGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    open func shouldBeRequiredToFail(by otherGestureRecognizer: UIGestureRecognizer) -> Bool { false }
     open var delegate: (any UIGestureRecognizerDelegate)? { get { _stubValues.get("UIGestureRecognizer.delegate", "UIKit.UIGestureRecognizer.delegate", Behaviour.value("UIKit.UIGestureRecognizer.delegate", [self])) } set { _stubValues.set("UIGestureRecognizer.delegate", newValue); Behaviour.call("UIKit.UIGestureRecognizer.delegate=", [self, newValue]) } }
     open var isEnabled: Bool { get { _stubValues.get("UIGestureRecognizer.isEnabled", "UIKit.UIGestureRecognizer.isEnabled", Behaviour.value("UIKit.UIGestureRecognizer.isEnabled", [self])) } set { _stubValues.set("UIGestureRecognizer.isEnabled", newValue); Behaviour.call("UIKit.UIGestureRecognizer.isEnabled=", [self, newValue]) } }
     open var view: UIView? { get { _stubValues.get("UIGestureRecognizer.view", "UIKit.UIGestureRecognizer.view", Behaviour.value("UIKit.UIGestureRecognizer.view", [self])) } }
@@ -6596,6 +6607,7 @@ open class UIImage: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { UIImage() } }
+    public required convenience init(imageLiteralResourceName name: String) { self.init(named: name)! }
     public init?(systemName name: String) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:)", [self, name]) }
     public init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:withConfiguration:)", [self, name, configuration]) }
     public init?(systemName name: String, compatibleWith traitCollection: UITraitCollection?) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:compatibleWith:)", [self, name, traitCollection]) }

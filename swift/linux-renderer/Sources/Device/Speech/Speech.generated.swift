@@ -3,11 +3,26 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
 @_exported import AVFAudio
+@_exported import MotuCoreGraphics
 
 public protocol DataInsertable {
     func insert(data: SFCustomLanguageModelData)
@@ -153,8 +168,9 @@ extension SFCustomLanguageModelData.TemplateInsertableBuilder: StubDefault { pub
 extension SFCustomLanguageModelData.PhraseCountsFromTemplates: StubDefault { public static var stubDefault: SFCustomLanguageModelData.PhraseCountsFromTemplates { SFCustomLanguageModelData.PhraseCountsFromTemplates() } }
 extension SFCustomLanguageModelData: _StubMakeable {}
 public struct SFSpeechError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .internalServiceError }
     public static var errorDomain: String { get { Stub.statics.get("SFSpeechError.errorDomain", "Speech.SFSpeechError.errorDomain", Behaviour.value("Speech.SFSpeechError.errorDomain", [])) } }
     public static var internalServiceError: SFSpeechError.Code { get { Stub.statics.get("SFSpeechError.internalServiceError", "Speech.SFSpeechError.internalServiceError", Behaviour.value("Speech.SFSpeechError.internalServiceError", [])) } }
     public static var audioReadFailed: SFSpeechError.Code { get { Stub.statics.get("SFSpeechError.audioReadFailed", "Speech.SFSpeechError.audioReadFailed", Behaviour.value("Speech.SFSpeechError.audioReadFailed", [])) } }
@@ -221,7 +237,6 @@ open class SFSpeechURLRecognitionRequest: SFSpeechRecognitionRequest {
     open var url: URL { get { _stubValues.get("SFSpeechURLRecognitionRequest.url", "Speech.SFSpeechURLRecognitionRequest.url", Behaviour.value("Speech.SFSpeechURLRecognitionRequest.url", [self])) } }
 }
 open class SFSpeechAudioBufferRecognitionRequest: SFSpeechRecognitionRequest {
-    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { Stub.made { SFSpeechAudioBufferRecognitionRequest() } }
     open var nativeAudioFormat: AVAudioFormat { get { _stubValues.get("SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", "Speech.SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", Behaviour.value("Speech.SFSpeechAudioBufferRecognitionRequest.nativeAudioFormat", [self])) } }
     open func append(_ audioPCMBuffer: AVAudioPCMBuffer) { Behaviour.call("Speech.SFSpeechAudioBufferRecognitionRequest.append(_:)", [self, audioPCMBuffer]) }

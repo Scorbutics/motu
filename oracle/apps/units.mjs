@@ -79,8 +79,11 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   // What SwiftPM and Xcode generate for a package's resources.
   const generated = (u) => {
     const symbols = assetSymbols(u.resources.filter((r) => r.endsWith('.xcassets')), 'Bundle.module', false);
-    const declared = u.files.some((f) => /\bstatic\s+(?:let|var)\s+module\b/.test(readFileSync(f, 'utf8')));
-    if (!declared && (symbols || u.files.some((f) => /\bBundle\.module\b|bundle: \.module|\bBundle\s*=\s*\.module/.test(readFileSync(f, 'utf8'))))) add(u, 'Bundle~module.swift', 'import Foundation\nextension Bundle { static let module = Bundle.main }\n');
+    // (One that it declares for where it is no package is not there.)
+    const packaged = [...(u.own ?? []), ...(u.defines ?? [])].includes('SWIFT_PACKAGE');
+    const texts = u.files.map((f) => readFileSync(f, 'utf8')).map((t) => packaged ? t.replace(/^[ \t]*#if\s+!SWIFT_PACKAGE\b[^]*?^[ \t]*#(?:else|endif)\b/gm, '') : t);
+    const declared = texts.some((t) => /\bstatic\s+(?:let|var)\s+module\b/.test(t));
+    if (!declared && (symbols || texts.some((t) => /\bBundle\.module\b|bundle: \.module|\bBundle\s*=\s*\.module|\breturn\s+\.module\b/.test(t)))) add(u, 'Bundle~module.swift', 'import Foundation\nextension Bundle { static let module = Bundle.main }\n');
     if (symbols) add(u, 'Asset~symbols.swift', symbols);
   };
 
@@ -92,7 +95,7 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
     for (const t of manifest(readFileSync(p, 'utf8')).targets) { const id = identifier(t.name), s = sources(dirname(p), t); if (s.why || units.some((u) => u.name === id)) continue;
       if (s.c) { units.push(cUnit(id, s.c)); continue; }
       s.files.forEach((f) => given.add(f));
-      const u = { name: id, files: copy(s.files, join(work, id)), resources: s.resources, own: s.defines, features: s.features }; generated(u); units.push(u); }
+      const u = { name: id, files: copy(s.files, join(work, id)), resources: s.resources, own: ['SWIFT_PACKAGE', ...s.defines], features: s.features }; generated(u); units.push(u); }
     const src = join(dirname(p), 'Sources'); if (!existsSync(src)) return;
     for (const m of readdirSync(src, { withFileTypes: true })) if (m.isDirectory() && !units.some((u) => u.name === identifier(m.name))) {
       const files = [], resources = []; walk(join(src, m.name), (f, d) => { if (d) { if (f.endsWith('.xcassets')) { resources.push(f); return false; } return !f.endsWith('.docc'); } (f.endsWith('.swift') ? files : resources).push(f); });
@@ -102,9 +105,11 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   for (const l of projects.flatMap(libraryTargets)) if (l.swiftFiles.length && l.module !== identifier(target.name) && !units.some((u) => u.name === l.module)) {
     const u = { name: l.module, files: copy(l.swiftFiles, join(work, l.module)), resources: l.resources }; generated(u); units.push(u);
   }
-  const main = { name: identifier(target.name), files: copy(target.swiftFiles, join(work, identifier(target.name))), resources: target.resources, app: true };
+  // (Before the sources are rewritten: an extension's overrides go into the model's class.)
+  const models = [], modelsDir = join(work, 'models'); mkdirSync(modelsDir, { recursive: true });
+  for (const m of target.models) { const out = join(modelsDir, `${basename(m, '.xcdatamodeld')}~CoreData.swift`); try { execFileSync(codegen, [m, out], { stdio: 'ignore' }); if (existsSync(out)) models.push(out); } catch { rewriting.modelFailed = (rewriting.modelFailed ?? 0) + 1; } }
+  const main = { name: identifier(target.name), files: copy([...target.swiftFiles, ...models], join(work, identifier(target.name))), resources: target.resources, app: true };
   units.push(main);
-  for (const m of target.models) { const name = `${basename(m, '.xcdatamodeld')}~CoreData.swift`, out = join(work, main.name, name); try { execFileSync(codegen, [m, out], { stdio: 'ignore' }); if (existsSync(out)) main.files.push(out); } catch { rewriting.modelFailed = (rewriting.modelFailed ?? 0) + 1; } }
   for (const d of target.resources.filter((r) => r.endsWith('.intentdefinition'))) add(main, `${basename(d, '.intentdefinition')}~Intents.swift`, intentClasses(d));
   const symbols = assetSymbols(target.assets, 'Bundle.main', target.assetExtensions); if (symbols) add(main, 'Asset~symbols.swift', symbols);
 
@@ -121,7 +126,7 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
     const standin = join(here, 'standins', `${name}.swift`);
     const m = existsSync(standin) && (third.without.has(name) || third.modules.has(name) || units[i].from === 'stand-in') ? { files: [standin], from: 'stand-in' } : third.modules.get(name); if (!m || (have.has(name) && !stubs.has(name)) || units.some((u) => u.name === name)) continue;
     if (m.c) { units.push(cUnit(name, m.c, { third: m.from })); continue; }
-    const u = { name, from: m.from, files: copy(m.files, join(work, name), m.beside), resources: m.resources ?? [], third: m.from, features: m.features, defines: [...new Set(['DEBUG', ...(m.defines ?? [])])] };
+    const u = { name, from: m.from, files: copy(m.files, join(work, name), m.beside), resources: m.resources ?? [], third: m.from, features: m.features, defines: [...new Set(['DEBUG', ...(m.from?.startsWith('pod ') ? [] : ['SWIFT_PACKAGE']), ...(m.defines ?? [])])] };
     generated(u); u.imports = imports(u); units.push(u);
   }
   // The compiler's own, by a feature it turns on.

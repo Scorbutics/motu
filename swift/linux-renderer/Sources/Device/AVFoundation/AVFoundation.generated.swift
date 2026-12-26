@@ -21,10 +21,15 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+import MotuSimd
+@_exported import AudioToolbox
 @_exported import AVFAudio
+@_exported import CoreAudioTypes
+@_exported import CoreImage
 @_exported import CoreMedia
 @_exported import MotuImageIO
 @_exported import MotuQuartzCore
+@_exported import UniformTypeIdentifiers
 @_exported import MotuCoreGraphics
 
 public struct AVLayerVideoGravity: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
@@ -664,6 +669,7 @@ open class AVAssetVariant: NSObject, @unchecked Sendable {
         public override init() { super.init() }
         nonisolated open class func _stubMake() -> Any { Stub.made { AudioAttributes() } }
         open func renditionSpecificAttributes(for mediaSelectionOption: AVMediaSelectionOption) -> AVAssetVariant.AudioAttributes.RenditionSpecificAttributes? { Stub.answer(Behaviour.value("AVFoundation.AVAssetVariant.AudioAttributes.renditionSpecificAttributes(for:)", [self, mediaSelectionOption]), "AVFoundation.AVAssetVariant.AudioAttributes.renditionSpecificAttributes(for:)") }
+        public var formatIDs: [AudioFormatID] { get { _stubValues.get("AVAssetVariant.AudioAttributes.formatIDs", "AVFoundation.AVAssetVariant.AudioAttributes.formatIDs", Behaviour.value("AVFoundation.AVAssetVariant.AudioAttributes.formatIDs", [self])) } }
         open class RenditionSpecificAttributes: NSObject, @unchecked Sendable {
             public let _stubValues = StubValues()
             public override init() { super.init() }
@@ -706,6 +712,7 @@ open class AVAssetWriter: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAssetWriter() } }
     public convenience init(url outputURL: URL, fileType outputFileType: AVFileType) throws { self.init(); Behaviour.call("AVFoundation.AVAssetWriter.init(url:fileType:)", [self, outputURL, outputFileType]) }
     public init(outputURL: URL, fileType outputFileType: AVFileType) throws { super.init(); _stubValues.set("AVAssetWriter.outputURL", outputURL as URL); Behaviour.call("AVFoundation.AVAssetWriter.init(outputURL:fileType:)", [self, outputURL, outputFileType]) }
+    public init(contentType outputContentType: UTType) { super.init(); Behaviour.call("AVFoundation.AVAssetWriter.init(contentType:)", [self, outputContentType]) }
     open var outputURL: URL { get { _stubValues.get("AVAssetWriter.outputURL", "AVFoundation.AVAssetWriter.outputURL", Behaviour.value("AVFoundation.AVAssetWriter.outputURL", [self])) } }
     open var outputFileType: AVFileType { get { _stubValues.get("AVAssetWriter.outputFileType", "AVFoundation.AVAssetWriter.outputFileType", Behaviour.value("AVFoundation.AVAssetWriter.outputFileType", [self])) } }
     open var availableMediaTypes: [AVMediaType] { get { _stubValues.get("AVAssetWriter.availableMediaTypes", "AVFoundation.AVAssetWriter.availableMediaTypes", Behaviour.value("AVFoundation.AVAssetWriter.availableMediaTypes", [self])) } }
@@ -815,6 +822,8 @@ open class AVAssetWriterInputPixelBufferAdaptor: NSObject {
     public init(assetWriterInput input: AVAssetWriterInput, sourcePixelBufferAttributes: [String : Any]? = nil) { super.init(); _stubValues.set("AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", input as AVAssetWriterInput); _stubValues.set("AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", sourcePixelBufferAttributes as [String : Any]?); Behaviour.call("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.init(assetWriterInput:sourcePixelBufferAttributes:)", [self, input, sourcePixelBufferAttributes]) }
     open var assetWriterInput: AVAssetWriterInput { get { _stubValues.get("AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", "AVFoundation.AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", Behaviour.value("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.assetWriterInput", [self])) } }
     open var sourcePixelBufferAttributes: [String : Any]? { get { _stubValues.get("AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", "AVFoundation.AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", Behaviour.value("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.sourcePixelBufferAttributes", [self])) } }
+    open var pixelBufferPool: CVPixelBufferPool? { get { _stubValues.get("AVAssetWriterInputPixelBufferAdaptor.pixelBufferPool", "AVFoundation.AVAssetWriterInputPixelBufferAdaptor.pixelBufferPool", Behaviour.value("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.pixelBufferPool", [self])) } }
+    open func append(_ pixelBuffer: CVPixelBuffer, withPresentationTime presentationTime: CMTime) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetWriterInputPixelBufferAdaptor.append(_:withPresentationTime:)", [self, pixelBuffer, presentationTime]), "AVFoundation.AVAssetWriterInputPixelBufferAdaptor.append(_:withPresentationTime:)") }
 }
 extension AVAssetWriterInputPixelBufferAdaptor: _StubMakeable {}
 open class AVAssetWriterInputTaggedPixelBufferGroupAdaptor: NSObject {
@@ -824,6 +833,7 @@ open class AVAssetWriterInputTaggedPixelBufferGroupAdaptor: NSObject {
     public init(assetWriterInput input: AVAssetWriterInput, sourcePixelBufferAttributes: [String : Any]? = nil) { super.init(); _stubValues.set("AVAssetWriterInputTaggedPixelBufferGroupAdaptor.assetWriterInput", input as AVAssetWriterInput); _stubValues.set("AVAssetWriterInputTaggedPixelBufferGroupAdaptor.sourcePixelBufferAttributes", sourcePixelBufferAttributes as [String : Any]?); Behaviour.call("AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.init(assetWriterInput:sourcePixelBufferAttributes:)", [self, input, sourcePixelBufferAttributes]) }
     open var assetWriterInput: AVAssetWriterInput { get { _stubValues.get("AVAssetWriterInputTaggedPixelBufferGroupAdaptor.assetWriterInput", "AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.assetWriterInput", Behaviour.value("AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.assetWriterInput", [self])) } }
     open var sourcePixelBufferAttributes: [String : Any]? { get { _stubValues.get("AVAssetWriterInputTaggedPixelBufferGroupAdaptor.sourcePixelBufferAttributes", "AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.sourcePixelBufferAttributes", Behaviour.value("AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.sourcePixelBufferAttributes", [self])) } }
+    open var pixelBufferPool: CVPixelBufferPool? { get { _stubValues.get("AVAssetWriterInputTaggedPixelBufferGroupAdaptor.pixelBufferPool", "AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.pixelBufferPool", Behaviour.value("AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.pixelBufferPool", [self])) } }
     public func appendTaggedBuffers(_ taggedBuffers: [CMTaggedBuffer], withPresentationTime: CMTime) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.appendTaggedBuffers(_:withPresentationTime:)", [self, taggedBuffers, withPresentationTime]), "AVFoundation.AVAssetWriterInputTaggedPixelBufferGroupAdaptor.appendTaggedBuffers(_:withPresentationTime:)") }
 }
 extension AVAssetWriterInputTaggedPixelBufferGroupAdaptor: _StubMakeable {}
@@ -906,6 +916,7 @@ open class AVCameraCalibrationData: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVCameraCalibrationData() } }
+    open var intrinsicMatrix: matrix_float3x3 { get { _stubValues.get("AVCameraCalibrationData.intrinsicMatrix", "AVFoundation.AVCameraCalibrationData.intrinsicMatrix", Behaviour.value("AVFoundation.AVCameraCalibrationData.intrinsicMatrix", [self])) } }
     open var intrinsicMatrixReferenceDimensions: CGSize { get { _stubValues.get("AVCameraCalibrationData.intrinsicMatrixReferenceDimensions", "AVFoundation.AVCameraCalibrationData.intrinsicMatrixReferenceDimensions", Behaviour.value("AVFoundation.AVCameraCalibrationData.intrinsicMatrixReferenceDimensions", [self])) } }
     open var pixelSize: Float { get { _stubValues.get("AVCameraCalibrationData.pixelSize", "AVFoundation.AVCameraCalibrationData.pixelSize", Behaviour.value("AVFoundation.AVCameraCalibrationData.pixelSize", [self])) } }
     open var lensDistortionLookupTable: Data? { get { _stubValues.get("AVCameraCalibrationData.lensDistortionLookupTable", "AVFoundation.AVCameraCalibrationData.lensDistortionLookupTable", Behaviour.value("AVFoundation.AVCameraCalibrationData.lensDistortionLookupTable", [self])) } }
@@ -1999,6 +2010,8 @@ open class AVCapturePhoto: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { AVCapturePhoto() } }
     open var timestamp: CMTime { get { _stubValues.get("AVCapturePhoto.timestamp", "AVFoundation.AVCapturePhoto.timestamp", Behaviour.value("AVFoundation.AVCapturePhoto.timestamp", [self])) } }
     open var isRawPhoto: Bool { get { _stubValues.get("AVCapturePhoto.isRawPhoto", "AVFoundation.AVCapturePhoto.isRawPhoto", Behaviour.value("AVFoundation.AVCapturePhoto.isRawPhoto", [self])) } }
+    open var pixelBuffer: CVPixelBuffer? { get { _stubValues.get("AVCapturePhoto.pixelBuffer", "AVFoundation.AVCapturePhoto.pixelBuffer", Behaviour.value("AVFoundation.AVCapturePhoto.pixelBuffer", [self])) } }
+    open var previewPixelBuffer: CVPixelBuffer? { get { _stubValues.get("AVCapturePhoto.previewPixelBuffer", "AVFoundation.AVCapturePhoto.previewPixelBuffer", Behaviour.value("AVFoundation.AVCapturePhoto.previewPixelBuffer", [self])) } }
     open var embeddedThumbnailPhotoFormat: [String : Any]? { get { _stubValues.get("AVCapturePhoto.embeddedThumbnailPhotoFormat", "AVFoundation.AVCapturePhoto.embeddedThumbnailPhotoFormat", Behaviour.value("AVFoundation.AVCapturePhoto.embeddedThumbnailPhotoFormat", [self])) } }
     open var depthData: AVDepthData? { get { _stubValues.get("AVCapturePhoto.depthData", "AVFoundation.AVCapturePhoto.depthData", Behaviour.value("AVFoundation.AVCapturePhoto.depthData", [self])) } }
     open var portraitEffectsMatte: AVPortraitEffectsMatte? { get { _stubValues.get("AVCapturePhoto.portraitEffectsMatte", "AVFoundation.AVCapturePhoto.portraitEffectsMatte", Behaviour.value("AVFoundation.AVCapturePhoto.portraitEffectsMatte", [self])) } }
@@ -2008,10 +2021,12 @@ open class AVCapturePhoto: NSObject {
     open var resolvedSettings: AVCaptureResolvedPhotoSettings { get { _stubValues.get("AVCapturePhoto.resolvedSettings", "AVFoundation.AVCapturePhoto.resolvedSettings", Behaviour.value("AVFoundation.AVCapturePhoto.resolvedSettings", [self])) } }
     open var photoCount: Int { get { _stubValues.get("AVCapturePhoto.photoCount", "AVFoundation.AVCapturePhoto.photoCount", Behaviour.value("AVFoundation.AVCapturePhoto.photoCount", [self])) } }
     open var sourceDeviceType: AVCaptureDevice.DeviceType? { get { _stubValues.get("AVCapturePhoto.sourceDeviceType", "AVFoundation.AVCapturePhoto.sourceDeviceType", Behaviour.value("AVFoundation.AVCapturePhoto.sourceDeviceType", [self])) } }
+    open var constantColorConfidenceMap: CVPixelBuffer? { get { _stubValues.get("AVCapturePhoto.constantColorConfidenceMap", "AVFoundation.AVCapturePhoto.constantColorConfidenceMap", Behaviour.value("AVFoundation.AVCapturePhoto.constantColorConfidenceMap", [self])) } }
     open var constantColorCenterWeightedMeanConfidenceLevel: Float { get { _stubValues.get("AVCapturePhoto.constantColorCenterWeightedMeanConfidenceLevel", "AVFoundation.AVCapturePhoto.constantColorCenterWeightedMeanConfidenceLevel", Behaviour.value("AVFoundation.AVCapturePhoto.constantColorCenterWeightedMeanConfidenceLevel", [self])) } }
     open var isConstantColorFallbackPhoto: Bool { get { _stubValues.get("AVCapturePhoto.isConstantColorFallbackPhoto", "AVFoundation.AVCapturePhoto.isConstantColorFallbackPhoto", Behaviour.value("AVFoundation.AVCapturePhoto.isConstantColorFallbackPhoto", [self])) } }
     open func fileDataRepresentation() -> Data? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhoto.fileDataRepresentation()", [self]), "AVFoundation.AVCapturePhoto.fileDataRepresentation()") }
     open func fileDataRepresentation(with customizer: any AVCapturePhotoFileDataRepresentationCustomizer) -> Data? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhoto.fileDataRepresentation(with:)", [self, customizer]), "AVFoundation.AVCapturePhoto.fileDataRepresentation(with:)") }
+    open func fileDataRepresentation(withReplacementMetadata replacementMetadata: [String : Any]?, replacementEmbeddedThumbnailPhotoFormat: [String : Any]?, replacementEmbeddedThumbnailPixelBuffer: CVPixelBuffer?, replacementDepthData: AVDepthData?) -> Data? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhoto.fileDataRepresentation(withReplacementMetadata:replacementEmbeddedThumbnailPhotoFormat:replacementEmbeddedThumbnailPixelBuffer:replacementDepthData:)", [self, replacementMetadata, replacementEmbeddedThumbnailPhotoFormat, replacementEmbeddedThumbnailPixelBuffer, replacementDepthData]), "AVFoundation.AVCapturePhoto.fileDataRepresentation(withReplacementMetadata:replacementEmbeddedThumbnailPhotoFormat:replacementEmbeddedThumbnailPixelBuffer:replacementDepthData:)") }
     open func cgImageRepresentation() -> CGImage? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhoto.cgImageRepresentation()", [self]), "AVFoundation.AVCapturePhoto.cgImageRepresentation()") }
     open func previewCGImageRepresentation() -> CGImage? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhoto.previewCGImageRepresentation()", [self]), "AVFoundation.AVCapturePhoto.previewCGImageRepresentation()") }
     open var bracketSettings: AVCaptureBracketedStillImageSettings? { get { _stubValues.get("AVCapturePhoto.bracketSettings", "AVFoundation.AVCapturePhoto.bracketSettings", Behaviour.value("AVFoundation.AVCapturePhoto.bracketSettings", [self])) } }
@@ -2024,6 +2039,7 @@ open class AVCaptureDeferredPhotoProxy: AVCapturePhoto {
 }
 public protocol AVCapturePhotoFileDataRepresentationCustomizer: AnyObject {
     func replacementMetadata(for photo: AVCapturePhoto) -> [String : Any]?
+    func replacementEmbeddedThumbnailPixelBuffer(withPhotoFormat replacementEmbeddedThumbnailPhotoFormatOut: AutoreleasingUnsafeMutablePointer<NSDictionary?>, for photo: AVCapturePhoto) -> Unmanaged<CVPixelBuffer>?
     func replacementDepthData(for photo: AVCapturePhoto) -> AVDepthData?
     func replacementPortraitEffectsMatte(for photo: AVCapturePhoto) -> AVPortraitEffectsMatte?
     func replacementSemanticSegmentationMatte(ofType semanticSegmentationMatteType: AVSemanticSegmentationMatte.MatteType, for photo: AVCapturePhoto) -> AVSemanticSegmentationMatte?
@@ -2031,6 +2047,7 @@ public protocol AVCapturePhotoFileDataRepresentationCustomizer: AnyObject {
 }
 extension AVCapturePhotoFileDataRepresentationCustomizer {
     public func replacementMetadata(for photo: AVCapturePhoto) -> [String : Any]? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementMetadata(for:)", [photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementMetadata(for:)") }
+    public func replacementEmbeddedThumbnailPixelBuffer(withPhotoFormat replacementEmbeddedThumbnailPhotoFormatOut: AutoreleasingUnsafeMutablePointer<NSDictionary?>, for photo: AVCapturePhoto) -> Unmanaged<CVPixelBuffer>? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementEmbeddedThumbnailPixelBuffer(withPhotoFormat:for:)", [replacementEmbeddedThumbnailPhotoFormatOut, photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementEmbeddedThumbnailPixelBuffer(withPhotoFormat:for:)") }
     public func replacementDepthData(for photo: AVCapturePhoto) -> AVDepthData? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementDepthData(for:)", [photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementDepthData(for:)") }
     public func replacementPortraitEffectsMatte(for photo: AVCapturePhoto) -> AVPortraitEffectsMatte? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementPortraitEffectsMatte(for:)", [photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementPortraitEffectsMatte(for:)") }
     public func replacementSemanticSegmentationMatte(ofType semanticSegmentationMatteType: AVSemanticSegmentationMatte.MatteType, for photo: AVCapturePhoto) -> AVSemanticSegmentationMatte? { Stub.answer(Behaviour.value("AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementSemanticSegmentationMatte(ofType:for:)", [semanticSegmentationMatteType, photo]), "AVFoundation.AVCapturePhotoFileDataRepresentationCustomizer.replacementSemanticSegmentationMatte(ofType:for:)") }
@@ -2540,8 +2557,10 @@ open class AVDepthData: NSObject {
     public convenience init(fromDictionaryRepresentation imageSourceAuxDataInfoDictionary: [AnyHashable : Any]) throws { self.init(); Behaviour.call("AVFoundation.AVDepthData.init(fromDictionaryRepresentation:)", [self, imageSourceAuxDataInfoDictionary]) }
     open func converting(toDepthDataType depthDataType: OSType) -> Self { Stub.answer(Behaviour.value("AVFoundation.AVDepthData.converting(toDepthDataType:)", [self, depthDataType]), "AVFoundation.AVDepthData.converting(toDepthDataType:)") }
     open func applyingExifOrientation(_ exifOrientation: CGImagePropertyOrientation) -> Self { Stub.answer(Behaviour.value("AVFoundation.AVDepthData.applyingExifOrientation(_:)", [self, exifOrientation]), "AVFoundation.AVDepthData.applyingExifOrientation(_:)") }
+    open func replacingDepthDataMap(with pixelBuffer: CVPixelBuffer) throws -> Self { Stub.answer(Behaviour.value("AVFoundation.AVDepthData.replacingDepthDataMap(with:)", [self, pixelBuffer]), "AVFoundation.AVDepthData.replacingDepthDataMap(with:)") }
     open func dictionaryRepresentation(forAuxiliaryDataType outAuxDataType: AutoreleasingUnsafeMutablePointer<NSString?>?) -> [AnyHashable : Any]? { Stub.answer(Behaviour.value("AVFoundation.AVDepthData.dictionaryRepresentation(forAuxiliaryDataType:)", [self, outAuxDataType]), "AVFoundation.AVDepthData.dictionaryRepresentation(forAuxiliaryDataType:)") }
     open var depthDataType: OSType { get { _stubValues.get("AVDepthData.depthDataType", "AVFoundation.AVDepthData.depthDataType", Behaviour.value("AVFoundation.AVDepthData.depthDataType", [self])) } }
+    open var depthDataMap: CVPixelBuffer { get { _stubValues.get("AVDepthData.depthDataMap", "AVFoundation.AVDepthData.depthDataMap", Behaviour.value("AVFoundation.AVDepthData.depthDataMap", [self])) } }
     open var depthDataQuality: AVDepthData.Quality { get { _stubValues.get("AVDepthData.depthDataQuality", "AVFoundation.AVDepthData.depthDataQuality", Behaviour.value("AVFoundation.AVDepthData.depthDataQuality", [self])) } }
     open var isDepthDataFiltered: Bool { get { _stubValues.get("AVDepthData.isDepthDataFiltered", "AVFoundation.AVDepthData.isDepthDataFiltered", Behaviour.value("AVFoundation.AVDepthData.isDepthDataFiltered", [self])) } }
     open var depthDataAccuracy: AVDepthData.Accuracy { get { _stubValues.get("AVDepthData.depthDataAccuracy", "AVFoundation.AVDepthData.depthDataAccuracy", Behaviour.value("AVFoundation.AVDepthData.depthDataAccuracy", [self])) } }
@@ -2957,6 +2976,7 @@ open class AVMetadataMachineReadableCodeObject: AVMetadataObject {
     nonisolated open override class func _stubMake() -> Any { Stub.made { AVMetadataMachineReadableCodeObject() } }
     open var stringValue: String? { get { _stubValues.get("AVMetadataMachineReadableCodeObject.stringValue", "AVFoundation.AVMetadataMachineReadableCodeObject.stringValue", Behaviour.value("AVFoundation.AVMetadataMachineReadableCodeObject.stringValue", [self])) } }
     public var corners: [CGPoint] { get { _stubValues.get("AVMetadataMachineReadableCodeObject.corners", "AVFoundation.AVMetadataMachineReadableCodeObject.corners", Behaviour.value("AVFoundation.AVMetadataMachineReadableCodeObject.corners", [self])) } }
+    open var descriptor: CIBarcodeDescriptor? { get { _stubValues.get("AVMetadataMachineReadableCodeObject.descriptor", "AVFoundation.AVMetadataMachineReadableCodeObject.descriptor", Behaviour.value("AVFoundation.AVMetadataMachineReadableCodeObject.descriptor", [self])) } }
 }
 public protocol AVMetricEventStreamPublisher: AnyObject {
 }
@@ -3825,6 +3845,7 @@ open class AVPlayerItemVideoOutput: AVPlayerItemOutput {
     public init(pixelBufferAttributes: [String : Any]? = nil) { super.init(); Behaviour.call("AVFoundation.AVPlayerItemVideoOutput.init(pixelBufferAttributes:)", [self, pixelBufferAttributes]) }
     public init(outputSettings: [String : Any]?) { super.init(); Behaviour.call("AVFoundation.AVPlayerItemVideoOutput.init(outputSettings:)", [self, outputSettings]) }
     open func hasNewPixelBuffer(forItemTime itemTime: CMTime) -> Bool { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItemVideoOutput.hasNewPixelBuffer(forItemTime:)", [self, itemTime]), "AVFoundation.AVPlayerItemVideoOutput.hasNewPixelBuffer(forItemTime:)") }
+    open func copyPixelBuffer(forItemTime itemTime: CMTime, itemTimeForDisplay outItemTimeForDisplay: UnsafeMutablePointer<CMTime>?) -> CVPixelBuffer? { Stub.answer(Behaviour.value("AVFoundation.AVPlayerItemVideoOutput.copyPixelBuffer(forItemTime:itemTimeForDisplay:)", [self, itemTime, outItemTimeForDisplay]), "AVFoundation.AVPlayerItemVideoOutput.copyPixelBuffer(forItemTime:itemTimeForDisplay:)") }
     open func setDelegate(_ delegate: (any AVPlayerItemOutputPullDelegate)?, queue delegateQueue: dispatch_queue_t?) { Behaviour.call("AVFoundation.AVPlayerItemVideoOutput.setDelegate(_:queue:)", [self, delegate, delegateQueue]) }
     open func requestNotificationOfMediaDataChange(withAdvanceInterval interval: TimeInterval) { Behaviour.call("AVFoundation.AVPlayerItemVideoOutput.requestNotificationOfMediaDataChange(withAdvanceInterval:)", [self, interval]) }
     open var delegate: (any AVPlayerItemOutputPullDelegate)? { get { _stubValues.get("AVPlayerItemVideoOutput.delegate", "AVFoundation.AVPlayerItemVideoOutput.delegate", Behaviour.value("AVFoundation.AVPlayerItemVideoOutput.delegate", [self])) } }
@@ -3911,6 +3932,7 @@ open class AVPlayerLayer: CALayer {
     open var isReadyForDisplay: Bool { get { _stubValues.get("AVPlayerLayer.isReadyForDisplay", "AVFoundation.AVPlayerLayer.isReadyForDisplay", Behaviour.value("AVFoundation.AVPlayerLayer.isReadyForDisplay", [self])) } }
     open var videoRect: CGRect { get { _stubValues.get("AVPlayerLayer.videoRect", "AVFoundation.AVPlayerLayer.videoRect", Behaviour.value("AVFoundation.AVPlayerLayer.videoRect", [self])) } }
     open var pixelBufferAttributes: [String : Any]? { get { _stubValues.get("AVPlayerLayer.pixelBufferAttributes", "AVFoundation.AVPlayerLayer.pixelBufferAttributes", Behaviour.value("AVFoundation.AVPlayerLayer.pixelBufferAttributes", [self])) } set { _stubValues.set("AVPlayerLayer.pixelBufferAttributes", newValue); Behaviour.call("AVFoundation.AVPlayerLayer.pixelBufferAttributes=", [self, newValue]) } }
+    open func displayedPixelBuffer() -> CVPixelBuffer? { Stub.answer(Behaviour.value("AVFoundation.AVPlayerLayer.displayedPixelBuffer()", [self]), "AVFoundation.AVPlayerLayer.displayedPixelBuffer()") }
 }
 open class AVPlayerLooper: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
@@ -3982,8 +4004,10 @@ open class AVPortraitEffectsMatte: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { AVPortraitEffectsMatte() } }
     public convenience init(fromDictionaryRepresentation imageSourceAuxDataInfoDictionary: [AnyHashable : Any]) throws { self.init(); Behaviour.call("AVFoundation.AVPortraitEffectsMatte.init(fromDictionaryRepresentation:)", [self, imageSourceAuxDataInfoDictionary]) }
     open func applyingExifOrientation(_ exifOrientation: CGImagePropertyOrientation) -> Self { Stub.answer(Behaviour.value("AVFoundation.AVPortraitEffectsMatte.applyingExifOrientation(_:)", [self, exifOrientation]), "AVFoundation.AVPortraitEffectsMatte.applyingExifOrientation(_:)") }
+    open func replacingPortraitEffectsMatte(with pixelBuffer: CVPixelBuffer) throws -> Self { Stub.answer(Behaviour.value("AVFoundation.AVPortraitEffectsMatte.replacingPortraitEffectsMatte(with:)", [self, pixelBuffer]), "AVFoundation.AVPortraitEffectsMatte.replacingPortraitEffectsMatte(with:)") }
     open func dictionaryRepresentation(forAuxiliaryDataType outAuxDataType: AutoreleasingUnsafeMutablePointer<NSString?>?) -> [AnyHashable : Any]? { Stub.answer(Behaviour.value("AVFoundation.AVPortraitEffectsMatte.dictionaryRepresentation(forAuxiliaryDataType:)", [self, outAuxDataType]), "AVFoundation.AVPortraitEffectsMatte.dictionaryRepresentation(forAuxiliaryDataType:)") }
     open var pixelFormatType: OSType { get { _stubValues.get("AVPortraitEffectsMatte.pixelFormatType", "AVFoundation.AVPortraitEffectsMatte.pixelFormatType", Behaviour.value("AVFoundation.AVPortraitEffectsMatte.pixelFormatType", [self])) } }
+    open var mattingImage: CVPixelBuffer { get { _stubValues.get("AVPortraitEffectsMatte.mattingImage", "AVFoundation.AVPortraitEffectsMatte.mattingImage", Behaviour.value("AVFoundation.AVPortraitEffectsMatte.mattingImage", [self])) } }
 }
 extension AVPortraitEffectsMatte: _StubMakeable {}
 public enum AVQueuedSampleBufferRenderingStatus: Int, @unchecked Sendable {
@@ -4013,6 +4037,7 @@ open class AVRenderedCaptionImage: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVRenderedCaptionImage() } }
+    open var pixelBuffer: CVPixelBuffer { get { _stubValues.get("AVRenderedCaptionImage.pixelBuffer", "AVFoundation.AVRenderedCaptionImage.pixelBuffer", Behaviour.value("AVFoundation.AVRenderedCaptionImage.pixelBuffer", [self])) } }
     open var position: CGPoint { get { _stubValues.get("AVRenderedCaptionImage.position", "AVFoundation.AVRenderedCaptionImage.position", Behaviour.value("AVFoundation.AVRenderedCaptionImage.position", [self])) } }
 }
 extension AVRenderedCaptionImage: _StubMakeable {}
@@ -4138,6 +4163,7 @@ open class AVSampleBufferVideoRenderer: NSObject, AVQueuedSampleBufferRendering 
     public class var didFailToDecodeNotificationErrorKey: String { get { Stub.statics.get("AVSampleBufferVideoRenderer.didFailToDecodeNotificationErrorKey", "AVFoundation.AVSampleBufferVideoRenderer.didFailToDecodeNotificationErrorKey", Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.didFailToDecodeNotificationErrorKey", [])) } }
     public class var requiresFlushToResumeDecodingDidChangeNotification: NSNotification.Name { get { Stub.statics.get("AVSampleBufferVideoRenderer.requiresFlushToResumeDecodingDidChangeNotification", "AVFoundation.AVSampleBufferVideoRenderer.requiresFlushToResumeDecodingDidChangeNotification", Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.requiresFlushToResumeDecodingDidChangeNotification", [])) } }
     public var presentationTimeExpectation: AVSampleBufferVideoRenderer.PresentationTimeExpectation { get { _stubValues.get("AVSampleBufferVideoRenderer.presentationTimeExpectation", "AVFoundation.AVSampleBufferVideoRenderer.presentationTimeExpectation", Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.presentationTimeExpectation", [self])) } set { _stubValues.set("AVSampleBufferVideoRenderer.presentationTimeExpectation", newValue); Behaviour.call("AVFoundation.AVSampleBufferVideoRenderer.presentationTimeExpectation=", [self, newValue]) } }
+    open func displayedPixelBuffer() -> CVPixelBuffer? { Stub.answer(Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.displayedPixelBuffer()", [self]), "AVFoundation.AVSampleBufferVideoRenderer.displayedPixelBuffer()") }
     open func loadVideoPerformanceMetrics(completionHandler: @escaping @Sendable (AVVideoPerformanceMetrics?) -> Void) { Behaviour.call("AVFoundation.AVSampleBufferVideoRenderer.loadVideoPerformanceMetrics(completionHandler:)", [self, completionHandler]) }
     open var videoPerformanceMetrics: AVVideoPerformanceMetrics? { get { _stubValues.get("AVSampleBufferVideoRenderer.videoPerformanceMetrics", "AVFoundation.AVSampleBufferVideoRenderer.videoPerformanceMetrics", Behaviour.value("AVFoundation.AVSampleBufferVideoRenderer.videoPerformanceMetrics", [self])) } }
     public enum PresentationTimeExpectation: Sendable {
@@ -4224,8 +4250,10 @@ open class AVSemanticSegmentationMatte: NSObject {
     public convenience init(fromImageSourceAuxiliaryDataType imageSourceAuxiliaryDataType: CFString, dictionaryRepresentation imageSourceAuxiliaryDataInfoDictionary: [AnyHashable : Any]) throws { self.init(); Behaviour.call("AVFoundation.AVSemanticSegmentationMatte.init(fromImageSourceAuxiliaryDataType:dictionaryRepresentation:)", [self, imageSourceAuxiliaryDataType, imageSourceAuxiliaryDataInfoDictionary]) }
     open var matteType: AVSemanticSegmentationMatte.MatteType { get { _stubValues.get("AVSemanticSegmentationMatte.matteType", "AVFoundation.AVSemanticSegmentationMatte.matteType", Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.matteType", [self])) } }
     open func applyingExifOrientation(_ exifOrientation: CGImagePropertyOrientation) -> Self { Stub.answer(Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.applyingExifOrientation(_:)", [self, exifOrientation]), "AVFoundation.AVSemanticSegmentationMatte.applyingExifOrientation(_:)") }
+    open func replacingSemanticSegmentationMatte(with pixelBuffer: CVPixelBuffer) throws -> Self { Stub.answer(Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.replacingSemanticSegmentationMatte(with:)", [self, pixelBuffer]), "AVFoundation.AVSemanticSegmentationMatte.replacingSemanticSegmentationMatte(with:)") }
     open func dictionaryRepresentation(forAuxiliaryDataType outAuxDataType: AutoreleasingUnsafeMutablePointer<NSString?>?) -> [AnyHashable : Any]? { Stub.answer(Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.dictionaryRepresentation(forAuxiliaryDataType:)", [self, outAuxDataType]), "AVFoundation.AVSemanticSegmentationMatte.dictionaryRepresentation(forAuxiliaryDataType:)") }
     open var pixelFormatType: OSType { get { _stubValues.get("AVSemanticSegmentationMatte.pixelFormatType", "AVFoundation.AVSemanticSegmentationMatte.pixelFormatType", Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.pixelFormatType", [self])) } }
+    open var mattingImage: CVPixelBuffer { get { _stubValues.get("AVSemanticSegmentationMatte.mattingImage", "AVFoundation.AVSemanticSegmentationMatte.mattingImage", Behaviour.value("AVFoundation.AVSemanticSegmentationMatte.mattingImage", [self])) } }
     public struct MatteType: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }
@@ -4314,6 +4342,7 @@ open class AVVideoCompositionRenderContext: NSObject, @unchecked Sendable {
     open var edgeWidths: AVEdgeWidths { get { _stubValues.get("AVVideoCompositionRenderContext.edgeWidths", "AVFoundation.AVVideoCompositionRenderContext.edgeWidths", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.edgeWidths", [self])) } }
     open var highQualityRendering: Bool { get { _stubValues.get("AVVideoCompositionRenderContext.highQualityRendering", "AVFoundation.AVVideoCompositionRenderContext.highQualityRendering", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.highQualityRendering", [self])) } }
     open var videoComposition: AVVideoComposition { get { _stubValues.get("AVVideoCompositionRenderContext.videoComposition", "AVFoundation.AVVideoCompositionRenderContext.videoComposition", Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.videoComposition", [self])) } }
+    open func newPixelBuffer() -> CVPixelBuffer? { Stub.answer(Behaviour.value("AVFoundation.AVVideoCompositionRenderContext.newPixelBuffer()", [self]), "AVFoundation.AVVideoCompositionRenderContext.newPixelBuffer()") }
 }
 extension AVVideoCompositionRenderContext: _StubMakeable {}
 open class AVVideoCompositionRenderHint: NSObject, @unchecked Sendable {
@@ -4356,8 +4385,10 @@ open class AVAsynchronousVideoCompositionRequest: NSObject {
     open var compositionTime: CMTime { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.compositionTime", "AVFoundation.AVAsynchronousVideoCompositionRequest.compositionTime", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.compositionTime", [self])) } }
     open var sourceTrackIDs: [NSNumber] { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.sourceTrackIDs", "AVFoundation.AVAsynchronousVideoCompositionRequest.sourceTrackIDs", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.sourceTrackIDs", [self])) } }
     open var videoCompositionInstruction: any AVVideoCompositionInstructionProtocol { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.videoCompositionInstruction", "AVFoundation.AVAsynchronousVideoCompositionRequest.videoCompositionInstruction", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.videoCompositionInstruction", [self])) } }
+    open func sourceFrame(byTrackID trackID: CMPersistentTrackID) -> CVPixelBuffer? { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.sourceFrame(byTrackID:)", [self, trackID]), "AVFoundation.AVAsynchronousVideoCompositionRequest.sourceFrame(byTrackID:)") }
     open func sourceSampleBuffer(byTrackID trackID: CMPersistentTrackID) -> CMSampleBuffer? { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.sourceSampleBuffer(byTrackID:)", [self, trackID]), "AVFoundation.AVAsynchronousVideoCompositionRequest.sourceSampleBuffer(byTrackID:)") }
     open func sourceTimedMetadata(byTrackID trackID: CMPersistentTrackID) -> AVTimedMetadataGroup? { Stub.answer(Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.sourceTimedMetadata(byTrackID:)", [self, trackID]), "AVFoundation.AVAsynchronousVideoCompositionRequest.sourceTimedMetadata(byTrackID:)") }
+    open func finish(withComposedVideoFrame composedVideoFrame: CVPixelBuffer) { Behaviour.call("AVFoundation.AVAsynchronousVideoCompositionRequest.finish(withComposedVideoFrame:)", [self, composedVideoFrame]) }
     open func finish(with error: any Error) { Behaviour.call("AVFoundation.AVAsynchronousVideoCompositionRequest.finish(with:)", [self, error]) }
     open func finishCancelledRequest() { Behaviour.call("AVFoundation.AVAsynchronousVideoCompositionRequest.finishCancelledRequest()", [self]) }
     public var sourceSampleDataTrackIDs: [CMPersistentTrackID] { get { _stubValues.get("AVAsynchronousVideoCompositionRequest.sourceSampleDataTrackIDs", "AVFoundation.AVAsynchronousVideoCompositionRequest.sourceSampleDataTrackIDs", Behaviour.value("AVFoundation.AVAsynchronousVideoCompositionRequest.sourceSampleDataTrackIDs", [self])) } }
@@ -4369,6 +4400,8 @@ open class AVAsynchronousCIImageFilteringRequest: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAsynchronousCIImageFilteringRequest() } }
     open var renderSize: CGSize { get { _stubValues.get("AVAsynchronousCIImageFilteringRequest.renderSize", "AVFoundation.AVAsynchronousCIImageFilteringRequest.renderSize", Behaviour.value("AVFoundation.AVAsynchronousCIImageFilteringRequest.renderSize", [self])) } }
     open var compositionTime: CMTime { get { _stubValues.get("AVAsynchronousCIImageFilteringRequest.compositionTime", "AVFoundation.AVAsynchronousCIImageFilteringRequest.compositionTime", Behaviour.value("AVFoundation.AVAsynchronousCIImageFilteringRequest.compositionTime", [self])) } }
+    open var sourceImage: CIImage { get { _stubValues.get("AVAsynchronousCIImageFilteringRequest.sourceImage", "AVFoundation.AVAsynchronousCIImageFilteringRequest.sourceImage", Behaviour.value("AVFoundation.AVAsynchronousCIImageFilteringRequest.sourceImage", [self])) } }
+    open func finish(with filteredImage: CIImage, context: CIContext?) { Behaviour.call("AVFoundation.AVAsynchronousCIImageFilteringRequest.finish(with:context:)", [self, filteredImage, context]) }
     open func finish(with error: any Error) { Behaviour.call("AVFoundation.AVAsynchronousCIImageFilteringRequest.finish(with:)", [self, error]) }
 }
 extension AVAsynchronousCIImageFilteringRequest: _StubMakeable {}

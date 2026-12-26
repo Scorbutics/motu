@@ -2,7 +2,7 @@
 // survey.mjs and launch.mjs, so that what is surveyed is what is built.
 import { stripped } from '../../swift/linux-renderer/objc-free.mjs';
 
-const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFDate', 'CFPropertyList', 'CFUUID', 'CFAttributedString', 'CFNotificationCallback'].map((n) => ['typealias', n]), ['typealias', 'fpos_t'], ['typealias', 'CFStringEncoding'], ['enum', 'CFStringEncodings'], ['class', 'CFNotificationCenter'], ['struct', 'CFNotificationName'], ['enum', 'CFNotificationSuspensionBehavior'], ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n]), ['class', 'DateComponentsFormatter']];
+const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFDate', 'CFPropertyList', 'CFUUID', 'CFAttributedString', 'CFNotificationCallback'].map((n) => ['typealias', n]), ['typealias', 'fpos_t'], ['typealias', 'CFStringEncoding'], ['enum', 'CFStringEncodings'], ['class', 'MeasurementFormatter'], ['class', 'CFNotificationCenter'], ['struct', 'CFNotificationName'], ['enum', 'CFNotificationSuspensionBehavior'], ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n]), ['class', 'DateComponentsFormatter']];
 
 /** The source rewritten: no Objective-C names, submodules as their framework, `os(iOS)` read as true. */
 export function linuxSource(text, { beside = false } = {}) {
@@ -24,6 +24,7 @@ export function linuxSource(text, { beside = false } = {}) {
   text = text.replace(/\s+as\s+CTFont\b/g, '._ctFont');
   // Darwin's own names are AppleAdditions' (Darwin.swift); the rest of its C library is Linux's.
   text = text.replace(/^(\s*import\s+)Darwin(?:\.[\w.]+)?[ \t]*$/gm, '$1Glibc');
+  text = text.replace(/(?<![\w.])Darwin\.(?=[a-z_])/g, 'Glibc.');
   // Threads by Linux's names: a mutex's kinds are an Int32 to what takes one, and a turn is yielded so.
   text = text.replace(/(?<![\w.])PTHREAD_MUTEX_(NORMAL|RECURSIVE|ERRORCHECK|DEFAULT)\b/g, 'Int32(Glibc.PTHREAD_MUTEX_$1)').replace(/(?<![\w.])pthread_yield_np\(/g, 'sched_yield(');
   // A file's times in `stat`, by Linux's names.
@@ -32,6 +33,8 @@ export function linuxSource(text, { beside = false } = {}) {
   text = text.replace(/\bProcessInfo\(\)/g, 'ProcessInfo.processInfo').replace(/\b(\w+(?:\.\w+)*\.\w+Symbols)\?(?=\[)/g, 'Optional($1)?');
   // An Objective-C protocol conforms to itself, which Swift's do not: what is fetched is asked for nothing.
   text = text.replace(/<(\w+)\s*:\s*NSFetchRequestResult>/g, '<$1>');
+  // A preview of UIKit's own, which shows nothing in the app.
+  if (!/^\s*import\s+SwiftUI\b/m.test(text)) for (let m; (m = /^#Preview\b[^{\n]*\{/m.exec(text));) { const end = blockEnd(text, m.index + m[0].length); text = text.slice(0, m.index) + text.slice(m.index, end).replace(/[^\n]/g, '') + text.slice(end); }
   // An extension of UIKit's class overrides nothing in Swift, as Objective-C let it: the method goes unasked.
   text = text.replace(/^([ \t]*(?:public\s+)?extension\s+UI\w+[^{\n]*\{)/gm, '$1\u0001');
   for (let at; (at = text.indexOf('\u0001')) >= 0;) { const end = blockEnd(text, at + 1); text = text.slice(0, at) + text.slice(at + 1, end).replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+)(\w+)|\b((?:public|open)\s+)override\s+(func\s+)(\w+)/g, (_, a, n, b, c, m) => `${(a ?? b + c).replace('open', 'public')}_motu_${n ?? m}`) + text.slice(end); }
@@ -47,12 +50,17 @@ export function linuxSource(text, { beside = false } = {}) {
   text = text.replace(/(?<![\w.])NSError\(\)/g, 'NSError(domain: "", code: 0)');
   // SwiftData's `@Query` is a macro, whose property an initializer never asks for; the stand-in, a wrapper, once it is made.
   text = text.replace(/(@Query)(?=\s+(?:(?:private|fileprivate|public|internal)(?:\(set\))?\s+)*var\b)/g, '$1()');
+  // The Objective-C runtime's functions that mean something here are AppleAdditions' (a module of its name would turn on
+  // every `#if canImport(ObjectiveC)`).
+  text = text.replace(/^([ \t]*(?:@\w+\s+)?import\s+)(?:func\s+|class\s+)?ObjectiveC(?:\.\w+)*[ \t]*$/gm, '$1AppleAdditions');
+  // A bridged constant is a string's object by its raw value.
+  text = text.replace(/\b(FileProtectionType\.\w+) as NSString\b/g, 'NSString(string: $1.rawValue)');
   // A formatter's reading of a text, by Objective-C's out parameter: Linux's formatter has none to override.
   text = text.replace(/\boverride\s+(func\s+getObjectValue\()/g, '$1');
   // A framework's submodule (`import os.log`, `import UIKit.UIDevice`): the framework.
   text = text.replace(/^(\s*(?:@\w+\s+)*import\s+\w+)\.[\w.]+[ \t]*$/gm, '$1');
   // Foundation's own on iOS, and the engine's here: a file that names it asks for SwiftUI too.
-  if (/\bInlinePresentationIntent\b|\binlinePresentationIntent\b/.test(text) && !/^\s*import\s+(?:SwiftUI|UIKit)\b/m.test(text)) text = text.replace(/^(\s*import\s+Foundation\b.*)$/m, '$1; import SwiftUI');
+  if (/\bInlinePresentationIntent\b|\binlinePresentationIntent\b/.test(text) && !/^\s*import\s+SwiftUI\b/m.test(text)) text = text.replace(/^(\s*import\s+(?:Foundation|UIKit)\b.*)$/m, '$1; import SwiftUI');
   // An Objective-C class's type arguments are not there as it runs: a cast from one to another is allowed.
   text = text.replace(/(?<=[\w)])\s+as([!?])\s+(NSFetchRequest<[\w.]+>)(\??)/g, (_, how, type, optional) => `.retyped() as ${type}${how === '?' ? '?' : optional}`);
   // Linux's CGFloat has a static abs, which hides Swift's in an extension of it.
@@ -64,6 +72,9 @@ export function linuxSource(text, { beside = false } = {}) {
   // Foundation's networking is a module of its own on Linux.
   text = text.replace(/(?<![\w.])Foundation\.(?=(?:URLSession\w*|URLRequest|HTTPURLResponse|URLCredential|URLAuthenticationChallenge|URLProtectionSpace|URLCache)\b)/g, 'FoundationNetworking.');
   // Foundation marks it unavailable on Linux: AppleAdditions' own.
+  text = text.replace(/((?:\bURLSessionConfiguration|[(:=]\s*)\s*\.\s*)background(?=\s*\(\s*withIdentifier:)/g, '$1motuBackground');
+  // An annotation's title is an optional method's in Objective-C, twice optional: once here.
+  text = text.replace(/(\.(?:title|subtitle))!!/g, '$1!').replace(/(\.(?:title|subtitle))\?\?(?=[.\[])/g, '$1?');
   text = text.replace(/(\bprotectionSpace\s*\.\s*)serverTrust\b/g, '$1motuServerTrust');
   // An Objective-C protocol's optional method, asked for as such (`delegate?.scene?(scene, openURLContexts: urls)`):
   // the stand-ins give each a default. What is called with a label is a method, never an optional closure.
@@ -183,13 +194,6 @@ function layerProperties(files) {
   });
 }
 
-/** The types a place is in, the outermost first. */
-function enclosing(text, at) {
-  const names = [];
-  for (let i = at - 1, depth = 0; i >= 0; i--) { if (text[i] === '}') depth++; else if (text[i] === '{' && !depth--) { depth = 0; const t = /\b(?:class|struct|enum|actor|extension)\s+([\w.]+)[^{}]*$/.exec(text.slice(Math.max(0, i - 300), i)); if (t) names.unshift(t[1]); } }
-  return names;
-}
-
 /** A class that observes by a property's name, below one of the module that does: it overrides that one's method. */
 function observers(files) {
   const method = /\bfunc\s+observeValue\s*\(\s*forKeyPath\b/, bases = new Map(), observing = new Set();
@@ -200,10 +204,11 @@ function observers(files) {
   const below = (name) => { for (let b = bases.get(name), n = 0; b && n < 50; b = bases.get(b), n++) if (observing.has(b)) return true; return false; };
   return files.map(([f, text]) => {
     if (!/observeValue/.test(text)) return [f, text];
-    const first = [];
-    text = each(text, (c, start, m) => { if (m && !below(c[2])) first.push([...enclosing(text, c.index), c[2]].join('.')); return m && below(c[2]) ? start + m.index : -1; }).filter((i) => i >= 0).reverse().reduce((t, i) => `${t.slice(0, i)}override ${t.slice(i)}`, text);
-    // Said, so that what changes finds it (AppleAdditions' KeyPathObserving).
-    return [f, `${text}${first.map((name) => `\nextension ${name}: KeyPathObserving {}`).join('')}\n`];
+    // What a class of its own adopts is said in its head (one nested in a private type has no other place to say it), so
+    // that what changes finds it (AppleAdditions' KeyPathObserving).
+    const edits = [];
+    each(text, (c, start, m) => { if (m) edits.push(below(c[2]) ? [start + m.index, 'override '] : [start - 1, /\bwhere\b/.test(c[0].slice(c[0].indexOf('class '))) ? '' : ', KeyPathObserving ']); return -1; });
+    return [f, edits.sort((a, b) => b[0] - a[0]).reduce((t, [at, code]) => t.slice(0, at).replace(code.startsWith(',') ? /\s+$/ : /$^/, '') + code + t.slice(at), text)];
   });
 }
 
@@ -233,13 +238,13 @@ function foldedExtensions(files) {
   for (const [f, text] of files) for (const c of text.matchAll(classDeclaration)) if (at.get(f)(c.index) && !homes.has(c[2])) homes.set(c[2], f);
   for (const [f, text] of files) {
     const cuts = [];
-    for (const e of text.matchAll(/^[ \t]*((?:(?:public|open|internal|private|fileprivate|@\w+)\s+)*)extension\s+(\w+)\s*(?:\/\*(?:[^*]|\*(?!\/))*\*\/\s*)?\{/gm)) {
+    for (const e of text.matchAll(/^[ \t]*((?:(?:public|open|internal|private|fileprivate|@\w+)\s+)*)extension\s+(\w+)\s*(:[^{}\n]*?\s*)?(?:\/\*(?:[^*]|\*(?!\/))*\*\/\s*)?\{/gm)) {
       if (!homes.has(e[2]) || !at.get(f)(e.index)) continue;
       const start = e.index + e[0].length, end = blockEnd(text, start), body = text.slice(start, end - 1);
       if (!/^\s*(?:(?:public|internal|final|@\w+)\s+)*(?:override|open)\b/m.test(body)) continue;
       // What only its own file sees stays with it.
       if (homes.get(e[2]) !== f && [...text.matchAll(/^(?:private|fileprivate)\s+(?:final\s+)?(?:struct|class|enum|func|let|var|typealias)\s+(\w+)/gm)].some(([, name]) => new RegExp(`\\b${name}\\b`).test(body))) continue;
-      added.set(e[2], (added.get(e[2]) ?? '') + body + '\n'); cuts.push([e.index, end, body.replace(/[^\n]/g, '')]);
+      added.set(e[2], (added.get(e[2]) ?? '') + body + '\n'); cuts.push([e.index, end, (e[3] ? `extension ${e[2]}${e[3]}{}` : '') + body.replace(/[^\n]/g, '')]);
     }
     texts.set(f, cuts.reverse().reduce((t, [a, b, lines]) => t.slice(0, a) + lines + t.slice(b), text));
   }

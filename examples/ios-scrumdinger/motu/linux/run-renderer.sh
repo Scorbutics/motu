@@ -14,7 +14,7 @@
 #   MOTU_LINUX_BUILD_ONLY  1: build, do not run (what oracle/coverage/prune-linux.mjs builds to find
 #                      what does not compile against the engine: excluded.json)
 #
-# Needs Swift 6.3 and libharfbuzz-dev, libfreetype-dev, zlib1g-dev, pkg-config. Generates the registry
+# Needs Swift 6.3 and libharfbuzz-dev, libfreetype-dev, zlib1g-dev, libsqlite3-dev, pkg-config. Generates the registry
 # from the islands' targets (as the iOS host does), builds the host, and runs it attached: prints
 # MOTU_RENDERER_READY port=<n> once it accepts connections.
 set -euo pipefail

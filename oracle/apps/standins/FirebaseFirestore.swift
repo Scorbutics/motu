@@ -81,14 +81,14 @@ open class DocumentSnapshot: NSObject, @unchecked Sendable {
     public var documentID: String { reference.documentID }
     public func data() -> [String: Any]? { fields }
     public func data(with behavior: ServerTimestampBehavior) -> [String: Any]? { fields }
-    public func get(_ field: Any) -> Any? { value(fields, (field as? FieldPath)?.path ?? "\(field)") }
+    public func get(_ field: Any) -> Any? { fieldValue(fields, (field as? FieldPath)?.path ?? "\(field)") }
     public subscript(field: String) -> Any? { self.get(field) }
     public func data<T: Decodable>(as type: T.Type, with behavior: ServerTimestampBehavior = .none, decoder: Firestore.Decoder = .init()) throws -> T {
         if fields == nil, let none = (T.self as? any ExpressibleByNilLiteral.Type)?.init(nilLiteral: ()) as? T { return none }
         return try decoder.decode(T.self, from: fields ?? [:], in: reference)
     }
 }
-private func value(_ fields: [String: Any]?, _ path: String) -> Any? { path.split(separator: ".").reduce(fields as Any?) { ($0 as? [String: Any])?[String($1)] } }
+private func fieldValue(_ fields: [String: Any]?, _ path: String) -> Any? { path.split(separator: ".").reduce(fields as Any?) { ($0 as? [String: Any])?[String($1)] } }
 public final class QueryDocumentSnapshot: DocumentSnapshot, @unchecked Sendable {
     public override func data() -> [String: Any] { fields ?? [:] }
     public override func data(with behavior: ServerTimestampBehavior) -> [String: Any] { fields ?? [:] }

@@ -22,6 +22,7 @@ import Foundation
 import FoundationNetworking
 #endif
 @_exported import CoreVideo
+@_exported import MotuImageIO
 @_exported import MotuCoreGraphics
 
 public struct MLSendableFeatureValue: Equatable, Sendable {
@@ -1134,6 +1135,10 @@ extension MLFeatureValue {
     public convenience init(imageAt url: URL, constraint: MLImageConstraint, options: [MLFeatureValue.ImageOption : Any]? = nil) throws { self.init(); Behaviour.call("CoreML.MLFeatureValue.init(imageAt:constraint:options:)", [self, url, constraint, options]) }
     public convenience init(cgImage: CGImage, pixelsWide: Int, pixelsHigh: Int, pixelFormatType: OSType, options: [MLFeatureValue.ImageOption : Any]? = nil) throws { self.init(); Behaviour.call("CoreML.MLFeatureValue.init(cgImage:pixelsWide:pixelsHigh:pixelFormatType:options:)", [self, cgImage, pixelsWide, pixelsHigh, pixelFormatType, options]) }
     public convenience init(cgImage: CGImage, constraint: MLImageConstraint, options: [MLFeatureValue.ImageOption : Any]? = nil) throws { self.init(); Behaviour.call("CoreML.MLFeatureValue.init(cgImage:constraint:options:)", [self, cgImage, constraint, options]) }
+    public convenience init(imageAt url: URL, orientation: CGImagePropertyOrientation, pixelsWide: Int, pixelsHigh: Int, pixelFormatType: OSType, options: [MLFeatureValue.ImageOption : Any]? = nil) throws { self.init(); Behaviour.call("CoreML.MLFeatureValue.init(imageAt:orientation:pixelsWide:pixelsHigh:pixelFormatType:options:)", [self, url, orientation, pixelsWide, pixelsHigh, pixelFormatType, options]) }
+    public convenience init(imageAt url: URL, orientation: CGImagePropertyOrientation, constraint: MLImageConstraint, options: [MLFeatureValue.ImageOption : Any]? = nil) throws { self.init(); Behaviour.call("CoreML.MLFeatureValue.init(imageAt:orientation:constraint:options:)", [self, url, orientation, constraint, options]) }
+    public convenience init(cgImage: CGImage, orientation: CGImagePropertyOrientation, pixelsWide: Int, pixelsHigh: Int, pixelFormatType: OSType, options: [MLFeatureValue.ImageOption : Any]? = nil) throws { self.init(); Behaviour.call("CoreML.MLFeatureValue.init(cgImage:orientation:pixelsWide:pixelsHigh:pixelFormatType:options:)", [self, cgImage, orientation, pixelsWide, pixelsHigh, pixelFormatType, options]) }
+    public convenience init(cgImage: CGImage, orientation: CGImagePropertyOrientation, constraint: MLImageConstraint, options: [MLFeatureValue.ImageOption : Any]? = nil) throws { self.init(); Behaviour.call("CoreML.MLFeatureValue.init(cgImage:orientation:constraint:options:)", [self, cgImage, orientation, constraint, options]) }
 }
 public var MLModelErrorDomain: String { get { Stub.answer(Behaviour.value("CoreML.MLModelErrorDomain", []), "CoreML.MLModelErrorDomain") } }
 extension MLModelMetadataKey {

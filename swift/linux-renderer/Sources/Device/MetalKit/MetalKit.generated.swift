@@ -21,6 +21,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import CoreVideo
 @_exported import Metal
 @_exported import UIKit
 @_exported import MotuCoreGraphics
@@ -104,7 +105,45 @@ open class MTKTextureLoader: NSObject {
     }
 }
 extension MTKTextureLoader: _StubMakeable {}
+@preconcurrency @MainActor open class MTKView: UIView {
+    public override init() { super.init() }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { MTKView() } }
+    public init(frame frameRect: CGRect, device: (any MTLDevice)?) { super.init(); _stubValues.set("UIView.frame", frameRect as CGRect); _stubValues.set("MTKView.device", device as (any MTLDevice)?); Behaviour.call("MetalKit.MTKView.init(frame:device:)", [self, frameRect, device]) }
+    required public init(coder: NSCoder) { super.init(); Behaviour.call("MetalKit.MTKView.init(coder:)", [self, coder]) }
+    open var delegate: (any MTKViewDelegate)? { get { _stubValues.get("MTKView.delegate", "MetalKit.MTKView.delegate", Behaviour.value("MetalKit.MTKView.delegate", [self])) } set { _stubValues.set("MTKView.delegate", newValue); Behaviour.call("MetalKit.MTKView.delegate=", [self, newValue]) } }
+    open var device: (any MTLDevice)? { get { _stubValues.get("MTKView.device", "MetalKit.MTKView.device", Behaviour.value("MetalKit.MTKView.device", [self])) } set { _stubValues.set("MTKView.device", newValue); Behaviour.call("MetalKit.MTKView.device=", [self, newValue]) } }
+    open var currentDrawable: (any CAMetalDrawable)? { get { _stubValues.get("MTKView.currentDrawable", "MetalKit.MTKView.currentDrawable", Behaviour.value("MetalKit.MTKView.currentDrawable", [self])) } }
+    open var framebufferOnly: Bool { get { _stubValues.get("MTKView.framebufferOnly", "MetalKit.MTKView.framebufferOnly", Behaviour.value("MetalKit.MTKView.framebufferOnly", [self])) } set { _stubValues.set("MTKView.framebufferOnly", newValue); Behaviour.call("MetalKit.MTKView.framebufferOnly=", [self, newValue]) } }
+    open var depthStencilAttachmentTextureUsage: MTLTextureUsage { get { _stubValues.get("MTKView.depthStencilAttachmentTextureUsage", "MetalKit.MTKView.depthStencilAttachmentTextureUsage", Behaviour.value("MetalKit.MTKView.depthStencilAttachmentTextureUsage", [self])) } set { _stubValues.set("MTKView.depthStencilAttachmentTextureUsage", newValue); Behaviour.call("MetalKit.MTKView.depthStencilAttachmentTextureUsage=", [self, newValue]) } }
+    open var multisampleColorAttachmentTextureUsage: MTLTextureUsage { get { _stubValues.get("MTKView.multisampleColorAttachmentTextureUsage", "MetalKit.MTKView.multisampleColorAttachmentTextureUsage", Behaviour.value("MetalKit.MTKView.multisampleColorAttachmentTextureUsage", [self])) } set { _stubValues.set("MTKView.multisampleColorAttachmentTextureUsage", newValue); Behaviour.call("MetalKit.MTKView.multisampleColorAttachmentTextureUsage=", [self, newValue]) } }
+    open var presentsWithTransaction: Bool { get { _stubValues.get("MTKView.presentsWithTransaction", "MetalKit.MTKView.presentsWithTransaction", Behaviour.value("MetalKit.MTKView.presentsWithTransaction", [self])) } set { _stubValues.set("MTKView.presentsWithTransaction", newValue); Behaviour.call("MetalKit.MTKView.presentsWithTransaction=", [self, newValue]) } }
+    open var colorPixelFormat: MTLPixelFormat { get { _stubValues.get("MTKView.colorPixelFormat", "MetalKit.MTKView.colorPixelFormat", Behaviour.value("MetalKit.MTKView.colorPixelFormat", [self])) } set { _stubValues.set("MTKView.colorPixelFormat", newValue); Behaviour.call("MetalKit.MTKView.colorPixelFormat=", [self, newValue]) } }
+    open var depthStencilPixelFormat: MTLPixelFormat { get { _stubValues.get("MTKView.depthStencilPixelFormat", "MetalKit.MTKView.depthStencilPixelFormat", Behaviour.value("MetalKit.MTKView.depthStencilPixelFormat", [self])) } set { _stubValues.set("MTKView.depthStencilPixelFormat", newValue); Behaviour.call("MetalKit.MTKView.depthStencilPixelFormat=", [self, newValue]) } }
+    open var depthStencilStorageMode: MTLStorageMode { get { _stubValues.get("MTKView.depthStencilStorageMode", "MetalKit.MTKView.depthStencilStorageMode", Behaviour.value("MetalKit.MTKView.depthStencilStorageMode", [self])) } set { _stubValues.set("MTKView.depthStencilStorageMode", newValue); Behaviour.call("MetalKit.MTKView.depthStencilStorageMode=", [self, newValue]) } }
+    open var sampleCount: Int { get { _stubValues.get("MTKView.sampleCount", "MetalKit.MTKView.sampleCount", Behaviour.value("MetalKit.MTKView.sampleCount", [self])) } set { _stubValues.set("MTKView.sampleCount", newValue); Behaviour.call("MetalKit.MTKView.sampleCount=", [self, newValue]) } }
+    open var clearColor: MTLClearColor { get { _stubValues.get("MTKView.clearColor", "MetalKit.MTKView.clearColor", Behaviour.value("MetalKit.MTKView.clearColor", [self])) } set { _stubValues.set("MTKView.clearColor", newValue); Behaviour.call("MetalKit.MTKView.clearColor=", [self, newValue]) } }
+    open var clearDepth: Double { get { _stubValues.get("MTKView.clearDepth", "MetalKit.MTKView.clearDepth", Behaviour.value("MetalKit.MTKView.clearDepth", [self])) } set { _stubValues.set("MTKView.clearDepth", newValue); Behaviour.call("MetalKit.MTKView.clearDepth=", [self, newValue]) } }
+    open var clearStencil: UInt32 { get { _stubValues.get("MTKView.clearStencil", "MetalKit.MTKView.clearStencil", Behaviour.value("MetalKit.MTKView.clearStencil", [self])) } set { _stubValues.set("MTKView.clearStencil", newValue); Behaviour.call("MetalKit.MTKView.clearStencil=", [self, newValue]) } }
+    open var depthStencilTexture: (any MTLTexture)? { get { _stubValues.get("MTKView.depthStencilTexture", "MetalKit.MTKView.depthStencilTexture", Behaviour.value("MetalKit.MTKView.depthStencilTexture", [self])) } }
+    open var multisampleColorTexture: (any MTLTexture)? { get { _stubValues.get("MTKView.multisampleColorTexture", "MetalKit.MTKView.multisampleColorTexture", Behaviour.value("MetalKit.MTKView.multisampleColorTexture", [self])) } }
+    open func releaseDrawables() { Behaviour.call("MetalKit.MTKView.releaseDrawables()", [self]) }
+    open var currentRenderPassDescriptor: MTLRenderPassDescriptor? { get { _stubValues.get("MTKView.currentRenderPassDescriptor", "MetalKit.MTKView.currentRenderPassDescriptor", Behaviour.value("MetalKit.MTKView.currentRenderPassDescriptor", [self])) } }
+    open var preferredFramesPerSecond: Int { get { _stubValues.get("MTKView.preferredFramesPerSecond", "MetalKit.MTKView.preferredFramesPerSecond", Behaviour.value("MetalKit.MTKView.preferredFramesPerSecond", [self])) } set { _stubValues.set("MTKView.preferredFramesPerSecond", newValue); Behaviour.call("MetalKit.MTKView.preferredFramesPerSecond=", [self, newValue]) } }
+    open var enableSetNeedsDisplay: Bool { get { _stubValues.get("MTKView.enableSetNeedsDisplay", "MetalKit.MTKView.enableSetNeedsDisplay", Behaviour.value("MetalKit.MTKView.enableSetNeedsDisplay", [self])) } set { _stubValues.set("MTKView.enableSetNeedsDisplay", newValue); Behaviour.call("MetalKit.MTKView.enableSetNeedsDisplay=", [self, newValue]) } }
+    open var autoResizeDrawable: Bool { get { _stubValues.get("MTKView.autoResizeDrawable", "MetalKit.MTKView.autoResizeDrawable", Behaviour.value("MetalKit.MTKView.autoResizeDrawable", [self])) } set { _stubValues.set("MTKView.autoResizeDrawable", newValue); Behaviour.call("MetalKit.MTKView.autoResizeDrawable=", [self, newValue]) } }
+    open var drawableSize: CGSize { get { _stubValues.get("MTKView.drawableSize", "MetalKit.MTKView.drawableSize", Behaviour.value("MetalKit.MTKView.drawableSize", [self])) } set { _stubValues.set("MTKView.drawableSize", newValue); Behaviour.call("MetalKit.MTKView.drawableSize=", [self, newValue]) } }
+    open var preferredDrawableSize: CGSize { get { _stubValues.get("MTKView.preferredDrawableSize", "MetalKit.MTKView.preferredDrawableSize", Behaviour.value("MetalKit.MTKView.preferredDrawableSize", [self])) } }
+    open var preferredDevice: (any MTLDevice)? { get { _stubValues.get("MTKView.preferredDevice", "MetalKit.MTKView.preferredDevice", Behaviour.value("MetalKit.MTKView.preferredDevice", [self])) } }
+    open var isPaused: Bool { get { _stubValues.get("MTKView.isPaused", "MetalKit.MTKView.isPaused", Behaviour.value("MetalKit.MTKView.isPaused", [self])) } set { _stubValues.set("MTKView.isPaused", newValue); Behaviour.call("MetalKit.MTKView.isPaused=", [self, newValue]) } }
+    open func draw() { Behaviour.call("MetalKit.MTKView.draw()", [self]) }
+}
 public protocol MTKViewDelegate: AnyObject {
+    @preconcurrency @MainActor func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize)
+    @preconcurrency @MainActor func draw(in view: MTKView)
+}
+extension MTKViewDelegate {
+    @preconcurrency @MainActor public func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { Behaviour.call("MetalKit.MTKViewDelegate.mtkView(_:drawableSizeWillChange:)", [view, size]) }
+    @preconcurrency @MainActor public func draw(in view: MTKView) { Behaviour.call("MetalKit.MTKViewDelegate.draw(in:)", [view]) }
 }
 extension MTKModelError {
     public static var domain: MTKModelError { MTKModelError(rawValue: "domain") }

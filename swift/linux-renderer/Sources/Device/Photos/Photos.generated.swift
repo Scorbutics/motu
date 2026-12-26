@@ -21,6 +21,12 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import AVFoundation
+@_exported import CoreImage
+@_exported import CoreLocation
+@_exported import MotuImageIO
+@_exported import UIKit
+@_exported import UniformTypeIdentifiers
 @_exported import MotuCoreGraphics
 
 open class PHAdjustmentData: NSObject {
@@ -42,6 +48,7 @@ open class PHAsset: PHObject, @unchecked Sendable {
     open var pixelHeight: Int { get { _stubValues.get("PHAsset.pixelHeight", "Photos.PHAsset.pixelHeight", Behaviour.value("Photos.PHAsset.pixelHeight", [self])) } }
     open var creationDate: Date? { get { _stubValues.get("PHAsset.creationDate", "Photos.PHAsset.creationDate", Behaviour.value("Photos.PHAsset.creationDate", [self])) } }
     open var modificationDate: Date? { get { _stubValues.get("PHAsset.modificationDate", "Photos.PHAsset.modificationDate", Behaviour.value("Photos.PHAsset.modificationDate", [self])) } }
+    open var location: CLLocation? { get { _stubValues.get("PHAsset.location", "Photos.PHAsset.location", Behaviour.value("Photos.PHAsset.location", [self])) } }
     open var duration: TimeInterval { get { _stubValues.get("PHAsset.duration", "Photos.PHAsset.duration", Behaviour.value("Photos.PHAsset.duration", [self])) } }
     open var isHidden: Bool { get { _stubValues.get("PHAsset.isHidden", "Photos.PHAsset.isHidden", Behaviour.value("Photos.PHAsset.isHidden", [self])) } }
     open var isFavorite: Bool { get { _stubValues.get("PHAsset.isFavorite", "Photos.PHAsset.isFavorite", Behaviour.value("Photos.PHAsset.isFavorite", [self])) } }
@@ -77,6 +84,7 @@ open class PHAssetChangeRequest: PHChangeRequest {
     open var placeholderForCreatedAsset: PHObjectPlaceholder? { get { _stubValues.get("PHAssetChangeRequest.placeholderForCreatedAsset", "Photos.PHAssetChangeRequest.placeholderForCreatedAsset", Behaviour.value("Photos.PHAssetChangeRequest.placeholderForCreatedAsset", [self])) } }
     public convenience init(for asset: PHAsset) { self.init(); Behaviour.call("Photos.PHAssetChangeRequest.init(for:)", [self, asset]) }
     open var creationDate: Date? { get { _stubValues.get("PHAssetChangeRequest.creationDate", "Photos.PHAssetChangeRequest.creationDate", Behaviour.value("Photos.PHAssetChangeRequest.creationDate", [self])) } set { _stubValues.set("PHAssetChangeRequest.creationDate", newValue); Behaviour.call("Photos.PHAssetChangeRequest.creationDate=", [self, newValue]) } }
+    open var location: CLLocation? { get { _stubValues.get("PHAssetChangeRequest.location", "Photos.PHAssetChangeRequest.location", Behaviour.value("Photos.PHAssetChangeRequest.location", [self])) } set { _stubValues.set("PHAssetChangeRequest.location", newValue); Behaviour.call("Photos.PHAssetChangeRequest.location=", [self, newValue]) } }
     open var isFavorite: Bool { get { _stubValues.get("PHAssetChangeRequest.isFavorite", "Photos.PHAssetChangeRequest.isFavorite", Behaviour.value("Photos.PHAssetChangeRequest.isFavorite", [self])) } set { _stubValues.set("PHAssetChangeRequest.isFavorite", newValue); Behaviour.call("Photos.PHAssetChangeRequest.isFavorite=", [self, newValue]) } }
     open var isHidden: Bool { get { _stubValues.get("PHAssetChangeRequest.isHidden", "Photos.PHAssetChangeRequest.isHidden", Behaviour.value("Photos.PHAssetChangeRequest.isHidden", [self])) } set { _stubValues.set("PHAssetChangeRequest.isHidden", newValue); Behaviour.call("Photos.PHAssetChangeRequest.isHidden=", [self, newValue]) } }
     open var contentEditingOutput: PHContentEditingOutput? { get { _stubValues.get("PHAssetChangeRequest.contentEditingOutput", "Photos.PHAssetChangeRequest.contentEditingOutput", Behaviour.value("Photos.PHAssetChangeRequest.contentEditingOutput", [self])) } set { _stubValues.set("PHAssetChangeRequest.contentEditingOutput", newValue); Behaviour.call("Photos.PHAssetChangeRequest.contentEditingOutput=", [self, newValue]) } }
@@ -216,6 +224,7 @@ open class PHAssetCollection: PHCollection, @unchecked Sendable {
     open var estimatedAssetCount: Int { get { _stubValues.get("PHAssetCollection.estimatedAssetCount", "Photos.PHAssetCollection.estimatedAssetCount", Behaviour.value("Photos.PHAssetCollection.estimatedAssetCount", [self])) } }
     open var startDate: Date? { get { _stubValues.get("PHAssetCollection.startDate", "Photos.PHAssetCollection.startDate", Behaviour.value("Photos.PHAssetCollection.startDate", [self])) } }
     open var endDate: Date? { get { _stubValues.get("PHAssetCollection.endDate", "Photos.PHAssetCollection.endDate", Behaviour.value("Photos.PHAssetCollection.endDate", [self])) } }
+    open var approximateLocation: CLLocation? { get { _stubValues.get("PHAssetCollection.approximateLocation", "Photos.PHAssetCollection.approximateLocation", Behaviour.value("Photos.PHAssetCollection.approximateLocation", [self])) } }
     open var localizedLocationNames: [String] { get { _stubValues.get("PHAssetCollection.localizedLocationNames", "Photos.PHAssetCollection.localizedLocationNames", Behaviour.value("Photos.PHAssetCollection.localizedLocationNames", [self])) } }
     open class func fetchAssetCollections(withLocalIdentifiers identifiers: [String], options: PHFetchOptions?) -> PHFetchResult<PHAssetCollection> { Stub.answer(Behaviour.value("Photos.PHAssetCollection.fetchAssetCollections(withLocalIdentifiers:options:)", [identifiers, options]), "Photos.PHAssetCollection.fetchAssetCollections(withLocalIdentifiers:options:)") }
     open class func fetchAssetCollections(with type: PHAssetCollectionType, subtype: PHAssetCollectionSubtype, options: PHFetchOptions?) -> PHFetchResult<PHAssetCollection> { Stub.answer(Behaviour.value("Photos.PHAssetCollection.fetchAssetCollections(with:subtype:options:)", [type, subtype, options]), "Photos.PHAssetCollection.fetchAssetCollections(with:subtype:options:)") }
@@ -259,11 +268,15 @@ open class PHContentEditingInput: NSObject {
     open var mediaType: PHAssetMediaType { get { _stubValues.get("PHContentEditingInput.mediaType", "Photos.PHContentEditingInput.mediaType", Behaviour.value("Photos.PHContentEditingInput.mediaType", [self])) } }
     open var mediaSubtypes: PHAssetMediaSubtype { get { _stubValues.get("PHContentEditingInput.mediaSubtypes", "Photos.PHContentEditingInput.mediaSubtypes", Behaviour.value("Photos.PHContentEditingInput.mediaSubtypes", [self])) } }
     open var creationDate: Date? { get { _stubValues.get("PHContentEditingInput.creationDate", "Photos.PHContentEditingInput.creationDate", Behaviour.value("Photos.PHContentEditingInput.creationDate", [self])) } }
+    open var location: CLLocation? { get { _stubValues.get("PHContentEditingInput.location", "Photos.PHContentEditingInput.location", Behaviour.value("Photos.PHContentEditingInput.location", [self])) } }
     open var uniformTypeIdentifier: String? { get { _stubValues.get("PHContentEditingInput.uniformTypeIdentifier", "Photos.PHContentEditingInput.uniformTypeIdentifier", Behaviour.value("Photos.PHContentEditingInput.uniformTypeIdentifier", [self])) } }
     open var playbackStyle: PHAsset.PlaybackStyle { get { _stubValues.get("PHContentEditingInput.playbackStyle", "Photos.PHContentEditingInput.playbackStyle", Behaviour.value("Photos.PHContentEditingInput.playbackStyle", [self])) } }
     open var adjustmentData: PHAdjustmentData? { get { _stubValues.get("PHContentEditingInput.adjustmentData", "Photos.PHContentEditingInput.adjustmentData", Behaviour.value("Photos.PHContentEditingInput.adjustmentData", [self])) } }
+    open var displaySizeImage: UIImage? { get { _stubValues.get("PHContentEditingInput.displaySizeImage", "Photos.PHContentEditingInput.displaySizeImage", Behaviour.value("Photos.PHContentEditingInput.displaySizeImage", [self])) } }
     open var fullSizeImageURL: URL? { get { _stubValues.get("PHContentEditingInput.fullSizeImageURL", "Photos.PHContentEditingInput.fullSizeImageURL", Behaviour.value("Photos.PHContentEditingInput.fullSizeImageURL", [self])) } }
     open var fullSizeImageOrientation: Int32 { get { _stubValues.get("PHContentEditingInput.fullSizeImageOrientation", "Photos.PHContentEditingInput.fullSizeImageOrientation", Behaviour.value("Photos.PHContentEditingInput.fullSizeImageOrientation", [self])) } }
+    open var avAsset: AVAsset? { get { _stubValues.get("PHContentEditingInput.avAsset", "Photos.PHContentEditingInput.avAsset", Behaviour.value("Photos.PHContentEditingInput.avAsset", [self])) } }
+    open var audiovisualAsset: AVAsset? { get { _stubValues.get("PHContentEditingInput.audiovisualAsset", "Photos.PHContentEditingInput.audiovisualAsset", Behaviour.value("Photos.PHContentEditingInput.audiovisualAsset", [self])) } }
     open var livePhoto: PHLivePhoto? { get { _stubValues.get("PHContentEditingInput.livePhoto", "Photos.PHContentEditingInput.livePhoto", Behaviour.value("Photos.PHContentEditingInput.livePhoto", [self])) } }
 }
 extension PHContentEditingInput: _StubMakeable {}
@@ -274,11 +287,15 @@ open class PHContentEditingOutput: NSObject {
     public init(contentEditingInput: PHContentEditingInput) { super.init(); Behaviour.call("Photos.PHContentEditingOutput.init(contentEditingInput:)", [self, contentEditingInput]) }
     open var adjustmentData: PHAdjustmentData? { get { _stubValues.get("PHContentEditingOutput.adjustmentData", "Photos.PHContentEditingOutput.adjustmentData", Behaviour.value("Photos.PHContentEditingOutput.adjustmentData", [self])) } set { _stubValues.set("PHContentEditingOutput.adjustmentData", newValue); Behaviour.call("Photos.PHContentEditingOutput.adjustmentData=", [self, newValue]) } }
     open var renderedContentURL: URL { get { _stubValues.get("PHContentEditingOutput.renderedContentURL", "Photos.PHContentEditingOutput.renderedContentURL", Behaviour.value("Photos.PHContentEditingOutput.renderedContentURL", [self])) } }
+    open var defaultRenderedContentType: UTType? { get { _stubValues.get("PHContentEditingOutput.defaultRenderedContentType", "Photos.PHContentEditingOutput.defaultRenderedContentType", Behaviour.value("Photos.PHContentEditingOutput.defaultRenderedContentType", [self])) } }
+    open var supportedRenderedContentTypes: [UTType] { get { _stubValues.get("PHContentEditingOutput.supportedRenderedContentTypes", "Photos.PHContentEditingOutput.supportedRenderedContentTypes", Behaviour.value("Photos.PHContentEditingOutput.supportedRenderedContentTypes", [self])) } }
+    open func renderedContentURL(for type: UTType) throws -> URL { Stub.answer(Behaviour.value("Photos.PHContentEditingOutput.renderedContentURL(for:)", [self, type]), "Photos.PHContentEditingOutput.renderedContentURL(for:)") }
 }
 extension PHContentEditingOutput: _StubMakeable {}
 public struct PHPhotosError: Hashable, Swift.Error {
-    public init() {}
-    public init(_nsError: NSError) {}
+    public let code: Code
+    public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+    public init() { code = .internalError }
     public static var errorDomain: String { get { Stub.statics.get("PHPhotosError.errorDomain", "Photos.PHPhotosError.errorDomain", Behaviour.value("Photos.PHPhotosError.errorDomain", [])) } }
     public static var internalError: PHPhotosError.Code { get { Stub.statics.get("PHPhotosError.internalError", "Photos.PHPhotosError.internalError", Behaviour.value("Photos.PHPhotosError.internalError", [])) } }
     public static var userCancelled: PHPhotosError.Code { get { Stub.statics.get("PHPhotosError.userCancelled", "Photos.PHPhotosError.userCancelled", Behaviour.value("Photos.PHPhotosError.userCancelled", [])) } }
@@ -422,8 +439,13 @@ open class PHImageManager: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { PHImageManager() } }
     open class func `default`() -> PHImageManager { Stub.answer(Behaviour.value("Photos.PHImageManager.`default`()", []), "Photos.PHImageManager.`default`()") }
+    open func requestImage(for asset: PHAsset, targetSize: CGSize, contentMode: PHImageContentMode, options: PHImageRequestOptions?, resultHandler: @escaping (UIImage?, [AnyHashable : Any]?) -> Void) -> PHImageRequestID { Stub.answer(Behaviour.value("Photos.PHImageManager.requestImage(for:targetSize:contentMode:options:resultHandler:)", [self, asset, targetSize, contentMode, options, resultHandler]), "Photos.PHImageManager.requestImage(for:targetSize:contentMode:options:resultHandler:)") }
+    open func requestImageDataAndOrientation(for asset: PHAsset, options: PHImageRequestOptions?, resultHandler: @escaping (Data?, String?, CGImagePropertyOrientation, [AnyHashable : Any]?) -> Void) -> PHImageRequestID { Stub.answer(Behaviour.value("Photos.PHImageManager.requestImageDataAndOrientation(for:options:resultHandler:)", [self, asset, options, resultHandler]), "Photos.PHImageManager.requestImageDataAndOrientation(for:options:resultHandler:)") }
     open func cancelImageRequest(_ requestID: PHImageRequestID) { Behaviour.call("Photos.PHImageManager.cancelImageRequest(_:)", [self, requestID]) }
     open func requestLivePhoto(for asset: PHAsset, targetSize: CGSize, contentMode: PHImageContentMode, options: PHLivePhotoRequestOptions?, resultHandler: @escaping (PHLivePhoto?, [AnyHashable : Any]?) -> Void) -> PHImageRequestID { Stub.answer(Behaviour.value("Photos.PHImageManager.requestLivePhoto(for:targetSize:contentMode:options:resultHandler:)", [self, asset, targetSize, contentMode, options, resultHandler]), "Photos.PHImageManager.requestLivePhoto(for:targetSize:contentMode:options:resultHandler:)") }
+    open func requestPlayerItem(forVideo asset: PHAsset, options: PHVideoRequestOptions?, resultHandler: @escaping (AVPlayerItem?, [AnyHashable : Any]?) -> Void) -> PHImageRequestID { Stub.answer(Behaviour.value("Photos.PHImageManager.requestPlayerItem(forVideo:options:resultHandler:)", [self, asset, options, resultHandler]), "Photos.PHImageManager.requestPlayerItem(forVideo:options:resultHandler:)") }
+    open func requestExportSession(forVideo asset: PHAsset, options: PHVideoRequestOptions?, exportPreset: String, resultHandler: @escaping (AVAssetExportSession?, [AnyHashable : Any]?) -> Void) -> PHImageRequestID { Stub.answer(Behaviour.value("Photos.PHImageManager.requestExportSession(forVideo:options:exportPreset:resultHandler:)", [self, asset, options, exportPreset, resultHandler]), "Photos.PHImageManager.requestExportSession(forVideo:options:exportPreset:resultHandler:)") }
+    open func requestAVAsset(forVideo asset: PHAsset, options: PHVideoRequestOptions?, resultHandler: @escaping (AVAsset?, AVAudioMix?, [AnyHashable : Any]?) -> Void) -> PHImageRequestID { Stub.answer(Behaviour.value("Photos.PHImageManager.requestAVAsset(forVideo:options:resultHandler:)", [self, asset, options, resultHandler]), "Photos.PHImageManager.requestAVAsset(forVideo:options:resultHandler:)") }
 }
 extension PHImageManager: _StubMakeable {}
 open class PHCachingImageManager: PHImageManager {
@@ -438,6 +460,7 @@ open class PHLivePhoto: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { PHLivePhoto() } }
     open var size: CGSize { get { _stubValues.get("PHLivePhoto.size", "Photos.PHLivePhoto.size", Behaviour.value("Photos.PHLivePhoto.size", [self])) } }
+    open class func request(withResourceFileURLs fileURLs: [URL], placeholderImage image: UIImage?, targetSize: CGSize, contentMode: PHImageContentMode, resultHandler: @escaping (PHLivePhoto?, [AnyHashable : Any]) -> Void) -> PHLivePhotoRequestID { Stub.answer(Behaviour.value("Photos.PHLivePhoto.request(withResourceFileURLs:placeholderImage:targetSize:contentMode:resultHandler:)", [fileURLs, image, targetSize, contentMode, resultHandler]), "Photos.PHLivePhoto.request(withResourceFileURLs:placeholderImage:targetSize:contentMode:resultHandler:)") }
     open class func cancelRequest(withRequestID requestID: PHLivePhotoRequestID) { Behaviour.call("Photos.PHLivePhoto.cancelRequest(withRequestID:)", [requestID]) }
 }
 extension PHLivePhoto: _StubMakeable {}
@@ -450,7 +473,12 @@ open class PHLivePhotoEditingContext: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { PHLivePhotoEditingContext() } }
     public init?(livePhotoEditingInput livePhotoInput: PHContentEditingInput) { super.init(); Behaviour.call("Photos.PHLivePhotoEditingContext.init(livePhotoEditingInput:)", [self, livePhotoInput]) }
+    open var fullSizeImage: CIImage { get { _stubValues.get("PHLivePhotoEditingContext.fullSizeImage", "Photos.PHLivePhotoEditingContext.fullSizeImage", Behaviour.value("Photos.PHLivePhotoEditingContext.fullSizeImage", [self])) } }
+    open var duration: CMTime { get { _stubValues.get("PHLivePhotoEditingContext.duration", "Photos.PHLivePhotoEditingContext.duration", Behaviour.value("Photos.PHLivePhotoEditingContext.duration", [self])) } }
+    open var photoTime: CMTime { get { _stubValues.get("PHLivePhotoEditingContext.photoTime", "Photos.PHLivePhotoEditingContext.photoTime", Behaviour.value("Photos.PHLivePhotoEditingContext.photoTime", [self])) } }
+    open var frameProcessor: PHLivePhotoFrameProcessingBlock? { get { _stubValues.get("PHLivePhotoEditingContext.frameProcessor", "Photos.PHLivePhotoEditingContext.frameProcessor", Behaviour.value("Photos.PHLivePhotoEditingContext.frameProcessor", [self])) } set { _stubValues.set("PHLivePhotoEditingContext.frameProcessor", newValue); Behaviour.call("Photos.PHLivePhotoEditingContext.frameProcessor=", [self, newValue]) } }
     open var audioVolume: Float { get { _stubValues.get("PHLivePhotoEditingContext.audioVolume", "Photos.PHLivePhotoEditingContext.audioVolume", Behaviour.value("Photos.PHLivePhotoEditingContext.audioVolume", [self])) } set { _stubValues.set("PHLivePhotoEditingContext.audioVolume", newValue); Behaviour.call("Photos.PHLivePhotoEditingContext.audioVolume=", [self, newValue]) } }
+    open var orientation: CGImagePropertyOrientation { get { _stubValues.get("PHLivePhotoEditingContext.orientation", "Photos.PHLivePhotoEditingContext.orientation", Behaviour.value("Photos.PHLivePhotoEditingContext.orientation", [self])) } }
     open func prepareLivePhotoForPlayback(withTargetSize targetSize: CGSize, options: [String : Any]? = nil, completionHandler handler: @escaping (PHLivePhoto?, (any Error)?) -> Void) { Behaviour.call("Photos.PHLivePhotoEditingContext.prepareLivePhotoForPlayback(withTargetSize:options:completionHandler:)", [self, targetSize, options, handler]) }
     open func livePhotoForPlayback(targetSize: CGSize, options: [String : Any]? = nil) async throws -> PHLivePhoto { Stub.answer(Behaviour.value("Photos.PHLivePhotoEditingContext.livePhotoForPlayback(targetSize:options:)", [self, targetSize, options]), "Photos.PHLivePhotoEditingContext.livePhotoForPlayback(targetSize:options:)") }
     open func saveLivePhoto(to output: PHContentEditingOutput, options: [String : Any]? = nil, completionHandler handler: @escaping (Bool, (any Error)?) -> Void) { Behaviour.call("Photos.PHLivePhotoEditingContext.saveLivePhoto(to:options:completionHandler:)", [self, output, options, handler]) }
@@ -462,11 +490,15 @@ public enum PHLivePhotoFrameType: Int, @unchecked Sendable {
     case photo = 0
     case video = 1
 }
-public protocol PHLivePhotoFrame {
+public protocol PHLivePhotoFrame: AnyObject {
+    var image: CIImage { get }
+    var time: CMTime { get }
     var type: PHLivePhotoFrameType { get }
     var renderScale: CGFloat { get }
 }
 extension PHLivePhotoFrame {
+    public var image: CIImage { get { Stub.answer(Behaviour.value("Photos.PHLivePhotoFrame.image", [self]), "Photos.PHLivePhotoFrame.image") } }
+    public var time: CMTime { get { Stub.answer(Behaviour.value("Photos.PHLivePhotoFrame.time", [self]), "Photos.PHLivePhotoFrame.time") } }
     public var type: PHLivePhotoFrameType { get { Stub.answer(Behaviour.value("Photos.PHLivePhotoFrame.type", [self]), "Photos.PHLivePhotoFrame.type") } }
     public var renderScale: CGFloat { get { Stub.answer(Behaviour.value("Photos.PHLivePhotoFrame.renderScale", [self]), "Photos.PHLivePhotoFrame.renderScale") } }
 }
@@ -726,6 +758,7 @@ public var PHLivePhotoRequestIDInvalid: PHLivePhotoRequestID { get { Stub.answer
 public var PHLivePhotoInfoErrorKey: String { get { Stub.answer(Behaviour.value("Photos.PHLivePhotoInfoErrorKey", []), "Photos.PHLivePhotoInfoErrorKey") } }
 public var PHLivePhotoInfoIsDegradedKey: String { get { Stub.answer(Behaviour.value("Photos.PHLivePhotoInfoIsDegradedKey", []), "Photos.PHLivePhotoInfoIsDegradedKey") } }
 public var PHLivePhotoInfoCancelledKey: String { get { Stub.answer(Behaviour.value("Photos.PHLivePhotoInfoCancelledKey", []), "Photos.PHLivePhotoInfoCancelledKey") } }
+public typealias PHLivePhotoFrameProcessingBlock = (any PHLivePhotoFrame, NSErrorPointer) -> CIImage?
 extension PHLivePhotoEditingOption {
     public static var shouldRenderAtPlaybackTime: PHLivePhotoEditingOption { PHLivePhotoEditingOption(rawValue: "shouldRenderAtPlaybackTime") }
 }

@@ -70,7 +70,7 @@ jobs:
       - name: Swift 6.3.3, the engine's libraries, the lab font (Inter)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libharfbuzz-dev libfreetype-dev zlib1g-dev pkg-config \
+          sudo apt-get install -y --no-install-recommends libharfbuzz-dev libfreetype-dev zlib1g-dev libsqlite3-dev pkg-config \
             libssl-dev uuid-dev
           curl -fsSL https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz \
             | tar xz -C "$RUNNER_TEMP"

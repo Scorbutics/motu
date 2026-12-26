@@ -3,66 +3,93 @@
 // Do not edit: knobs, witnesses and drawing go beside it (docs/proposals/ios-apple-stubs.md).
 import AppleStubs
 import AppleAdditions
+import typealias AppleAdditions.CFTypeRef
+import typealias AppleAdditions.CFString
+import typealias AppleAdditions.CFDictionary
+import typealias AppleAdditions.CFMutableDictionary
+import typealias AppleAdditions.CFArray
+import typealias AppleAdditions.CFMutableArray
+import typealias AppleAdditions.CFData
+import typealias AppleAdditions.CFMutableData
+import typealias AppleAdditions.CFURL
+import typealias AppleAdditions.CFNumber
+import typealias AppleAdditions.CFBoolean
+import typealias AppleAdditions.CFError
+import typealias AppleAdditions.CFPropertyList
+import typealias AppleAdditions.CFUUID
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+@_exported import MotuCoreGraphics
 
-@available(iOS 13.0, *) open class BGTask: NSObject {
+open class BGTask: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { Stub.made { BGTask() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { BGTask() } }
     open var identifier: String { get { _stubValues.get("BGTask.identifier", "BackgroundTasks.BGTask.identifier", Behaviour.value("BackgroundTasks.BGTask.identifier", [self])) } }
     open var expirationHandler: (() -> Void)? { get { _stubValues.get("BGTask.expirationHandler", "BackgroundTasks.BGTask.expirationHandler", Behaviour.value("BackgroundTasks.BGTask.expirationHandler", [self])) } set { _stubValues.set("BGTask.expirationHandler", newValue); Behaviour.call("BackgroundTasks.BGTask.expirationHandler=", [self, newValue]) } }
     open func setTaskCompleted(success: Bool) { Behaviour.call("BackgroundTasks.BGTask.setTaskCompleted(success:)", [self, success]) }
 }
 extension BGTask: _StubMakeable {}
-@available(iOS 13.0, *) open class BGProcessingTask: BGTask {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { Stub.made { BGProcessingTask() } }
+open class BGProcessingTask: BGTask {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { BGProcessingTask() } }
 }
-@available(iOS 17.0, *) open class BGHealthResearchTask: BGProcessingTask {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { Stub.made { BGHealthResearchTask() } }
+open class BGHealthResearchTask: BGProcessingTask {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { BGHealthResearchTask() } }
 }
-@available(iOS 13.0, *) open class BGAppRefreshTask: BGTask {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { Stub.made { BGAppRefreshTask() } }
+open class BGAppRefreshTask: BGTask {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { BGAppRefreshTask() } }
 }
-@available(iOS 13.0, *) open class BGTaskRequest: NSObject {
+open class BGTaskRequest: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { Stub.made { BGTaskRequest() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { BGTaskRequest() } }
     open var identifier: String { get { _stubValues.get("BGTaskRequest.identifier", "BackgroundTasks.BGTaskRequest.identifier", Behaviour.value("BackgroundTasks.BGTaskRequest.identifier", [self])) } }
     open var earliestBeginDate: Date? { get { _stubValues.get("BGTaskRequest.earliestBeginDate", "BackgroundTasks.BGTaskRequest.earliestBeginDate", Behaviour.value("BackgroundTasks.BGTaskRequest.earliestBeginDate", [self])) } set { _stubValues.set("BGTaskRequest.earliestBeginDate", newValue); Behaviour.call("BackgroundTasks.BGTaskRequest.earliestBeginDate=", [self, newValue]) } }
 }
 extension BGTaskRequest: _StubMakeable {}
-@available(iOS 13.0, *) open class BGAppRefreshTaskRequest: BGTaskRequest {
+open class BGAppRefreshTaskRequest: BGTaskRequest {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { Stub.made { BGAppRefreshTaskRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { BGAppRefreshTaskRequest() } }
     public init(identifier: String) { super.init(); _stubValues.set("BGTaskRequest.identifier", identifier as String); Behaviour.call("BackgroundTasks.BGAppRefreshTaskRequest.init(identifier:)", [self, identifier]) }
 }
-@available(iOS 13.0, *) open class BGProcessingTaskRequest: BGTaskRequest {
+open class BGProcessingTaskRequest: BGTaskRequest {
     public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { Stub.made { BGProcessingTaskRequest() } }
+    nonisolated open override class func _stubMake() -> Any { Stub.made { BGProcessingTaskRequest() } }
     public init(identifier: String) { super.init(); _stubValues.set("BGTaskRequest.identifier", identifier as String); Behaviour.call("BackgroundTasks.BGProcessingTaskRequest.init(identifier:)", [self, identifier]) }
     open var requiresNetworkConnectivity: Bool { get { _stubValues.get("BGProcessingTaskRequest.requiresNetworkConnectivity", "BackgroundTasks.BGProcessingTaskRequest.requiresNetworkConnectivity", Behaviour.value("BackgroundTasks.BGProcessingTaskRequest.requiresNetworkConnectivity", [self])) } set { _stubValues.set("BGProcessingTaskRequest.requiresNetworkConnectivity", newValue); Behaviour.call("BackgroundTasks.BGProcessingTaskRequest.requiresNetworkConnectivity=", [self, newValue]) } }
     open var requiresExternalPower: Bool { get { _stubValues.get("BGProcessingTaskRequest.requiresExternalPower", "BackgroundTasks.BGProcessingTaskRequest.requiresExternalPower", Behaviour.value("BackgroundTasks.BGProcessingTaskRequest.requiresExternalPower", [self])) } set { _stubValues.set("BGProcessingTaskRequest.requiresExternalPower", newValue); Behaviour.call("BackgroundTasks.BGProcessingTaskRequest.requiresExternalPower=", [self, newValue]) } }
 }
-@available(iOS 17.0, *) open class BGHealthResearchTaskRequest: BGProcessingTaskRequest {
-    public override init() { super.init() }
-    nonisolated public override class func _stubMake() -> Any { Stub.made { BGHealthResearchTaskRequest() } }
+open class BGHealthResearchTaskRequest: BGProcessingTaskRequest {
+    nonisolated open override class func _stubMake() -> Any { Stub.made { BGHealthResearchTaskRequest() } }
     open var protectionTypeOfRequiredData: NSString { get { _stubValues.get("BGHealthResearchTaskRequest.protectionTypeOfRequiredData", "BackgroundTasks.BGHealthResearchTaskRequest.protectionTypeOfRequiredData", Behaviour.value("BackgroundTasks.BGHealthResearchTaskRequest.protectionTypeOfRequiredData", [self])) } set { _stubValues.set("BGHealthResearchTaskRequest.protectionTypeOfRequiredData", newValue); Behaviour.call("BackgroundTasks.BGHealthResearchTaskRequest.protectionTypeOfRequiredData=", [self, newValue]) } }
 }
-@available(iOS 13.0, *) open class BGTaskScheduler: NSObject {
+open class BGTaskScheduler: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
-    nonisolated public class func _stubMake() -> Any { Stub.made { BGTaskScheduler() } }
+    nonisolated open class func _stubMake() -> Any { Stub.made { BGTaskScheduler() } }
     open class var shared: BGTaskScheduler { get { Stub.statics.get("BGTaskScheduler.shared", "BackgroundTasks.BGTaskScheduler.shared", Behaviour.value("BackgroundTasks.BGTaskScheduler.shared", [])) } }
     open func submit(_ taskRequest: BGTaskRequest) throws { Behaviour.call("BackgroundTasks.BGTaskScheduler.submit(_:)", [self, taskRequest]) }
     open func cancel(taskRequestWithIdentifier identifier: String) { Behaviour.call("BackgroundTasks.BGTaskScheduler.cancel(taskRequestWithIdentifier:)", [self, identifier]) }
     open func cancelAllTaskRequests() { Behaviour.call("BackgroundTasks.BGTaskScheduler.cancelAllTaskRequests()", [self]) }
     open func getPendingTaskRequests(completionHandler: @escaping ([BGTaskRequest]) -> Void) { Behaviour.call("BackgroundTasks.BGTaskScheduler.getPendingTaskRequests(completionHandler:)", [self, completionHandler]) }
     open func pendingTaskRequests() async -> [BGTaskRequest] { Stub.answer(Behaviour.value("BackgroundTasks.BGTaskScheduler.pendingTaskRequests()", [self]), "BackgroundTasks.BGTaskScheduler.pendingTaskRequests()") }
+    public class var errorDomain: String { get { Stub.statics.get("BGTaskScheduler.errorDomain", "BackgroundTasks.BGTaskScheduler.errorDomain", Behaviour.value("BackgroundTasks.BGTaskScheduler.errorDomain", [])) } }
+    public struct Error: Hashable, Swift.Error {
+        public let code: Code
+        public init(_ code: Code, userInfo: [String: Any] = [:]) { self.code = code }
+        public init() { code = .unavailable }
+        public static var errorDomain: String { get { Stub.statics.get("BGTaskScheduler.Error.errorDomain", "BackgroundTasks.BGTaskScheduler.Error.errorDomain", Behaviour.value("BackgroundTasks.BGTaskScheduler.Error.errorDomain", [])) } }
+        public static var unavailable: BGTaskScheduler.Error.Code { get { Stub.statics.get("BGTaskScheduler.Error.unavailable", "BackgroundTasks.BGTaskScheduler.Error.unavailable", Behaviour.value("BackgroundTasks.BGTaskScheduler.Error.unavailable", [])) } }
+        public static var tooManyPendingTaskRequests: BGTaskScheduler.Error.Code { get { Stub.statics.get("BGTaskScheduler.Error.tooManyPendingTaskRequests", "BackgroundTasks.BGTaskScheduler.Error.tooManyPendingTaskRequests", Behaviour.value("BackgroundTasks.BGTaskScheduler.Error.tooManyPendingTaskRequests", [])) } }
+        public static var notPermitted: BGTaskScheduler.Error.Code { get { Stub.statics.get("BGTaskScheduler.Error.notPermitted", "BackgroundTasks.BGTaskScheduler.Error.notPermitted", Behaviour.value("BackgroundTasks.BGTaskScheduler.Error.notPermitted", [])) } }
+        public enum Code: Int, @unchecked Sendable, Equatable {
+            case unavailable = 1
+            case tooManyPendingTaskRequests = 2
+            case notPermitted = 3
+        }
+    }
 }
+extension BGTaskScheduler.Error: StubDefault { public static var stubDefault: BGTaskScheduler.Error { BGTaskScheduler.Error() } }
 extension BGTaskScheduler: _StubMakeable {}
-extension BGTaskScheduler {
-    @available(iOS 13.0, *) public class var errorDomain: String { get { Stub.statics.get("BGTaskScheduler.errorDomain", "BackgroundTasks.BGTaskScheduler.errorDomain", Behaviour.value("BackgroundTasks.BGTaskScheduler.errorDomain", [])) } }
-}

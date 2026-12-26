@@ -21,6 +21,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import CoreLocation
 @_exported import MotuCoreGraphics
 
 open class EKAlarm: EKObject {
@@ -320,6 +321,7 @@ open class EKStructuredLocation: EKObject {
     nonisolated open override class func _stubMake() -> Any { Stub.made { EKStructuredLocation() } }
     public convenience init(title: String) { self.init(); _stubValues.set("EKStructuredLocation.title", title as String?); Behaviour.call("EventKit.EKStructuredLocation.init(title:)", [self, title]) }
     open var title: String? { get { _stubValues.get("EKStructuredLocation.title", "EventKit.EKStructuredLocation.title", Behaviour.value("EventKit.EKStructuredLocation.title", [self])) } set { _stubValues.set("EKStructuredLocation.title", newValue); Behaviour.call("EventKit.EKStructuredLocation.title=", [self, newValue]) } }
+    open var geoLocation: CLLocation? { get { _stubValues.get("EKStructuredLocation.geoLocation", "EventKit.EKStructuredLocation.geoLocation", Behaviour.value("EventKit.EKStructuredLocation.geoLocation", [self])) } set { _stubValues.set("EKStructuredLocation.geoLocation", newValue); Behaviour.call("EventKit.EKStructuredLocation.geoLocation=", [self, newValue]) } }
     open var radius: Double { get { _stubValues.get("EKStructuredLocation.radius", "EventKit.EKStructuredLocation.radius", Behaviour.value("EventKit.EKStructuredLocation.radius", [self])) } set { _stubValues.set("EKStructuredLocation.radius", newValue); Behaviour.call("EventKit.EKStructuredLocation.radius=", [self, newValue]) } }
 }
 public enum EKAuthorizationStatus: Int, @unchecked Sendable {

@@ -116,3 +116,21 @@ private func told(_ problem: CTFontManagerError?, _ error: UnsafeMutablePointer<
 }
 @discardableResult public func CTFontManagerRegisterFontsForURL(_ url: CFURL, _ scope: CTFontManagerScope, _ error: UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Bool { told(AppFonts.change(url as URL, adding: true), error) }
 @discardableResult public func CTFontManagerUnregisterFontsForURL(_ url: CFURL, _ scope: CTFontManagerScope, _ error: UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Bool { told(AppFonts.change(url as URL, adding: false), error) }
+
+/// A font given as bytes: a file of its own, the engine's list being one of files.
+@discardableResult public func CTFontManagerRegisterGraphicsFont(_ font: CGFont, _ error: UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Bool {
+    guard let data = font.motuFile else { return told(.invalidFontData, error) }
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("motu-font-\(data.count)-\(data.prefix(4096).reduce(5381) { ($0 &* 33) ^ Int($1) }.magnitude).ttf")
+    if !FileManager.default.fileExists(atPath: file.path) { try? data.write(to: file) }
+    return told(AppFonts.change(file, adding: true), error)
+}
+@discardableResult public func CTFontManagerUnregisterGraphicsFont(_ font: CGFont, _ error: UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Bool { true }
+public func CTFontManagerRegisterFontURLs(_ urls: NSArray, _ scope: CTFontManagerScope, _ enabled: Bool, _ handler: ((NSArray, Bool) -> Bool)?) {
+    var problems: [Any] = []
+    for case let url as URL in urls as [AnyObject] { if AppFonts.change(url, adding: true) != nil { problems.append(url) } }
+    _ = handler?(NSArray(array: problems), true)
+}
+public func CTFontManagerUnregisterFontURLs(_ urls: NSArray, _ scope: CTFontManagerScope, _ handler: ((NSArray, Bool) -> Bool)?) {
+    for case let url as URL in urls as [AnyObject] { _ = AppFonts.change(url, adding: false) }
+    _ = handler?(NSArray(), true)
+}

@@ -11,7 +11,7 @@
   "CoreML.swiftinterface",
   "CoreML.synthesized.swift"
  ],
- "summary": "CoreML (whole): 80 types, 780 declarations written of 84 types",
+ "summary": "CoreML (whole): 80 types, 784 declarations written of 84 types",
  "whole": true,
  "used": 0,
  "dropped": {
@@ -23,10 +23,6 @@
   "MLCustomLayer.encode(commandBuffer:inputs:outputs:)": "cannot find type 'MTLCommandBuffer' in scope",
   "MLCustomLayer.init(parameters:)": "cannot assign to value: 'self' is immutable",
   "MLCustomModel.init(modelDescription:parameters:)": "cannot assign to value: 'self' is immutable",
-  "MLFeatureValue.init(cgImage:orientation:constraint:options:)": "cannot find type 'CGImagePropertyOrientation' in scope",
-  "MLFeatureValue.init(cgImage:orientation:pixelsWide:pixelsHigh:pixelFormatType:options:)": "cannot find type 'CGImagePropertyOrientation' in scope",
-  "MLFeatureValue.init(imageAt:orientation:constraint:options:)": "cannot find type 'CGImagePropertyOrientation' in scope",
-  "MLFeatureValue.init(imageAt:orientation:pixelsWide:pixelsHigh:pixelFormatType:options:)": "cannot find type 'CGImagePropertyOrientation' in scope",
   "MLFeatureValue.init(shapedArray:)": "no type named 'MLShapedArray' in module 'CoreML'",
   "MLFeatureValue.shapedArrayValue(of:)": "cannot find type 'MLShapedArray' in scope",
   "MLGPUComputeDevice.metalDevice": "cannot find type 'MTLDevice' in scope",

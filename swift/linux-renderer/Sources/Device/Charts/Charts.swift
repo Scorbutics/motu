@@ -7,6 +7,17 @@ import Foundation
 import SwiftUI
 
 enum ChartLook {
+    /// A gradient's colour at `t`, between the stops around it.
+    static func color(at t: Double, of gradient: Gradient) -> Color {
+        let stops = gradient.stops.sorted { $0.location < $1.location }
+        guard let last = stops.last else { return .clear }
+        guard let next = stops.firstIndex(where: { Double($0.location) >= t }) else { return last.color }
+        guard next > 0 else { return stops[0].color }
+        let (a, b) = (stops[next - 1], stops[next]), k = Float((t - Double(a.location)) / Double(b.location - a.location))
+        let environment = EnvironmentValues(), from = a.color.resolve(in: environment), to = b.color.resolve(in: environment)
+        func mixed(_ part: KeyPath<Color.Resolved, Float>) -> Double { Double(from[keyPath: part] + (to[keyPath: part] - from[keyPath: part]) * k) }
+        return Color(.sRGB, red: mixed(\.red), green: mixed(\.green), blue: mixed(\.blue), opacity: mixed(\.opacity))
+    }
     static let palette: [Color] = [.blue, .green, .orange, .purple, .red, .cyan, .yellow]
     static let grid = Color.gray.opacity(0.3), label = Color.secondary
     static let labelFont = Font.caption2
@@ -33,7 +44,13 @@ extension CGFloat: Plottable {}
 extension Int: Plottable {}
 extension Int64: Plottable {}
 extension Int32: Plottable {}
+extension Int16: Plottable {}
+extension Int8: Plottable {}
 extension UInt: Plottable {}
+extension UInt64: Plottable {}
+extension UInt32: Plottable {}
+extension UInt16: Plottable {}
+extension UInt8: Plottable {}
 extension Plottable where Self: RawRepresentable, RawValue: Plottable {
     public var primitivePlottable: RawValue { rawValue }
     public init?(primitivePlottable: RawValue) { self.init(rawValue: primitivePlottable) }
@@ -492,7 +509,7 @@ struct ChartSettings {
     enum AxisChoice { case automatic, hidden, content(@MainActor () -> [_AxisSet]) }
     var x = Scale(), y = Scale(), xAxis = AxisChoice.automatic, yAxis = AxisChoice.automatic
     var legend = Visibility.automatic, legendView: AnyView?, legendTop = false
-    var styles: [(String, AnyShapeStyle)] = [], styleList: [AnyShapeStyle] = [], styleFor: ((String) -> AnyShapeStyle?)?
+    var styles: [(String, AnyShapeStyle)] = [], styleList: [AnyShapeStyle] = [], gradient: Gradient?, styleFor: ((String) -> AnyShapeStyle?)?
     var plot: ((AnyView) -> AnyView)?, overlays: [(ChartProxy) -> AnyView] = [], backgrounds: [(ChartProxy) -> AnyView] = []
     var xLabel: AnyView?, yLabel: AnyView?
     var select: ((ChartProxy, CGPoint?) -> Void)?
@@ -521,6 +538,8 @@ extension View {
     public func chartForegroundStyleScale<D: Plottable, S: ShapeStyle>(_ mapping: KeyValuePairs<D, S>) -> some View { chart { $0.styles = mapping.map { ("\($0.key.primitivePlottable)", AnyShapeStyle($0.value)) } } }
     public func chartForegroundStyleScale<D: Plottable, S: ShapeStyle>(domain: [D], range: [S]) -> some View { chart { $0.styles = zip(domain, range).map { ("\($0.primitivePlottable)", AnyShapeStyle($1)) } } }
     public func chartForegroundStyleScale<S: ShapeStyle>(range: [S]) -> some View { chart { $0.styleList = range.map { AnyShapeStyle($0) } } }
+    /// Numbers along the gradient, from nothing (or the least, below it) to the most.
+    public func chartForegroundStyleScale(range: Gradient) -> some View { chart { $0.gradient = range } }
     public func chartForegroundStyleScale<D: Plottable, S: ShapeStyle>(domain: [D], mapping: @escaping (D) -> S) -> some View { chart { $0.styles = domain.map { ("\($0.primitivePlottable)", AnyShapeStyle(mapping($0))) } } }
     public func chartForegroundStyleScale<D: Plottable, S: ShapeStyle>(mapping: @escaping (D) -> S) -> some View { chart { $0.styleFor = { Datum.category($0).as(D.self).map { AnyShapeStyle(mapping($0)) } } } }
     public func chartPlotStyle<C: View>(@ViewBuilder content: @escaping (ChartPlotContent) -> C) -> some View { chart { $0.plot = { AnyView(content(ChartPlotContent(view: $0))) } } }
@@ -654,6 +673,10 @@ public struct Plot<Content: ChartContent>: _PrimitiveChartContent { let content:
 
     func style(_ name: String, _ s: ChartSettings) -> AnyShapeStyle {
         if let v = s.styles.first(where: { $0.0 == name })?.1 ?? s.styleFor?(name) { return v }
+        if let gradient = s.gradient, let value = Double(name) {
+            let all = names.compactMap(Double.init), low = min(0, all.min() ?? 0), high = max(all.max() ?? 0, low)
+            return AnyShapeStyle(ChartLook.color(at: high > low ? (value - low) / (high - low) : 0, of: gradient))
+        }
         let i = names.firstIndex(of: name) ?? 0
         return s.styleList.isEmpty ? AnyShapeStyle(ChartLook.palette[i % ChartLook.palette.count]) : s.styleList[i % s.styleList.count]
     }

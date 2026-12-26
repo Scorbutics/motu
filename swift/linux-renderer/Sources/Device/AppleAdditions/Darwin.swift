@@ -1,7 +1,11 @@
 // The names of Darwin's C library and of Core Foundation apps use, and Linux has not. What only a Mach kernel
 // says is not answered (KERN_FAILURE).
-import CoreFoundation
-import Foundation
+public import CoreFoundation
+public import Dispatch
+public import Foundation
+#if canImport(FoundationNetworking)
+public import FoundationNetworking
+#endif
 
 public typealias natural_t = UInt32
 public typealias integer_t = Int32
@@ -40,6 +44,7 @@ public func runLoopModeName(_ mode: CFRunLoopMode) -> String { mode === kCFRunLo
 public let NSMultipleUnderlyingErrorsKey = "NSMultipleUnderlyingErrorsKey"
 
 extension URLResourceKey {
+    public static let contentTypeKey = URLResourceKey(rawValue: "NSURLContentTypeKey")
     public static let volumeAvailableCapacityForImportantUsageKey = URLResourceKey(rawValue: "NSURLVolumeAvailableCapacityForImportantUsageKey")
     public static let volumeAvailableCapacityForOpportunisticUsageKey = URLResourceKey(rawValue: "NSURLVolumeAvailableCapacityForOpportunisticUsageKey")
 }
@@ -47,3 +52,40 @@ extension URLResourceValues {
     public var volumeAvailableCapacityForImportantUsage: Int64? { nil }
     public var volumeAvailableCapacityForOpportunisticUsage: Int64? { nil }
 }
+
+extension NSDate { public class var now: Date { Date() } }
+extension URLSessionConfiguration {
+    /// Nothing goes on once the app is closed here: a session of the background's is one of the foreground's.
+    public class func motuBackground(withIdentifier identifier: String) -> URLSessionConfiguration { .default }
+}
+/// A queue is one of its own, in order, unless it is made concurrent: iOS 17 gives those a class.
+public typealias DispatchSerialQueue = DispatchQueue
+
+public func getrusage(_ who: __rusage_who, _ usage: UnsafeMutablePointer<rusage>!) -> Int32 { getrusage(__rusage_who_t(who.rawValue), usage) }
+/// The images dyld loaded: ELF has no Mach-O header to hand out.
+public func _dyld_image_count() -> UInt32 { 0 }
+public func _dyld_get_image_name(_ index: UInt32) -> UnsafePointer<CChar>! { nil }
+
+/// Key-value coding, of what no class here keeps by name: nothing is found, and what is set is dropped. A class with
+/// values of its own (a managed object, a record) answers itself.
+public protocol KeyValueCoding {}
+extension NSObject: KeyValueCoding {}
+extension KeyValueCoding {
+    public func value(forKey key: String) -> Any? { nil }
+    public func setValue(_ value: Any?, forKey key: String) {}
+    public func value(forKeyPath keyPath: String) -> Any? { nil }
+}
+extension URLSessionConfiguration {
+    /// Of a background session, which there is none of.
+    public var sessionSendsLaunchEvents: Bool { get { false } set {} }
+    public var isDiscretionary: Bool { get { false } set {} }
+}
+
+/// Later than every version an app compares it with; not iOS 18.5's own number.
+public let NSFoundationVersionNumber = 3502.0
+public let NSFoundationVersionNumber_iOS_8_0 = 1140.11, NSFoundationVersionNumber_iOS_9_0 = 1240.1
+
+public func CFErrorGetDomain(_ error: NSError) -> String { error.domain }
+public func CFErrorGetCode(_ error: NSError) -> Int { error.code }
+public func CFErrorCopyUserInfo(_ error: NSError) -> [String: Any] { error.userInfo }
+public func CFErrorCopyDescription(_ error: NSError) -> String { error.localizedDescription }

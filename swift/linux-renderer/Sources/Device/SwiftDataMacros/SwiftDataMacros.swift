@@ -13,7 +13,7 @@ import SwiftSyntaxMacros
 @main
 struct SwiftDataMacrosPlugin: CompilerPlugin {
     let providingMacros: [Macro.Type] = [
-        PersistentModelMacro.self, NoPeerMacro.self, NoDeclarationMacro.self,
+        PersistentModelMacro.self, NoPeerMacro.self, NoDeclarationMacro.self, ModelActorMacro.self,
     ]
 }
 
@@ -78,6 +78,33 @@ public struct NoDeclarationMacro: DeclarationMacro {
     public static func expansion(
         of node: some FreestandingMacroExpansionSyntax, in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] { [] }
+}
+
+/// `@ModelActor`: the container, the executor and the initializer an actor needs to work on models.
+public struct ModelActorMacro: MemberMacro, ExtensionMacro {
+    public static func expansion(
+        of node: AttributeSyntax, providingMembersOf declaration: some DeclGroupSyntax,
+        conformingTo protocols: [TypeSyntax], in context: some MacroExpansionContext
+    ) throws -> [DeclSyntax] {
+        let access = declaration.modifiers.contains { [.keyword(.public), .keyword(.package)].contains($0.name.tokenKind) } ? "public " : ""
+        return [
+            "\(raw: access)nonisolated let modelExecutor: any SwiftData.ModelExecutor",
+            "\(raw: access)nonisolated let modelContainer: SwiftData.ModelContainer",
+            """
+            \(raw: access)init(modelContainer: SwiftData.ModelContainer) {
+            self.modelExecutor = SwiftData.DefaultSerialModelExecutor(modelContext: modelContainer.sharedContext)
+            self.modelContainer = modelContainer
+            }
+            """,
+        ]
+    }
+    public static func expansion(
+        of node: AttributeSyntax, attachedTo declaration: some DeclGroupSyntax,
+        providingExtensionsOf type: some TypeSyntaxProtocol, conformingTo protocols: [TypeSyntax],
+        in context: some MacroExpansionContext
+    ) throws -> [ExtensionDeclSyntax] {
+        [try ExtensionDeclSyntax("extension \(type.trimmed): SwiftData.ModelActor {}")]
+    }
 }
 
 extension VariableDeclSyntax {

@@ -98,6 +98,7 @@ internal enum BackingValue: Swift.Equatable, Swift.Hashable {
     internal func hash(into hasher: inout Swift.Hasher) { Behaviour.call("StoreKit.BackingValue.hash(into:)", [self, hasher]) }
     internal var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("StoreKit.BackingValue.hashValue", [self]), "StoreKit.BackingValue.hashValue") } }
 }
+extension BackingValue: StubFirstCase { public static var stubDefault: BackingValue { .`nil` } }
 public struct AppTransaction: Sendable {
     public init() {}
     public var jsonRepresentation: Data { get { Stub.answer(Behaviour.value("StoreKit.AppTransaction.jsonRepresentation", [self]), "StoreKit.AppTransaction.jsonRepresentation") } }

@@ -21,6 +21,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+@_exported import CoreAudioTypes
 @_exported import MotuCoreGraphics
 
 open class AVAudioApplication: NSObject, @unchecked Sendable {
@@ -56,12 +57,15 @@ open class AVAudioBuffer: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioBuffer() } }
     open var format: AVAudioFormat { get { _stubValues.get("AVAudioBuffer.format", "AVFAudio.AVAudioBuffer.format", Behaviour.value("AVFAudio.AVAudioBuffer.format", [self])) } }
+    open var audioBufferList: UnsafePointer<AudioBufferList> { get { _stubValues.get("AVAudioBuffer.audioBufferList", "AVFAudio.AVAudioBuffer.audioBufferList", Behaviour.value("AVFAudio.AVAudioBuffer.audioBufferList", [self])) } }
+    open var mutableAudioBufferList: UnsafeMutablePointer<AudioBufferList> { get { _stubValues.get("AVAudioBuffer.mutableAudioBufferList", "AVFAudio.AVAudioBuffer.mutableAudioBufferList", Behaviour.value("AVFAudio.AVAudioBuffer.mutableAudioBufferList", [self])) } }
 }
 extension AVAudioBuffer: _StubMakeable {}
 open class AVAudioPCMBuffer: AVAudioBuffer {
     public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioPCMBuffer() } }
     public init?(pcmFormat format: AVAudioFormat, frameCapacity: AVAudioFrameCount) { super.init(); _stubValues.set("AVAudioPCMBuffer.frameCapacity", frameCapacity as AVAudioFrameCount); Behaviour.call("AVFAudio.AVAudioPCMBuffer.init(pcmFormat:frameCapacity:)", [self, format, frameCapacity]) }
+    public init?(pcmFormat format: AVAudioFormat, bufferListNoCopy bufferList: UnsafePointer<AudioBufferList>, deallocator: ((UnsafePointer<AudioBufferList>) -> Void)? = nil) { super.init(); Behaviour.call("AVFAudio.AVAudioPCMBuffer.init(pcmFormat:bufferListNoCopy:deallocator:)", [self, format, bufferList, deallocator]) }
     open var frameCapacity: AVAudioFrameCount { get { _stubValues.get("AVAudioPCMBuffer.frameCapacity", "AVFAudio.AVAudioPCMBuffer.frameCapacity", Behaviour.value("AVFAudio.AVAudioPCMBuffer.frameCapacity", [self])) } }
     open var frameLength: AVAudioFrameCount { get { _stubValues.get("AVAudioPCMBuffer.frameLength", "AVFAudio.AVAudioPCMBuffer.frameLength", Behaviour.value("AVFAudio.AVAudioPCMBuffer.frameLength", [self])) } set { _stubValues.set("AVAudioPCMBuffer.frameLength", newValue); Behaviour.call("AVFAudio.AVAudioPCMBuffer.frameLength=", [self, newValue]) } }
     open var stride: Int { get { _stubValues.get("AVAudioPCMBuffer.stride", "AVFAudio.AVAudioPCMBuffer.stride", Behaviour.value("AVFAudio.AVAudioPCMBuffer.stride", [self])) } }
@@ -80,12 +84,17 @@ open class AVAudioCompressedBuffer: AVAudioBuffer {
     open var data: UnsafeMutableRawPointer { get { _stubValues.get("AVAudioCompressedBuffer.data", "AVFAudio.AVAudioCompressedBuffer.data", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.data", [self])) } }
     open var byteCapacity: UInt32 { get { _stubValues.get("AVAudioCompressedBuffer.byteCapacity", "AVFAudio.AVAudioCompressedBuffer.byteCapacity", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.byteCapacity", [self])) } }
     open var byteLength: UInt32 { get { _stubValues.get("AVAudioCompressedBuffer.byteLength", "AVFAudio.AVAudioCompressedBuffer.byteLength", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.byteLength", [self])) } set { _stubValues.set("AVAudioCompressedBuffer.byteLength", newValue); Behaviour.call("AVFAudio.AVAudioCompressedBuffer.byteLength=", [self, newValue]) } }
+    open var packetDescriptions: UnsafeMutablePointer<AudioStreamPacketDescription>? { get { _stubValues.get("AVAudioCompressedBuffer.packetDescriptions", "AVFAudio.AVAudioCompressedBuffer.packetDescriptions", Behaviour.value("AVFAudio.AVAudioCompressedBuffer.packetDescriptions", [self])) } }
 }
 open class AVAudioChannelLayout: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioChannelLayout() } }
+    public convenience init?(layoutTag: AudioChannelLayoutTag) { self.init(); _stubValues.set("AVAudioChannelLayout.layoutTag", layoutTag as AudioChannelLayoutTag); Behaviour.call("AVFAudio.AVAudioChannelLayout.init(layoutTag:)", [self, layoutTag]) }
+    public init(layout: UnsafePointer<AudioChannelLayout>) { super.init(); _stubValues.set("AVAudioChannelLayout.layout", layout as UnsafePointer<AudioChannelLayout>); Behaviour.call("AVFAudio.AVAudioChannelLayout.init(layout:)", [self, layout]) }
     open func isEqual(_ object: Any) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioChannelLayout.isEqual(_:)", [self, object]), "AVFAudio.AVAudioChannelLayout.isEqual(_:)") }
+    open var layoutTag: AudioChannelLayoutTag { get { _stubValues.get("AVAudioChannelLayout.layoutTag", "AVFAudio.AVAudioChannelLayout.layoutTag", Behaviour.value("AVFAudio.AVAudioChannelLayout.layoutTag", [self])) } }
+    open var layout: UnsafePointer<AudioChannelLayout> { get { _stubValues.get("AVAudioChannelLayout.layout", "AVFAudio.AVAudioChannelLayout.layout", Behaviour.value("AVFAudio.AVAudioChannelLayout.layout", [self])) } }
     open var channelCount: AVAudioChannelCount { get { _stubValues.get("AVAudioChannelLayout.channelCount", "AVFAudio.AVAudioChannelLayout.channelCount", Behaviour.value("AVFAudio.AVAudioChannelLayout.channelCount", [self])) } }
 }
 extension AVAudioChannelLayout: _StubMakeable {}
@@ -194,6 +203,7 @@ open class AVAudioEngine: NSObject {
     open func enableManualRenderingMode(_ mode: AVAudioEngineManualRenderingMode, format pcmFormat: AVAudioFormat, maximumFrameCount: AVAudioFrameCount) throws { Behaviour.call("AVFAudio.AVAudioEngine.enableManualRenderingMode(_:format:maximumFrameCount:)", [self, mode, pcmFormat, maximumFrameCount]) }
     open func disableManualRenderingMode() { Behaviour.call("AVFAudio.AVAudioEngine.disableManualRenderingMode()", [self]) }
     open func renderOffline(_ numberOfFrames: AVAudioFrameCount, to buffer: AVAudioPCMBuffer) throws -> AVAudioEngineManualRenderingStatus { Stub.answer(Behaviour.value("AVFAudio.AVAudioEngine.renderOffline(_:to:)", [self, numberOfFrames, buffer]), "AVFAudio.AVAudioEngine.renderOffline(_:to:)") }
+    open var manualRenderingBlock: AVAudioEngineManualRenderingBlock { get { _stubValues.get("AVAudioEngine.manualRenderingBlock", "AVFAudio.AVAudioEngine.manualRenderingBlock", Behaviour.value("AVFAudio.AVAudioEngine.manualRenderingBlock", [self])) } }
     open var isInManualRenderingMode: Bool { get { _stubValues.get("AVAudioEngine.isInManualRenderingMode", "AVFAudio.AVAudioEngine.isInManualRenderingMode", Behaviour.value("AVFAudio.AVAudioEngine.isInManualRenderingMode", [self])) } }
     open var manualRenderingMode: AVAudioEngineManualRenderingMode { get { _stubValues.get("AVAudioEngine.manualRenderingMode", "AVFAudio.AVAudioEngine.manualRenderingMode", Behaviour.value("AVFAudio.AVAudioEngine.manualRenderingMode", [self])) } }
     open var manualRenderingFormat: AVAudioFormat { get { _stubValues.get("AVAudioEngine.manualRenderingFormat", "AVFAudio.AVAudioEngine.manualRenderingFormat", Behaviour.value("AVFAudio.AVAudioEngine.manualRenderingFormat", [self])) } }
@@ -280,6 +290,8 @@ open class AVAudioFormat: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioFormat() } }
+    public init?(streamDescription asbd: UnsafePointer<AudioStreamBasicDescription>) { super.init(); _stubValues.set("AVAudioFormat.streamDescription", asbd as UnsafePointer<AudioStreamBasicDescription>); Behaviour.call("AVFAudio.AVAudioFormat.init(streamDescription:)", [self, asbd]) }
+    public init?(streamDescription asbd: UnsafePointer<AudioStreamBasicDescription>, channelLayout layout: AVAudioChannelLayout?) { super.init(); _stubValues.set("AVAudioFormat.streamDescription", asbd as UnsafePointer<AudioStreamBasicDescription>); _stubValues.set("AVAudioFormat.channelLayout", layout as AVAudioChannelLayout?); Behaviour.call("AVFAudio.AVAudioFormat.init(streamDescription:channelLayout:)", [self, asbd, layout]) }
     public init?(standardFormatWithSampleRate sampleRate: Double, channels: AVAudioChannelCount) { super.init(); Behaviour.call("AVFAudio.AVAudioFormat.init(standardFormatWithSampleRate:channels:)", [self, sampleRate, channels]) }
     public init(standardFormatWithSampleRate sampleRate: Double, channelLayout layout: AVAudioChannelLayout) { super.init(); _stubValues.set("AVAudioFormat.channelLayout", layout as AVAudioChannelLayout?); Behaviour.call("AVFAudio.AVAudioFormat.init(standardFormatWithSampleRate:channelLayout:)", [self, sampleRate, layout]) }
     public init?(commonFormat format: AVAudioCommonFormat, sampleRate: Double, channels: AVAudioChannelCount, interleaved: Bool) { super.init(); _stubValues.set("AVAudioFormat.commonFormat", format as AVAudioCommonFormat); _stubValues.set("AVAudioFormat.sampleRate", sampleRate as Double); Behaviour.call("AVFAudio.AVAudioFormat.init(commonFormat:sampleRate:channels:interleaved:)", [self, format, sampleRate, channels, interleaved]) }
@@ -291,6 +303,7 @@ open class AVAudioFormat: NSObject {
     open var channelCount: AVAudioChannelCount { get { _stubValues.get("AVAudioFormat.channelCount", "AVFAudio.AVAudioFormat.channelCount", Behaviour.value("AVFAudio.AVAudioFormat.channelCount", [self])) } }
     open var sampleRate: Double { get { _stubValues.get("AVAudioFormat.sampleRate", "AVFAudio.AVAudioFormat.sampleRate", Behaviour.value("AVFAudio.AVAudioFormat.sampleRate", [self])) } }
     open var isInterleaved: Bool { get { _stubValues.get("AVAudioFormat.isInterleaved", "AVFAudio.AVAudioFormat.isInterleaved", Behaviour.value("AVFAudio.AVAudioFormat.isInterleaved", [self])) } }
+    open var streamDescription: UnsafePointer<AudioStreamBasicDescription> { get { _stubValues.get("AVAudioFormat.streamDescription", "AVFAudio.AVAudioFormat.streamDescription", Behaviour.value("AVFAudio.AVAudioFormat.streamDescription", [self])) } }
     open var channelLayout: AVAudioChannelLayout? { get { _stubValues.get("AVAudioFormat.channelLayout", "AVFAudio.AVAudioFormat.channelLayout", Behaviour.value("AVFAudio.AVAudioFormat.channelLayout", [self])) } }
     open var magicCookie: Data? { get { _stubValues.get("AVAudioFormat.magicCookie", "AVFAudio.AVAudioFormat.magicCookie", Behaviour.value("AVFAudio.AVAudioFormat.magicCookie", [self])) } set { _stubValues.set("AVAudioFormat.magicCookie", newValue); Behaviour.call("AVFAudio.AVAudioFormat.magicCookie=", [self, newValue]) } }
     open var settings: [String : Any] { get { _stubValues.get("AVAudioFormat.settings", "AVFAudio.AVAudioFormat.settings", Behaviour.value("AVFAudio.AVAudioFormat.settings", [self])) } }
@@ -321,6 +334,7 @@ open class AVAudioIONode: AVAudioNode {
 }
 open class AVAudioInputNode: AVAudioIONode, AVAudioMixing {
     nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioInputNode() } }
+    open func setManualRenderingInputPCMFormat(_ format: AVAudioFormat, inputBlock block: @escaping AVAudioIONodeInputBlock) -> Bool { Stub.answer(Behaviour.value("AVFAudio.AVAudioInputNode.setManualRenderingInputPCMFormat(_:inputBlock:)", [self, format, block]), "AVFAudio.AVAudioInputNode.setManualRenderingInputPCMFormat(_:inputBlock:)") }
     open var isVoiceProcessingBypassed: Bool { get { _stubValues.get("AVAudioInputNode.isVoiceProcessingBypassed", "AVFAudio.AVAudioInputNode.isVoiceProcessingBypassed", Behaviour.value("AVFAudio.AVAudioInputNode.isVoiceProcessingBypassed", [self])) } set { _stubValues.set("AVAudioInputNode.isVoiceProcessingBypassed", newValue); Behaviour.call("AVFAudio.AVAudioInputNode.isVoiceProcessingBypassed=", [self, newValue]) } }
     open var isVoiceProcessingAGCEnabled: Bool { get { _stubValues.get("AVAudioInputNode.isVoiceProcessingAGCEnabled", "AVFAudio.AVAudioInputNode.isVoiceProcessingAGCEnabled", Behaviour.value("AVFAudio.AVAudioInputNode.isVoiceProcessingAGCEnabled", [self])) } set { _stubValues.set("AVAudioInputNode.isVoiceProcessingAGCEnabled", newValue); Behaviour.call("AVFAudio.AVAudioInputNode.isVoiceProcessingAGCEnabled=", [self, newValue]) } }
     open var isVoiceProcessingInputMuted: Bool { get { _stubValues.get("AVAudioInputNode.isVoiceProcessingInputMuted", "AVFAudio.AVAudioInputNode.isVoiceProcessingInputMuted", Behaviour.value("AVFAudio.AVAudioInputNode.isVoiceProcessingInputMuted", [self])) } set { _stubValues.set("AVAudioInputNode.isVoiceProcessingInputMuted", newValue); Behaviour.call("AVFAudio.AVAudioInputNode.isVoiceProcessingInputMuted=", [self, newValue]) } }
@@ -819,6 +833,7 @@ open class AVAudioSessionChannelDescription: NSObject, @unchecked Sendable {
     open var channelName: String { get { _stubValues.get("AVAudioSessionChannelDescription.channelName", "AVFAudio.AVAudioSessionChannelDescription.channelName", Behaviour.value("AVFAudio.AVAudioSessionChannelDescription.channelName", [self])) } }
     open var owningPortUID: String { get { _stubValues.get("AVAudioSessionChannelDescription.owningPortUID", "AVFAudio.AVAudioSessionChannelDescription.owningPortUID", Behaviour.value("AVFAudio.AVAudioSessionChannelDescription.owningPortUID", [self])) } }
     open var channelNumber: Int { get { _stubValues.get("AVAudioSessionChannelDescription.channelNumber", "AVFAudio.AVAudioSessionChannelDescription.channelNumber", Behaviour.value("AVFAudio.AVAudioSessionChannelDescription.channelNumber", [self])) } }
+    open var channelLabel: AudioChannelLabel { get { _stubValues.get("AVAudioSessionChannelDescription.channelLabel", "AVFAudio.AVAudioSessionChannelDescription.channelLabel", Behaviour.value("AVFAudio.AVAudioSessionChannelDescription.channelLabel", [self])) } }
 }
 extension AVAudioSessionChannelDescription: _StubMakeable {}
 open class AVAudioSessionDataSourceDescription: NSObject, @unchecked Sendable {
@@ -871,15 +886,21 @@ public enum AVAudioQuality: Int, @unchecked Sendable {
     case max = 127
 }
 open class AVAudioSinkNode: AVAudioNode {
+    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioSinkNode() } }
+    public init(receiverBlock block: @escaping AVAudioSinkNodeReceiverBlock) { super.init(); Behaviour.call("AVFAudio.AVAudioSinkNode.init(receiverBlock:)", [self, block]) }
 }
 open class AVAudioSourceNode: AVAudioNode, AVAudioMixing {
+    public override init() { super.init() }
     nonisolated open override class func _stubMake() -> Any { Stub.made { AVAudioSourceNode() } }
+    public init(renderBlock block: @escaping AVAudioSourceNodeRenderBlock) { super.init(); Behaviour.call("AVFAudio.AVAudioSourceNode.init(renderBlock:)", [self, block]) }
+    public init(format: AVAudioFormat, renderBlock block: @escaping AVAudioSourceNodeRenderBlock) { super.init(); Behaviour.call("AVFAudio.AVAudioSourceNode.init(format:renderBlock:)", [self, format, block]) }
 }
 open class AVAudioTime: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { AVAudioTime() } }
+    public init(audioTimeStamp ts: UnsafePointer<AudioTimeStamp>, sampleRate: Double) { super.init(); _stubValues.set("AVAudioTime.sampleRate", sampleRate as Double); Behaviour.call("AVFAudio.AVAudioTime.init(audioTimeStamp:sampleRate:)", [self, ts, sampleRate]) }
     public init(hostTime: UInt64) { super.init(); _stubValues.set("AVAudioTime.hostTime", hostTime as UInt64); Behaviour.call("AVFAudio.AVAudioTime.init(hostTime:)", [self, hostTime]) }
     public init(sampleTime: AVAudioFramePosition, atRate sampleRate: Double) { super.init(); _stubValues.set("AVAudioTime.sampleTime", sampleTime as AVAudioFramePosition); Behaviour.call("AVFAudio.AVAudioTime.init(sampleTime:atRate:)", [self, sampleTime, sampleRate]) }
     public init(hostTime: UInt64, sampleTime: AVAudioFramePosition, atRate sampleRate: Double) { super.init(); _stubValues.set("AVAudioTime.hostTime", hostTime as UInt64); _stubValues.set("AVAudioTime.sampleTime", sampleTime as AVAudioFramePosition); Behaviour.call("AVFAudio.AVAudioTime.init(hostTime:sampleTime:atRate:)", [self, hostTime, sampleTime, sampleRate]) }
@@ -891,6 +912,7 @@ open class AVAudioTime: NSObject, @unchecked Sendable {
     open var isSampleTimeValid: Bool { get { _stubValues.get("AVAudioTime.isSampleTimeValid", "AVFAudio.AVAudioTime.isSampleTimeValid", Behaviour.value("AVFAudio.AVAudioTime.isSampleTimeValid", [self])) } }
     open var sampleTime: AVAudioFramePosition { get { _stubValues.get("AVAudioTime.sampleTime", "AVFAudio.AVAudioTime.sampleTime", Behaviour.value("AVFAudio.AVAudioTime.sampleTime", [self])) } }
     open var sampleRate: Double { get { _stubValues.get("AVAudioTime.sampleRate", "AVFAudio.AVAudioTime.sampleRate", Behaviour.value("AVFAudio.AVAudioTime.sampleRate", [self])) } }
+    open var audioTimeStamp: AudioTimeStamp { get { _stubValues.get("AVAudioTime.audioTimeStamp", "AVFAudio.AVAudioTime.audioTimeStamp", Behaviour.value("AVFAudio.AVAudioTime.audioTimeStamp", [self])) } }
 }
 extension AVAudioTime: _StubMakeable {}
 public struct AVAudio3DPoint {
@@ -1417,11 +1439,13 @@ extension AVSpeechSynthesisProviderAudioUnit: _StubMakeable {}
 public typealias AVAudioConverterInputBlock = (AVAudioPacketCount, UnsafeMutablePointer<AVAudioConverterInputStatus>) -> AVAudioBuffer?
 public var AVAUDIOENGINE_HAVE_MUSICPLAYER: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOENGINE_HAVE_MUSICPLAYER", []), "AVFAudio.AVAUDIOENGINE_HAVE_MUSICPLAYER") } }
 public var AVAUDIOENGINE_HAVE_AUAUDIOUNIT: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOENGINE_HAVE_AUAUDIOUNIT", []), "AVFAudio.AVAUDIOENGINE_HAVE_AUAUDIOUNIT") } }
+public typealias AVAudioEngineManualRenderingBlock = (AVAudioFrameCount, UnsafeMutablePointer<AudioBufferList>, UnsafeMutablePointer<OSStatus>?) -> AVAudioEngineManualRenderingStatus
 extension NSNotification.Name {
     public static var AVAudioEngineConfigurationChange: NSNotification.Name { get { Stub.statics.get("NSNotification.Name.AVAudioEngineConfigurationChange", "AVFAudio.NSNotification.Name.AVAudioEngineConfigurationChange", Behaviour.value("AVFAudio.NSNotification.Name.AVAudioEngineConfigurationChange", [])) } }
 }
 public var AVAUDIOFORMAT_HAVE_CMFORMATDESCRIPTION: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOFORMAT_HAVE_CMFORMATDESCRIPTION", []), "AVFAudio.AVAUDIOFORMAT_HAVE_CMFORMATDESCRIPTION") } }
 public var AVAUDIOIONODE_HAVE_AUDIOUNIT: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIOIONODE_HAVE_AUDIOUNIT", []), "AVFAudio.AVAUDIOIONODE_HAVE_AUDIOUNIT") } }
+public typealias AVAudioIONodeInputBlock = (AVAudioFrameCount) -> UnsafePointer<AudioBufferList>?
 public var AVAUDIONODE_HAVE_AUAUDIOUNIT: Int32 { get { Stub.answer(Behaviour.value("AVFAudio.AVAUDIONODE_HAVE_AUAUDIOUNIT", []), "AVFAudio.AVAUDIONODE_HAVE_AUAUDIOUNIT") } }
 public typealias AVAudioNodeTapBlock = (AVAudioPCMBuffer, AVAudioTime) -> Void
 public typealias AVAudioPlayerNodeCompletionHandler = (AVAudioPlayerNodeCompletionCallbackType) -> Void
@@ -1549,6 +1573,8 @@ public var AVAudioBitRateStrategy_Variable: String { get { Stub.answer(Behaviour
 public var AVSampleRateConverterAlgorithm_Normal: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateConverterAlgorithm_Normal", []), "AVFAudio.AVSampleRateConverterAlgorithm_Normal") } }
 public var AVSampleRateConverterAlgorithm_Mastering: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateConverterAlgorithm_Mastering", []), "AVFAudio.AVSampleRateConverterAlgorithm_Mastering") } }
 public var AVSampleRateConverterAlgorithm_MinimumPhase: String { get { Stub.answer(Behaviour.value("AVFAudio.AVSampleRateConverterAlgorithm_MinimumPhase", []), "AVFAudio.AVSampleRateConverterAlgorithm_MinimumPhase") } }
+public typealias AVAudioSinkNodeReceiverBlock = (UnsafePointer<AudioTimeStamp>, AVAudioFrameCount, UnsafePointer<AudioBufferList>) -> OSStatus
+public typealias AVAudioSourceNodeRenderBlock = (UnsafeMutablePointer<ObjCBool>, UnsafePointer<AudioTimeStamp>, AVAudioFrameCount, UnsafeMutablePointer<AudioBufferList>) -> OSStatus
 public typealias AVAudioFramePosition = Int64
 public typealias AVAudioFrameCount = UInt32
 public typealias AVAudioPacketCount = UInt32

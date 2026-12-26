@@ -10,16 +10,10 @@
  "interfaces": [
   "QuartzCore.synthesized.swift"
  ],
- "summary": "QuartzCore (whole): 59 types, 579 declarations written of 59 types",
+ "summary": "QuartzCore (whole): 59 types, 586 declarations written of 59 types",
  "whole": true,
  "used": 47,
  "dropped": {
-  "CAMetalDrawable.texture": "cannot find type 'MTLTexture' in scope",
-  "CAMetalLayer.device": "cannot find type 'MTLDevice' in scope",
-  "CAMetalLayer.pixelFormat": "cannot find type 'MTLPixelFormat' in scope",
-  "CAMetalLayer.preferredDevice": "cannot find type 'MTLDevice' in scope",
-  "CARenderer.beginFrame(atTime:timeStamp:)": "cannot find type 'CVTimeStamp' in scope",
-  "CARenderer.init(mtlTexture:options:)": "cannot find type 'MTLTexture' in scope",
-  "CARenderer.setDestination(_:)": "cannot find type 'MTLTexture' in scope"
+  "CARenderer.beginFrame(atTime:timeStamp:)": "cannot find type 'CVTimeStamp' in scope"
  }
 }

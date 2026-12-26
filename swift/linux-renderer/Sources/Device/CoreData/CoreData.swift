@@ -281,6 +281,9 @@ open class NSManagedObjectContext: NSObject, Observable {
     public var stalenessInterval: TimeInterval = -1
     public let userInfo = NSMutableDictionary()
     public var retainsRegisteredObjects = false
+    /// Kept for the app; no change is recorded in it.
+    public var undoManager: UndoManager?
+    public func setQueryGenerationFrom(_ generation: NSQueryGenerationToken?) throws {}
     public internal(set) var insertedObjects: Set<NSManagedObject> = []
     public internal(set) var deletedObjects: Set<NSManagedObject> = []
     var updated: Set<NSManagedObject> = []
@@ -700,3 +703,6 @@ public struct NSSnapshotEventType: OptionSet, Sendable {
     public init(rawValue: UInt) { self.rawValue = rawValue }
     public static let undoInsertion = Self(rawValue: 2), undoDeletion = Self(rawValue: 4), undoUpdate = Self(rawValue: 8), rollback = Self(rawValue: 16), refresh = Self(rawValue: 32), mergePolicy = Self(rawValue: 64)
 }
+
+/// A generation of the store a context is pinned to: the store in memory has the current one alone.
+public final class NSQueryGenerationToken: NSObject, @unchecked Sendable { public class var current: NSQueryGenerationToken { NSQueryGenerationToken() } }

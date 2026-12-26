@@ -78,6 +78,8 @@ enum Behaviour {
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         switch symbol {
         case "UIKit.UILabel.numberOfLines": return 1
+        case "UIKit.NSDataAsset.data": return Arguments.get(arguments, 0, NSDataAsset.self).flatMap { DataAsset.file($0.name)?.data }
+        case "UIKit.NSDataAsset.typeIdentifier": return Arguments.get(arguments, 0, NSDataAsset.self).flatMap { DataAsset.file($0.name)?.type }
         case let key where key.hasPrefix("UIKit.NSAttributedString.Key."): return NSAttributedString.Key(rawValue: String(key.dropFirst("UIKit.NSAttributedString.Key.".count)))
         case "UIKit.UIView.alpha": return CGFloat(1)
         case "UIKit.UIView.superview": return Arguments.get(arguments, 0, UIView.self).flatMap(superview)
@@ -299,4 +301,26 @@ enum Behaviour {
             UIKitDrawing.call(symbol.dropFirst("UIKit.".count), arguments)
         }
     }
+}
+
+/// A data set of the app's catalogs (`<name>.dataset`), read from the catalog itself.
+enum DataAsset {
+    static func file(_ name: String) -> (data: Data, type: String?)? {
+        let roots = (getenv("OPENSWIFTUI_ASSET_CATALOGS").map { String(cString: $0) } ?? "").split(separator: ":").map { URL(fileURLWithPath: String($0)) } + [Bundle.main.resourceURL].compactMap { $0 }
+        let last = name.split(separator: "/").last.map(String.init) ?? name
+        for root in roots {
+            for case let url as URL in FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) ?? .init() where url.lastPathComponent == last + ".dataset" {
+                guard let contents = try? Data(contentsOf: url.appendingPathComponent("Contents.json")),
+                      let list = (try? JSONSerialization.jsonObject(with: contents)) as? [String: Any],
+                      let entry = (list["data"] as? [[String: Any]])?.first(where: { $0["filename"] != nil }), let file = entry["filename"] as? String,
+                      let data = try? Data(contentsOf: url.appendingPathComponent(file)) else { continue }
+                return (data, entry["universal-type-identifier"] as? String)
+            }
+        }
+        return nil
+    }
+}
+extension NSDataAsset {
+    /// None of this name: no asset.
+    public convenience init?(name: NSDataAssetName) { self.init(name: name, bundle: .main) }
 }

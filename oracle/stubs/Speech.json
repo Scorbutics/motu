@@ -11,11 +11,12 @@
   "Speech.swiftinterface",
   "Speech.synthesized.swift"
  ],
- "summary": "Speech (whole): 34 types, 226 declarations written of 34 types",
+ "summary": "Speech (whole): 34 types, 225 declarations written of 34 types",
  "whole": true,
  "used": 0,
  "dropped": {
   "SFCustomLanguageModelData.TemplatePhraseCountGenerator.==(lhs:rhs:)": "method does not override any method from its superclass",
-  "SFSpeechAudioBufferRecognitionRequest.appendAudioSampleBuffer(_:)": "cannot find type 'CMSampleBuffer' in scope"
+  "SFSpeechAudioBufferRecognitionRequest.appendAudioSampleBuffer(_:)": "cannot find type 'CMSampleBuffer' in scope",
+  "SFSpeechError.init(_nsError:)": "return from initializer without initializing all stored properties"
  }
 }

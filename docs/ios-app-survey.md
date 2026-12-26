@@ -912,3 +912,16 @@ documentation; no recording of iOS has checked them.
 
 **Nothing that worked is lost**: the corpus beside iOS is the same on every count (1595 · 1382 · 1361 · 1347 of 1652; held out 220 · 174 · 166 · 164 of 275; iPad 1380 · 1198 · 1158 · 1148), the 14 apps compared with iOS keep 567 of 581 elements within 4 points, SwiftLift 65 of 67, XiaoWaiStudio-iOS 19 of 19 and
 rick-and-morty-app 60 of 60. The last one is slow: 7 to 14 seconds of work for a page of 200 pictures, as before; its fourth screen was first shot before its rows had arrived.
+
+## A seventh ten, unseen (chosen 2026-12-26)
+
+**Written before any of them was run, on iOS or on Linux.** From the two lists left untouched above and by the same rules, each in the order of the SHA-256 of their names: the last 100 of the first, which it uses up, then the last 268 of the second from their start. Only descriptions, sizes, projects and sources were read.
+
+- **Passed over in the first**: libraries, samples, course work and tools for makers; over 30,000 lines (the_tin, lorvex, Luma-Music, Graphite, life-dashboard, AccessibleReality); what asks for iOS 26 or later (Sprite-Catalog, DuoBird); what needs keys or files its repository leaves out (Fit-Vein, Yume-Swift, SwiftfulShopping, NewsUI, SMHS,
+  graphnote, Twitter-SwiftUI, pocket-ai-lab), or a server, a computer or a sign-in of one's own for all but its first page (warpinator-swift, finalproject-gitspace, DSH_Mobile, pi-remote-ios, paseo-native, nearclip, CrocApp and others); no Xcode project (green-grass-ios); mostly UIKit (Breathy); and what goes around a service or paid content.
+- **And two that would have said nothing**: Guia-SwiftUI-Ilustrado, the pages of a book whose app shows one line of text, which would have passed for free; and radio-player-ios, whose list of stations is no longer served, which shows an empty list anywhere.
+- **Passed over in the second**, up to the last one taken: the same kinds, FogMap (its Firebase file is not there), CovidStatApp (its service is gone), OnBoard (iOS 26), JoyRant (an account).
+- **The ten**: ToDoAppCoreData, Msea, TricksHighlighter, Racoon-Account-Book, StrikeOut, ClockApp, maby, Quizzo, CookieJar, Poliplanner-iOS. They have 551 to 18,100 lines.
+- **Standing in, in this order**, only for one that iOS's side cannot build or run: CardWise, WeatherAPP, Subscription-Manager.
+- **What may weigh on the score**: Msea and CookieJar are forums, and Quizzo asks a random question: what they say changes between one recording and the next, so only what stays the same is measured, and the rest is judged by eye. Poliplanner is made with ten pods, one of which writes code as it builds. ClockApp shows the time.
+- **Their screens** (`screens.json`, `"unseen": 7`) were chosen from their sources. The bar is the same.

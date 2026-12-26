@@ -808,6 +808,23 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Compiling is again what decides**: five of the eight that do not are stopped by 1 to 6 errors each, about ten causes in all, most of them small. Two need whole frameworks (Lingo-lens, LatteCam).
 - An error count is a lower bound, as ever: what lies behind the first errors is seen once they are gone.
 
+### After fixing the small causes that stopped six of them (2026-12-26)
+
+**This is not a new score: these apps are no longer unseen.** The fifth ten's result stands, 1 of 10. What follows says whether the causes it found are gone.
+
+| App | Before | Now, within 4 points | By eye and in use |
+| --- | --- | --- | --- |
+| rick-and-morty-app | never answered | 60 of 60 | the same as iOS; its character's picture is 361 points wide where iOS has 375 |
+| XiaoWaiStudio-iOS | did not compile | 19 of 19 | its business card is drawn, with a QR code that reads back |
+| SwiftLift | did not compile | 65 of 67 | the same but for its three figures (stand-ins) and an empty chart's label |
+| Backtrack | did not compile | 42 of 43 | **one picture is missing**, the app's icon beside its name |
+| ProFlix | did not compile | **13 of 31** | everything is there, but on iOS its bar is 5.7 points lower than in any other app recorded, and so is all under it; not explained |
+| Recap | did not compile | **still does not** | its packages do; its own 900-line `body` is more than the compiler takes, even with four times its memory. No single wrong line was found |
+
+- **So three of the six meet the bar now** (rick-and-morty-app, XiaoWaiStudio-iOS, SwiftLift). 32 screens walked in the five that run, no crash at the end; the first walk found one, a picture in a `Canvas`.
+- **What iOS leaves between a text and a scroll view** was asked by a small app of motu's, `oracle/apps/record/Scrolls` (11 pages, run [51873914604](https://github.com/Scorbutics/motu/actions/runs/51873914604)); all 53 items match now.
+- **Nothing earlier moved**: the corpus and what is held out are the same at every stage, 567 of 581 on the fourteen apps, no crash.
+
 ## A sixth ten, unseen (chosen 2026-12-26)
 
 **Written before any of them was run, on iOS or on Linux.** From the fifth ten's search and by the same rules, from where that stopped: the 116th of the 543, in the order of the SHA-256 of their names.

@@ -26,3 +26,8 @@ test('a catch of any other type is left alone', () => {
 test("a scene's delegate is given with how to make it", () => {
   assert.equal(flat('config.delegateClass = SceneDelegate.self'), 'config.motuDelegate = (SceneDelegate.self, { SceneDelegate() })');
 });
+
+test("a C function that takes Objective-C's objects is a Swift function's type", () => {
+  assert.equal(flat('typealias Method = @convention(c) (NSObject, Selector, NSString?) -> ()'), 'typealias Method = (NSObject, Selector, NSString?) -> ()');
+  assert.equal(flat('let f: @convention(c) (Int32) -> Void = g'), 'let f: @convention(c) (Int32) -> Void = g');
+});

@@ -12,6 +12,11 @@ extension Font {
     public init(_ font: UIFont) { self = UIKitCanvas.font(font.motuFace) }
     public init(_ font: MotuCoreText.CTFont) { self = UIKitCanvas.font(font.motuFace) }
 }
+/// The same where UIKit's font is wanted (Splash returns it as one).
+@_disfavoredOverload
+public func CTFontCreateWithGraphicsFont(_ graphicsFont: CGFont, _ size: CGFloat, _ matrix: UnsafePointer<CGAffineTransform>?, _ attributes: MotuCoreText.CTFontDescriptor?) -> UIFont {
+    UIFont(name: graphicsFont.postScriptName.map { "\($0)" } ?? "", size: size) ?? .systemFont(ofSize: size)
+}
 extension UIFont { public var _ctFont: MotuCoreText.CTFont { MotuCoreText.CTFont(motuFace) } }
 
 extension AttributedString {

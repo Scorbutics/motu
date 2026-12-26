@@ -173,7 +173,9 @@ arrow.triangle.turn.up.right.circle.fill circle-fill(arrow.turn.up.right)0.27,0.
 arrow.triangle.turn.up.right.diamond material-rounded/directions
 arrow.triangle.turn.up.right.diamond.fill material-rounded/directions-fill
 arrow.trianglehead.2.clockwise bootstrap/arrow-repeat
+arrow.trianglehead.2.counterclockwise.rotate.90 material/sync
 arrow.trianglehead.clockwise bootstrap/arrow-clockwise
+arrow.trianglehead.counterclockwise.rotate.90 material/replay
 arrow.turn.down.right bootstrap/arrow-return-right
 arrow.turn.up.right material-rounded/turn_right
 arrow.up phosphor/arrow-up
@@ -240,6 +242,7 @@ arrow.uturn.right.circle circle(arrow.uturn.right)0.245,0.235,0.5,0.51
 arrow.uturn.right.circle.fill circle-fill(arrow.uturn.right)0.245,0.235,0.5,0.51
 arrow.uturn.right.square square(arrow.uturn.right)0.217,0.207,0.554,0.565
 arrow.uturn.right.square.fill square-fill(arrow.uturn.right)0.217,0.207,0.554,0.565
+arrowshape.bounce.right phosphor/arrow-bend-up-right
 arrowshape.turn.up.left reply
 arrowshape.turn.up.left.fill bootstrap/reply-fill
 arrowshape.turn.up.right bootstrap/reply
@@ -471,6 +474,7 @@ chart.pie phosphor/chart-pie
 chart.pie.fill bootstrap/pie-chart-fill
 chart.xyaxis.line phosphor/chart-line
 checklist material-rounded/checklist
+checklist.checked phosphor/list-checks
 checkmark material-rounded/check-fill
 checkmark.circle phosphor/check-circle
 checkmark.circle.fill ionicons/checkmark-circle
@@ -703,7 +707,7 @@ drop.circle circle(drop.fill)0.324,0.245,0.343,0.5
 drop.circle.fill circle-fill(drop.fill)0.324,0.245,0.343,0.5
 drop.fill fluent/drop_24_filled
 dumbbell phosphor/barbell
-dumbbell.fill fluent/align_center_horizontal_24_filled
+dumbbell.fill phosphor/barbell-fill
 eject bootstrap/eject
 eject.fill bootstrap/eject-fill
 ellipses.bubble bootstrap/chat-dots
@@ -779,11 +783,14 @@ fanblades.fill phosphor-fill/fan-fill
 ferry directions_boat
 ferry.fill directions_boat-fill
 fibrechannel material-rounded/sync_alt
+figure.highintensity.intervaltraining material/sprint
 figure.run material-rounded/directions_run
 figure.run.circle circle(figure.run)0.284,0.196,0.461,0.608
 figure.run.circle.fill circle-fill(figure.run)0.284,0.196,0.461,0.608
 figure.stairs material-rounded/stairs
 figure.stand man-fill
+figure.strengthtraining.functional material/directions_run
+figure.strengthtraining.traditional phosphor/person-arms-spread
 figure.walk directions_walk
 figure.walk.circle circle(figure.walk)0.324,0.176,0.392,0.627
 figure.walk.circle.fill circle-fill(figure.walk)0.324,0.176,0.392,0.627
@@ -794,6 +801,7 @@ film.fill ionicons/film
 fish phosphor/fish
 fish.fill phosphor-fill/fish-fill
 flag phosphor/flag
+flag.checkered phosphor/flag-checkered
 flag.circle circle(flag.fill)0.284,0.265,0.441,0.51
 flag.circle.fill circle-fill(flag.fill)0.284,0.265,0.441,0.51
 flag.fill ionicons/flag
@@ -1311,6 +1319,7 @@ plus.rectangle.on.rectangle.fill material-rounded/rectangle_add-fill
 plus.slash.minus bootstrap/plus-slash-minus
 plus.square material-rounded/add_box
 plus.square.fill material-rounded/add_box-fill
+plus.square.fill.on.square.fill material/library_add-fill
 plus.square.on.square note_stack_add
 plus.square.on.square.fill note_stack_add-fill
 plus.viewfinder filter_center_focus-fill
@@ -1339,6 +1348,7 @@ qrcode fluent/qr_code_24_regular
 qrcode.viewfinder fluent/scan_qr_code_24_regular
 questionmark material-rounded/question_mark
 questionmark.app help_center
+questionmark.app.dashed bootstrap/patch-question
 questionmark.app.fill help_center-fill
 questionmark.bubble bootstrap/patch-question
 questionmark.bubble.fill contact_support-fill
@@ -1418,6 +1428,7 @@ rotate.right rotate_90_degrees_cw
 rotate.right.fill rotate_90_degrees_cw-fill
 safari explore
 safari.fill explore-fill
+scalemass material/weight
 scissors ionicons/cut-sharp
 scope bootstrap/crosshair
 scribble phosphor/scribble
@@ -1611,6 +1622,8 @@ text.badge.checkmark material-rounded/playlist_add_check
 text.badge.plus material-rounded/playlist_add
 text.badge.star material-rounded/list_alt
 text.badge.xmark material-rounded/playlist_remove
+text.below.photo own/text.below.photo
+text.book.closed phosphor/notebook
 text.book.closed.fill bootstrap/journal-text
 text.bubble fluent/comment_text_24_regular
 text.bubble.fill bootstrap/chat-square-text-fill

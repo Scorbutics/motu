@@ -183,4 +183,9 @@ extension URLSessionConfiguration {
     public var waitsForConnectivity: Bool { get { false } set {} }
 }
 public func CFDataCreateMutable(_ allocator: Any?, _ capacity: Int) -> NSMutableData! { NSMutableData() }
+/// A path of a file, as POSIX writes them: the only style there is on iOS.
+public enum CFURLPathStyle: Int, Sendable { case cfurlposixPathStyle = 0, cfurlhfsPathStyle, cfurlWindowsPathStyle }
+public func CFURLCreateWithFileSystemPath(_ allocator: Any?, _ path: NSString?, _ style: CFURLPathStyle, _ isDirectory: Bool) -> NSURL! {
+    path.map { NSURL(fileURLWithPath: $0._bridgeToSwift(), isDirectory: isDirectory) }
+}
 public func CFURLCreateWithString(_ allocator: Any?, _ string: NSString?, _ base: NSURL?) -> NSURL! { string.flatMap { NSURL(string: $0._bridgeToSwift()) } }

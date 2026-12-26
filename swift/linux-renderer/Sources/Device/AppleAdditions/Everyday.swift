@@ -283,6 +283,10 @@ public let kCFAbsoluteTimeIntervalSince1970: Double = 978_307_200
 
 public typealias IMP = OpaquePointer
 public typealias Method = OpaquePointer
+extension NSObject {
+    /// No class has a method to be found by its name.
+    public func method(for name: Selector!) -> IMP! { nil }
+}
 public func class_getInstanceMethod(_ type: AnyClass?, _ name: Selector) -> Method? { nil }
 public func class_getClassMethod(_ type: AnyClass?, _ name: Selector) -> Method? { nil }
 public func class_addMethod(_ type: AnyClass?, _ name: Selector, _ body: IMP, _ types: UnsafePointer<CChar>?) -> Bool { false }

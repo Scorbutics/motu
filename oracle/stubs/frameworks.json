@@ -44,7 +44,7 @@
     { "name": "Security", "kind": "C", "apps": 3, "equivalent": "Sources/Device/Security (by hand)" },
     { "name": "QuartzCore", "kind": "A", "apps": 3 },
     { "name": "PhotosUI", "swiftUI": true, "kind": "A", "apps": 3, "imports": ["UIKit"] },
-    { "name": "Photos", "kind": "B", "apps": 3 },
+    { "name": "Photos", "kind": "B", "apps": 3, "imports": ["UIKit"], "importsWhy": "its change requests are made from a UIImage, which its synthesized interface does not import" },
     { "name": "MapKit", "swiftUI": true, "leave": ["Map", "MapMarker", "MapPin", "MapAnnotation", "MapAnnotationProtocol", "_DefaultMapContent", "_DefaultAnnotatedMapContent", "MapContent", "DynamicMapContent", "EmptyMapContent", "AnyMapContent", "TupleMapContent", "_ConditionalMapContent", "MapContentBuilder", "MapContentView", "MapSelectableContentView", "_MapContentModifier", "Marker", "Annotation", "MapCircle", "MapPolygon", "MapPolyline", "UserAnnotation", "DefaultUserAnnotationContent", "UserLocation", "MapCamera", "MapCameraBounds", "MapCameraPosition", "MapCameraUpdateContext", "MapCameraUpdateFrequency", "MapSelectable", "MapFeature", "MapSelection", "MapStyle", "PointOfInterestCategories", "MapUserLocationButton", "MapCompass", "MapPitchToggle", "MapScaleView", "MapReader", "MapProxy", "LookAroundPreview", "View.mapStyle(_:)", "View.onMapCameraChange(frequency:_:)", "View.mapControls(_:)", "View.mapControlVisibility(_:)", "View.mapScope(_:)", "View.mapFeatureSelectionDisabled(_:)", "Never.feature", "Never.init(_:)"], "kind": "A", "apps": 3, "imports": ["UIKit"] },
     { "name": "LocalAuthentication", "kind": "B", "apps": 3 },
     { "name": "CoreImage", "kind": "C", "apps": 3 },

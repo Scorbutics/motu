@@ -83,6 +83,12 @@ export function stripped(text) {
       const call = /^super\.observeValue\s*\([^()]*\)/.exec(text.slice(i, i + 400));
       if (call) { out += `()${'\n'.repeat((call[0].match(/\n/g) ?? []).length)}`; i += call[0].length; changed = true; continue; }
     }
+    // A C function's type that hands Objective-C's objects over (a method found by its name) is a Swift one: on Linux no
+    // object of a class can be handed to C, and no method is found to be called so.
+    if (text.startsWith('@convention(c)', i)) {
+      const type = /^@convention\(c\)\s*(?=\(\s*(?:NSObject|AnyObject|Any|id|UI\w+)\b[^()]*\bSelector\b)/.exec(text.slice(i, i + 200));
+      if (type) { i += type[0].length; changed = true; continue; }
+    }
     // Every error is an NSError: `catch let e as NSError {` catches what `catch let caught {` does.
     if (text.startsWith('catch', i) && !/\w/.test(text[i - 1] ?? '')) {
       const caught = /^catch\s*(\(?)\s*let\s+(\w+)\s+as\s+NSError\s*(\)?)(\s*(?:where\b[^{]*)?)\{/.exec(text.slice(i, i + 400));

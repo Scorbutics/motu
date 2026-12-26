@@ -94,6 +94,12 @@ enum Behaviour {
             guard let image = Arguments.get(arguments, 0, UIImage.self), let file = image.cgImage.flatMap(BitmapFile.of), file.width > 0 else { return nil }
             let scale = max(image.scale, 1)
             return CGSize(width: CGFloat(file.width) / scale, height: CGFloat(file.height) / scale)
+        // An animated picture is still here: its first frame, its own animation known.
+        case "UIKit.UIImage.animatedImage(with:duration:)":
+            guard let frames = Arguments.get(arguments, 0, [UIImage].self), let first = frames.first else { return nil }
+            first._stubValues.set("UIImage.images", frames as [UIImage]?)
+            first._stubValues.set("UIImage.duration", Arguments.get(arguments, 1, TimeInterval.self) ?? 0)
+            return first
         case "UIKit.UIImage.pngData()", "UIKit.UIImage.jpegData(compressionQuality:)":
             // The file it is, whichever of the two that is.
             guard let name = Arguments.get(arguments, 0, UIImage.self)?._stubValues.stored("UIImage.named") as? String, name.hasPrefix("/") else { return nil }

@@ -68,7 +68,7 @@ async function build(appsDir, work, apps) {
           delegate ??= /@(?:UIApplicationMain|main)\b[^{]*?\bclass\s+(\w+)\s*:[^{]*\bUIApplicationDelegate\b/.exec(text)?.[1] ?? null;
           // The host's main is the process's: the app's own entry becomes a name.
           text = text.replace(/^\s*@(?:UIApplicationMain|NSApplicationMain)\b/gm, '');
-          main ??= /@main\s+(?:struct|class|enum)\s+(\w+)[^{]*\bApp\b/.exec(text)?.[1] ?? null;
+          main ??= /@main\s+(?:@\w+\s+|(?:public|final)\s+)*(?:struct|class|enum)\s+(\w+)[^{]*\bApp\b/.exec(text)?.[1] ?? null;
           text = text.replace(/@main\b(\s+class)/g, '$1');
           // An app is no package, though it is built as one here.
           text = text.replace(/^(\s*#(?:if|elseif)\b.*)\bSWIFT_PACKAGE\b/gm, '$1NO_PACKAGE');

@@ -54,6 +54,14 @@ public struct PersistentIdentifier: Hashable, Comparable, Codable, Sendable, Cus
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.number < rhs.number }
     public var description: String { "PersistentIdentifier(\(number))" }
 }
+extension PersistentIdentifier: Identifiable {
+    /// What tells it from the others of its store: nothing in it is an app's to read.
+    public struct ID: Hashable, Sendable, CustomStringConvertible {
+        let number: Int
+        public var description: String { "ID(\(number))" }
+    }
+    public var id: ID { ID(number: number) }
+}
 
 extension PersistentModel {
     public var persistentModelID: PersistentIdentifier { Store.identifier(of: self) }

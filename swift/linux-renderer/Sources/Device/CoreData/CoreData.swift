@@ -43,6 +43,10 @@ open class NSManagedObject: NSObject, NSFetchRequestResult, ObservableObject {
         if let context { context.insert(self) }
     }
 
+    /// NSObject's, which every class of Objective-C has: an object of no context. A class of no loaded model stops the
+    /// app, as it does on iOS once the object is used.
+    public required convenience override init() { self.init(entity: Self.entity(), insertInto: nil) }
+
     /// An object of this class's entity in the context's model, inserted into the context.
     public required convenience init(context: NSManagedObjectContext) {
         guard let entity = context.model?.entity(for: Self.self) else {

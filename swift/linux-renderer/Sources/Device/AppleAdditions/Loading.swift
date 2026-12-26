@@ -7,6 +7,81 @@ extension URLSessionTask {
     /// Data arrives as it comes: the only way here.
     public var prefersIncrementalDelivery: Bool { get { true } set {} }
 }
+/// What a server sends, byte by byte as it comes.
+extension URLSession {
+    public struct AsyncBytes: AsyncSequence, Sendable {
+        public typealias Element = UInt8
+        let chunks: AsyncThrowingStream<Data, any Error>
+        public let task: URLSessionDataTask
+
+        public struct AsyncIterator: AsyncIteratorProtocol {
+            var chunks: AsyncThrowingStream<Data, any Error>.Iterator
+            var chunk = Data(), next = 0
+            public mutating func next() async throws -> UInt8? {
+                while next == chunk.count {
+                    guard let more = try await chunks.next() else { return nil }
+                    chunk = Data(more); next = 0
+                }
+                defer { next += 1 }
+                return chunk[chunk.startIndex + next]
+            }
+        }
+        public func makeAsyncIterator() -> AsyncIterator { AsyncIterator(chunks: chunks.makeAsyncIterator()) }
+        /// Its lines, without what ends them, empty ones left out.
+        public var lines: AsyncLines { AsyncLines(bytes: self) }
+    }
+
+    public struct AsyncLines: AsyncSequence, Sendable {
+        public typealias Element = String
+        let bytes: AsyncBytes
+        public struct AsyncIterator: AsyncIteratorProtocol {
+            var bytes: AsyncBytes.AsyncIterator
+            public mutating func next() async throws -> String? {
+                var line: [UInt8] = []
+                while let byte = try await bytes.next() {
+                    if byte != 10, byte != 13 { line.append(byte); continue }
+                    if !line.isEmpty { return String(decoding: line, as: UTF8.self) }
+                }
+                return line.isEmpty ? nil : String(decoding: line, as: UTF8.self)
+            }
+        }
+        public func makeAsyncIterator() -> AsyncIterator { AsyncIterator(bytes: bytes.makeAsyncIterator()) }
+    }
+
+    public func bytes(from url: URL, delegate: (any URLSessionTaskDelegate)? = nil) async throws -> (AsyncBytes, URLResponse) {
+        try await bytes(for: URLRequest(url: url), delegate: delegate)
+    }
+    /// Returns once the server has answered, before what it sends has come. The request goes through a session of its
+    /// own, made as this one is: this one's delegate is not told of it.
+    public func bytes(for request: URLRequest, delegate: (any URLSessionTaskDelegate)? = nil) async throws -> (AsyncBytes, URLResponse) {
+        let (chunks, sink) = AsyncThrowingStream<Data, any Error>.makeStream()
+        let receiver = BytesReceiver(sink)
+        let session = URLSession(configuration: configuration, delegate: receiver, delegateQueue: nil)
+        let task = session.dataTask(with: request)
+        sink.onTermination = { _ in task.cancel(); session.finishTasksAndInvalidate() }
+        let response = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { receiver.wait($0); task.resume() }
+        } onCancel: { task.cancel() }
+        return (AsyncBytes(chunks: chunks, task: task), response)
+    }
+}
+private final class BytesReceiver: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    private let sink: AsyncThrowingStream<Data, any Error>.Continuation
+    private let lock = NSLock()
+    private var waiting: CheckedContinuation<URLResponse, any Error>?
+    init(_ sink: AsyncThrowingStream<Data, any Error>.Continuation) { self.sink = sink }
+    func wait(_ continuation: CheckedContinuation<URLResponse, any Error>) { lock.withLock { waiting = continuation } }
+    private func answer(_ result: Result<URLResponse, any Error>) {
+        lock.withLock { () -> CheckedContinuation<URLResponse, any Error>? in defer { waiting = nil }; return waiting }?.resume(with: result)
+    }
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        answer(.success(response)); completionHandler(.allow)
+    }
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) { sink.yield(data) }
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+        answer(.failure(error ?? URLError(.badServerResponse))); sink.finish(throwing: error)
+    }
+}
 /// Optional on iOS: never called by Linux's sessions.
 extension URLSessionTaskDelegate {
     public func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {}

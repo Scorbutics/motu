@@ -1,0 +1,22 @@
+# What iOS does, asked with a small app of motu's own (record.sh, `local`): XcodeGen writes its project on the runner.
+name: Scrolls
+options:
+  bundleIdPrefix: dev.motu
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Scrolls:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.motu.scrolls
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.0"
+schemes:
+  Scrolls:
+    build:
+      targets:
+        Scrolls: all

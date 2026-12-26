@@ -858,3 +858,13 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Six rounds, 57 unseen apps, two that pass** (uray in the first, StitchCounter in the fifth): this is not a rising line. After each round the apps it showed are mended, and the next ones are stopped by other causes.
 - **Compiling is again what decides**: five of the six that do not are stopped by 4 to 11 errors.
 - What runs looks close at once: Minesweeper's and Tsuki's first screens are iOS's by eye but for icons and rounded letters. One missing button is enough to fail, and should be.
+
+## Some two hundred more apps at once (2026-12-26)
+
+**Written before any was fetched.** After six rounds of ten the lesson is the same: what stops an unseen app is a gap no app asked about before. So, as with the first hundred, the gaps are now chosen by how many apps each stops.
+
+- **From two lists**, in the order of the SHA-256 of the names: the fifth ten's search (10 to 29 stars) from where the sixth ten stopped, its 233rd to 443rd, 211 names; and a new search, the same with 5 to 9 stars (696 found, 458 with a licence, no fork, in no
+  earlier list), its first 190. 401 names; those that hold an iPhone app drawn by SwiftUI, at most 30,000 lines and not for iOS 26 only, are surveyed, by the same program as before.
+- **Left untouched**, neither fetched nor read, for unseen scores to come: the last 100 of the first and the last 268 of the second.
+- **What was thought wrong**: that the stubs of Apple's frameworks hold only what apps were counted to use. Nearly all are generated whole. What an app finds missing is what the generator dropped because it did not compile on Linux, what motu writes by hand (Core Data, SwiftData, Core Text), Foundation, or
+  SwiftUI's own.

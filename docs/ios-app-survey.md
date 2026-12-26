@@ -803,7 +803,7 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 | Lingo-lens | does not compile, 73 errors | - | - | ARKit and SceneKit |
 | LatteCam | not tried by the compiler | - | - | it has no Xcode project, only xcodegen's description; its streaming package needs VideoToolbox, which is not there |
 
-- **The first unseen app that passes, in five rounds.** It is also the smallest of these (691 lines), and a stand-in: of the ten first chosen, none passes.
+- **The second unseen app that passes, in five rounds**, after the first round's uray (this said "the first" until 2026-12-26, wrongly). It is also the smallest of these (691 lines), and a stand-in: of the ten first chosen, none passes.
 - **Fewer compile than in the fourth ten**, 2 of 10 after 6 of 9. What the hundred apps taught does not carry to every app; and these are another kind of app, newer and leaning more on hardware and services.
 - **Compiling is again what decides**: five of the eight that do not are stopped by 1 to 6 errors each, about ten causes in all, most of them small. Two need whole frameworks (Lingo-lens, LatteCam).
 - An error count is a lower bound, as ever: what lies behind the first errors is seen once they are gone.
@@ -836,3 +836,25 @@ with iOS keep 566 of 581 elements within 4 points, and 24 of 25 earlier apps are
 - **Standing in, in this order**, only for one that iOS's side cannot build or run: live-wallpaper, IDResistors, Tsuki.
 - **What may weigh on the score**: ZoneInfo is one map with pins, and GeoBus is mostly a map: Apple's tiles are not to be had here. BoulderLogbook is made with the Composable Architecture, a big package of macros. They stay: the rules do not pass over them.
 - **Their screens** (`screens.json`, `"unseen": 6`) were chosen from their sources. The bar is the same.
+
+- **iOS's side cannot use four of the thirteen** (run [51877071269](https://github.com/Scorbutics/motu/actions/runs/51877071269), then [51882522806](https://github.com/Scorbutics/motu/actions/runs/51882522806) and [51885038072](https://github.com/Scorbutics/motu/actions/runs/51885038072)): Google-Blogger-iOS-App (its sources do not compile there either), GeoBus-iOS (its secrets file is not in its repository), TempBox-SwiftUI
+  (stops as it opens) and BoulderLogbook (asks for iOS 18.6, and the simulator has 18.5; lowered to 17.4, as our recording does, one of its packages does not compile). All three standing in are used, so **nine are scored, not ten**. The four taken out would not have passed on Linux either: none compiles.
+- **Minesweeper was recorded three times**: iOS puts Game Center's own sign-in sheet over it, which has to be cancelled by position.
+
+**The score, with nothing fixed: 0 of 9 pass; 3 of 9 compile, and one of the three stops as it opens** (2026-12-26, motu `fd3fc837`, the engine at `b82cd10d`).
+
+| App | On Linux | Within 4 points | Its main task | What fails it |
+| --- | --- | --- | --- | --- |
+| minesweeper_swiftui | runs, 0 crashes | 6 of 11 | played: squares opened, hints, flags, a game lost | **the game's back button is missing**, and the page is 38 points too high for it (`navigationBarItems` on a pushed page without a title). Its first screen is iOS's but for the rounded letters of its title; the brain is drawn from the front |
+| Tsuki | runs, 0 crashes | 17 of 21 | needs a server of one's own, on neither side | three headings and an icon are read with other frames, though they are drawn in place; its grey placeholder bars are too pale and end in "…"; `*ERROR*` is not in italics |
+| Wordle-Like-iOS-Game | compiles, **stops as it opens** | - | - | its lists of words are data in its asset catalog (`NSDataAsset`), which is not read |
+| live-wallpaper | does not compile, 4 errors | - | - | video written with AVFoundation, `CGSizeMake` |
+| IDResistors | does not compile, 6 errors | - | - | one cause: `MeasurementFormatter`, which Linux's Foundation does not have |
+| ZoneInfo | does not compile, 8 errors | - | - | small ones in dates and time zones; it is also a map |
+| open-habit | does not compile, 8 errors | - | - | iCloud sharing (CloudKit) |
+| pelicula | does not compile, 11 errors, all in a package | - | - | KeychainAccess: passwords shared with web sites |
+| XCAWAStickerMaker | does not compile, 60 errors | - | - | a package that generates its code as it builds, and an Objective-C one |
+
+- **Six rounds, 57 unseen apps, two that pass** (uray in the first, StitchCounter in the fifth): this is not a rising line. After each round the apps it showed are mended, and the next ones are stopped by other causes.
+- **Compiling is again what decides**: five of the six that do not are stopped by 4 to 11 errors.
+- What runs looks close at once: Minesweeper's and Tsuki's first screens are iOS's by eye but for icons and rounded letters. One missing button is enough to fail, and should be.

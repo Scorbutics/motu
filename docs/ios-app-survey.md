@@ -1032,6 +1032,30 @@ What iOS makes was asked first: motu's own page `Lazies` (run [52074881285](http
 | rick-and-morty-a-swiftUI-app | refused by its service, error pages | its lists show, 50 of 54 elements (93 %), filter and page work, 0.8 s at most | no: the "eyes" picture is missing, and the tab bar is not the app's dark one |
 
 - **Neither passes yet**, so this ten is still at 1. What was mended is one cause in each.
-- **The search is another cause, not the list.** Opening it changes values every view may read (that one is searching, how much room the bars leave), and the engine works out every cell on the page again; the cells are not made anew. It weighs on any page with much on it.
+- **The search is another cause, not the list.** Opening it has the engine work out every cell on the page again; the cells are not made anew. It weighs on any page with much on it. (Why, and mended: next.)
 - **Not as on iOS yet:** a row once made stays (there it disappears when scrolled away, and appears again), and going far down makes the rows between.
 - **Nothing else moved:** the corpus, held out and iPad are unchanged; the fourteen earlier apps are at 567 of 581 elements.
+
+### Then the slow redraw, and the small causes in the closest apps
+
+Mended after they were seen, so none of this counts towards "good enough": the unseen score stays 1 of 10.
+
+| App | Layout | Nothing missing | Main task | Slowest tap | Would pass |
+| --- | --- | --- | --- | --- | --- |
+| SDNotes | 6 of 6 | yes | yes, and its Edit button works | 0.94 → 0.33 s | yes |
+| scoreboard | 22 of 22 | yes | yes | 0.09 s | yes |
+| SwiftUI-Pokedex | 41 of 42 | yes | yes | 3.2 → 0.39 s | yes |
+| rick-and-morty-a-swiftUI-app | 50 of 54 (93 %) | yes | yes | 0.8 → 0.33 s | yes |
+| TinniPal | 53 of 56 (95 %) | yes | yes: a timer set on its wheels, counting down | 0.81 s | yes |
+| WaterMe | **27 of 32 (84 %)** | yes | yes: a plant added, opened, watered | 1.4 → 0.57 s | **no, by the measure** |
+
+- **WaterMe's five are read aloud differently, not placed differently**: a section's header made of a picture and a text is one element here, two on iOS, and its switch is paired with another. In the pictures everything is in its place. The measure is kept as it is.
+- **The slow redraw.** A geometry reader or a layout ran again whenever anything above it was touched, whether what it reads had changed or not; with 1,025 cells on the page, 2.6 s. Now it runs when what it reads changes.
+- **Drawing was the other half, in every app**: how much of each pixel an outline covers was worked out number by number, for whole-screen rectangles too. The same values are now made a row at a time, and a clip of whole pixels is a plain rectangle: 0.2 to 0.9 s less a tap.
+- **What was asked of iOS**: motu's own page `Smalls`, run [52091484155](https://github.com/Scorbutics/motu/actions/runs/52091484155) (one Mac of the two). Each of seven nestings of taps, long presses and buttons goes to the same gesture on both sides (a tap around a long press was lost here); a page pushed follows the page that pushed it; tab bars coloured through UIKit; popovers kept on an iPhone; a countdown's wheels.
+- **`#selector` did nothing here**: notifications, timers, targets and display links set up with one never fired. The surveyed apps have some 5,000. They now do; UIKit's gesture recognizers still do not.
+- **A finger found what a direct action hid.** Taps now touch the middle of a button, as XCTest does. One earlier app then lost its alert's keyboard (github-contributions-ios): several turns of the run loop between two frames counted as one frame's updates, and the last was dropped. What changes between frames now waits for the next one.
+- **The fourteen earlier apps** stay at 567 of 581 within 4 points (550 within 1.5, from 548); the corpus, held out and iPad are unchanged.
+- **203 more SF Symbols have a stand-in** and names iOS does not know give no picture, as there. The stand-ins are other drawings than Apple's: scoreboard's table-tennis player, TinniPal's gauge and bird do not look the same.
+- **Not as on iOS, and known from `Smalls`**: a page whose link is deleted while it shows stays up here; iOS goes back. Told apart from a row merely scrolled away, which must not do it, it needs more than these small mends.
+- **Not measured**: that a tap anywhere across a wheel's column chooses that row, and popovers at a view's side.

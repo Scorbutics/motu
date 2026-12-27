@@ -94,6 +94,7 @@ async function build(appsDir, work, apps) {
       // Its bundle: on iOS every resource is at the top of the app's folder.
       for (const r of u.resources) { const model = /^.*\.xcdatamodeld(?=\/|$)/.exec(r)?.[0]; if (model) { packaged.add(model); continue; } if (r.endsWith('.xcstrings')) { catalogs[u.app ? 'unshift' : 'push']({ file: r, table: basename(r, '.xcstrings') }); continue; } const lproj = /\/([\w-]+\.lproj)\//.exec(r)?.[1]; if (existsSync(r) && (!statSync(r).isDirectory() || r.endsWith('.xcassets'))) { const to = join(bundle, lproj ?? '', basename(r)); cpSync(r, existsSync(to) ? join(bundle, lproj ?? '', `${u.name}~${basename(r)}`) : to, { recursive: true }); } }
     }
+    vectors(bundle);
     compileCatalogs(catalogs, bundle);
     writeFileSync(join(bundle, 'Info.plist'), infoPlist(t.info, t.name));
     // The accessors Core Data gives the app's @NSManaged properties at run time (managed-accessors.mjs).
@@ -140,6 +141,16 @@ let package = Package(
   }
   swift('--product', 'AppsHost');
   console.log(`built: ${apps.map(module).join(', ')}`);
+}
+
+/** A picture an asset catalog has as a PDF, as an SVG beside it (poppler's), or a PNG, which the engine draws in its place. */
+function vectors(bundle) {
+  for (const file of readdirSync(bundle, { recursive: true }).filter((f) => /\.imageset\/[^/]+\.pdf$/i.test(f))) {
+    const pdf = join(bundle, file), made = spawnSync('pdftocairo', ['-svg', '-f', '1', '-l', '1', pdf, `${pdf}.svg`], { encoding: 'utf8' });
+    // Masks and filters are not drawn from an SVG here: a picture of the page, three pixels to a point.
+    if (made.status === 0 && /<(?:filter|mask|image)\b/.test(readFileSync(`${pdf}.svg`, 'utf8'))) spawnSync('pdftocairo', ['-png', '-transp', '-singlefile', '-r', '216', '-f', '1', '-l', '1', pdf, pdf]);
+    if (made.status !== 0) console.error(`${file}: not drawn, ${made.error?.message ?? made.stderr.trim()}`);
+  }
 }
 
 /** The app's host, started beside its resources: `ask` answers a message, or null once the host has died or hung. */

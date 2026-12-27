@@ -1002,3 +1002,22 @@ rick-and-morty-app 60 of 60. The last one is slow: 7 to 14 seconds of work for a
 - **What may weigh on the score.** AuraBrowser is a web browser, and there is no web engine here: it is likely to fail its task, and was kept because the order gave it. WaterMe holds a watch's app. SwiftUI-Pokedex and rick-and-morty show what a public service sends. TinniPal's button never stops bouncing, so its place is of the moment.
 - **Few as they are**: scoreboard (249 lines) and SwiftUI-Pokedex (379) are small, easier than the seventh ten's smallest.
 - **Their screens** are in `screens.json`, `"unseen": 8`.
+
+### The score, with nothing fixed: 1 of 10
+
+iOS's side is run [52068125286](https://github.com/Scorbutics/motu/actions/runs/52068125286) (one Mac of the two; the second had not ended). Twelve of the thirteen build there. Gym-Routine-Tracker-Plus does not (its package TrackerUI names a type the compiler finds twice), so SDNotes, first in line, stands in. The fork is at `6c76f23c`.
+
+| App | Layout | Nothing missing | Main task | Slowest tap | Passes |
+| --- | --- | --- | --- | --- | --- |
+| SDNotes (standing in) | 6 of 6 | yes | yes: a note written, kept, opened | 0.94 s | **yes** |
+| scoreboard | 20 of 20 | no: the table-tennis figure | yes | 0.10 s | no |
+| SwiftUI-Pokedex | 41 of 42 | yes | yes | **17.8 s** | no |
+| TinniPal | 48 of 54 (89 %) | no: six pictures | no: the timer has no wheel | 0.55 s | no |
+| WaterMe | 27 of 32 (84 %) | no: a form's label pictures | no: a plant's tap is lost, so it is never watered | 1.14 s | no |
+| rick-and-morty-a-swiftUI-app | 16 of 18, of error pages | no | no: the service refuses us | 0.44 s | no |
+| AuraBrowser | — | — | stops at launch (`WKContentRuleListStore`) | — | no |
+| Allium, VocabVerse, QuranMajeed | — | — | do not compile (4, 13 and 87 errors) | — | no |
+
+- **SDNotes passes with two reservations.** No main task had been written for the ones standing in, so its was chosen afterwards. And its Edit button does nothing here: what a pushed page shows does not follow the state of the page that pushed it.
+- **Two fail for one cause: every row of a list or a stack is made at once.** Pokedex makes 1,025 cells (and fetches 1,025 pictures, 258 MB) before it answers. rick-and-morty asks for another page of characters each time its last row appears; all of them "appear", it asks for page after page, and the service answers 429. scoreboard fails for a single symbol.
+- **Eight rounds, 77 unseen apps, five that pass.** This round is no better than the last (2 of 10); 7 of 10 compile, the most so far, for apps that are smaller too. "Good enough" (8 of 10, twice in a row) is far.

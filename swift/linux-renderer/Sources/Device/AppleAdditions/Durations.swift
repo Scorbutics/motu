@@ -95,6 +95,34 @@ open class DateComponentsFormatter: Formatter, @unchecked Sendable {
     }
 }
 
+/// The time between two dates in units of the calendar's: iOS's `Date.ComponentsFormatStyle`, a name Linux's Foundation
+/// has for a type of its own that says nothing. Units of none are left out; of nothing at all the smallest says so
+/// ("0 days": motu's recording of maby, run 51936490132).
+public struct DateComponentsStyle: FormatStyle, Sendable {
+    public enum Style: Hashable, Codable, Sendable { case wide, abbreviated, condensedAbbreviated, narrow, spellOut }
+    public enum Field: Hashable, Codable, Sendable { case year, month, week, day, hour, minute, second }
+    public var style: Style
+    public var fields: Set<Field>?
+    public var calendar: Calendar = .autoupdatingCurrent
+    public var isPositive = true
+
+    public func format(_ range: Range<Date>) -> String {
+        let formatter = DateComponentsFormatter()
+        formatter.calendar = calendar
+        formatter.unitsStyle = switch style { case .wide: .full; case .abbreviated, .condensedAbbreviated: .short; case .narrow: .abbreviated; case .spellOut: .spellOut }
+        let units: [Field: NSCalendar.Unit] = [.year: .year, .month: .month, .week: .weekOfMonth, .day: .day, .hour: .hour, .minute: .minute, .second: .second]
+        // All fields but weeks, unless they are asked for.
+        formatter.allowedUnits = NSCalendar.Unit((fields ?? []).compactMap { units[$0] })
+        let text = formatter.string(from: range.lowerBound, to: range.upperBound) ?? ""
+        return style == .condensedAbbreviated ? text.replacingOccurrences(of: ",", with: "") : text
+    }
+}
+
+extension FormatStyle where Self == DateComponentsStyle {
+    /// `(birthday ..< .now).formatted(.components(style: .wide, fields: [.year, .month]))`.
+    public static func components(style: DateComponentsStyle.Style, fields: Set<DateComponentsStyle.Field>? = nil) -> Self { Self(style: style, fields: fields) }
+}
+
 // MARK: - Measurements
 
 public struct MeasurementFormatUnitUsage<UnitType: Dimension>: Hashable, Codable, Sendable {

@@ -49,9 +49,11 @@ public struct MotuIsland {
     }
 
     /// An app of the UIKit life cycle, as it starts: its scene delegate is connected to a scene, as iOS
-    /// does, and the window it makes is read. That window's root must hold a SwiftUI view.
-    public init(sceneDelegate: @escaping @MainActor () -> any UIWindowSceneDelegate) {
+    /// does, and the window it makes is read. That window's root must hold a SwiftUI view. The app's own delegate, if it
+    /// has one, launched before: a scene delegate asks it for the app's store (Xcode's Core Data template).
+    public init(sceneDelegate: @escaping @MainActor () -> any UIWindowSceneDelegate, appDelegate: (@MainActor () -> any UIApplicationDelegate)? = nil) {
         self.init(window: {
+            if let appDelegate { launch(appDelegate()) }
             let delegate = sceneDelegate()
             let scene = UIWindowScene()
             delegate.scene(scene, willConnectTo: UISceneSession(), options: UIScene.ConnectionOptions())
@@ -64,10 +66,7 @@ public struct MotuIsland {
     public init(appDelegate: @escaping @MainActor () -> any UIApplicationDelegate) {
         self.init(window: {
             let delegate = appDelegate()
-            UIApplication.shared.delegate = delegate
-            launched = delegate
-            _ = delegate.application(UIApplication.shared, willFinishLaunchingWithOptions: nil)
-            _ = delegate.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
+            launch(delegate)
             delegate.applicationDidBecomeActive(UIApplication.shared)
             return (delegate, delegate.window, UIWindowScene())
         })
@@ -113,8 +112,15 @@ private final class AppDelegates {
 
 /// The connected scene delegates, which own their windows (the scene's `delegate`, on iOS).
 @MainActor private var connected: [any UIWindowSceneDelegate] = []
-/// The delegate of an app without scenes (UIApplication holds its own weakly).
+/// The app's delegate (UIApplication holds its own weakly).
 @MainActor private var launched: (any UIApplicationDelegate)?
+
+@MainActor private func launch(_ delegate: any UIApplicationDelegate) {
+    UIApplication.shared.delegate = delegate
+    launched = delegate
+    _ = delegate.application(UIApplication.shared, willFinishLaunchingWithOptions: nil)
+    _ = delegate.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
+}
 
 struct MotuAppError: Error, CustomStringConvertible {
     let description: String

@@ -1,7 +1,7 @@
 // NSFetchedResultsController as apps use it: performFetch, fetchedObjects, a delegate told
 // controllerDidChangeContent and handed the erased controller (`controller.fetchedObjects as? [Trip]`),
 // sections by a key path, index paths, and the change events Apple documents (insert, delete, move, update).
-import CoreData
+@testable import CoreData
 import XCTest
 
 final class FetchedResultsTests: XCTestCase {
@@ -25,6 +25,21 @@ final class FetchedResultsTests: XCTestCase {
             events.append("did")
             guard let trips = controller.fetchedObjects as? [Trip] else { return }
             seen = trips.compactMap(\.name)
+        }
+    }
+
+    /// A `momd` as the build plugin writes it, a file, and as an app's own is bundled, a folder.
+    func testAModelOfIOSsName() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("models-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = Data(#"<model><entity name="Trip" representedClassName="Trip"/></model>"#.utf8)
+        let version = folder.appendingPathComponent("Folder.momd/Folder.xcdatamodel")
+        try FileManager.default.createDirectory(at: version, withIntermediateDirectories: true)
+        try source.write(to: version.appendingPathComponent("contents"))
+        try source.write(to: folder.appendingPathComponent("File.momd"))
+        for name in ["Folder", "File"] {
+            let model = NSManagedObjectModel(contentsOf: folder.appendingPathComponent("\(name).momd"))
+            XCTAssertEqual(model?.entities.map(\.name), ["Trip"], name)
         }
     }
 
@@ -111,6 +126,19 @@ final class FetchedResultsTests: XCTestCase {
         context.processPendingChanges()
         XCTAssertEqual(recorder.events, ["will", "section 2 0@0", "3 Kyoto 0.0>0.0", "did"])
         XCTAssertEqual(controller.sections?.map(\.name), ["1"])
+    }
+
+    /// What `@SectionedFetchRequest` hands a view: results in a row with the same identifier, in the sort's order.
+    func testResultsInSections() throws {
+        let context = context()
+        for (name, days, booked) in [("Oslo", 3, true), ("Kyoto", 9, false), ("Lima", 4, false), ("Bern", 1, true)] { _ = trip(name, days, booked: booked, in: context) }
+        try context.save()
+        let request: NSFetchRequest<Trip> = Trip.fetchRequest()
+        request.sortDescriptors = [NSSortDescriptor(key: "booked", ascending: true), NSSortDescriptor(key: "days", ascending: true)]
+        let results = SectionedFetchResults(FetchedResults(results: try context.fetch(request), request: request), by: \.booked)
+        XCTAssertEqual(results.map(\.id), [false, true])
+        XCTAssertEqual(results.map { $0.compactMap(\.name) }, [["Lima", "Kyoto"], ["Bern", "Oslo"]])
+        XCTAssertEqual(results[1][1].name, "Oslo")
     }
 
     func testNoDelegateNoTracking() throws {

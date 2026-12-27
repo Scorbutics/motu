@@ -947,3 +947,27 @@ rick-and-morty-app 60 of 60. The last one is slow: 7 to 14 seconds of work for a
 - **Speed is not in the bar, and should be.** ClockApp would fail without it. An app that answers after ten seconds cannot be used, whatever its layout.
 - **Seven rounds, 67 unseen apps, four that pass**, two of them in this one, the best so far. Ten apps are few: from 0 of 9 to 2 of 10 may be chance. Half compile, as in the survey of 185 (55 %), against a third in the sixth ten.
 - **The bar of 8 of 10 is far**: were all four that open to pass, it would be 4.
+
+### The seventh ten, once mended (2026-12-26)
+
+**No longer unseen: this says what the ten were short of, not how a new app fares. For that, the score is still 2 of 10.** The same recording of iOS (run [51936490132](https://github.com/Scorbutics/motu/actions/runs/51936490132)), the same bar.
+
+| App | Within 4 points | Its main task | What is left |
+| --- | --- | --- | --- |
+| ToDoAppCoreData | 41 of 41 | as before | passes |
+| Quizzo | 10 of 10 (when its question has the recording's shape) | as before | passes |
+| StrikeOut | 25 of 27, 93 % | as before | passes; the two are rows of a colour picker, drawn in place |
+| ClockApp | 94 of 94 | as before | passes |
+| Subscription-Manager | 20 of 20 | a subscription written, given a category, added and listed | passes |
+| maby | 77 of 78 (76 at night, a longer time moving the date beside it) | a baby added, a diaper change saved and found in the journal | passes |
+| Racoon-Account-Book | 63 of 63 | an expense saved, the totals follow | passes, with the permission to listen granted from outside, as no page asks for it here |
+| CookieJar | 57 of 59, the two of live content | the pages walked; its forum was closed for repairs, so no post was opened | **one icon of its tab bar is missing**: the app draws a system symbol into an image. Not mended: no other app here does |
+| TricksHighlighter | - | - | 1 error, in a package. Its colours need a JavaScript engine, which is not here |
+| Msea | - | - | over 200 errors, as before |
+
+**Seven of ten pass, an eighth is short of one icon, two do not compile.**
+
+- **The speeds above were of a debug build, and unfair to it.** Built as an app is for its users (`MOTU_APP_OPTIMIZE=1`), ClockApp opens in 3 seconds and answers in 0.8 to 1.3, StrikeOut in 0.25 to 0.4, its sheet in 1. The others take 0.1 to 1.2. A sheet costs the most, nearly all of it in drawing; why has not been looked into.
+- **What driving the main tasks found, and the elements in place did not**: maby compiled and had its screens in place, and stopped at the first change saved; then the change did not show in its journal. The second cause was wide: a list of sections made from data, in a tab opened after a while, came up empty, and rows after such sections were never shown, in any app.
+- **Wide causes mended**: names of fonts in any case and Courier; a stack as large as its guides place its views; a value published as it is subscribed to; a picker's and a label's tint; the width of emoji and of a bar's items; sectioned fetches; an enumeration kept by Core Data; ImageIO, which was not there; an application's delegate beside a scene's.
+- **Nothing that worked is lost**: the iPhone and held-out counts beside iOS are the same (1595 · 1382 · 1361 · 1347 of 1652; 220 · 174 · 166 · 164 of 275), the iPad's rise by three (1380 · 1198 · 1161 · 1151). The 14 apps keep 565 of 581 elements within 4 points, 567 before: the two stand beside the hour in dime, wider at 11:52 PM than at the recording's 6:10.

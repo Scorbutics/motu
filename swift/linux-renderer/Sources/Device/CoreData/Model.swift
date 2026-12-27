@@ -152,14 +152,15 @@ enum ModelFile {
 
     static func entities(at url: URL) -> [NSEntityDescription]? {
         var contents = url
-        if url.pathExtension == "xcdatamodeld" {
+        // (A model of iOS's name, `momd`, is its source here, the file the build plugin writes or the folder an app's was:
+        // a compiled one is not readable.)
+        var isFolder: ObjCBool = false
+        _ = FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder)
+        if url.pathExtension == "xcdatamodeld" || url.pathExtension == "momd" && isFolder.boolValue {
             let current = (try? PropertyListSerialization.propertyList(from: Data(contentsOf: url.appendingPathComponent(".xccurrentversion")), format: nil) as? [String: Any])?["_XCCurrentVersionName"] as? String
             let version = current ?? (try? FileManager.default.contentsOfDirectory(atPath: url.path))?.sorted().last { $0.hasSuffix(".xcdatamodel") }
             guard let version else { return nil }
             contents = url.appendingPathComponent(version).appendingPathComponent("contents")
-        } else if url.pathExtension == "momd", url.hasDirectoryPath {
-            // A compiled model (iOS's) is not readable here; its source is.
-            return nil
         } else if url.pathExtension == "xcdatamodel" {
             contents = url.appendingPathComponent("contents")
         }

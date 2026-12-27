@@ -258,3 +258,13 @@ extension URLCache {
     }
 }
 #endif
+
+extension NSCalendar {
+    /// The calendar unit a date is in, answered through pointers as Objective-C does.
+    public func range(of unit: NSCalendar.Unit, start: UnsafeMutablePointer<NSDate?>?, interval: UnsafeMutablePointer<TimeInterval>?, for date: Date) -> Bool {
+        guard let range: DateInterval = self.range(of: unit, for: date) else { return false }
+        start?.pointee = range.start as NSDate
+        interval?.pointee = range.duration
+        return true
+    }
+}

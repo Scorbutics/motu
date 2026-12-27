@@ -51,9 +51,9 @@ extension CGImage {
     public convenience init?(pngDataProviderSource: CGDataProvider, decode: UnsafePointer<CGFloat>?, shouldInterpolate: Bool, intent: CGColorRenderingIntent) { return nil }
     public var width: Int { BitmapFile.of(self)?.width ?? 0 }
     public var height: Int { BitmapFile.of(self)?.height ?? 0 }
-    public var bitsPerComponent: Int { 0 }
-    public var bitsPerPixel: Int { 0 }
-    public var bytesPerRow: Int { 0 }
+    public var bitsPerComponent: Int { width > 0 ? 8 : 0 }
+    public var bitsPerPixel: Int { width > 0 ? 32 : 0 }
+    public var bytesPerRow: Int { width * 4 }
     public var isMask: Bool { false }
     public var colorSpace: CGColorSpace? { nil }
     public var alphaInfo: CGImageAlphaInfo { .none }
@@ -80,7 +80,7 @@ extension CGImage {
 public struct BitmapFile: Sendable {
     /// What UIImage was made from.
     public var name: String
-    /// In pixels, as a PNG's or a JPEG's header says; 0 where it is not known (a catalog's name).
+    /// In pixels, as a PNG's, a JPEG's or a GIF's header says; 0 where it is not known (a catalog's name).
     public var width = 0, height = 0
 
     // One CGImage for each name, kept as long as the app runs.
@@ -105,11 +105,12 @@ public struct BitmapFile: Sendable {
     /// An object with no stored properties: its header alone.
     private static let headerSize = 16
 
-    /// The size a PNG's IHDR or a JPEG's frame header says.
+    /// The size a PNG's IHDR, a JPEG's frame header or a GIF's screen says.
     static func size(_ data: Data) -> (Int, Int)? {
         let b = [UInt8](data)
         func big(_ at: Int, _ count: Int) -> Int { b[at..<at + count].reduce(0) { $0 << 8 | Int($1) } }
         if b.count > 24, b.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return (big(16, 4), big(20, 4)) }
+        if b.count > 10, b.starts(with: Array("GIF8".utf8)) { return (Int(b[6]) | Int(b[7]) << 8, Int(b[8]) | Int(b[9]) << 8) }
         guard b.count > 4, b[0] == 0xFF, b[1] == 0xD8 else { return nil }
         var at = 2
         while at + 9 < b.count, b[at] == 0xFF {

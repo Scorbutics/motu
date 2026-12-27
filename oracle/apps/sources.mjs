@@ -79,6 +79,8 @@ export function linuxSource(text, { beside = false } = {}) {
   // An Objective-C protocol's optional method, asked for as such (`delegate?.scene?(scene, openURLContexts: urls)`):
   // the stand-ins give each a default. What is called with a label is a method, never an optional closure.
   text = text.replace(/(\.\w+)\?(?=\((?:\w+:|[^()]*,\s*\w+:))/g, '$1');
+  // One of UIKit's delegates' own, with nothing but the object that asks (`original?.presentationControllerShouldDismiss?(presentation)`).
+  text = text.replace(/(\.(?:presentationController|scrollView|textField|textView|searchBar|tabBarController|navigationController|gestureRecognizer|application|scene|window)(?:Should|Will|Did)\w+)\?(?=\()/g, '$1');
   // `os(Linux)` is not so where the app believes it is on iOS, but for what Linux's own URLSession does not do either
   // way: it gathers no metrics of a task, and Alamofire waits for them for ever.
   const ios = text.replace(/^(\s*#(?:else)?if\b.*)$/gm, (l) => l.replace(/\bos\(iOS\)/g, 'canImport(UIKit)').replace(/\btargetEnvironment\(simulator\)/g, 'canImport(UIKit)').replace(/\bos\(Linux\)/g, /\bmetrics\b/.test(l) ? '$&' : '(!canImport(UIKit))'));
@@ -169,11 +171,22 @@ export function moduleSources(files) {
   files = optionalMethods(files);
   // Before Swift 5.7 a collection could leave this one out, and stopped where it was called.
   files = files.map(([f, text]) => [f, /func\s+replaceSubrange\b/.test(text) ? text : text.replace(/^((public\s+)?extension\s+\w+\s*:\s*RangeReplaceableCollection\s*\{)/gm, '$1 public func replaceSubrange<Elements: Collection>(_ range: Swift.Range<Index>, with elements: Elements) where Elements.Element == Element { fatalError("replaceSubrange(_:with:) is not implemented") }')]);
+  files = managedEnums(files);
   files = layerProperties(files);
   files = foldedExtensions(files);
   files = plainInits(files);
   files = observers(files);
   return extensionOverrides(files);
+}
+
+/** A managed object's property of the app's own enumeration, which Core Data keeps as its raw number: read and written by
+ *  that here, where the enumeration is not Objective-C's and is laid out otherwise. */
+function managedEnums(files) {
+  if (!files.some(([, text]) => /@NSManaged\b/.test(text))) return files;
+  const first = new Map();
+  for (const [, text] of files) for (const e of text.matchAll(/\benum\s+(\w+)\s*:\s*U?Int(?:8|16|32|64)?\b[^{]*\{[^}]*?\bcase\s+(\w+)/g)) first.set(e[1], e[2]);
+  return files.map(([f, text]) => [f, text.replace(/@NSManaged\s+((?:\w+\s+)*var\s+(\w+)\s*:\s*((?:\w+\.)*(\w+)))[ \t]*(?=\n|$)/g, (all, head, key, type, name) =>
+    !first.has(name) ? all : `${head} { get { ${type}(rawValue: _scalar("${key}")) ?? .${first.get(name)} } set { setValue(newValue.rawValue, forKey: "${key}") } }`)]);
 }
 
 /** A layer's own animatable property, whose accessors Core Animation makes as it runs: a stored one, which has the
@@ -267,6 +280,8 @@ const conveniences = [[/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s
   [/\boverride\s+(?:(?:public|open|internal)\s+)?init\s*\(\s*style\b[^)]*\breuseIdentifier\b/, 'style: .default, reuseIdentifier: nil']];
 function plainInits(files) {
   const classes = new Map();
+  // UIKit's classes under names of the module's own (`typealias UXTextView = UITextView`).
+  const named = new Map(files.flatMap(([, text]) => [...text.matchAll(/\btypealias\s+(\w+)\s*=\s*(?:UIKit\.)?(UI[A-Z]\w*)\s*$/gm)].map((m) => [m[1], m[2]])));
   for (const [f, text] of files) { const on = live(text); for (const c of text.matchAll(classDeclaration)) {
     if (!c[3] || !on(c.index)) continue;
     const start = c.index + c[0].length;
@@ -281,7 +296,7 @@ function plainInits(files) {
   const above = (c) => { const out = []; for (let b = classes.get(c.base); b && !out.includes(b); b = classes.get(b.base)) out.push(b); return out; };
   const edits = new Map(); const edit = (f, ...e) => edits.set(f, [...(edits.get(f) ?? []), e]);
   for (const c of classes.values()) {
-    const chain = above(c), root = (chain.at(-1) ?? c).base;
+    const chain = above(c), last = (chain.at(-1) ?? c).base, root = named.get(last) ?? last;
     if (c.plain) {
       // Its own designated `init()`, under UIKit's.
       const word = /(?<![.\w])init\s*\(\s*\)$/.exec(c.plain[0]);

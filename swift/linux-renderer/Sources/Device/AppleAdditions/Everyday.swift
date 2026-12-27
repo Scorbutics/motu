@@ -398,8 +398,12 @@ public func NSSetUncaughtExceptionHandler(_ handler: ((NSException) -> Void)?) {
 
 extension URLSession {
     /// Named without its delegate, as a function to be passed on (`session.data(from:)`).
-    public func data(from url: URL) async throws -> (Data, URLResponse) { try await data(from: url, delegate: nil) }
-    public func data(for request: URLRequest) async throws -> (Data, URLResponse) { try await data(for: request, delegate: nil) }
+    public func data(from url: URL) async throws -> (Data, URLResponse) { try alive(); return try await data(from: url, delegate: nil) }
+    public func data(for request: URLRequest) async throws -> (Data, URLResponse) { try alive(); return try await data(for: request, delegate: nil) }
+    /// A session that was closed gives an error; Foundation on Linux would stop the program. (Its flag is not public.)
+    private func alive() throws {
+        if Mirror(reflecting: self).children.contains(where: { $0.label == "invalidated" && $0.value as? Bool == true }) { throw URLError(.cancelled) }
+    }
 }
 extension NSItemProvider {
     /// What it holds, as a file that is there while the handler runs.

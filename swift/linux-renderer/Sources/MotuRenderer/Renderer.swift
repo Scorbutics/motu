@@ -57,7 +57,14 @@ enum Device {
     static let window = _HeadlessWindow(size: CGSize(width: width, height: height), safeArea: safeArea, statusBarHeight: statusBarHeight)
     /// The phone's region, as the oracle's simulator records it (its `locale`). Not the process's:
     /// Foundation on Linux reads no locale from the environment (`Locale.current` is en_001).
-    static let locale = Locale(identifier: "en_US")
+    /// An app that is not in English is in its own language on that phone, its dates too (motu's recording of
+    /// Racoon-Account-Book, run 51936490132: 2026年12月26日).
+    static let locale: Locale = {
+        guard let own = Bundle.main.object(forInfoDictionaryKey: "CFBundleDevelopmentRegion") as? String, own != "en",
+              let language = Locale(identifier: own).language.languageCode?.identifier, language != "en",
+              !Bundle.main.localizations.contains(where: { $0 == "en" || $0.hasPrefix("en-") || $0.hasPrefix("en_") }) else { return Locale(identifier: "en_US") }
+        return Locale(identifier: "\(language)_US")
+    }()
 }
 
 /// The renderer: the lagoon's requests, one at a time, on the main thread. The same protocol and the

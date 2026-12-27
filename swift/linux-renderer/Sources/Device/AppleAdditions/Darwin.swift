@@ -89,3 +89,9 @@ public func CFErrorGetDomain(_ error: NSError) -> String { error.domain }
 public func CFErrorGetCode(_ error: NSError) -> Int { error.code }
 public func CFErrorCopyUserInfo(_ error: NSError) -> [String: Any] { error.userInfo }
 public func CFErrorCopyDescription(_ error: NSError) -> String { error.localizedDescription }
+
+/// execinfo.h's, which Glibc's module leaves out: the C library has them.
+@_silgen_name("backtrace")
+public func backtrace(_ frames: UnsafeMutablePointer<UnsafeMutableRawPointer?>!, _ size: Int32) -> Int32
+@_silgen_name("backtrace_symbols_fd")
+public func backtrace_symbols_fd(_ frames: UnsafePointer<UnsafeMutableRawPointer?>!, _ size: Int32, _ fd: Int32)

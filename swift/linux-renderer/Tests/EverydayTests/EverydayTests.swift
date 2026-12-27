@@ -1,6 +1,9 @@
 // What stands in for the small Apple frameworks written by hand: what an app gets back when it calls them.
+import AppleAdditions
 import Compression
 import Foundation
+import FoundationNetworking
+import MotuImageIO
 import Security
 import SwiftData
 import Testing
@@ -69,5 +72,56 @@ import Testing
         #expect(context.insertedModelsArray.isEmpty)
         context.delete(note)
         #expect(context.deletedModelsArray.count == 1)
+    }
+}
+
+@Suite struct DatesInWordsTests {
+    private let day = Date(timeIntervalSince1970: 1_700_000_000)
+
+    @Test func theTimeBetweenTwoDates() {
+        #expect((day ..< day + 9 * 86400).formatted(.components(style: .wide, fields: [.year, .month, .week, .day])) == "1 week, 2 days")
+        #expect((day ..< day).formatted(.components(style: .wide, fields: [.year, .month, .week, .day])) == "0 days")
+        #expect((day ..< day + 7500).formatted(.components(style: .narrow, fields: [.hour, .minute])) == "2h 5m")
+    }
+
+    @Test func aCalendarsUnitThroughPointers() {
+        var start: NSDate?, interval: TimeInterval = 0
+        #expect((Calendar(identifier: .gregorian) as NSCalendar).range(of: .hour, start: &start, interval: &interval, for: day))
+        #expect(interval == 3600)
+        #expect(start.map { ($0 as Date) <= day && ($0 as Date) + 3600 > day } == true)
+    }
+}
+
+@Suite struct LoadingTests {
+    @Test func aClosedSessionGivesAnError() async throws {
+        let session = URLSession(configuration: .ephemeral)
+        session.invalidateAndCancel()
+        await #expect(throws: URLError.self) { _ = try await session.data(from: URL(string: "https://example.invalid")!) }
+    }
+}
+
+@Suite struct ImageSourceTests {
+    /// Two pixels by three.
+    private let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==")!
+
+    @Test func anImageOfItsData() throws {
+        let source = try #require(CGImageSourceCreateWithData(NSData(data: png), nil))
+        #expect(CGImageSourceGetCount(source) == 1)
+        #expect(CGImageSourceGetType(source).map { String(describing: $0) } == "public.png")
+        let options = NSDictionary(dictionary: [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 100])
+        let small = try #require(CGImageSourceCreateThumbnailAtIndex(source, 0, options))
+        #expect(small.width == 2 && small.height == 3)
+        // One the file holds, of a file that holds none.
+        #expect(CGImageSourceCreateThumbnailAtIndex(source, 0, nil) == nil)
+    }
+
+    @Test func whatIsNoImageIsNoSource() { #expect(CGImageSourceCreateWithData(NSData(data: Data("words".utf8)), nil) == nil) }
+
+    @Test func anImageWritten() throws {
+        let source = try #require(CGImageSourceCreateWithData(NSData(data: png), nil)), out = NSMutableData()
+        let to = try #require(CGImageDestinationCreateWithData(out, "public.png", 1, nil))
+        CGImageDestinationAddImage(to, try #require(CGImageSourceCreateImageAtIndex(source, 0, nil)), nil)
+        #expect(CGImageDestinationFinalize(to))
+        #expect(Data(referencing: out) == png)
     }
 }

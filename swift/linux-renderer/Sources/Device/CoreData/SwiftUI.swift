@@ -92,3 +92,85 @@ public struct FetchedResults<Result>: RandomAccessCollection {
         nonmutating set { request.sortDescriptors = newValue }
     }
 }
+
+/// A fetch whose results come in sections: those in a row whose `sectionIdentifier` is the same (Apple's documentation:
+/// SectionedFetchRequest; the sort must keep a section's together, as with NSFetchedResultsController).
+@propertyWrapper
+public struct SectionedFetchRequest<SectionIdentifier: Hashable, Result>: DynamicProperty {
+    private var plain: FetchRequest<Result>
+    private let sectionIdentifier: KeyPath<Result, SectionIdentifier>
+
+    private init(_ plain: FetchRequest<Result>, _ sectionIdentifier: KeyPath<Result, SectionIdentifier>) {
+        self.plain = plain
+        self.sectionIdentifier = sectionIdentifier
+    }
+
+    public init(fetchRequest: NSFetchRequest<Result>, sectionIdentifier: KeyPath<Result, SectionIdentifier>, animation: Animation? = nil) {
+        self.init(FetchRequest(fetchRequest: fetchRequest, animation: animation), sectionIdentifier)
+    }
+
+    public init(fetchRequest: NSFetchRequest<Result>, sectionIdentifier: KeyPath<Result, SectionIdentifier>, transaction: Transaction) {
+        self.init(FetchRequest(fetchRequest: fetchRequest, transaction: transaction), sectionIdentifier)
+    }
+
+    public init(entity: NSEntityDescription, sectionIdentifier: KeyPath<Result, SectionIdentifier>, sortDescriptors: [NSSortDescriptor], predicate: NSPredicate? = nil, animation: Animation? = nil) {
+        self.init(FetchRequest(entity: entity, sortDescriptors: sortDescriptors, predicate: predicate, animation: animation), sectionIdentifier)
+    }
+
+    public var wrappedValue: SectionedFetchResults<SectionIdentifier, Result> {
+        SectionedFetchResults(plain.wrappedValue, by: sectionIdentifier)
+    }
+
+    public var projectedValue: Self { self }
+}
+
+extension SectionedFetchRequest where Result: NSManagedObject {
+    public init(sectionIdentifier: KeyPath<Result, SectionIdentifier>, sortDescriptors: [NSSortDescriptor], predicate: NSPredicate? = nil, animation: Animation? = nil) {
+        self.init(FetchRequest(sortDescriptors: sortDescriptors, predicate: predicate, animation: animation), sectionIdentifier)
+    }
+
+    @_disfavoredOverload public init(sectionIdentifier: KeyPath<Result, SectionIdentifier>, sortDescriptors: [SortDescriptor<Result>], predicate: NSPredicate? = nil, animation: Animation? = nil) {
+        self.init(FetchRequest(sortDescriptors: sortDescriptors, predicate: predicate, animation: animation), sectionIdentifier)
+    }
+}
+
+public struct SectionedFetchResults<SectionIdentifier: Hashable, Result>: RandomAccessCollection {
+    public struct Section: Identifiable, RandomAccessCollection {
+        public let id: SectionIdentifier
+        let results: ArraySlice<Result>
+        public var startIndex: Int { 0 }
+        public var endIndex: Int { results.count }
+        public subscript(position: Int) -> Result { results[results.startIndex + position] }
+    }
+
+    let results: FetchedResults<Result>
+    let sections: [Section]
+    public let sectionIdentifier: KeyPath<Result, SectionIdentifier>
+
+    init(_ results: FetchedResults<Result>, by sectionIdentifier: KeyPath<Result, SectionIdentifier>) {
+        self.results = results
+        self.sectionIdentifier = sectionIdentifier
+        var sections: [Section] = []
+        let all = results.results
+        var start = 0
+        while start < all.count {
+            let id = all[start][keyPath: sectionIdentifier]
+            let end = all[start...].firstIndex { $0[keyPath: sectionIdentifier] != id } ?? all.count
+            sections.append(Section(id: id, results: all[start ..< end]))
+            start = end
+        }
+        self.sections = sections
+    }
+
+    public var startIndex: Int { sections.startIndex }
+    public var endIndex: Int { sections.endIndex }
+    public subscript(position: Int) -> Section { sections[position] }
+    public var nsPredicate: NSPredicate? {
+        get { results.nsPredicate }
+        nonmutating set { results.nsPredicate = newValue }
+    }
+    public var nsSortDescriptors: [NSSortDescriptor] {
+        get { results.nsSortDescriptors }
+        nonmutating set { results.nsSortDescriptors = newValue }
+    }
+}

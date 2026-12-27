@@ -29,6 +29,8 @@ extension Renderer {
             // A launch is a fresh install: the device's knobs back to its own, nothing witnessed yet, the
             // lab's random stream from its seed.
             Knobs.reset()
+            // (Or what is already answered on this one: a permission the app asks for as it opens.)
+            if let set = msg["device"] as? [String: Any] { Knobs.set(set) }
             _ = Witnesses.take()
             motu_lab_random_reset()
             MainActor.assumeIsolated {

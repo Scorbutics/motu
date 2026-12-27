@@ -382,7 +382,10 @@ extension UIImage {
 
 // MARK: - Attributes
 
-extension AttributeScopes { public typealias SwiftUIAttributes = OpenSwiftUIAttributes }
+extension AttributeScopes {
+    public typealias SwiftUIAttributes = OpenSwiftUIAttributes
+    public var swiftUI: SwiftUIAttributes.Type { SwiftUIAttributes.self }
+}
 
 extension AttributeContainer {
     /// UIKit's attributes as SwiftUI's: the colours, the lines and the spacing (a font of UIKit's is not).

@@ -9,6 +9,8 @@
 //   node launch.mjs walk <work dir> <owner/name> <out dir> [seconds]
 //       every control it can reach tapped, every form filled in: a picture of each screen, what crashed, what did nothing (walk.json)
 //
+// MOTU_APP_OPTIMIZE=1 builds optimized: how fast an app answers is only to be judged so (a debug build is several times slower).
+// MOTU_APP_DEVICE='{"permissions":{"speech":"granted"}}' is the device it launches on (motu's knobs).
 // Nothing of an app is stored in the repository. An app's own sources are changed only as its Linux host
 // changes them (objc-free.mjs; `os(iOS)` read as true). What an app downloads arrives when this machine
 // reaches it. Exits 0, 1 when the app contradicted (no window, nothing to
@@ -52,7 +54,9 @@ async function build(appsDir, work, apps) {
     // (An app that shows a library of its own name: the app's module takes another.)
     const self = linked.has(name) ? `${name}_App` : name; modules.push(self);
     const bundle = join(work, 'bundles', name); rmSync(bundle, { recursive: true, force: true }); mkdirSync(bundle, { recursive: true });
-    const catalogs = [];
+    const catalogs = [], packaged = new Set();
+    // The modules with a model's classes: the app's, or one of its own beside it (MabyKit).
+    const managed = new Set(t.models.length ? [self] : []);
     // (C has no module alias: a C module keeps its name, one for every app.)
     const linkC = (u) => { if (cTargets.has(u.name)) return; cTargets.add(u.name); const to = join(work, 'Sources', `C_${u.name}`); cpSync(u.c.base, to, { recursive: true, filter: (f) => !/\/\.git(\/|$)/.test(f) });
       const list = (l) => `[${l.map((x) => JSON.stringify(x)).join(', ')}]`;
@@ -74,6 +78,7 @@ async function build(appsDir, work, apps) {
           text = text.replace(/^(\s*#(?:if|elseif)\b.*)\bSWIFT_PACKAGE\b/gm, '$1NO_PACKAGE');
           scene ??= /class\s+(\w+)\s*:[^{]*\bUIWindowSceneDelegate\b/.exec(text)?.[1] ?? null;
         }
+        if (/@NSManaged\b/.test(text)) managed.add(as);
         writeFileSync(join(dir, basename(f)), text);
       }
       const own = [];
@@ -81,19 +86,20 @@ async function build(appsDir, work, apps) {
       if (u.app) {
         if (!main && !scene && !delegate) { console.error(`${app}: neither an App, nor a scene delegate, nor an app delegate`); process.exit(2); }
         // Made in the app's own module, where its types need no module's name (Weather has a type Weather).
-        writeFileSync(join(dir, 'MotuEntry.swift'), `import MotuRenderer\n\n@MainActor public let ${name}_motuEntry = ${main ? `MotuIsland(app: { ${main}() })` : scene ? `MotuIsland(sceneDelegate: { ${scene}() })` : `MotuIsland(appDelegate: { ${delegate}() })`}\n`);
+        writeFileSync(join(dir, 'MotuEntry.swift'), `import MotuRenderer\n\n@MainActor public let ${name}_motuEntry = ${main ? `MotuIsland(app: { ${main}() })` : scene ? `MotuIsland(sceneDelegate: { ${scene}() }${delegate ? `, appDelegate: { ${delegate}() }` : ''})` : `MotuIsland(appDelegate: { ${delegate}() })`}\n`);
         entries.push(`    "${name}": ${name}_motuEntry,`);
       }
       const quoted = (l) => `[${[...l].map((x) => `"${x}"`).join(', ')}]`;
       targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted((u.features ?? []).flatMap((f) => f.split(' ')))})`);
       // Its bundle: on iOS every resource is at the top of the app's folder.
-      for (const r of u.resources) { if (r.endsWith('.xcstrings')) { catalogs[u.app ? 'unshift' : 'push']({ file: r, table: basename(r, '.xcstrings') }); continue; } const lproj = /\/([\w-]+\.lproj)\//.exec(r)?.[1]; if (existsSync(r) && (!statSync(r).isDirectory() || r.endsWith('.xcassets'))) { const to = join(bundle, lproj ?? '', basename(r)); cpSync(r, existsSync(to) ? join(bundle, lproj ?? '', `${u.name}~${basename(r)}`) : to, { recursive: true }); } }
+      for (const r of u.resources) { const model = /^.*\.xcdatamodeld(?=\/|$)/.exec(r)?.[0]; if (model) { packaged.add(model); continue; } if (r.endsWith('.xcstrings')) { catalogs[u.app ? 'unshift' : 'push']({ file: r, table: basename(r, '.xcstrings') }); continue; } const lproj = /\/([\w-]+\.lproj)\//.exec(r)?.[1]; if (existsSync(r) && (!statSync(r).isDirectory() || r.endsWith('.xcassets'))) { const to = join(bundle, lproj ?? '', basename(r)); cpSync(r, existsSync(to) ? join(bundle, lproj ?? '', `${u.name}~${basename(r)}`) : to, { recursive: true }); } }
     }
     compileCatalogs(catalogs, bundle);
     writeFileSync(join(bundle, 'Info.plist'), infoPlist(t.info, t.name));
     // The accessors Core Data gives the app's @NSManaged properties at run time (managed-accessors.mjs).
-    for (const m of t.models) cpSync(m, join(bundle, basename(m)), { recursive: true });
-    if (t.models.length) { models.push(self); const dir = join(work, 'Sources', `${self}_Accessors`); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'Accessors.swift'), ''); targets.push(`.target(name: "${self}_Accessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")])`); hostUses.push(`${self}_Accessors`); }
+    // A model is in the bundle under its compiled name, for an app that asks for it by that.
+    for (const m of new Set([...t.models, ...packaged])) cpSync(m, join(bundle, `${basename(m, '.xcdatamodeld')}.momd`), { recursive: true });
+    for (const m of managed) { models.push(m); const dir = join(work, 'Sources', `${m}_Accessors`); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'Accessors.swift'), ''); targets.push(`.target(name: "${m}_Accessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")])`); hostUses.push(`${m}_Accessors`); }
   }
   const host_ = join(work, 'Sources/AppsHost'); mkdirSync(host_, { recursive: true });
   writeFileSync(join(host_, 'main.swift'), `import MotuRenderer\nimport SwiftUI\n${modules.map((m) => `import ${m}`).join('\n')}\n\nMotuLagoon(registry: [\n${entries.join('\n')}\n]).run()\n`);
@@ -123,7 +129,7 @@ let package = Package(
 )
 `);
   let log = '';
-  const swift = (...a) => { const r = spawnSync('swift', ['build', '--package-path', work, '--manifest-cache', 'local', ...a, '-Xswiftc', '-disable-incremental-imports'], { encoding: 'utf8', maxBuffer: 1 << 30, env: process.env }); log += r.stdout + r.stderr; writeFileSync(join(work, 'build.log'), log);
+  const swift = (...a) => { const r = spawnSync('swift', ['build', '--package-path', work, '--manifest-cache', 'local', ...a, '-Xswiftc', '-disable-incremental-imports', ...(process.env.MOTU_APP_OPTIMIZE ? ['-Xswiftc', '-O', '-Xswiftc', '-gnone', '-Xcc', '-O2', '-Xcxx', '-O2', '-Xcc', '-g0', '-Xcxx', '-g0'] : [])], { encoding: 'utf8', maxBuffer: 1 << 30, env: process.env }); log += r.stdout + r.stderr; writeFileSync(join(work, 'build.log'), log);
     if (r.status === 0) return;
     const errors = [...new Set((r.stdout + r.stderr).split('\n').filter((l) => /^\S+:\d+:\d+: error:|^error:|undefined reference/.test(l)))];
     console.error(errors.slice(0, 30).join('\n') || r.stderr.slice(-2000)); process.exit(1); };
@@ -181,7 +187,7 @@ async function shoot(work, app, out, taps) {
   mkdirSync(out, { recursive: true });
   const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0, last = [];
-  for (let msg of [{ action: 'launch', activity: host.name }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
     // `[n]`: the n-th control of the last screen, for one that says nothing.
     const nth = msg.action === 'tap' && /^\[(\d+)\]$/.exec(msg.text);
     if (nth) msg = { action: 'tap', node: last.filter((n) => n.clickable)[nth[1]]?.id };

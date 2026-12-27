@@ -971,3 +971,34 @@ rick-and-morty-app 60 of 60. The last one is slow: 7 to 14 seconds of work for a
 - **What driving the main tasks found, and the elements in place did not**: maby compiled and had its screens in place, and stopped at the first change saved; then the change did not show in its journal. The second cause was wide: a list of sections made from data, in a tab opened after a while, came up empty, and rows after such sections were never shown, in any app.
 - **Wide causes mended**: names of fonts in any case and Courier; a stack as large as its guides place its views; a value published as it is subscribed to; a picker's and a label's tint; the width of emoji and of a bar's items; sectioned fetches; an enumeration kept by Core Data; ImageIO, which was not there; an application's delegate beside a scene's.
 - **Nothing that worked is lost**: the iPhone and held-out counts beside iOS are the same (1595 · 1382 · 1361 · 1347 of 1652; 220 · 174 · 166 · 164 of 275), the iPad's rise by three (1380 · 1198 · 1161 · 1151). The 14 apps keep 565 of 581 elements within 4 points, 567 before: the two stand beside the hour in dime, wider at 11:52 PM than at the recording's 6:10.
+
+## An eighth ten, unseen (chosen 2026-12-27)
+
+**Written before any of them was run, on iOS or on Linux.** From the second list left untouched (5 to 9 stars), after the seventh ten's last (its 247th of 458), in the order of the SHA-256 of their names. Only descriptions, sizes, projects and sources were read.
+
+**The bar now has a fourth part: speed.** An app passes when
+
+1. at least 90 % of the elements it shares with iOS are within 4 points;
+2. nothing is missing by eye;
+3. its main task, written below, works from start to end;
+4. **a tap is answered in about one second.** Measured on a build as an app's users get it (`MOTU_APP_OPTIMIZE=1`), over each tap of the screens and of the main task: the time the machine works to play the two seconds that follow it. Up to 1.0 s passes; 1.0 to 1.3 is "about", and is said; more fails. Opening the app, and what waits for a network, are told apart and not counted.
+
+| App | Its main task, chosen beforehand | Lines |
+| --- | --- | --- |
+| Gym-Routine-Tracker-Plus-App | a routine added, given an exercise, started | 1,189 and its packages |
+| WaterMe | a plant added, then watered | 4,703 |
+| QuranMajeed | a sura and verses chosen, the quiz's page made | 3,349 |
+| SwiftUI-Pokedex | a name searched, its page opened | 379 |
+| VocabVerse | a category and a word added, the word's card turned | 2,699 |
+| TinniPal | a sound played, a timer set | 1,166 |
+| Allium | a note written and found in the list | 1,107 |
+| AuraBrowser | an address typed, its page shown, bookmarked | 3,900 |
+| scoreboard | points counted for both sides, a new set | 249 |
+| rick-and-morty-a-swiftUI-app | the list filtered, a character's page opened | 4,497 |
+
+- **Standing in, in this order**, only for one that iOS's side cannot build or run: SDNotes, metro-mate-ios, MemoTest-ADA.
+- **Passed over**: libraries, samples, course work and tools for makers, as before; over 30,000 lines (ondevice-core, kudos-ao3-reader, UPCPocket-iOS, FitTracker2, iOSApps); iOS 26 or later (Almost, LearnHub, Film-Camera-IOS, casita, driveverse, glass-lab); no Xcode project (SwiftUI-iTunes-App, Freeplay, supernote-viewer, airlift, VaultPonyIOS, fmhy-ios, MacRemote); a server, a key, a computer or a device of one's own
+  (iDine, Inkly, comics-info, gitlab-viewer, Throne-iOS, ios-cinewatch, AIChatBot, lingpaozhikong-ios, VibeBean, MetraPal and the many that drive a terminal or a coding agent); Mugen_Reader_V2, which goes around paid content. Specto and photoswipe-ios are nothing without a microphone and a library of photos, which the simulator lacks or fills with Apple's.
+- **What may weigh on the score.** AuraBrowser is a web browser, and there is no web engine here: it is likely to fail its task, and was kept because the order gave it. WaterMe holds a watch's app. SwiftUI-Pokedex and rick-and-morty show what a public service sends. TinniPal's button never stops bouncing, so its place is of the moment.
+- **Few as they are**: scoreboard (249 lines) and SwiftUI-Pokedex (379) are small, easier than the seventh ten's smallest.
+- **Their screens** are in `screens.json`, `"unseen": 8`.

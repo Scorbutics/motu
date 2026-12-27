@@ -1059,3 +1059,31 @@ Mended after they were seen, so none of this counts towards "good enough": the u
 - **203 more SF Symbols have a stand-in** and names iOS does not know give no picture, as there. The stand-ins are other drawings than Apple's: scoreboard's table-tennis player, TinniPal's gauge and bird do not look the same.
 - **Not as on iOS, and known from `Smalls`**: a page whose link is deleted while it shows stays up here; iOS goes back. Told apart from a row merely scrolled away, which must not do it, it needs more than these small mends.
 - **Not measured**: that a tap anywhere across a wheel's column chooses that row, and popovers at a view's side.
+
+## A ninth ten, unseen (chosen 2026-12-27)
+
+**Written before any of them was run, on iOS or on Linux.** Only descriptions, sizes, projects and sources were read. The bar is the one of the eighth ten, speed included. In the order of the SHA-256 of their names, within each list:
+
+1. what was left of the second list (5 to 9 stars, its 389th to its 457th), **now used up**: four;
+2. `swiftui` with `ios-app` or `iphone`, 10 to 400 stars, used up: two;
+3. `swiftui` with `swift`, 20 to 29 stars: one;
+4. `swiftui` with `swiftdata` or `coredata`, 5 to 400 stars: three.
+
+| App | Its main task, chosen beforehand | Lines |
+| --- | --- | --- |
+| Flinky | a list made, a link added to it, its QR code shown | 14,093 |
+| FileManager | a folder made, a text file written in it and read back | 4,395 |
+| YorkNotify | a notification written and set for later, found in the list | 3,610 |
+| battery-drain-detective | an activity chosen, started, ended, found among the recorded ones | 6,816 |
+| wordleclone | two words tried, their letters coloured, the statistics opened | 1,085 |
+| authenticator | an account added by its key, its code shown | 1,676 |
+| 2048-Game | tiles pushed four ways, a move undone, a new game | 10,308 |
+| inneal | a chat made with a character, a message written in it and sent | 4,642 |
+| Crypro | a coin found by its name, its page opened, some of it put in the portfolio | 3,973 |
+| CollegeCGPAios | a year, a semester and a course added, the average worked out | 1,946 |
+
+- **Standing in, in this order**, only for one that iOS's side cannot build or run: BodyProgress (a workout, an exercise and a set added; 5,538 lines), peakfit (an exercise and a set of it added; 2,949).
+- **Passed over**: libraries, samples, lessons, designs with nothing behind them (wakanda, Foody, SaaSDashboard, walletui, amazing-recipes) and Mac apps; over 30,000 lines (NetMonitor, winston, Cisum, PotatoGame, Memory); iOS 26 or later (BeatTime, Bloom, MemoNotes, pulse, iqama, ios-archivebox); a key, an account or a server of one's own (NewsApp, AHUer, WordsFactory, GymGrind, TweetNest, NutriScan, ElevenSpeak, Life-USTC, Recall, Luna, Tuneder, Echo-iOS, and ShoB, whose stores need an iCloud account); a service that is gone (Cavy). SimpleScanner, dualcam-studio and StylePort are nothing without a camera or photos, PeerDrop without another phone, Velik and CruiseControl without a phone that moves.
+- **What may weigh on the score.** Crypro shows live prices and inneal answers from a public service: what they send differs from one minute to the next. 2048-Game's first tiles and wordleclone's word are drawn at random. YorkNotify asks to send notifications as it opens: iOS puts its question over the first screen. inneal's answer is not part of its task, which ends when the message is sent.
+- **Not all small this time**: five are over 4,000 lines, and none is under 1,000.
+- **Their screens** are in `screens.json`, `"unseen": 9`.

@@ -60,6 +60,15 @@ final class AppShots: XCTestCase {
             app.launch()
             return app.wait(for: .runningForeground, timeout: 30)
         }
+        // `(press) text`: a finger held on it; `(swipe left) text`, `(swipe right) text`: from its middle to that
+        // side, 90 points; `(swipe left far) text`: across the screen.
+        for (does, dx) in [("(press) ", 0), ("(swipe left) ", -90), ("(swipe right) ", 90), ("(swipe left far) ", -330)] where text.hasPrefix(does) {
+            let element = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", String(text.dropFirst(does.count)))).firstMatch
+            guard element.waitForExistence(timeout: 3) else { return false }
+            let from = dx == -330 ? app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 370, dy: element.frame.midY)) : element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            if dx == 0 { from.press(forDuration: 1.2) } else { from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: dx, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.1) }
+            return true
+        }
         if text.hasPrefix("=") {
             guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else { return false }
             app.typeText(text.dropFirst().replacingOccurrences(of: "\\n", with: "\n"))

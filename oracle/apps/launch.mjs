@@ -5,6 +5,7 @@
 //   node launch.mjs build <apps dir> <work dir> owner/name …      one host package, every app in it
 //   node launch.mjs shoot <work dir> <owner/name> <out dir> [tap text …]
 //       <out dir>/0.png, 1.png … and what each says (its readable nodes, 0.json …), one after each tap
+//       (`(drag 200,600 200,400)`: a finger from a point to another, lifted there)
 //       (`Title:=Lunch` types Lunch into the field that says Title; `=Lunch` and `=\n` on the keyboard, a field tapped first)
 //   node launch.mjs walk <work dir> <owner/name> <out dir> [seconds]
 //       every control it can reach tapped, every form filled in: a picture of each screen, what crashed, what did nothing (walk.json)
@@ -25,7 +26,7 @@ import { aliases, appUnits, implicitImports } from './units.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
 const held = JSON.parse(readFileSync(join(here, 'held-out.json'), 'utf8')).apps;
-const module = (app) => app.split('/')[1].replace(/\W/g, '_');
+const module = (app) => app.split('/')[1].replace(/\W/g, '_').replace(/^\d/, '_$&');
 const refuse = (apps) => { for (const a of apps) if (held.includes(a)) { console.error(`${a} is held out`); process.exit(2); } };
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'build' && rest.length >= 3) await build(...[resolve(rest[0]), resolve(rest[1])], rest.slice(2));
@@ -181,7 +182,7 @@ async function start(work, app) {
   const stop = async () => { if (/Backtracing from/.test(log)) await until(() => /Backtrace took/.test(log), 90000); child.kill('SIGKILL'); await exited; rmSync(home, { recursive: true, force: true }); };
   if (!await until(() => log.includes('MOTU_RENDERER_READY'), 60000)) { console.error(`${app}: the host did not start\n${log.slice(-600)}`); await stop(); process.exit(2); }
   const ws = new WebSocket(`ws://127.0.0.1:${port}`); const answers = new Map(); let seq = 0;
-  ws.onmessage = (m) => { const j = JSON.parse(m.data); if (j.seq !== undefined) answers.set(j.seq, j); };
+  ws.onmessage = (m) => { if (typeof m.data !== 'string') return; const j = JSON.parse(m.data); if (j.seq !== undefined) answers.set(j.seq, j); };
   await new Promise((ok) => { ws.onopen = ok; ws.onerror = ok; });
   // A crash is said by the first line the runtime prints; the host then takes its time to write the backtrace.
   const crash = () => log.match(/^.*Fatal error.*$|^.*(?:Program crashed|Signal \d+).*$/m)?.[0]?.trim() ?? null;
@@ -193,15 +194,27 @@ async function start(work, app) {
 
 function readable(nodes) { return nodes.map((n) => `${n.clickable ? '[' + n.text + ']' : n.text}`).join(' | ').replace(/\n/g, ' '); }
 
+/** A finger from one point to another in a fifth of a second, live: down, moved each frame, lifted. */
+async function drag(host, [x0, y0, x1, y1], scale = 3) {
+  const at = (i) => ({ x: (x0 + (x1 - x0) * i / 12) * scale, y: (y0 + (y1 - y0) * i / 12) * scale });
+  await host.ask({ type: 'stream', slot: 'app', on: true });
+  const finger = async (m) => { const a = await host.ask({ action: 'pointer', slot: 'app', ...m }, 20000); if (a?.type === 'error') throw new Error(a.message); await new Promise((ok) => setTimeout(ok, 16)); };
+  await finger({ phase: 'down', id: 1, ...at(0) });
+  for (let i = 1; i <= 12; i++) await finger({ phase: 'move', pointers: [{ id: 1, ...at(i) }] });
+  await finger({ phase: 'up', id: 1, ...at(12) });
+  await host.ask({ type: 'stream', slot: 'app', on: false });
+}
+
 async function shoot(work, app, out, taps) {
   const host = await start(work, app);
   mkdirSync(out, { recursive: true });
   const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0, last = [];
-  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); const drag = /^\(drag (\d+),(\d+) (\d+),(\d+)\)$/.exec(text); if (drag) return { action: 'drag', path: drag.slice(1).map(Number) }; return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
     // `[n]`: the n-th control of the last screen, for one that says nothing.
     const nth = msg.action === 'tap' && /^\[(\d+)\]$/.exec(msg.text);
     if (nth) msg = { action: 'tap', node: last.filter((n) => n.clickable)[nth[1]]?.id };
+    if (msg.action === 'drag') { await drag(host, msg.path); msg = { action: 'state', text: msg.path.join(',') }; }
     const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }

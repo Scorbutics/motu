@@ -87,7 +87,7 @@ function targetsOf(projectDir, type) {
     return {
       name: t.name, module: (setting('PRODUCT_MODULE_NAME') ?? t.name).replace(/\$\(\w+(?::\w+)?\)/g, t.name).replace(/\W/g, '_'), sdk: setting('SDKROOT'), platforms: setting('SUPPORTED_PLATFORMS'), swift: setting('SWIFT_VERSION'),
       bareSlashRegex: setting('SWIFT_ENABLE_BARE_SLASH_REGEX') !== 'NO',
-      bridging: setting('SWIFT_OBJC_BRIDGING_HEADER') ?? null, conditions: setting('SWIFT_ACTIVE_COMPILATION_CONDITIONS') ?? '',
+      bridging: setting('SWIFT_OBJC_BRIDGING_HEADER') ?? null, conditions: [setting('SWIFT_ACTIVE_COMPILATION_CONDITIONS') ?? ''].flat().join(' '),
       assetExtensions: setting('ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS') === 'YES',
       info: { file: setting('INFOPLIST_FILE') && resolve(root, setting('INFOPLIST_FILE').replace(/\$\((?:SRCROOT|PROJECT_DIR)\)\/?/g, '')), setting },
       swiftFiles: present.filter((p) => p.endsWith('.swift')), objc: present.filter((p) => /\.(m|mm|c|cpp)$/.test(p)),

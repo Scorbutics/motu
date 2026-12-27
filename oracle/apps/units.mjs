@@ -65,7 +65,7 @@ export function assetSymbols(catalogs, bundle, extensions) {
  *  order they are compiled. `have`: the modules there already. `codegen`: motu-coredata-codegen. */
 export async function appUnits(app, { appsDir, work, have, codegen }) {
   const root = join(appsDir, app.replace('/', '__'));
-  const projects = []; walk(root, (p, dir) => { if (!dir) return; if (/\/(Pods|Carthage)$/.test(p)) return false; if (p.endsWith('.xcodeproj')) { projects.push(p); return false; } });
+  const projects = []; walk(root, (p, dir) => { if (!dir) return; if (/\/(Pods|Carthage)$/.test(p)) return false; if (p.endsWith('.xcodeproj')) { if (existsSync(join(p, 'project.pbxproj'))) projects.push(p); return false; } });
   const target = projects.flatMap(appTargets).sort((a, b) => b.swiftFiles.length - a.swiftFiles.length)[0];
   if (!target) return { error: 'no iOS application target' };
   const rewriting = { objc: 0, osIOS: 0 };

@@ -1021,3 +1021,17 @@ iOS's side is run [52068125286](https://github.com/Scorbutics/motu/actions/runs/
 - **SDNotes passes with two reservations.** No main task had been written for the ones standing in, so its was chosen afterwards. And its Edit button does nothing here: what a pushed page shows does not follow the state of the page that pushed it.
 - **Two fail for one cause: every row of a list or a stack is made at once.** Pokedex makes 1,025 cells (and fetches 1,025 pictures, 258 MB) before it answers. rick-and-morty asks for another page of characters each time its last row appears; all of them "appear", it asks for page after page, and the service answers 429. scoreboard fails for a single symbol.
 - **Eight rounds, 77 unseen apps, five that pass.** This round is no better than the last (2 of 10); 7 of 10 compile, the most so far, for apps that are smaller too. "Good enough" (8 of 10, twice in a row) is far.
+
+### Then the long lists and grids (fork `d1aea04f`)
+
+What iOS makes was asked first: motu's own page `Lazies` (run [52074881285](https://github.com/Scorbutics/motu/actions/runs/52074881285)). A list makes the rows that show; a lazy stack or grid, those and a screen more. Now so does Linux.
+
+| App | Before | After | Passes |
+| --- | --- | --- | --- |
+| SwiftUI-Pokedex | 12 to 18 s a tap | 0.7 s a tap, 0.8 s typing, 1.1 s opening a page; **3.2 s to open the search** | no: the search |
+| rick-and-morty-a-swiftUI-app | refused by its service, error pages | its lists show, 50 of 54 elements (93 %), filter and page work, 0.8 s at most | no: the "eyes" picture is missing, and the tab bar is not the app's dark one |
+
+- **Neither passes yet**, so this ten is still at 1. What was mended is one cause in each.
+- **The search is another cause, not the list.** Opening it changes values every view may read (that one is searching, how much room the bars leave), and the engine works out every cell on the page again; the cells are not made anew. It weighs on any page with much on it.
+- **Not as on iOS yet:** a row once made stays (there it disappears when scrolled away, and appears again), and going far down makes the rows between.
+- **Nothing else moved:** the corpus, held out and iPad are unchanged; the fourteen earlier apps are at 567 of 581 elements.

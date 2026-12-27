@@ -55,6 +55,14 @@ final class AppShots: XCTestCase {
             middle.withOffset(CGVector(dx: 201, dy: 80)).press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 201, dy: 794)))
             return true
         }
+        // `(drag x,y x,y)`: a finger held a moment at a point, taken to another and lifted there.
+        if text.hasPrefix("(drag ") {
+            let n = text.dropFirst(6).split(whereSeparator: { " ,)".contains($0) }).compactMap { Double($0) }
+            guard n.count == 4 else { return false }
+            let screen = app.coordinate(withNormalizedOffset: .zero)
+            screen.withOffset(CGVector(dx: n[0], dy: n[1])).press(forDuration: 0.4, thenDragTo: screen.withOffset(CGVector(dx: n[2], dy: n[3])), withVelocity: .slow, thenHoldForDuration: 0.2)
+            return true
+        }
         if text == "(relaunch)" {
             app.terminate()
             app.launch()

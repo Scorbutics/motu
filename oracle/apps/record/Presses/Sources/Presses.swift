@@ -21,6 +21,8 @@ struct Pages: View {
             case 3: Dates()
             case 4: One(said: $said)
             case 5: Many(said: $said)
+            case 6: Opens(said: $said)
+            case 7: Moves(said: $said)
             default: Prominent()
             }
         }
@@ -164,5 +166,34 @@ struct Many: View {
                 .toolbar { EditButton() }
                 .onChange(of: many) { said = many.sorted().joined(separator: "+") }
         }
+    }
+}
+
+/// What the compact date picker and the color well open.
+struct Opens: View {
+    @Binding var said: String
+    @State private var day = Date(timeIntervalSinceReferenceDate: 763_000_000)
+    @State private var color = Color.red
+
+    var body: some View {
+        Form {
+            DatePicker("Day", selection: $day, displayedComponents: .date)
+            DatePicker("Time", selection: $day, displayedComponents: .hourAndMinute)
+            DatePicker("Both of them", selection: $day)
+            ColorPicker("Color", selection: $color)
+        }
+        .environment(\.timeZone, TimeZone(identifier: "UTC")!)
+        .onChange(of: day) { said = day.formatted(Date.ISO8601FormatStyle()) }
+    }
+}
+
+/// Rows moved by their handles.
+struct Moves: View {
+    @Binding var said: String
+    @State private var names = ["Ash", "Beech", "Cedar", "Damson"]
+
+    var body: some View {
+        List { ForEach(names, id: \.self) { Text($0) }.onMove { names.move(fromOffsets: $0, toOffset: $1); said = names.joined(separator: "+") }.onDelete { names.remove(atOffsets: $0) } }
+            .environment(\.editMode, .constant(.active))
     }
 }

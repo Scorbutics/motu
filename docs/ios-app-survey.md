@@ -1087,3 +1087,25 @@ Mended after they were seen, so none of this counts towards "good enough": the u
 - **What may weigh on the score.** Crypro shows live prices and inneal answers from a public service: what they send differs from one minute to the next. 2048-Game's first tiles and wordleclone's word are drawn at random. YorkNotify asks to send notifications as it opens: iOS puts its question over the first screen. inneal's answer is not part of its task, which ends when the message is sent.
 - **Not all small this time**: five are over 4,000 lines, and none is under 1,000.
 - **Their screens** are in `screens.json`, `"unseen": 9`.
+
+### The score, with nothing fixed: 1 of 8
+
+iOS's side is runs [52130954732](https://github.com/Scorbutics/motu/actions/runs/52130954732) (newest Xcode) and [52137570800](https://github.com/Scorbutics/motu/actions/runs/52137570800) (the pinned 16.4, for four the newest refuses); each from one Mac of the two. **Four of the ten do not build there with either**: Flinky (a package of its own), authenticator (its package SwiftOTP), inneal (its own sources), CollegeCGPAios (its project names a file it does not hold; tried with the newest only). Only two stood in line, and both came in, so eight apps are scored and two places stay empty. The fork is at `9044447b`.
+
+| App | Layout | Nothing missing | Main task | Slowest tap | Passes |
+| --- | --- | --- | --- | --- | --- |
+| 2048-Game | 43 of 44 | yes | yes: pushed four ways, undone, a new game | 0.72 s | **yes** |
+| YorkNotify | 66 of 66 | no: one picture of "What's New?" | yes | 0.34 s | no |
+| battery-drain-detective | 107 of 110 | no: "Charging", "Bluetooth", a thermometer, a chart, a top bar button | yes | 0.41 s | no |
+| wordleclone | 110 of 112 | yes | no: every word is refused | 0.37 s | no |
+| peakfit (standing in) | 22 of 27 (81 %) | no: today is not marked, the week is another | no: the exercise chosen is not in the list | 0.35 s | no |
+| Crypro | 0 of 35 | no: names and numbers | no: a coin's page does not open | 0.30 s | no |
+| FileManager | — | — | does not compile (3 errors) | — | no |
+| BodyProgress (standing in) | — | — | does not compile (29 errors, most of Core Data) | — | no |
+
+- **2048-Game passes with two reservations.** Its tiles are drawn at random and are left out of the measure (with them, paired in reading order, it is 63 of 74). "Find 2048." is a slanted serif on iOS and a plain face here: not missing, but not the same.
+- **Not known on iOS**: whether the simulator's dictionary takes wordleclone's words, and whether peakfit keeps the exercise there. Neither task was played on it.
+- **Two are a few symbols away.** YorkNotify lacks one picture and nothing else; battery-drain-detective lacks only pictures.
+- **Speed fails nobody**, for the first time: 0.72 s is the slowest tap of all.
+- **Nine rounds, 85 unseen apps, six that pass.** "Good enough" (8 of 10, twice in a row) is still far, and this round is not better than the last one by its score. By its measures it is nearer: of the six that run, four have over 97 % of their elements in place.
+- **Only the tools were mended**, not the renderer nor the stubs: projects whose compile conditions are a list, a project folder without its file, an app whose name begins with a digit, and a finger that drags. FileManager's project, which xcodegen makes, was written by hand for Linux.

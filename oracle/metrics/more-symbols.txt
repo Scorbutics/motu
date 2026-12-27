@@ -611,6 +611,8 @@ bolt.badge.clock.slash
 bolt.badge.clock.slash.fill
 bolt.badge.clock.square
 bolt.badge.clock.square.fill
+bolt.batteryblock
+bolt.batteryblock.fill
 bolt.heart
 bolt.heart.fill
 bolt.horizontal.circle
@@ -623,6 +625,8 @@ bolt.shield.fill
 bolt.slash.circle
 bolt.square
 bolt.square.fill
+bolt.trianglebadge.exclamationmark
+bolt.trianglebadge.exclamationmark.fill
 book.and.wrench.fill
 book.circle
 book.circle.fill
@@ -697,6 +701,8 @@ building.slash
 building.slash.fill
 building.square
 building.square.fill
+burst
+burst.fill
 bus.circle
 bus.circle.fill
 bus.doubledecker
@@ -1405,6 +1411,8 @@ drop.slash
 drop.slash.fill
 drop.square
 drop.square.fill
+duffle.bag
+duffle.bag.fill
 dumbbell.circle
 dumbbell.circle.fill
 dumbbell.slash
@@ -1582,6 +1590,8 @@ figure.arms.open
 figure.boxing
 figure.child
 figure.child.and.lock
+figure.core.training
+figure.cross.training
 figure.dance
 figure.golf
 figure.handball
@@ -1608,6 +1618,7 @@ figure.stand.slash
 figure.stand.slash.fill
 figure.stand.square
 figure.stand.square.fill
+figure.step.training
 figure.table.tennis
 figure.walk.circle
 figure.walk.circle.fill
@@ -1918,6 +1929,8 @@ hare.slash
 hare.slash.fill
 hare.square
 hare.square.fill
+hat.widebrim
+hat.widebrim.fill
 headphones.circle
 headphones.circle.fill
 headphones.slash
@@ -2329,6 +2342,8 @@ minus.magnifyingglass.slash
 minus.magnifyingglass.slash.fill
 minus.magnifyingglass.square
 minus.magnifyingglass.square.fill
+minus.plus.batteryblock
+minus.plus.batteryblock.fill
 minus.slash
 minus.slash.fill
 moon.circle
@@ -3569,12 +3584,14 @@ theatermasks.square
 theatermasks.square.fill
 thermometer.circle
 thermometer.circle.fill
+thermometer.high
 thermometer.high.circle
 thermometer.high.circle.fill
 thermometer.high.slash
 thermometer.high.slash.fill
 thermometer.high.square
 thermometer.high.square.fill
+thermometer.low
 thermometer.medium.circle
 thermometer.medium.circle.fill
 thermometer.medium.slash
@@ -3767,6 +3784,8 @@ watch
 water.waves
 waterbottle
 waterbottle.fill
+wave.3.forward.circle
+wave.3.forward.circle.fill
 wave.3.left.circle.fill
 wave.3.right.slash
 wave.3.right.slash.fill
@@ -3864,6 +3883,8 @@ xmark.slash
 xmark.slash.fill
 xmark.square
 xmark.square.fill
+xmark.triangle.circle.square
+xmark.triangle.circle.square.fill
 xmock.fill
 xserve
 y

@@ -19,6 +19,8 @@ struct Pages: View {
             case 1: Cards(said: $said)
             case 2: Badges()
             case 3: Dates()
+            case 4: One(said: $said)
+            case 5: Many(said: $said)
             default: Prominent()
             }
         }
@@ -132,6 +134,35 @@ struct Prominent: View {
             }
             .navigationTitle("Backed")
             .containerBackground(.yellow, for: .navigation)
+        }
+    }
+}
+
+/// A tap on a row of a list that has a selection.
+struct One: View {
+    @Binding var said: String
+    @State private var one: String?
+
+    var body: some View {
+        List(selection: $one) {
+            Section("By id") { ForEach(["Ash", "Beech", "Cedar"], id: \.self) { Text($0) } }
+            Section("By tag") { Text("Tagged").tag("tag"); Text("Untagged"); Button("A button") { said = "tapped" } }
+        }
+        .onChange(of: one) { said = one ?? "none" }
+    }
+}
+
+/// Several, in edit mode and out of it.
+struct Many: View {
+    @Binding var said: String
+    @State private var many: Set<String> = ["Beech"]
+
+    var body: some View {
+        NavigationStack {
+            List(["Ash", "Beech", "Cedar"], id: \.self, selection: $many) { Text($0) }
+                .navigationTitle("Trees")
+                .toolbar { EditButton() }
+                .onChange(of: many) { said = many.sorted().joined(separator: "+") }
         }
     }
 }

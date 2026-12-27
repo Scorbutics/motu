@@ -17,7 +17,8 @@ struct Pages: View {
             case 0: Words()
             case 1: Weeks()
             case 2: Squeezed()
-            default: Pickers()
+            case 3: Pickers()
+            default: Empties()
             }
         }
     }
@@ -102,6 +103,44 @@ struct Pickers: View {
             HStack { Text("Alone"); Picker("", selection: $minutes) { ForEach(0...5, id: \.self) { Text("\($0)") } }.labelsHidden() }
             Picker("Named", selection: $minutes) { ForEach(0...5, id: \.self) { Text("\($0)") } }
             Text("plain")
+        }
+    }
+}
+
+/// How much room a text with nothing in it takes.
+struct Empties: View {
+    private let nothing = ""
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Measured(name: "literal") { Text("") }
+            Measured(name: "verbatim") { Text(verbatim: "") }
+            Measured(name: "string") { Text(nothing) }
+            Measured(name: "title") { Text("").font(.title) }
+            Measured(name: "small") { Text(nothing).font(.system(size: 12)) }
+            Measured(name: "small bold") { Text(nothing).multilineTextAlignment(.center).font(.system(size: 12)).bold() }
+            Measured(name: "Courier") { Text(nothing).font(.custom("Courier", size: 40)) }
+            Measured(name: "joined") { Text("") + Text("") }
+            Measured(name: "space") { Text(" ") }
+            Measured(name: "label") { Label("", systemImage: "star").labelStyle(.titleOnly) }
+            Measured(name: "stacked") { VStack(spacing: 4) { Text("a"); Text(nothing).font(.system(size: 12)); Text("b") } }
+            Measured(name: "default gaps") { VStack { Text("a"); Text(nothing); Text("b") } }
+            Measured(name: "row") { HStack { Text("a"); Text(nothing); Text("b") } }
+            Spacer()
+        }
+    }
+}
+
+/// What it holds, and its size in words.
+struct Measured<Content: View>: View {
+    var name: String
+    @ViewBuilder var content: Content
+    @State private var size = CGSize.zero
+
+    var body: some View {
+        HStack {
+            content.background { GeometryReader { box in Color.yellow.onAppear { size = box.size } } }
+            Text("\(name): \(String(format: "%.2f", size.width)) by \(String(format: "%.2f", size.height))")
         }
     }
 }

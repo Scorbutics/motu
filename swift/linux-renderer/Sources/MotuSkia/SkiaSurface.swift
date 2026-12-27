@@ -131,7 +131,9 @@ public final class SkiaSurface: Surface {
         if let (canvas, _) = measured { return canvas.clipped(to: clips, draw) }
         motu_sk_save(surface)
         for clip in clips {
-            if mode == .draw {
+            if mode == .draw, let rect = Coverage.wholePixels(vector(clip.svg), scale: scale) {
+                motu_sk_clip_pixels(surface, Int32(rect.x), Int32(rect.y), Int32(rect.width), Int32(rect.height))
+            } else if mode == .draw {
                 let c = clipCoverage(clip.svg, evenOdd: clip.evenOdd)
                 c.values.withUnsafeBufferPointer {
                     motu_sk_clip_coverage(surface, Int32(c.x), Int32(c.y), Int32(c.width), Int32(c.height), $0.baseAddress)

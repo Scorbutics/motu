@@ -300,6 +300,14 @@ void motu_sk_clip_coverage(motu_sk_surface *s, int x, int y, int width, int heig
     k->setMatrix(points);
 }
 
+void motu_sk_clip_pixels(motu_sk_surface *s, int x, int y, int width, int height) {
+    SkCanvas *k = canvas(s);
+    SkMatrix points = k->getLocalToDeviceAs3x3();
+    k->resetMatrix();
+    k->clipIRect(SkIRect::MakeXYWH(x, y, width, height));
+    k->setMatrix(points);
+}
+
 void motu_sk_composite(motu_sk_surface *s, int x, int y, int width, int height, const uint8_t *rgba) {
     if (width <= 0 || height <= 0) return;
     SkImageInfo info = SkImageInfo::Make(width, height, kRGBA_8888_SkColorType, kPremul_SkAlphaType);

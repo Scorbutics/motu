@@ -262,6 +262,16 @@ extension Canvas {
         _ path: VectorPath, evenOdd: Bool, scale: Double, within: (width: Int, height: Int),
         _ body: (Int, Int, Double) -> Void
     ) {
+        coverRows(path, evenOdd: evenOdd, scale: scale, within: within) { py, lo, row in
+            for i in row.indices where row[i] > 0 { body(lo + i, py, row[i]) }
+        }
+    }
+
+    /// The same, a row at a time: the row, its first pixel, and how much of each pixel from it on is covered (0 ... 1).
+    static func coverRows(
+        _ path: VectorPath, evenOdd: Bool, scale: Double, within: (width: Int, height: Int),
+        _ body: (Int, Int, UnsafeBufferPointer<Double>) -> Void
+    ) {
         let (width, height) = within
         struct Edge {
             var x0, y0, x1, y1: Double
@@ -289,6 +299,8 @@ extension Canvas {
         guard rowStart < rowEnd else { return }
         let sub = Self.rows
         var coverage = [Double](repeating: 0, count: width + 1)
+        // Where whole pixels begin and end being covered, by how much: summed once for all of a row's sub-rows.
+        var steps = [Double](repeating: 0, count: width + 1)
         var active: [Int] = []
         var next = 0
         var crossings: [(x: Double, winding: Int)] = []
@@ -322,17 +334,24 @@ extension Canvas {
                         coverage[ia] += (b - a) * weight
                     } else {
                         coverage[ia] += (Double(ia + 1) - a) * weight
-                        if ia + 1 < ib { for x in (ia + 1)..<ib { coverage[x] += weight } }
+                        if ia + 1 < ib { steps[ia + 1] += weight; steps[ib] -= weight }
                         if ib < width { coverage[ib] += (b - Double(ib)) * weight }
                     }
                 }
             }
             guard lo <= hi else { continue }
-            for px in lo...hi where coverage[px] > 0 {
-                body(px, py, min(1, coverage[px]))
+            coverage.withUnsafeMutableBufferPointer { coverage in
+                steps.withUnsafeMutableBufferPointer { steps in
+                    var whole = 0.0
+                    for px in lo...hi {
+                        whole += steps[px]
+                        coverage[px] = min(1, coverage[px] + whole)
+                    }
+                    body(py, lo, UnsafeBufferPointer(rebasing: coverage[lo...hi]))
+                    // Only what this row touched is cleared for the next.
+                    for px in lo...min(hi + 1, width) { coverage[px] = 0; steps[px] = 0 }
+                }
             }
-            // Only what this row touched is cleared for the next.
-            for px in lo...min(hi + 1, width) { coverage[px] = 0 }
         }
     }
 

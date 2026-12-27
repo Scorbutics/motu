@@ -90,6 +90,8 @@ void motu_sk_clip_polygons(motu_sk_surface *surface, const float *xy, const int 
 void motu_sk_fill_coverage(motu_sk_surface *surface, int x, int y, int width, int height, const uint8_t *values,
                            const motu_sk_shading *shading, float opacity);
 void motu_sk_clip_coverage(motu_sk_surface *surface, int x, int y, int width, int height, const uint8_t *values);
+/// The same, a rectangle of whole device pixels.
+void motu_sk_clip_pixels(motu_sk_surface *s, int x, int y, int width, int height);
 
 /// Puts pixels computed elsewhere (MotuRaster) on the surface: `width` × `height` RGBA bytes at device
 /// pixel (x, y), row after row; where alpha is 255 the pixel is replaced, where it is 0 left as it is.

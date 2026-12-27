@@ -131,6 +131,8 @@ public final class Canvas {
                     // Signed distance from the pixel's centre to the rounded rect's edge.
                     let qx = abs(Double(px) + 0.5 - cx) - bx + r
                     let qy = abs(Double(py) + 0.5 - cy) - by + r
+                    // Off the corners and the edges: whole.
+                    if qx <= 0, qy <= 0, r >= 0.5 { body(px, py, 1); continue }
                     let outside = (max(qx, 0) * max(qx, 0) + max(qy, 0) * max(qy, 0)).squareRoot()
                     let d = outside + min(max(qx, qy), 0) - r
                     body(px, py, clamp(0.5 - d))

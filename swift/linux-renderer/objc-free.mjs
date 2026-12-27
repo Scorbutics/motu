@@ -10,8 +10,8 @@
 // names are qualified with the target's module (the CoreDataModels plugin), and @NSManaged accessors are
 // supplied at link time (managed-accessors.mjs).
 //
-// Three more things the runtime does on iOS are written out: `#selector(f(_:))` is Selector("f(_:)"), a name
-// nothing calls, `#keyPath(T.a.b)` is "a.b", and @UIApplicationDelegateAdaptor is told how to make its delegate.
+// Three more things the runtime does on iOS are written out: `#selector(f(_:))` in a class C is
+// Selector("f(_:)", C.f(_:)), the name with the method itself, for nothing is found by its name; `#keyPath(T.a.b)` is "a.b", and @UIApplicationDelegateAdaptor is told how to make its delegate.
 //
 // And a compiler bug is stepped around: Swift on Linux (6.3) frees a Swift error caught with
 // `catch let error as NSError` twice, and the app crashes some time later. The same catch is written
@@ -30,7 +30,15 @@ export function stripped(text) {
   let out = '';
   let changed = false;
   let i = 0;
+  // The types whose braces are open at `i`, null for a brace of anything else; the type the next brace is of.
+  const open = [];
+  let type = null;
   while (i < text.length) {
+    if (text[i] === '{') { open.push(type); type = null; } else if (text[i] === '}') open.pop();
+    else if (/[a-z]/.test(text[i]) && !/[\w.`]/.test(text[i - 1] ?? '')) {
+      const declared = /^(?:class|extension|struct|enum|actor|protocol)\s+(?!(?:func|var|let|override|subscript|private|public|internal|open|final)\b)([\w.]+)/.exec(text.slice(i, i + 200));
+      if (declared) type = { name: declared[1], isObject: /^(?:class|extension|actor)/.test(declared[0]) };
+    }
     // Comments and string literals are kept as they are.
     if (text.startsWith('//', i)) {
       const end = text.indexOf('\n', i);
@@ -50,18 +58,26 @@ export function stripped(text) {
       const stop = Math.min(text.length, j + close.length);
       out += text.slice(i, stop); i = stop; continue;
     }
-    // `#selector(Type.method(_:))` is its name: Selector("method(_:)"). It compiles; nothing on Linux calls
-    // a method by name, so what it is handed to (a target-action, a notification) never fires it.
+    // `#selector(method(_:))` is its name and the method, which what it is handed to (a target-action, a
+    // notification) calls: Selector("method(_:)", Type.method(_:)). Its name alone for what is not a method of
+    // the app's own type: a framework's, a property's, one told apart by its type, one of `super`.
     if (text.startsWith('#selector', i)) {
-      const open = /^#selector\s*\(/.exec(text.slice(i, i + 40));
-      let j = i + (open?.[0].length ?? 0), depth = 1;
+      const begin = /^#selector\s*\(/.exec(text.slice(i, i + 40));
+      let j = i + (begin?.[0].length ?? 0), depth = 1;
       const start = j;
-      while (open && j < text.length && depth > 0) { if (text[j] === '(') depth++; else if (text[j] === ')') depth--; j++; }
-      if (open && depth === 0) {
-        const inside = text.slice(start, j - 1).trim().replace(/^[gs]etter:\s*/, '');
+      while (begin && j < text.length && depth > 0) { if (text[j] === '(') depth++; else if (text[j] === ')') depth--; j++; }
+      if (begin && depth === 0) {
+        const whole = text.slice(start, j - 1).trim(), inside = whole.replace(/^[gs]etter:\s*/, '');
         // The last name, its argument labels with it; its lines kept, so every line is still where it was.
         const name = /([\w`]+\s*(?:\([^()]*\))?)(?:\s+as\s[\s\S]*)?$/.exec(inside)?.[1].replace(/[\s`]/g, '') ?? inside;
-        out += `Selector(${JSON.stringify(name)})${'\n'.repeat((text.slice(i, j).match(/\n/g) ?? []).length)}`;
+        const method = /^(?:([\w.]+)\.)?([\w`]+(?:\((?:\w+:)+\))?)$/.exec(whole.replace(/\s+/g, ''));
+        let holder = method?.[1];
+        if (method && (!holder || holder === 'self' || holder === 'Self')) {
+          const around = open.findLast((t) => t);
+          holder = around?.isObject ? around.name : undefined;
+        }
+        const own = holder && /^[A-Z]/.test(holder) && !/^(?:UI|NS|AV|CA|MK|WK|SK|PH|PK)[A-Z]/.test(method[1] ?? '');
+        out += `Selector(${JSON.stringify(name)}${own ? `, ${holder}.${method[2]}` : ''})${'\n'.repeat((text.slice(i, j).match(/\n/g) ?? []).length)}`;
         i = j; changed = true; continue;
       }
     }

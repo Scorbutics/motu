@@ -31,3 +31,14 @@ test("a C function that takes Objective-C's objects is a Swift function's type",
   assert.equal(flat('typealias Method = @convention(c) (NSObject, Selector, NSString?) -> ()'), 'typealias Method = (NSObject, Selector, NSString?) -> ()');
   assert.equal(flat('let f: @convention(c) (Int32) -> Void = g'), 'let f: @convention(c) (Int32) -> Void = g');
 });
+
+test('a selector in a class is given with its method', () => {
+  assert.equal(flat('class A: NSObject { func f() { g(#selector(tick)); h(#selector(B.changed(_:))) } }'), 'class A: NSObject { func f() { g(Selector("tick", A.tick)); h(Selector("changed(_:)", B.changed(_:))) } }');
+  assert.equal(flat('extension A.C { func f() { if x { g(#selector(self.tick)) } } }'), 'extension A.C { func f() { if x { g(Selector("tick", A.C.tick)) } } }');
+});
+
+test("a framework's method, and one no class is around, is a name", () => {
+  assert.equal(flat('class A { let s = #selector(UIResponder.resignFirstResponder) }'), 'class A { let s = Selector("resignFirstResponder") }');
+  assert.equal(flat('struct A { let s = #selector(tick) }'), 'struct A { let s = Selector("tick") }');
+  assert.equal(flat('class A { } let s = #selector(tick)'), 'class A { } let s = Selector("tick")');
+});

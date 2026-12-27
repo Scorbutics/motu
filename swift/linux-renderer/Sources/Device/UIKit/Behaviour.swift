@@ -37,6 +37,11 @@ public enum DeviceScreen {
     nonisolated(unsafe) public static var scale: CGFloat = 3
 }
 
+/// The names iOS has a symbol for, which `UIImage(systemName:)` makes an image of: whoever draws them says.
+public enum SymbolNames {
+    nonisolated(unsafe) public static var exists: (String) -> Bool = { _ in true }
+}
+
 enum Behaviour {
     /// The views of the hierarchy, changed as UIKit changes it: a view has one superview at most.
     private static func insert(_ child: UIView, in parent: UIView, at place: ([UIView]) -> Int) {
@@ -78,6 +83,11 @@ enum Behaviour {
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         switch symbol {
         case "UIKit.UILabel.numberOfLines": return 1
+        // A date picker says now until it is set, a minute apart, and a countdown a minute.
+        case "UIKit.UIDatePicker.date": return Date()
+        case "UIKit.UIDatePicker.minuteInterval": return 1
+        case "UIKit.UIDatePicker.countDownDuration": return TimeInterval(60)
+        case "UIKit.UIDatePicker.datePickerMode": return UIDatePicker.Mode.dateAndTime
         case "UIKit.NSDataAsset.data": return Arguments.get(arguments, 0, NSDataAsset.self).flatMap { DataAsset.file($0.name)?.data }
         case "UIKit.NSDataAsset.typeIdentifier": return Arguments.get(arguments, 0, NSDataAsset.self).flatMap { DataAsset.file($0.name)?.type }
         case let key where key.hasPrefix("UIKit.NSAttributedString.Key."): return NSAttributedString.Key(rawValue: String(key.dropFirst("UIKit.NSAttributedString.Key.".count)))
@@ -168,6 +178,8 @@ enum Behaviour {
     }
 
     static func call(_ symbol: String, _ arguments: [Any]) {
+        if symbol.hasPrefix("UIKit.UIControl."), Thread.isMainThread,
+           MainActor.assumeIsolated({ UIKitControls.call(symbol.dropFirst("UIKit.UIControl.".count), arguments) }) != nil { return }
         switch symbol {
         case "UIKit.UIBarAppearance.configureWithOpaqueBackground()":
             guard let look = arguments.first as? UIBarAppearance else { return }
@@ -232,6 +244,8 @@ enum Behaviour {
                 let done = arguments[2] as? () -> Void
                 MainActor.assumeIsolated { UIKitWindow.dismiss(controller, completion: done) }
             }
+        case let key where key.hasPrefix("UIKit.UIAction.init("):
+            if let action = arguments.first as? UIAction, let handler = arguments.last as? (UIAction) -> Void { action._stubValues.set("UIAction.handler", handler) }
         case "UIKit.UIAlertAction.init(title:style:handler:)":
             if let action = Arguments.get(arguments, 0, UIAlertAction.self), let handler = arguments[3] as? (UIAlertAction) -> Void { action._stubValues.set("UIAlertAction.handler", handler) }
         case "UIKit.UIAlertController.addAction(_:)":

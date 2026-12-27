@@ -351,18 +351,27 @@ final class Renderer {
             return
         }
         let (target, renderer) = try find(slot, node: node, text: text, "tap")
+        // On an app's screen a button is touched at its middle, as XCTest's `tap()` does: a gesture in its label goes before
+        // it (WaterMe's plants). A toggle is not: there the middle is beside the switch.
+        if slot.touches, target.role == "button", !target.isToggle, target.bounds.count == 4, touch(target, renderer) { return }
         if renderer.performAccessibilityAction(on: target.engineID) { return }
         // An element with no action of its own: VoiceOver touches the screen at its middle, which an app
         // that takes the finger has gestures for (a row with `onTapGesture`).
         guard slot.touches, target.bounds.count == 4 else {
             throw Contradicted("'\(target.text)' did not act when activated: it is not a control VoiceOver could use either")
         }
+        guard touch(target, renderer) else { throw Contradicted("'\(target.text)' has no action, and nothing takes a touch at its middle") }
+    }
+
+    /// A finger on an element's middle, where that is on the screen; whether anything took it.
+    private func touch(_ target: Semantics.Node, _ renderer: _HeadlessRenderer) -> Bool {
         let b = target.bounds.map { CGFloat($0) / Device.scale }
         let middle = CGPoint(x: b[0] + b[2] / 2, y: b[1] + b[3] / 2)
-        let taken = renderer.touch(.began, id: 0, at: middle)
+        guard CGRect(x: 0, y: 0, width: Device.width, height: Device.height).contains(middle),
+              renderer.touch(.began, id: 0, at: middle) else { return false }
         _ = renderer.renderFrame(after: 0.05)
         renderer.touch(.ended, id: 0, at: middle)
-        guard taken else { throw Contradicted("'\(target.text)' has no action, and nothing takes a touch at its middle") }
+        return true
     }
 
     private static func point(_ text: String) -> CGPoint? {

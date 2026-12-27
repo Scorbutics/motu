@@ -241,31 +241,104 @@ extension Notification.Name {
 
 // MARK: - Selectors
 
-/// A method's name. LINUX HAS NO OBJECTIVE-C RUNTIME: nothing can be called by one. An app compiles
-/// (`#selector(f)` is written `Selector("f")`, objc-free.mjs), but a target-action or a selector observer
-/// never fires.
-public struct Selector: Hashable, Sendable, ExpressibleByStringLiteral, CustomStringConvertible {
+/// A method's name, and the method when the source said which: LINUX HAS NO OBJECTIVE-C RUNTIME, so nothing is found
+/// by its name. `#selector(f)` in an app's class C is written `Selector("f", C.f)` (objc-free.mjs), which a
+/// target-action, a notification and a timer call. A method of more than one argument, and a name made at run time,
+/// is a name nothing calls.
+public struct Selector: Hashable, @unchecked Sendable, ExpressibleByStringLiteral, CustomStringConvertible {
     public let description: String
+    /// Calls the method on its object, with its argument when it takes one; nil when the object has no such method.
+    private var call: ((Any, Any?) -> Any?)?
+
     public init(_ name: String) { description = name }
     public init(stringLiteral value: String) { self.init(value) }
+
+    public init<Target, Result>(_ name: String, _ method: @escaping @MainActor (Target) -> @MainActor () -> Result) {
+        description = name
+        // On whichever thread it is called, as Objective-C does: the actor is not asked.
+        let method = unsafeBitCast(method, to: ((Target) -> () -> Result).self)
+        call = { target, _ in (target as? Target).map { method($0)() } }
+    }
+    public init<Target, Argument, Result>(_ name: String, _ method: @escaping @MainActor (Target) -> @MainActor (Argument) -> Result) {
+        description = name
+        let method = unsafeBitCast(method, to: ((Target) -> (Argument) -> Result).self)
+        call = { target, argument in
+            guard let target = target as? Target, let argument = argument as? Argument else { return nil }
+            return method(target)(argument)
+        }
+    }
+    /// What cannot be called so (more arguments, a type's own method): its name.
+    @_disfavoredOverload public init<Method>(_ name: String, _ method: Method) { description = name }
+
+    @discardableResult public func motuCall(on target: Any, with argument: Any? = nil) -> Any? { call?(target, argument) }
+    public var motuIsCallable: Bool { call != nil }
+
+    public static func == (a: Selector, b: Selector) -> Bool { a.description == b.description }
+    public func hash(into hasher: inout Hasher) { hasher.combine(description) }
+}
+
+/// The object whose method is to be called, not kept by who calls it.
+private final class Called: @unchecked Sendable {
+    weak var object: AnyObject?
+    let selector: Selector
+    init(_ object: Any, _ selector: Selector) { self.object = object as AnyObject; self.selector = selector }
+    func callAsFunction(_ argument: Any?) { if let object { selector.motuCall(on: object, with: argument) } }
+}
+
+/// Those asked to be performed later, by their object.
+private final class Performed: @unchecked Sendable {
+    static let all = Performed()
+    private let lock = NSLock()
+    private var items: [ObjectIdentifier: [DispatchWorkItem]] = [:]
+
+    func add(_ item: DispatchWorkItem, for object: AnyObject) {
+        lock.withLock { items[ObjectIdentifier(object), default: []].append(item) }
+    }
+    func cancel(for object: AnyObject) { lock.withLock { items.removeValue(forKey: ObjectIdentifier(object)) }?.forEach { $0.cancel() } }
+    func end(for id: ObjectIdentifier) {
+        lock.withLock { items[id]?.removeFirst(); if items[id]?.isEmpty == true { items[id] = nil } }
+    }
 }
 public func NSSelectorFromString(_ name: String) -> Selector { Selector(name) }
 public func NSStringFromSelector(_ selector: Selector) -> String { selector.description }
 
 extension NSObject {
     public func responds(to selector: Selector!) -> Bool { false }
-    @discardableResult public func perform(_ selector: Selector!) -> Unmanaged<AnyObject>! { nil }
-    @discardableResult public func perform(_ selector: Selector!, with object: Any!) -> Unmanaged<AnyObject>! { nil }
-    public func perform(_ selector: Selector, with argument: Any?, afterDelay delay: TimeInterval) {}
-    public class func cancelPreviousPerformRequests(withTarget target: Any) {}
+    @discardableResult public func perform(_ selector: Selector!) -> Unmanaged<AnyObject>! { selector.motuCall(on: self); return nil }
+    @discardableResult public func perform(_ selector: Selector!, with object: Any!) -> Unmanaged<AnyObject>! { selector.motuCall(on: self, with: object); return nil }
+    public func perform(_ selector: Selector, with argument: Any?, afterDelay delay: TimeInterval) {
+        nonisolated(unsafe) let object = self, argument = argument
+        let id = ObjectIdentifier(self)
+        // The object is kept until then, as iOS keeps it.
+        let item = DispatchWorkItem { Performed.all.end(for: id); selector.motuCall(on: object, with: argument) }
+        Performed.all.add(item, for: self)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
+    }
+    public class func cancelPreviousPerformRequests(withTarget target: Any) { Performed.all.cancel(for: target as AnyObject) }
 }
 extension NotificationCenter {
-    public func addObserver(_ observer: Any, selector: Selector, name: Notification.Name?, object: Any?) {}
+    public func addObserver(_ observer: Any, selector: Selector, name: Notification.Name?, object: Any?) {
+        guard selector.motuIsCallable else { return }
+        // Until the observer is gone: `removeObserver(self)` is Foundation's, which knows no observer but its own.
+        let called = Called(observer, selector)
+        nonisolated(unsafe) var token: (any NSObjectProtocol)?
+        token = addObserver(forName: name, object: object, queue: nil) { [weak self] notification in
+            if called.object == nil, let token { self?.removeObserver(token) } else { called(notification) }
+        }
+    }
 }
 extension Timer {
     @discardableResult
-    public class func scheduledTimer(timeInterval: TimeInterval, target: Any, selector: Selector, userInfo: Any?, repeats: Bool) -> Timer { Timer(timeInterval: timeInterval, repeats: repeats) { _ in } }
-    public convenience init(timeInterval: TimeInterval, target: Any, selector: Selector, userInfo: Any?, repeats: Bool) { self.init(timeInterval: timeInterval, repeats: repeats) { _ in } }
+    public class func scheduledTimer(timeInterval: TimeInterval, target: Any, selector: Selector, userInfo: Any?, repeats: Bool) -> Timer {
+        let timer = Timer(timeInterval: timeInterval, target: target, selector: selector, userInfo: userInfo, repeats: repeats)
+        RunLoop.current.add(timer, forMode: .default)
+        return timer
+    }
+    public convenience init(timeInterval: TimeInterval, target: Any, selector: Selector, userInfo: Any?, repeats: Bool) {
+        // A timer keeps its target.
+        nonisolated(unsafe) let target = target
+        self.init(timeInterval: timeInterval, repeats: repeats) { selector.motuCall(on: target, with: $0) }
+    }
 }
 
 // MARK: - Core Foundation's names

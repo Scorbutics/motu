@@ -6608,9 +6608,9 @@ open class UIImage: NSObject, @unchecked Sendable {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { UIImage() } }
     public required convenience init(imageLiteralResourceName name: String) { self.init(named: name)! }
-    public init?(systemName name: String) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:)", [self, name]) }
-    public init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:withConfiguration:)", [self, name, configuration]) }
-    public init?(systemName name: String, compatibleWith traitCollection: UITraitCollection?) { super.init(); Behaviour.call("UIKit.UIImage.init(systemName:compatibleWith:)", [self, name, traitCollection]) }
+    public init?(systemName name: String) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:)", [self, name]) }
+    public init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:withConfiguration:)", [self, name, configuration]) }
+    public init?(systemName name: String, compatibleWith traitCollection: UITraitCollection?) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:compatibleWith:)", [self, name, traitCollection]) }
     public init?(named name: String) { super.init(); Behaviour.call("UIKit.UIImage.init(named:)", [self, name]) }
     public init?(named name: String, in bundle: Bundle?, with configuration: UIImage.Configuration?) { super.init(); Behaviour.call("UIKit.UIImage.init(named:in:with:)", [self, name, bundle, configuration]) }
     public init?(named name: String, in bundle: Bundle?, compatibleWith traitCollection: UITraitCollection?) { super.init(); Behaviour.call("UIKit.UIImage.init(named:in:compatibleWith:)", [self, name, bundle, traitCollection]) }

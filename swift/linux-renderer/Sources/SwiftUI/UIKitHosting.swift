@@ -216,6 +216,8 @@ struct UIKitDrawn: View {
         } else if let view = object as? any MotuDrawnView {
             let _ = updates
             view.motuDrawn.frame(minWidth: 0, maxWidth: fits?.width ?? .infinity, minHeight: 0, maxHeight: fits?.height ?? .infinity)
+        } else if let picker = object as? UIDatePicker {
+            UIKitDatePicker(picker: picker, updates: updates).frame(width: fits?.width, height: fits?.height)
         } else if let bar = object as? UISearchBar {
             UIKitSearchBar(bar: bar, updates: updates).frame(width: fits?.width)
         } else if let field = object as? UITextField {

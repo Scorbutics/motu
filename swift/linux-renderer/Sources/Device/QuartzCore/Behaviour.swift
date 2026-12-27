@@ -4,8 +4,10 @@
 //   3D transforms are multiplied, turned over and made affine;
 //   what a layer draws is drawn with the view it is in (Drawing.swift). LAYERS DO NOT ANIMATE: an animation
 //   added is not run, and what is shown is the value the layer was set to;
+//   a display link calls its target sixty times a second, by a timer, while it is on a run loop and not paused;
 //   a transaction's completion block runs when it is committed.
 import AppleStubs
+import AppleAdditions
 import MotuCoreGraphics
 import Foundation
 
@@ -94,6 +96,29 @@ enum Behaviour {
         let name = symbol.dropFirst("QuartzCore.".count)
         let layer = a.first as? CALayer, other = Arguments.get(a, 1, CALayer.self)
         switch name {
+        case "CADisplayLink.init(target:selector:)":
+            guard let link = a.first as? CADisplayLink, a.count > 2, let selector = a[2] as? Selector else { return }
+            // The link keeps its target until it is invalidated, as documented.
+            link._stubValues.set("CADisplayLink.call", { [target = a[1], unowned link] in _ = selector.motuCall(on: target, with: link) } as () -> Void)
+        case "CADisplayLink.add(to:forMode:)":
+            guard let link = a.first as? CADisplayLink, let loop = Arguments.get(a, 1, RunLoop.self), !(link._stubValues.stored("CADisplayLink.timer") is Timer) else { return }
+            let frame = 1.0 / 60
+            nonisolated(unsafe) let shown = link
+            let timer = Timer(timeInterval: frame, repeats: true) { _ in
+                guard !shown.isPaused else { return }
+                let now = ProcessInfo.processInfo.systemUptime
+                shown._stubValues.set("CADisplayLink.timestamp", now as CFTimeInterval)
+                shown._stubValues.set("CADisplayLink.targetTimestamp", now + frame as CFTimeInterval)
+                (shown._stubValues.stored("CADisplayLink.call") as? () -> Void)?()
+            }
+            link._stubValues.set("CADisplayLink.duration", frame as CFTimeInterval)
+            link._stubValues.set("CADisplayLink.timer", timer)
+            loop.add(timer, forMode: .default)
+        case "CADisplayLink.invalidate()", "CADisplayLink.remove(from:forMode:)":
+            guard let link = a.first as? CADisplayLink else { return }
+            (link._stubValues.stored("CADisplayLink.timer") as? Timer)?.invalidate()
+            link._stubValues.set("CADisplayLink.timer", 0)
+            if name.hasSuffix("invalidate()") { link._stubValues.set("CADisplayLink.call", 0) }
         case "CALayer.addSublayer(_:)":
             if let layer, let other { insert(other, in: layer) { $0.count } }
         case "CALayer.insertSublayer(_:at:)":

@@ -241,6 +241,8 @@ enum Semantics {
         let bounds: [Int]
         /// A field, which text can be typed into.
         var editable = false
+        /// A switch: its middle is beside what a finger moves.
+        var isToggle = false
 
         var json: [String: Any] {
             var j: [String: Any] = ["id": id, "text": text, "role": role ?? NSNull(), "clickable": clickable,
@@ -268,7 +270,8 @@ enum Semantics {
                 disabled: traits.contains("notEnabled"),
                 selected: traits.contains("selected") ? true : (traits.contains("button") ? false : nil),
                 bounds: [px(r.minX - place.minX), px(r.minY - place.minY), px(r.width), px(r.height)],
-                editable: element.editable ?? false
+                editable: element.editable ?? false,
+                isToggle: traits.contains("toggle")
             ))
         }
         let text = nodes.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n")

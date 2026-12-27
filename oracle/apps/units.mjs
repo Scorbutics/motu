@@ -42,7 +42,9 @@ export function assetSymbols(catalogs, bundle, extensions) {
   const visit = (dir, path) => { for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (!e.isDirectory()) continue;
     const m = /^(.+)\.(colorset|imageset)$/.exec(e.name);
-    if (m) { const name = member(m[1], m[2]); if (!name) continue; let t = found[m[2]]; for (const p of path) { if (!t.under.has(type(p))) t.under.set(type(p), tree()); t = t.under.get(type(p)); } if (!t.names.has(name)) t.names.set(name, [...path, m[1]].join('/')); }
+    if (m) { const name = member(m[1], m[2]); if (!name) continue; let t = found[m[2]]; for (const p of path) { if (!t.under.has(type(p))) t.under.set(type(p), tree()); t = t.under.get(type(p)); } 
+      // Two assets may ask for one name (`AccentColor` and `accent`): it is the one's whose own name it is.
+      if (!t.names.has(name) || name === m[1]) t.names.set(name, [...path, m[1]].join('/')); }
     else if (!/\.\w+$/.test(e.name)) visit(join(dir, e.name), spaced(join(dir, e.name)) ? [...path, e.name] : path);
   } };
   for (const c of catalogs) visit(c, []);

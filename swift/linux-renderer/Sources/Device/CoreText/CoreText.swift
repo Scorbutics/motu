@@ -53,8 +53,20 @@ public final class CTFramesetter: NSObject, @unchecked Sendable {
     init(_ string: NSAttributedString) { self.string = string }
 }
 public final class CTFrame: NSObject, @unchecked Sendable {
-    let string: NSAttributedString, path: CGPath
-    init(_ string: NSAttributedString, _ path: CGPath) { self.string = string; self.path = path }
+    let string: NSAttributedString, path: CGPath, start: Int
+    init(_ string: NSAttributedString, _ path: CGPath, from start: Int) { self.string = string; self.path = path; self.start = start }
+    /// How much of the string its path has room for, whole lines and whole words.
+    lazy var visible: NSAttributedString = {
+        let box = path.boundingBoxOfPath, text = string.string as NSString
+        func fits(_ length: Int) -> Bool { MotuText.size(string.attributedSubstring(from: NSRange(location: 0, length: length)), CGSize(width: box.width, height: .greatestFiniteMagnitude)).height <= box.height + 0.5 }
+        guard string.length > 0, !fits(string.length) else { return string }
+        var held = 0, over = string.length
+        while over - held > 1 { let half = (held + over) / 2; if fits(half) { held = half } else { over = half } }
+        // The beginning of a word may still fit on the last line where all of it does not.
+        let space = text.rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards, range: NSRange(location: 0, length: min(held + 1, text.length)))
+        if space.location != NSNotFound { held = min(space.location + 1, text.length) }
+        return string.attributedSubstring(from: NSRange(location: 0, length: held))
+    }()
 }
 public func CTFramesetterCreateWithAttributedString(_ string: CFAttributedString) -> CTFramesetter { CTFramesetter(string) }
 /// A range of length 0 goes to the end of the string.
@@ -62,18 +74,20 @@ private func part(_ string: NSAttributedString, _ range: CFRange) -> NSAttribute
     let from = max(0, min(range.location, string.length)), length = range.length <= 0 ? string.length - from : min(range.length, string.length - from)
     return from == 0 && length == string.length ? string : string.attributedSubstring(from: NSRange(location: from, length: length))
 }
-public func CTFramesetterCreateFrame(_ setter: CTFramesetter, _ range: CFRange, _ path: CGPath, _ attributes: CFDictionary?) -> CTFrame { CTFrame(part(setter.string, range), path) }
+public func CTFramesetterCreateFrame(_ setter: CTFramesetter, _ range: CFRange, _ path: CGPath, _ attributes: CFDictionary?) -> CTFrame { CTFrame(part(setter.string, range), path, from: max(0, min(range.location, setter.string.length))) }
 public func CTFramesetterSuggestFrameSizeWithConstraints(_ setter: CTFramesetter, _ range: CFRange, _ attributes: CFDictionary?, _ constraints: CGSize, _ fits: UnsafeMutablePointer<CFRange>?) -> CGSize {
     fits?.pointee = CFRange(location: 0, length: setter.string.length)
     return MotuText.size(part(setter.string, range), constraints)
 }
 public func CTFrameGetPath(_ frame: CTFrame) -> CGPath { frame.path }
+public func CTFrameGetStringRange(_ frame: CTFrame) -> CFRange { CFRange(location: frame.start, length: frame.string.length) }
+public func CTFrameGetVisibleStringRange(_ frame: CTFrame) -> CFRange { CFRange(location: frame.start, length: frame.visible.length) }
 /// Core Text's y goes up: in a view's context an app turns it over first, and this turns it back.
 public func CTFrameDraw(_ frame: CTFrame, _ context: CGContext) {
     let box = frame.path.boundingBoxOfPath
     context.saveGState()
     context.concatenate(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: box.minY + box.maxY))
-    context.motuDraw(frame.string, in: box)
+    context.motuDraw(frame.visible, in: box)
     context.restoreGState()
 }
 

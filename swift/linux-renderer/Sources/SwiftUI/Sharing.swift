@@ -3,7 +3,7 @@
 public import AppleAdditions
 public import CoreTransferable
 public import Foundation
-public import OpenSwiftUI
+@_spi(ForOpenSwiftUIOnly) public import OpenSwiftUI
 import UIKit
 public import UniformTypeIdentifiers
 
@@ -27,19 +27,44 @@ extension SharePreview where Image == Never, Icon == Never {
     public init(_ title: Text) { self.title = title }
 }
 
-extension ShareLink where PreviewImage == Never, PreviewIcon == Never, Label == DefaultShareLinkLabel {
-    /// An item with a preview of its own: the button's look does not depend on either.
-    public init<I: Transferable, A, B>(item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<A, B>) where Data == CollectionOfOne<String> {
-        self.init(item: "\(item)", subject: subject, message: message)
-    }
-    public init<I: Transferable, A, B>(_ titleKey: LocalizedStringKey, item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<A, B>) where Data == CollectionOfOne<String> {
-        self.init(titleKey, item: "\(item)", subject: subject, message: message)
-    }
+// The initializers Apple documents for ShareLink, beside OpenSwiftUI's own for a string and a URL: anything that can
+// be transferred, one or several, with a title, a label and a preview. The link's look depends on none of the previews.
+
+extension ShareLink where PreviewImage == Never, PreviewIcon == Never, Data.Element: Transferable {
+    @_disfavoredOverload
+    public init(items: Data, subject: Text? = nil, message: Text? = nil, @ViewBuilder label: () -> Label) { self.init(offering: items, label: label()) }
+    @_disfavoredOverload
+    public init<I: Transferable>(item: I, subject: Text? = nil, message: Text? = nil, @ViewBuilder label: () -> Label) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), label: label()) }
 }
-extension ShareLink where PreviewImage == Never, PreviewIcon == Never {
-    public init<I: Transferable, A, B>(item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<A, B>, @ViewBuilder label: () -> Label) where Data == CollectionOfOne<String> {
-        self.init(item: "\(item)", subject: subject, message: message, label: label)
-    }
+extension ShareLink where PreviewImage == Never, PreviewIcon == Never, Data.Element: Transferable, Label == DefaultShareLinkLabel {
+    @_disfavoredOverload
+    public init(items: Data, subject: Text? = nil, message: Text? = nil) { self.init(offering: items, title: nil) }
+    @_disfavoredOverload
+    public init(_ titleKey: LocalizedStringKey, items: Data, subject: Text? = nil, message: Text? = nil) { self.init(offering: items, title: Text(titleKey)) }
+    @_disfavoredOverload
+    public init(_ title: Text, items: Data, subject: Text? = nil, message: Text? = nil) { self.init(offering: items, title: title) }
+    @_disfavoredOverload
+    public init<I: Transferable>(item: I, subject: Text? = nil, message: Text? = nil) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), title: nil) }
+    @_disfavoredOverload
+    public init<I: Transferable>(_ titleKey: LocalizedStringKey, item: I, subject: Text? = nil, message: Text? = nil) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), title: Text(titleKey)) }
+    @_disfavoredOverload
+    public init<I: Transferable>(_ title: Text, item: I, subject: Text? = nil, message: Text? = nil) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), title: title) }
+}
+extension ShareLink where Data.Element: Transferable {
+    public init(items: Data, subject: Text? = nil, message: Text? = nil, preview: @escaping (Data.Element) -> SharePreview<PreviewImage, PreviewIcon>, @ViewBuilder label: () -> Label) { self.init(offering: items, label: label()) }
+    public init<I: Transferable>(item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<PreviewImage, PreviewIcon>, @ViewBuilder label: () -> Label) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), label: label()) }
+}
+extension ShareLink where Data.Element: Transferable, Label == DefaultShareLinkLabel {
+    public init(items: Data, subject: Text? = nil, message: Text? = nil, preview: @escaping (Data.Element) -> SharePreview<PreviewImage, PreviewIcon>) { self.init(offering: items, title: nil) }
+    public init(_ titleKey: LocalizedStringKey, items: Data, subject: Text? = nil, message: Text? = nil, preview: @escaping (Data.Element) -> SharePreview<PreviewImage, PreviewIcon>) { self.init(offering: items, title: Text(titleKey)) }
+    @_disfavoredOverload
+    public init<S: StringProtocol>(_ title: S, items: Data, subject: Text? = nil, message: Text? = nil, preview: @escaping (Data.Element) -> SharePreview<PreviewImage, PreviewIcon>) { self.init(offering: items, title: Text(title)) }
+    public init(_ title: Text, items: Data, subject: Text? = nil, message: Text? = nil, preview: @escaping (Data.Element) -> SharePreview<PreviewImage, PreviewIcon>) { self.init(offering: items, title: title) }
+    public init<I: Transferable>(item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<PreviewImage, PreviewIcon>) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), title: nil) }
+    public init<I: Transferable>(_ titleKey: LocalizedStringKey, item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<PreviewImage, PreviewIcon>) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), title: Text(titleKey)) }
+    @_disfavoredOverload
+    public init<S: StringProtocol, I: Transferable>(_ title: S, item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<PreviewImage, PreviewIcon>) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), title: Text(title)) }
+    public init<I: Transferable>(_ title: Text, item: I, subject: Text? = nil, message: Text? = nil, preview: SharePreview<PreviewImage, PreviewIcon>) where Data == CollectionOfOne<I> { self.init(offering: CollectionOfOne(item), title: title) }
 }
 
 // MARK: - PasteButton

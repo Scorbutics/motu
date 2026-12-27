@@ -374,6 +374,8 @@ bold material-rounded/format_bold
 bolt material-rounded/electric_bolt
 bolt.badge.clock bolt
 bolt.badge.clock.fill bolt-fill
+bolt.batteryblock own/bolt.batteryblock
+bolt.batteryblock.fill own/bolt.batteryblock.fill
 bolt.car phosphor/car
 bolt.circle material-rounded/charger
 bolt.circle.fill material-rounded/charger-fill
@@ -389,6 +391,8 @@ bolt.slash ionicons/flash-off-sharp
 bolt.slash.fill ionicons/flash-off-sharp
 bolt.square square(bolt.fill)0.25,0.12,0.478,0.75
 bolt.square.fill square-fill(bolt.fill)0.25,0.12,0.478,0.75
+bolt.trianglebadge.exclamationmark own/bolt.trianglebadge.exclamationmark
+bolt.trianglebadge.exclamationmark.fill own/bolt.trianglebadge.exclamationmark.fill
 book bootstrap/book
 book.circle circle(book.fill)0.225,0.284,0.549,0.431
 book.circle.fill circle-fill(book.fill)0.225,0.284,0.549,0.431
@@ -440,6 +444,8 @@ building.columns.circle circle(building.columns.fill)0.225,0.225,0.539,0.52
 building.columns.circle.fill circle-fill(building.columns.fill)0.225,0.225,0.539,0.52
 building.columns.fill fluent/building_bank_24_filled
 building.fill bootstrap/building-fill
+burst own/burst
+burst.fill own/burst.fill
 bus bootstrap/bus-front
 bus.fill bootstrap/bus-front-fill
 c.circle bootstrap/c-circle
@@ -464,6 +470,7 @@ camera.circle circle(camera.fill)0.196,0.245,0.608,0.48
 camera.circle.fill circle-fill(camera.fill)0.196,0.245,0.608,0.48
 camera.fill material-rounded/photo_camera-fill
 camera.macro bootstrap/flower1
+camera.metering.matrix own/camera.metering.matrix
 camera.metering.unknown material-rounded/center_focus_weak
 camera.on.rectangle bootstrap/camera
 camera.rotate phosphor/camera-rotate
@@ -504,6 +511,7 @@ chart.bar bootstrap/bar-chart
 chart.bar.doc.horizontal bootstrap/file-earmark-bar-graph
 chart.bar.fill bootstrap/bar-chart-fill
 chart.bar.xaxis bootstrap/bar-chart-line-fill
+chart.dots.scatter phosphor/chart-scatter
 chart.line.flattrend.xyaxis phosphor/chart-line
 chart.line.uptrend.xyaxis phosphor/chart-line-up
 chart.line.uptrend.xyaxis.circle circle(chart.line.uptrend.xyaxis)0.225,0.255,0.549,0.48
@@ -699,6 +707,7 @@ cursorarrow.square.fill square-fill(cursorarrow)0.337,0.185,0.348,0.641
 cylinder bootstrap/database
 cylinder.split.1x2 bootstrap/database
 delete.backward bootstrap/backspace
+delete.backward.fill bootstrap/backspace-fill
 delete.left fluent/backspace_24_regular
 delete.left.fill bootstrap/backspace-fill
 delete.right bootstrap/backspace-reverse
@@ -764,6 +773,8 @@ drop fluent/drop_24_regular
 drop.circle circle(drop.fill)0.324,0.245,0.343,0.5
 drop.circle.fill circle-fill(drop.fill)0.324,0.245,0.343,0.5
 drop.fill fluent/drop_24_filled
+duffle.bag bootstrap/duffle
+duffle.bag.fill bootstrap/duffle-fill
 dumbbell phosphor/barbell
 dumbbell.fill phosphor/barbell-fill
 eject bootstrap/eject
@@ -851,6 +862,8 @@ ferry directions_boat
 ferry.fill directions_boat-fill
 fibrechannel material-rounded/sync_alt
 figure.and.child.holdinghands material-rounded/escalator_warning
+figure.core.training material-rounded/airline_seat_flat
+figure.cross.training material-rounded/emoji_people
 figure.handball material-rounded/sports_handball
 figure.highintensity.intervaltraining material/sprint
 figure.hiking material-rounded/hiking
@@ -864,6 +877,7 @@ figure.run.circle circle(figure.run)0.284,0.196,0.461,0.608
 figure.run.circle.fill circle-fill(figure.run)0.284,0.196,0.461,0.608
 figure.stairs material-rounded/stairs
 figure.stand man-fill
+figure.step.training material-rounded/hiking
 figure.strengthtraining.functional material/directions_run
 figure.strengthtraining.traditional phosphor/person-arms-spread
 figure.table.tennis material-rounded/sports_handball
@@ -1015,6 +1029,8 @@ hare fluent/animal_rabbit_24_regular
 hare.circle circle(hare.fill)0.147,0.225,0.706,0.51
 hare.circle.fill circle-fill(hare.fill)0.147,0.225,0.706,0.51
 hare.fill fluent/animal_rabbit_24_filled
+hat.widebrim phosphor/cowboy-hat
+hat.widebrim.fill phosphor-fill/cowboy-hat-fill
 headphones fluent/headphones_24_filled
 headphones.circle circle(headphones)0.225,0.206,0.549,0.559
 headphones.circle.fill circle-fill(headphones)0.225,0.206,0.549,0.559
@@ -1059,7 +1075,7 @@ icloud.square.fill square-fill(icloud.fill)0.152,0.25,0.685,0.457
 infinity all_inclusive
 infinity.circle circle(infinity)0.157,0.343,0.686,0.314
 infinity.circle.fill circle-fill(infinity)0.157,0.343,0.686,0.314
-info info_i
+info own/info
 info.bubble bootstrap/chat-left-text
 info.circle phosphor/info
 info.circle.fill phosphor-fill/info-fill
@@ -1233,6 +1249,8 @@ minus fluent/subtract_24_filled
 minus.circle material-rounded/do_not_disturb_on
 minus.circle.fill material-rounded/do_not_disturb_on-fill
 minus.magnifyingglass bootstrap/zoom-out
+minus.plus.batteryblock phosphor/car-battery
+minus.plus.batteryblock.fill phosphor-fill/car-battery-fill
 minus.rectangle bootstrap/dash-square
 minus.square material-rounded/indeterminate_check_box
 minus.square.fill material-rounded/indeterminate_check_box-fill
@@ -1837,6 +1855,7 @@ theatermasks.circle.fill circle-fill(theatermasks.fill)0.176,0.265,0.657,0.48
 theatermasks.fill theater_comedy-fill
 thermometer bootstrap/thermometer-half
 thermometer.high bootstrap/thermometer-high
+thermometer.low bootstrap/thermometer-low
 thermometer.medium bootstrap/thermometer-half
 thermometer.medium.slash slash(thermometer.medium)
 thermometer.sun material-rounded/thermostat
@@ -1929,6 +1948,8 @@ wand.and.sparkles bootstrap/magic
 wand.and.stars phosphor/magic-wand
 wand.and.stars.inverse phosphor/magic-wand
 water.waves fluent/water_24_regular
+wave.3.forward.circle phosphor/contactless-payment
+wave.3.forward.circle.fill contactless-fill
 wave.3.left.circle.fill material-rounded/sensors
 wave.3.right contactless
 wave.3.right.circle phosphor/contactless-payment
@@ -1984,4 +2005,6 @@ xmark.shield bootstrap/shield-x
 xmark.shield.fill bootstrap/shield-fill-x
 xmark.square square(xmark)0.272,0.272,0.457,0.457
 xmark.square.fill square-fill(xmark)0.272,0.272,0.457,0.457
+xmark.triangle.circle.square own/xmark.triangle.circle.square
+xmark.triangle.circle.square.fill own/xmark.triangle.circle.square.fill
 z.square.fill square-fill(textformat)0.25,0.25,0.5,0.5

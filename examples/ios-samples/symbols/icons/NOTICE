@@ -12,5 +12,5 @@ of Apple's is here. Which icon stands in for which symbol is in ../stand-ins.txt
 
 Circles, rectangles and polygons in those files are written as paths.
 
-../own/ holds two currency signs no set has, drawn for this project. A symbol that is another in a
+../own/ holds drawings no set has (two currency signs, badges, a few marks), drawn for this project. A symbol that is another in a
 circle or a square, or struck through, is put together from these by ../build.mjs.

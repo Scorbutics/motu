@@ -1109,3 +1109,34 @@ iOS's side is runs [52130954732](https://github.com/Scorbutics/motu/actions/runs
 - **Speed fails nobody**, for the first time: 0.72 s is the slowest tap of all.
 - **Nine rounds, 85 unseen apps, six that pass.** "Good enough" (8 of 10, twice in a row) is still far, and this round is not better than the last one by its score. By its measures it is nearer: of the six that run, four have over 97 % of their elements in place.
 - **Only the tools were mended**, not the renderer nor the stubs: projects whose compile conditions are a list, a project folder without its file, an app whose name begins with a digit, and a finger that drags. FileManager's project, which xcodegen makes, was written by hand for Linux.
+
+### Then the small causes, one by one
+
+**These apps are no longer unseen: the score of the ninth ten stays 1 of 8.** The same recordings, and two more of what had not been asked, runs [52140002974](https://github.com/Scorbutics/motu/actions/runs/52140002974) and [52146797938](https://github.com/Scorbutics/motu/actions/runs/52146797938) (one Mac of the two each).
+
+| App | Layout before | Layout now | Main task now | What is left |
+| --- | --- | --- | --- | --- |
+| peakfit | 22 of 27 | **162 of 162** (18 screens, the task's among them) | yes, screen for screen as iOS | — |
+| wordleclone | 110 of 112 | **112 of 112** | plays as on iOS's simulator | see below |
+| YorkNotify | 66 of 66 | 64 of 64, the picture shown | yes | — (its greeting follows the hour) |
+| battery-drain-detective | 107 of 110 | 108 of 110 | yes | the battery's level, the network's name |
+| FileManager | did not compile | **50 of 50** | yes: a folder, a text file in it, read back | — |
+| Crypro | 0 of 35 | 126 of 134 | **no, at its last step**: a coin found, its page opened, an amount entered; then Save leaves the sheet open, and its Close no longer closes it | that; the 8 are of a screen iOS's recording did not reach |
+
+- **wordleclone was marked down wrongly.** It "refused every word" here; played on iOS's simulator, it refuses CRANE too: there is no dictionary there either. What a telephone does is not known. The table above is left as it was written.
+- **Crypro's squeezed page was a fault of the port, new in this work**: the change of the eighth ten to how a stack places what is behind it made a page's column as low as could be. No test and no app of the corpus had that shape; a test has now.
+- **What had been wrong, by how general it is:**
+    - `.mask` was not applied at all; a shadow was cast by a group as one shape, not by each thing on what is under it;
+    - a default button in a list's row answers a finger anywhere in the row, not on its words only (this, not SwiftData, lost peakfit's exercise);
+    - a row offers what it holds its own height; a scroll view in one fills it;
+    - a character wider than its room left an empty line under it;
+    - an empty text is 0 by 14, whatever its font;
+    - a menu picker beside other things in a row is a button of its own;
+    - a list keeps showing the row it was scrolled to when others are added before it (peakfit's week);
+    - a low sheet over the keyboard, and the field scrolled for before the sheet had grown;
+    - the primary action comes last in a bar; a bar button's menu hangs 8 from the window's edge;
+    - Linux's `NumberFormatter` ignores the number of decimals of a currency;
+    - `ShareLink` of several items, `NSURL` in Quick Look, Core Text's visible range, and two assets of one name.
+- **24 more SF Symbols have a stand-in**, ten drawn here. They stay other drawings than Apple's.
+- **Checked on the final code**: the fork's 1,668 tests (the three known failures only), motu's own, the corpus, held out and iPad unchanged, the fourteen earlier apps at 567 of 581 within 4 points as before (548 within 1.5, from 550: dime's two buttons follow the width of the hour shown).
+- **Not mended**: Crypro's sheet after Save (sixteen small copies of what it does all close: the cause is not known); 2048-Game's slanted serif, BodyProgress's Core Data expressions, a text of one space (4⅔ wide on iOS, nothing here).

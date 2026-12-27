@@ -3,7 +3,7 @@ name: Presses
 options:
   bundleIdPrefix: dev.motu
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0"
 targets:
   Presses:
     type: application

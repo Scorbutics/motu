@@ -1473,14 +1473,14 @@ function defineScreen(): void {
         const root = this.attachShadow({ mode: 'open' });
         const style = document.createElement('style');
         style.textContent = `
-:host { display: inline-block; line-height: 0; }
+:host { display: inline-block; line-height: 0; -webkit-tap-highlight-color: transparent; }
 .device { display: inline-block; width: min-content; margin: 16px; padding: 14px; border-radius: 36px; background: #1f2328;
   box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18); }
 .screen { position: relative; overflow: hidden; border-radius: 22px; background: #000;
   width: 360px; height: 640px; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
-/* Darker, not see-through: the pictures are stacked, and an older one under the live one would show. */
-:host([data-motu-pending]) .frame { filter: brightness(.9); }
+/* Nothing is drawn over the picture while the page waits (data-motu-pending): it also reads the app again after
+   every tap, once the frames are still, and the whole phone blinked. The bezel's bar says what takes time. */
 :host([data-motu-redrawing]) img.frame { opacity: .45; filter: grayscale(.4); transition: opacity .2s; }
 .bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
 .live, .rotate, .size, .where, .again { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
@@ -2203,8 +2203,9 @@ export function ensureStyle(): void {
   style.id = STYLE_ID;
   // The overlay text is transparent: the picture is what a person sees, the text is what the DOM reads.
   style.textContent = `
-.motu-native { position: relative; display: inline-block; line-height: 0; }
-.motu-native[data-motu-pending] .motu-native__frame { opacity: .85; }
+.motu-native { position: relative; display: inline-block; line-height: 0; -webkit-tap-highlight-color: transparent; }
+/* Only a wait a person would notice: a quick answer must not blink. */
+.motu-native[data-motu-pending] .motu-native__frame { opacity: .85; transition: opacity .2s .4s; }
 .motu-native__frame { display: block; user-select: none; }
 .motu-native__nodes { position: absolute; inset: 0; }
 .motu-native__node {

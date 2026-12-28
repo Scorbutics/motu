@@ -28,6 +28,8 @@ const save = (dir, kind, app, value) => { mkdirSync(join(dir, kind), { recursive
 /** Lines the host says of every app, whatever it does: ours to write, and nothing is seen of them. */
 const ALWAYS = /MOTU_RENDERER_READY|AttributeGraphAdditions|PlatformEnvironment|AccessibilityNode\.swift|AccessibilityLabeledContent|FeatureFlagsShims/;
 
+/** A name of the app's own files or of a picture it made: not worth telling apart. */
+const own = (s) => s.replace(/(named ')\/[^']*/, '$1(a file of its own)');
 if (command === 'walk' && rest.length >= 3) await walk(resolve(rest[0]), resolve(rest[1]), allowed(rest.slice(2)));
 else if (command === 'sources' && rest.length >= 2) sources(resolve(rest[0]), resolve(rest[1]), allowed(rest.slice(2)));
 else if (command === 'rank' && rest.length === 1) rank(resolve(rest[0]));
@@ -91,7 +93,7 @@ function rank(out) {
   const each = (kind, body) => { const dir = join(out, kind); if (existsSync(dir)) for (const f of readdirSync(dir)) body(f.replace(/\.json$/, '').replace('__', '/'), JSON.parse(readFileSync(join(dir, f), 'utf8'))); };
   each('walked', (app, r) => {
     walked++;
-    for (const c of r.crashes) add('crash', c.why.replace(/^.*?(?=Fatal error|Program crashed|Signal)/, '').replace(/\d{3,}/g, '#').slice(0, 160), app, c.path);
+    for (const c of r.crashes) add('crash', c.why.replace(/^.*?(?=Fatal error|Program crashed|Signal)/, '').replace(/: Backtracing from.*/, ' (its backtrace is in its crash file)').replace(/\d{3,}/g, '#').slice(0, 160), app, c.path);
     if (r.screens.length && r.screens.every((s) => !s.says.trim())) add('blank', 'nothing is on its first screen', app, '(launch)');
     if (r.screens.length === 1 && r.still.length) add('stuck', 'no tap leads anywhere', app, r.still.slice(0, 3).join('; '));
     for (const f of r.untyped ?? []) add('typing', 'what is typed does not show', app, f);
@@ -99,11 +101,13 @@ function rank(out) {
     for (const s of r.refused) add('refused', s.replace(/^.*?: /, '').replace(/'[^']*'/g, "'…'").slice(0, 120), app, s);
     for (const s of r.still) add('nothing', 'a tap changes nothing', app, s);
     for (const [line, count] of Object.entries(r.said)) {
-      if (ALWAYS.test(line)) continue;
+      // (A crash is said once, as one; a line cut short by the next one is the same line.)
+      if (ALWAYS.test(line) || /Fatal error|Backtracing/.test(line)) continue;
       const symbol = /No symbol named '([^']+)'/.exec(line);
       if (symbol) add('symbol', symbol[1], app, count);
       else if (/Modifying state during view update/.test(line)) add('warning', 'state is set during a view update', app, count);
-      else if (/No (?:image|color) named '/.test(line)) add('asset', line.replace(/^.*?(No \w+ named '[^']*').*$/, '$1'), app, count);
+      else if (/No (?:image|color) named '/.test(line)) add('asset', own(line.replace(/^.*?(No \w+ named '[^']*').*$/, '$1')), app, count);
+      else if (/Publishing changes from within view updates/.test(line)) add('warning', 'an object publishes during a view update', app, count);
       else if (/warning|critical|unimplemented|not supported|stub/i.test(line)) add('warning', line.replace(/^.*category=[^\]]*\] /, '').slice(0, 160), app, count);
     }
   });

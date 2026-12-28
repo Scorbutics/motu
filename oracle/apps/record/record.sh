@@ -25,7 +25,8 @@ xcodebuild -version
 # By its id: a name alone means the newest iOS this Xcode has, not the pin.
 device="$(xcrun simctl list devices available -j | node -e 'const d = Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat().find((d) => d.name === process.argv[1] || d.udid === process.argv[1]); if (!d) process.exit(2); console.log(d.udid)' "$device")"
 
-src="$work/src"; rm -rf "$src"; own="$(get local)"
+# In a folder of its own name: a project may name its own package by it.
+src="$work/clone/${app#*/}"; rm -rf "$work/clone"; mkdir -p "$work/clone"; own="$(get local)"
 if [ -n "$own" ]; then
   # motu's own, beside this script: no pin.
   cp -R "$here/$own" "$src"; (cd "$src" && xcodegen generate --quiet)

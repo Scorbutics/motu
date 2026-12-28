@@ -93,7 +93,7 @@ public final class SkiaSurface: Surface {
             Self.withShading(shading) {
                 motu_sk_fill_shape(surface, 0, Float(x), Float(y), Float(w), Float(h), 0, $0, Float(opacity))
             }
-        case .roundedRect, .ellipse where mode == .draw:
+        case .roundedRect where hasMasks, .ellipse where hasMasks:
             fill(Coverage.of(shape, x: x, y: y, width: w, height: h, scale: scale, within: (width, height)), shading: shading, opacity: opacity)
         case let .roundedRect(radius):
             fill(polygons: [Self.roundedRect(x: x, y: y, width: w, height: h, radius: radius, scale: scale)], evenOdd: false, shading: shading, opacity: opacity)
@@ -108,7 +108,7 @@ public final class SkiaSurface: Surface {
             return batch.flush()
         }
         guard opacity > 0 else { return }
-        if mode == .draw {
+        if hasMasks {
             return fill(Coverage.of(vector(svg), evenOdd: evenOdd, scale: scale, within: (width, height)), shading: shading, opacity: opacity)
         }
         fill(polygons: vector(svg).polygons, evenOdd: evenOdd, shading: shading, opacity: opacity)
@@ -131,9 +131,9 @@ public final class SkiaSurface: Surface {
         if let (canvas, _) = measured { return canvas.clipped(to: clips, draw) }
         motu_sk_save(surface)
         for clip in clips {
-            if mode == .draw, let rect = Coverage.wholePixels(vector(clip.svg), scale: scale) {
+            if hasMasks, let rect = Coverage.wholePixels(vector(clip.svg), scale: scale) {
                 motu_sk_clip_pixels(surface, Int32(rect.x), Int32(rect.y), Int32(rect.width), Int32(rect.height))
-            } else if mode == .draw {
+            } else if hasMasks {
                 let c = clipCoverage(clip.svg, evenOdd: clip.evenOdd)
                 c.values.withUnsafeBufferPointer {
                     motu_sk_clip_coverage(surface, Int32(c.x), Int32(c.y), Int32(c.width), Int32(c.height), $0.baseAddress)
@@ -148,11 +148,19 @@ public final class SkiaSurface: Surface {
         motu_sk_restore(surface)
     }
 
+    /// A mask is of the picture's own pixels: under a matrix the edges are Skia's, which moves them with it.
+    private var hasMasks: Bool { mode == .draw && moved == 0 }
+
+    /// How many matrices what is being drawn is under.
+    private var moved = 0
+
     public func placed(by matrix: [Double], _ draw: () -> Void) {
         guard matrix.count == 6, measured == nil else { return draw() }
         motu_sk_save(surface)
         motu_sk_concat(surface, matrix.map { Float($0) })
+        moved += 1
         draw()
+        moved -= 1
         motu_sk_restore(surface)
     }
 
@@ -160,7 +168,9 @@ public final class SkiaSurface: Surface {
         guard matrix.count == 9, measured == nil else { return draw() }
         motu_sk_save(surface)
         motu_sk_project(surface, matrix.map { Float($0) })
+        moved += 1
         draw()
+        moved -= 1
         motu_sk_restore(surface)
     }
 

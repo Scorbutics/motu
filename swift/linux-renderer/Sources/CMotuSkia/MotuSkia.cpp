@@ -366,6 +366,9 @@ motu_sk_typeface *motu_sk_typeface_file(const char *path, float css_weight) {
     if (!typeface) return nullptr;
     bool lacks = css_weight >= 600 && !typeface->isBold() && typeface->getVariationDesignParameters({}) <= 0
         && !strstr(path, "Emoji");
+    // An app's own font stays as it is when it has no bold (the recording of memorize21, run 52244870549: a title
+    // of one weight asked for `.heavy`).
+    if (const char *brought = getenv("OPENSWIFTUI_FONTS"); lacks && brought && strstr(brought, path)) lacks = false;
     return new motu_sk_typeface{typeface, lacks};
 }
 

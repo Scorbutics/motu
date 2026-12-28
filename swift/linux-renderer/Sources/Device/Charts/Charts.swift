@@ -19,9 +19,13 @@ enum ChartLook {
         return Color(.sRGB, red: mixed(\.red), green: mixed(\.green), blue: mixed(\.blue), opacity: mixed(\.opacity))
     }
     static let palette: [Color] = [.blue, .green, .orange, .purple, .red, .cyan, .yellow]
-    static let grid = Color.gray.opacity(0.3), label = Color.secondary
+    // As iOS draws them (motu's Twenty, ios-apps run 52254263390): two pixels wide, the ones across the plot whole and the ones
+    // up it dashed, on into the row of labels.
+    static let grid = Color.gray.opacity(0.4), gridWidth: CGFloat = 2.0 / 3, gridDash: [CGFloat] = [2, 2], label = Color.secondary
     static let labelFont = Font.caption2
-    static let labelGap: CGFloat = 4, barShare: CGFloat = 0.65, lineWidth: CGFloat = 2, symbolArea: CGFloat = 30
+    static let labelGap: CGFloat = 4, barShare: CGFloat = 0.7, lineWidth: CGFloat = 2, symbolArea: CGFloat = 50, barCorner: CGFloat = 2, thinBar: CGFloat = 8
+    /// The row of labels under the plot; a name over its bar has as much.
+    static let labelRow: CGFloat = 17 + 1.0 / 3
 }
 
 // MARK: - Values
@@ -90,21 +94,21 @@ enum Datum: Hashable {
 }
 
 public struct PlottableValue<Value: Plottable> {
-    let label: Text, name: String, value: Value, end: Value?
-    init(_ label: Text, _ name: String, _ value: Value, end: Value? = nil) { self.label = label; self.name = name; self.value = value; self.end = end }
-    public static func value(_ labelKey: LocalizedStringKey, _ value: Value) -> PlottableValue<Value> { Self(Text(labelKey), "\(labelKey)", value) }
-    public static func value(_ label: Text, _ value: Value) -> PlottableValue<Value> { Self(label, "\(label)", value) }
-    @_disfavoredOverload public static func value<S: StringProtocol>(_ label: S, _ value: Value) -> PlottableValue<Value> { Self(Text(label), String(label), value) }
+    let label: Text, value: Value, end: Value?
+    init(_ label: Text, _ value: Value, end: Value? = nil) { self.label = label; self.value = value; self.end = end }
+    public static func value(_ labelKey: LocalizedStringKey, _ value: Value) -> PlottableValue<Value> { Self(Text(labelKey), value) }
+    public static func value(_ label: Text, _ value: Value) -> PlottableValue<Value> { Self(label, value) }
+    @_disfavoredOverload public static func value<S: StringProtocol>(_ label: S, _ value: Value) -> PlottableValue<Value> { Self(Text(label), value) }
     var from: Datum { Datum(value) }
     var to: Datum? { end.map { Datum($0) } }
 }
 extension PlottableValue where Value == Date {
     private static func bin(_ value: Date, _ unit: Calendar.Component, _ calendar: Calendar?) -> (Date, Date) { let i = (calendar ?? .current).dateInterval(of: unit, for: value); return (i?.start ?? value, i?.end ?? value) }
-    public static func value(_ labelKey: LocalizedStringKey, _ value: Date, unit: Calendar.Component, calendar: Calendar? = nil) -> PlottableValue<Date> { let b = bin(value, unit, calendar); return Self(Text(labelKey), "\(labelKey)", b.0, end: b.1) }
-    @_disfavoredOverload public static func value<S: StringProtocol>(_ label: S, _ value: Date, unit: Calendar.Component, calendar: Calendar? = nil) -> PlottableValue<Date> { let b = bin(value, unit, calendar); return Self(Text(label), String(label), b.0, end: b.1) }
+    public static func value(_ labelKey: LocalizedStringKey, _ value: Date, unit: Calendar.Component, calendar: Calendar? = nil) -> PlottableValue<Date> { let b = bin(value, unit, calendar); return Self(Text(labelKey), b.0, end: b.1) }
+    @_disfavoredOverload public static func value<S: StringProtocol>(_ label: S, _ value: Date, unit: Calendar.Component, calendar: Calendar? = nil) -> PlottableValue<Date> { let b = bin(value, unit, calendar); return Self(Text(label), b.0, end: b.1) }
 }
 extension PlottableValue where Value: BinaryFloatingPoint {
-    public static func value(_ labelKey: LocalizedStringKey, _ range: Range<Value>) -> PlottableValue<Value> { Self(Text(labelKey), "\(labelKey)", range.lowerBound, end: range.upperBound) }
+    public static func value(_ labelKey: LocalizedStringKey, _ range: Range<Value>) -> PlottableValue<Value> { Self(Text(labelKey), range.lowerBound, end: range.upperBound) }
 }
 
 // MARK: - Marks
@@ -179,21 +183,21 @@ public struct AnnotationOverflowResolution: Sendable {
 /// One mark, its values not yet on a scale.
 public struct _Mark {
     enum Kind { case line, area, bar, point, rule, rectangle, sector }
-    struct Channel { var from: Datum, to: Datum?, name: String; var bin: Bool }
+    struct Channel { var from: Datum, to: Datum?; var bin: Bool }
     struct Note { let position: AnnotationPosition, alignment: Alignment, spacing: CGFloat, content: (CGSize) -> AnyView }
     var kind: Kind
     var x: Channel?, y: Channel?
     var width = MarkDimension.automatic, height = MarkDimension.automatic, stacking = MarkStackingMethod.standard
     var inner = MarkDimension.automatic, outer = MarkDimension.automatic, angularInset: CGFloat = 0
-    var series: String?, style: AnyShapeStyle?, by: (name: String, value: String)?, symbolBy: (name: String, value: String)?, positionBy: String?
+    var series: String?, style: AnyShapeStyle?, by: String?, symbolBy: String?, positionBy: String?
     var line: StrokeStyle?, interpolation: InterpolationMethod?, corner: CGFloat?, opacity = 1.0, area: CGFloat?, symbol: ((CGRect) -> Path)?, symbolView: AnyView?
-    var offset = CGSize.zero, notes: [Note] = [], hidden = false, blur: CGFloat = 0
+    var offset = CGSize.zero, notes: [Note] = [], hidden = false, blur: CGFloat = 0, isRoundEnded = false, /** Set from zero, or from what it stands on. */ isStacked = false
     init(_ kind: Kind, x: Channel?, y: Channel?) { self.kind = kind; self.x = x; self.y = y }
     /// Marks joined by one line.
-    var group: String { [series, by?.value, symbolBy?.value].compactMap { $0 }.joined(separator: "\u{1}") }
+    var group: String { [series, by, symbolBy].compactMap { $0 }.joined(separator: "\u{1}") }
 }
-private func channel<V: Plottable>(_ v: PlottableValue<V>) -> _Mark.Channel { _Mark.Channel(from: v.from, to: v.to, name: v.name, bin: v.end != nil) }
-private func channel<V: Plottable>(_ a: PlottableValue<V>, _ b: PlottableValue<V>) -> _Mark.Channel { _Mark.Channel(from: a.from, to: b.from, name: a.name, bin: false) }
+private func channel<V: Plottable>(_ v: PlottableValue<V>) -> _Mark.Channel { _Mark.Channel(from: v.from, to: v.to, bin: v.end != nil) }
+private func channel<V: Plottable>(_ a: PlottableValue<V>, _ b: PlottableValue<V>) -> _Mark.Channel { _Mark.Channel(from: a.from, to: b.from, bin: false) }
 
 @preconcurrency @MainActor public protocol ChartContent {
     associatedtype Body: ChartContent
@@ -307,14 +311,14 @@ extension ChartContent {
     private func with(_ change: @escaping (inout _Mark) -> Void) -> _ModifiedMarks<Self> { _ModifiedMarks(content: self, change: change) }
     // The innermost value of a style is the mark's, as in a view.
     public func foregroundStyle<S: ShapeStyle>(_ style: S) -> some ChartContent { with { if $0.style == nil, $0.by == nil { $0.style = AnyShapeStyle(style) } } }
-    public func foregroundStyle<D: Plottable>(by value: PlottableValue<D>) -> some ChartContent { with { if $0.style == nil, $0.by == nil { $0.by = (value.name, "\(value.value.primitivePlottable)") } } }
+    public func foregroundStyle<D: Plottable>(by value: PlottableValue<D>) -> some ChartContent { with { if $0.style == nil, $0.by == nil { $0.by = "\(value.value.primitivePlottable)" } } }
     public func lineStyle(_ style: StrokeStyle) -> some ChartContent { with { $0.line = $0.line ?? style } }
     public func lineStyle<D: Plottable>(by value: PlottableValue<D>) -> some ChartContent { with { $0.series = $0.series ?? "\(value.from)" } }
     public func interpolationMethod(_ method: InterpolationMethod) -> some ChartContent { with { $0.interpolation = $0.interpolation ?? method } }
     public func cornerRadius(_ radius: CGFloat, style: RoundedCornerStyle = .continuous) -> some ChartContent { with { $0.corner = $0.corner ?? radius } }
     public func opacity(_ opacity: Double) -> some ChartContent { with { $0.opacity *= opacity } }
     public func symbol<S: ChartSymbolShape>(_ symbol: S) -> some ChartContent { with { if $0.symbol == nil { $0.symbol = { symbol.path(in: $0) } } } }
-    public func symbol<D: Plottable>(by value: PlottableValue<D>) -> some ChartContent { with { if $0.symbolBy == nil { $0.symbolBy = (value.name, "\(value.value.primitivePlottable)") } } }
+    public func symbol<D: Plottable>(by value: PlottableValue<D>) -> some ChartContent { with { if $0.symbolBy == nil { $0.symbolBy = "\(value.value.primitivePlottable)" } } }
     public func symbol<V: View>(@ViewBuilder symbol: () -> V) -> some ChartContent { let view = AnyView(symbol()); return with { $0.symbolView = $0.symbolView ?? view } }
     public func symbolSize(_ area: CGFloat) -> some ChartContent { with { $0.area = $0.area ?? area } }
     public func symbolSize(_ size: CGSize) -> some ChartContent { with { $0.area = $0.area ?? size.width * size.height } }
@@ -358,12 +362,14 @@ public struct AxisMarkValues: Sendable {
 public struct AxisValue: @unchecked Sendable {
     public let index: Int, count: Int
     let datum: Datum
+    /// What the axis counts by: the fraction digits its numbers share, or a date's unit.
+    var step: Double?, unit: Calendar.Component?
     public func `as`<P: Plottable>(_ type: P.Type) -> P? { datum.as(type) }
 }
 
 /// What an axis draws at one value.
 public struct _AxisPart {
-    enum Kind { case grid, tick(CGFloat), label(AnyView, centered: Bool, vertical: AxisValueLabelOrientation) }
+    enum Kind { case grid, /** nil, as far as the row of labels. */ tick(CGFloat?), label(AnyView, centered: Bool, vertical: AxisValueLabelOrientation) }
     var kind: Kind, style: AnyShapeStyle? = nil, stroke: StrokeStyle? = nil, font: Font? = nil, offset = CGSize.zero
 }
 @preconcurrency @MainActor public protocol AxisMark {
@@ -404,16 +410,27 @@ public struct AxisValueLabel<Content: View>: _PrimitiveAxisMark {
     public func _parts(_ value: AxisValue) -> [_AxisPart] { [_AxisPart(kind: .label(make(value), centered: centered, vertical: orientation))] }
 }
 extension AxisValueLabel where Content == Text {
-    nonisolated public init(centered: Bool? = nil, anchor: UnitPoint? = nil, multiLabelAlignment: Alignment? = nil, collisionResolution: AxisValueLabelCollisionResolution = .automatic, offsetsMarks: Bool? = nil, orientation: AxisValueLabelOrientation = .automatic, horizontalSpacing: CGFloat? = nil, verticalSpacing: CGFloat? = nil) { make = { AnyView(Text(plain($0.datum))) }; self.centered = centered ?? false; self.orientation = orientation }
+    nonisolated public init(centered: Bool? = nil, anchor: UnitPoint? = nil, multiLabelAlignment: Alignment? = nil, collisionResolution: AxisValueLabelCollisionResolution = .automatic, offsetsMarks: Bool? = nil, orientation: AxisValueLabelOrientation = .automatic, horizontalSpacing: CGFloat? = nil, verticalSpacing: CGFloat? = nil) { make = { AnyView(Text(plain($0.datum, step: $0.step, unit: $0.unit))) }; self.centered = centered ?? false; self.orientation = orientation }
     nonisolated public init<F: FormatStyle>(format: F, centered: Bool? = nil, anchor: UnitPoint? = nil, multiLabelAlignment: Alignment? = nil, collisionResolution: AxisValueLabelCollisionResolution = .automatic, offsetsMarks: Bool? = nil, orientation: AxisValueLabelOrientation = .automatic, horizontalSpacing: CGFloat? = nil, verticalSpacing: CGFloat? = nil) where F.FormatInput: Plottable, F.FormatOutput == String { make = { v in AnyView(Text(v.as(F.FormatInput.self).map { format.format($0) } ?? plain(v.datum))) }; self.centered = centered ?? false; self.orientation = orientation }
     nonisolated public init<S: StringProtocol>(_ content: S, centered: Bool? = nil, anchor: UnitPoint? = nil, orientation: AxisValueLabelOrientation = .automatic) { let text = Text(content); make = { _ in AnyView(text) }; self.centered = centered ?? false; self.orientation = orientation }
 }
 /// A value written as an axis writes it by itself.
-func plain(_ d: Datum) -> String {
+func plain(_ d: Datum, step: Double? = nil, unit: Calendar.Component? = nil) -> String {
     switch d {
     case .category(let s): return s
-    case .number(let v): return v.formatted(.number.precision(.fractionLength(0...6)))
-    case .date(let t): return Date(timeIntervalSinceReferenceDate: t).formatted(.dateTime.month(.abbreviated).day())
+    case .number(let v):
+        guard let step, v != 0, let digits = (0...6).first(where: { let s = step * pow(10, Double($0)); return abs(s - s.rounded()) < 1e-6 * s }) else { return v.formatted(.number.precision(.fractionLength(0...6))) }
+        return v.formatted(.number.precision(.fractionLength(digits)))
+    case .date(let t):
+        let date = Date(timeIntervalSinceReferenceDate: t)
+        switch unit {
+        case .year: return date.formatted(.dateTime.year())
+        case .month: return date.formatted(.dateTime.month(.abbreviated))
+        case .hour: return date.formatted(.dateTime.hour())
+        case .minute: return date.formatted(.dateTime.hour().minute())
+        case .second: return date.formatted(.dateTime.hour().minute().second())
+        default: return date.formatted(.dateTime.month(.abbreviated).day())
+        }
     }
 }
 
@@ -460,7 +477,7 @@ public struct AxisMarks<Content: AxisMark>: AxisContent {
 }
 public typealias _DefaultAxisMark = _AxisMarkPair<AxisGridLine, AxisValueLabel<Text>>
 extension AxisMarks where Content == _DefaultAxisMark {
-    nonisolated private init(_ position: AxisMarkPosition, _ values: AxisMarkValues, _ stroke: StrokeStyle?, _ label: AxisValueLabel<Text>) { set = _AxisSet(position: position, values: values) { AxisGridLine(stroke: stroke)._parts($0) + label._parts($0) } }
+    nonisolated private init(_ position: AxisMarkPosition, _ values: AxisMarkValues, _ stroke: StrokeStyle?, _ label: AxisValueLabel<Text>) { set = _AxisSet(position: position, values: values) { AxisGridLine(stroke: stroke)._parts($0) + [_AxisPart(kind: .tick(nil), stroke: stroke)] + label._parts($0) } }
     nonisolated public init(preset: AxisMarkPreset = .automatic, position: AxisMarkPosition = .automatic, values: AxisMarkValues = .automatic, stroke: StrokeStyle? = nil) { self.init(position, values, stroke, AxisValueLabel()) }
     nonisolated public init<V: Plottable>(preset: AxisMarkPreset = .automatic, position: AxisMarkPosition = .automatic, values: [V], stroke: StrokeStyle? = nil) { self.init(position, AxisMarkValues(kind: .values(values.map { Datum($0) })), stroke, AxisValueLabel()) }
     nonisolated public init<F: FormatStyle>(format: F, preset: AxisMarkPreset = .automatic, position: AxisMarkPosition = .automatic, values: AxisMarkValues = .automatic, stroke: StrokeStyle? = nil) where F.FormatInput: Plottable, F.FormatOutput == String { self.init(position, values, stroke, AxisValueLabel(format: format)) }
@@ -567,8 +584,12 @@ public struct ChartPlotContent: View { let view: AnyView; public var body: some 
 // MARK: - Scales
 
 struct PlotScale {
+    /// How many intervals an axis has by itself, or the nearest to it.
+    static let intervals = 3
     enum Kind { case linear(Double, Double), category([String]) }
     var kind: Kind, isDate = false, length: CGFloat, flipped: Bool, pad: (CGFloat, CGFloat) = (0, 0), log = false
+    /// What its ends were rounded by, which its marks then go by.
+    var step: Double?
     private func place(_ share: CGFloat) -> CGFloat { let s = flipped ? 1 - share : share; return pad.0 + s * max(0, length - pad.0 - pad.1) }
     private func t(_ v: Double) -> Double { log ? Foundation.log(max(v, .leastNormalMagnitude)) : v }
     /// The width of one category.
@@ -587,16 +608,55 @@ struct PlotScale {
         case .category(let c): return c.isEmpty ? nil : .category(c[min(c.count - 1, max(0, Int(share * Double(c.count))))])
         }
     }
-    static func niceStep(_ span: Double, _ count: Int) -> Double {
+    /// The step whose intervals over the values are nearest `count`, and then reach least past them: of 1, 2 and 5, and 25
+    /// among whole numbers (every axis of motu's Twenty and of Data-Visualization's gallery, ios-apps run 52254263390).
+    /// Where the ends are `isFixed`, of the intervals between them.
+    static func niceStep(_ low: Double, _ high: Double, _ count: Int, isFixed: Bool = false) -> Double {
+        let span = high - low
         guard span > 0, span.isFinite else { return 1 }
-        let raw = span / Double(max(1, count)), base = pow(10, floor(log10(raw)))
-        return ([1, 2, 5, 10] as [Double]).map { $0 * base }.min { abs($0 - raw) < abs($1 - raw) }!
+        let top = Int(log10(span).rounded(.up))
+        var best = (step: 1.0, off: Double.infinity, reach: Double.infinity)
+        for power in (top - 3)...top { for digit in [1, 2, 2.5, 5] where digit != 2.5 || power >= 1 {
+            let step = digit * pow(10, Double(power)), intervals = isFixed ? (high / step + 1e-9).rounded(.down) - (low / step - 1e-9).rounded(.up) : (high / step - 1e-9).rounded(.up) - (low / step + 1e-9).rounded(.down)
+            let off = abs(intervals - Double(count)), reach = intervals * step
+            guard reach <= 2 * span + 1e-9 * step else { continue }
+            if off < best.off || (off == best.off && reach < best.reach * (1 - 1e-9)) { best = (step, off, reach) }
+        } }
+        return best.step
     }
-    static let dateSteps: [(Calendar.Component, Int, Double)] = [(.second, 1, 1), (.second, 5, 5), (.second, 15, 15), (.second, 30, 30), (.minute, 1, 60), (.minute, 5, 300), (.minute, 15, 900), (.minute, 30, 1800), (.hour, 1, 3600), (.hour, 3, 10800), (.hour, 6, 21600), (.hour, 12, 43200), (.day, 1, 86400), (.day, 2, 172_800), (.day, 7, 604_800), (.day, 14, 1_209_600), (.month, 1, 2_629_800), (.month, 3, 7_889_400), (.month, 6, 15_778_800), (.year, 1, 31_557_600), (.year, 2, 63_115_200), (.year, 5, 157_788_000), (.year, 10, 315_576_000)]
-    func ticks(_ values: AxisMarkValues, automatic: Int) -> [Datum] {
-        if case .values(let v) = values.kind { return v.filter { position($0) != nil } }
+    static let dateSteps: [(Calendar.Component, Int, Double)] = [(.second, 1, 1), (.second, 5, 5), (.second, 15, 15), (.second, 30, 30), (.minute, 1, 60), (.minute, 5, 300), (.minute, 15, 900), (.minute, 30, 1800), (.hour, 1, 3600), (.hour, 3, 10800), (.hour, 6, 21600), (.hour, 12, 43200), (.day, 1, 86400), (.day, 2, 172_800), (.day, 7, 604_800), (.day, 14, 1_209_600), (.month, 1, 2_629_800), (.month, 2, 5_259_600), (.month, 3, 7_889_400), (.month, 6, 15_778_800), (.year, 1, 31_557_600), (.year, 2, 63_115_200), (.year, 5, 157_788_000), (.year, 10, 315_576_000)]
+    /// Dates by a step of `dateSteps`, counted from the start of what holds them: every other day from the first shown, weeks
+    /// from the year's first, months from January.
+    private static func dates(_ low: Double, _ high: Double, _ step: (Calendar.Component, Int, Double)) -> [Datum] {
+        let calendar = Calendar.current, start = Date(timeIntervalSinceReferenceDate: low)
+        let isWeeks = step.0 == .day && step.1 >= 7
+        func origin(_ date: Date) -> Date {
+            let year = calendar.dateInterval(of: .year, for: date)?.start ?? date
+            if isWeeks { return calendar.dateInterval(of: .weekOfYear, for: year)?.start ?? year }
+            switch step.0 {
+            case .year: return calendar.date(from: DateComponents(year: calendar.component(.year, from: date) / step.1 * step.1)) ?? year
+            case .month: return year
+            case .day: return calendar.startOfDay(for: date)
+            case .hour: return calendar.startOfDay(for: date)
+            case .minute: return calendar.dateInterval(of: .hour, for: date)?.start ?? date
+            default: return calendar.dateInterval(of: .minute, for: date)?.start ?? date
+            }
+        }
+        let from = origin(start)
+        var out: [Datum] = [], index = 0
+        while out.count < 100, index < 1000 {
+            guard let next = calendar.date(byAdding: step.0, value: index * step.1, to: from) else { break }
+            let t = next.timeIntervalSinceReferenceDate
+            if t > high { break }
+            if t >= low { out.append(.date(t)) }
+            index += 1
+        }
+        return out
+    }
+    func ticks(_ values: AxisMarkValues) -> (at: [Datum], step: Double?, unit: Calendar.Component?) {
+        if case .values(let v) = values.kind { return (v.filter { position($0) != nil }, nil, nil) }
         switch kind {
-        case .category(let c): return c.map { .category($0) }
+        case .category(let c): return (c.map { .category($0) }, nil, nil)
         case .linear(let a, let b):
             let low = min(a, b), high = max(a, b)
             func dates(_ unit: Calendar.Component, _ n: Int, _ calendar: Calendar) -> [Datum] {
@@ -604,16 +664,16 @@ struct PlotScale {
                 while d.timeIntervalSinceReferenceDate <= high, out.count < 400 { if d.timeIntervalSinceReferenceDate >= low { out.append(.date(d.timeIntervalSinceReferenceDate)) }; guard let next = calendar.date(byAdding: unit, value: max(1, n), to: d), next > d else { break }; d = next }
                 return out
             }
-            if case .calendar(let unit, let n, let calendar) = values.kind { return isDate ? dates(unit, n, calendar ?? .current) : [] }
-            var count = automatic; if case .automatic(let n?) = values.kind { count = n }
+            if case .calendar(let unit, let n, let calendar) = values.kind { return (isDate ? dates(unit, n, calendar ?? .current) : [], nil, unit) }
+            var count = Self.intervals; if case .automatic(let n?) = values.kind { count = n }
             if isDate, high > low {
-                let raw = (high - low) / Double(max(1, count)); let s = Self.dateSteps.min { abs($0.2 - raw) < abs($1.2 - raw) }!
-                return dates(s.0, s.1, .current)
+                let raw = (high - low) / Double(max(1, count)); let s = Self.dateSteps.min { abs(Foundation.log($0.2 / raw)) < abs(Foundation.log($1.2 / raw)) }!
+                return (Self.dates(low, high, s), nil, s.0)
             }
-            var step = Self.niceStep(high - low, count); if case .step(let s) = values.kind, s > 0 { step = s }
+            var step = count == Self.intervals ? self.step ?? Self.niceStep(low, high, count, isFixed: true) : Self.niceStep(low, high, count, isFixed: true); if case .step(let s) = values.kind, s > 0 { step = s }
             let first = (low / step - 1e-9).rounded(.up), last = (high / step + 1e-9).rounded(.down)
-            guard first <= last, last - first < 400 else { return [] }
-            return Swift.stride(from: first, through: last, by: 1).map { isDate ? .date($0 * step) : .number($0 * step + 0) }
+            guard first <= last, last - first < 400 else { return ([], nil, nil) }
+            return (Swift.stride(from: first, through: last, by: 1).map { isDate ? .date($0 * step) : .number($0 * step + 0) }, step, nil)
         }
     }
 }
@@ -659,10 +719,10 @@ public struct Plot<Content: ChartContent>: _PrimitiveChartContent { let content:
 
     init(_ all: [_Mark], _ s: ChartSettings) {
         marks = all; pie = !all.isEmpty && all.allSatisfy { $0.kind == .sector }
-        for m in marks { if let n = m.by?.value ?? m.symbolBy?.value, !names.contains(n) { names.append(n) }; if let p = m.positionBy, !positions.contains(p) { positions.append(p) } }
+        for m in marks { if let n = m.by ?? m.symbolBy, !names.contains(n) { names.append(n) }; if let p = m.positionBy, !positions.contains(p) { positions.append(p) } }
         for i in marks.indices {
-            if let by = marks[i].by { marks[i].style = marks[i].style ?? style(by.value, s) }
-            if let by = marks[i].symbolBy, marks[i].symbol == nil { let shape = BasicChartSymbolShape(kind: symbols[(names.firstIndex(of: by.value) ?? 0) % symbols.count]); marks[i].symbol = { shape.path(in: $0) } }
+            if let by = marks[i].by { marks[i].style = marks[i].style ?? style(by, s) }
+            if let by = marks[i].symbolBy, marks[i].symbol == nil { let shape = BasicChartSymbolShape(kind: symbols[(names.firstIndex(of: by) ?? 0) % symbols.count]); marks[i].symbol = { shape.path(in: $0) } }
         }
         legend = names.map { ($0, style($0, s)) }
         upright = !marks.contains { $0.kind == .bar && $0.y.map { if case .category = $0.from { true } else { false } } == true && $0.x?.from.amount != nil }
@@ -684,15 +744,18 @@ public struct Plot<Content: ChartContent>: _PrimitiveChartContent { let content:
     /// Bars and areas at one place stand on each other.
     private mutating func stack() {
         let along: WritableKeyPath<_Mark, _Mark.Channel?> = upright ? \.y : \.x, across: KeyPath<_Mark, _Mark.Channel?> = upright ? \.x : \.y
-        var up: [String: Double] = [:], down: [String: Double] = [:], places: [String: [Int]] = [:]
-        for i in marks.indices where (marks[i].kind == .bar || marks[i].kind == .area) && marks[i][keyPath: along]?.to == nil {
+        var alone: [String: [Int]] = [:], up: [String: Double] = [:], down: [String: Double] = [:], places: [String: [Int]] = [:]
+        for i in marks.indices where (marks[i].kind == .bar || marks[i].kind == .area) && marks[i][keyPath: along]?.to == nil && !(marks[i][keyPath: across].map { $0.to != nil && !$0.bin } ?? false) {
             let key = "\(marks[i].kind)|\(marks[i][keyPath: across].map { "\($0.from)" } ?? "")|\(marks[i].positionBy ?? "")"
             guard let c = marks[i][keyPath: along], let v = c.from.amount else { continue }
             let base = marks[i].stacking.kind == .unstacked ? 0 : (v >= 0 ? up[key] ?? 0 : down[key] ?? 0)
+            alone[key, default: []].append(i)
             if marks[i].stacking.kind != .unstacked { if v >= 0 { up[key] = base + v } else { down[key] = base + v } }
-            marks[i][keyPath: along]!.from = .number(base); marks[i][keyPath: along]!.to = .number(base + v)
+            marks[i].isStacked = true; marks[i][keyPath: along]!.from = .number(base); marks[i][keyPath: along]!.to = .number(base + v)
             if [.normalized, .center].contains(marks[i].stacking.kind) { places[key, default: []].append(i) }
         }
+        // A bar's far end is round.
+        for list in alone.values where list.count == 1 && marks[list[0]].kind == .bar { marks[list[0]].isRoundEnded = true }
         for (key, list) in places { let total = up[key] ?? 0; guard total > 0 else { continue }
             for i in list { guard let c = marks[i][keyPath: along], let a = c.from.amount, let b = c.to?.amount else { continue }
                 let f: (Double) -> Double = marks[i].stacking.kind == .center ? { $0 - total / 2 } : { $0 / total }
@@ -711,14 +774,14 @@ public struct Plot<Content: ChartContent>: _PrimitiveChartContent { let content:
         case .automatic, nil:
             if data.contains(where: { if case .category = $0 { true } else { false } }) { return categories(data) }
             let v = data.compactMap(\.amount).filter(\.isFinite); guard var a = v.min(), var b = v.max() else { return nil }
-            var includes: Bool?, reversed = false; if case .automatic(let z, let r)? = s.domain?.kind { includes = z; reversed = r }
+            var rounded: Double?, includes: Bool?, reversed = false; if case .automatic(let z, let r)? = s.domain?.kind { includes = z; reversed = r }
             if !isDate {
                 if includes ?? (zero || (a >= 0 && a < b * 0.8)) || a == b { a = min(a, 0); b = max(b, 0) }
                 if a == b { b = a + 1 }
-                // The values' axis ends on round numbers; the one they are set along ends with them.
-                if flipped || zero { let step = PlotScale.niceStep(b - a, 4); a = (a / step + 1e-9).rounded(.down) * step; b = (b / step - 1e-9).rounded(.up) * step }
+                // Both axes end on round numbers.
+                let step = PlotScale.niceStep(a, b, PlotScale.intervals); rounded = step; a = (a / step + 1e-9).rounded(.down) * step; b = (b / step - 1e-9).rounded(.up) * step
             } else if a == b { a -= 43200; b += 43200 }
-            return reversed ? linear(b, a) : linear(a, b)
+            var scale = reversed ? linear(b, a) : linear(a, b); scale.step = rounded; return scale
         }
     }
 }
@@ -730,64 +793,82 @@ private struct ChartBody: View {
     private func sets(_ choice: ChartSettings.AxisChoice) -> [_AxisSet] {
         switch choice { case .hidden: []; case .content(let make): make(); case .automatic: AxisMarks()._sets() }
     }
-    private func ticks(_ sets: [_AxisSet], _ scale: PlotScale?, _ count: Int) -> [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])] {
+    private func ticks(_ sets: [_AxisSet], _ scale: PlotScale?) -> [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])] {
         guard let scale else { return [] }
-        return sets.flatMap { set in let t = scale.ticks(set.values, automatic: count); return t.enumerated().map { let v = AxisValue(index: $0.offset, count: t.count, datum: $0.element); return (v, set.position, set.parts(v)) } }
+        return sets.flatMap { set in let t = scale.ticks(set.values); return t.at.enumerated().map { let v = AxisValue(index: $0.offset, count: t.at.count, datum: $0.element, step: t.step, unit: t.unit); return (v, set.position, set.parts(v)) } }
     }
-    @ViewBuilder private func label(_ part: _AxisPart) -> some View {
+    @ViewBuilder private func label(_ part: _AxisPart, isCut: Bool = false) -> some View {
         if case .label(let view, _, let turn) = part.kind {
-            view.font(part.font ?? ChartLook.labelFont).foregroundStyle(part.style ?? AnyShapeStyle(ChartLook.label)).fixedSize()
+            view.font(part.font ?? ChartLook.labelFont).foregroundStyle(part.style ?? AnyShapeStyle(ChartLook.label)).lineLimit(isCut ? 1 : nil).fixedSize(horizontal: !isCut, vertical: true)
                 .rotationEffect(.degrees(turn == .vertical ? 90 : turn == .verticalReversed ? -90 : 0)).offset(part.offset)
         }
     }
 
     var body: some View {
-        let xs = ticks(sets(settings.xAxis), plan.x, 5), ys = ticks(sets(settings.yAxis), plan.y, 4)
+        let xs = ticks(sets(settings.xAxis), plan.x), ys = ticks(sets(settings.yAxis), plan.y)
+        // Names beside bars that lie are over them, in the plot.
+        let isNamed = plan.y.map { if case .category = $0.kind { true } else { false } } == true, inside = isNamed ? ys.filter { $0.position == .automatic } : []
         let showLegend = settings.legendView != nil || (settings.legend != .hidden && !plan.legend.isEmpty)
         VStack(alignment: .leading, spacing: 8) {
             if showLegend, settings.legendTop { legend }
-            if let l = settings.yLabel { l.font(ChartLook.labelFont).foregroundStyle(ChartLook.label).frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, -4) }
-            HStack(spacing: ChartLook.labelGap) {
-                if !plan.pie { column(ys.filter { $0.position == .leading }) }
-                VStack(spacing: ChartLook.labelGap) {
-                    row(xs.filter { $0.position == .top })
-                    plot(xs, ys)
-                    if !plan.pie { row(xs.filter { $0.position != .top }) }
+            if let l = settings.yLabel { l.font(ChartLook.labelFont).foregroundStyle(ChartLook.label).frame(maxWidth: .infinity, alignment: .trailing)}
+            ChartFrame {
+                plot(xs, ys, inside)
+                if !plan.pie {
+                    row(xs.filter { $0.position == .top }).layoutValue(key: ChartFrame.Side.self, value: .top)
+                    row(xs.filter { $0.position != .top }).layoutValue(key: ChartFrame.Side.self, value: .bottom)
+                    column(ys.filter { $0.position == .leading }, .trailing).layoutValue(key: ChartFrame.Side.self, value: .leading)
+                    column(ys.filter { $0.position != .leading && !(isNamed && $0.position == .automatic) }, .leading).layoutValue(key: ChartFrame.Side.self, value: .trailing)
                 }
-                if !plan.pie { column(ys.filter { $0.position != .leading }) }
             }
-            if let l = settings.xLabel { l.font(ChartLook.labelFont).foregroundStyle(ChartLook.label).frame(maxWidth: .infinity, alignment: .center) }
-            if showLegend, !settings.legendTop { legend }
+            if let l = settings.xLabel { l.font(ChartLook.labelFont).foregroundStyle(ChartLook.label).frame(maxWidth: .infinity, alignment: .leading) }
+            if showLegend, !settings.legendTop { legend.padding(.top, settings.xLabel == nil ? -3 : 0) }
         }
     }
 
     @ViewBuilder private var legend: some View {
         if let v = settings.legendView { v } else {
-            HStack(spacing: 10) { ForEach(Array(plan.legend.enumerated()), id: \.offset) { _, e in HStack(spacing: 4) { Circle().fill(e.1).frame(width: 8, height: 8); Text(e.0).font(ChartLook.labelFont).foregroundStyle(ChartLook.label) } } }
+            HStack(spacing: 8) { ForEach(Array(plan.legend.enumerated()), id: \.offset) { _, e in HStack(spacing: 5) { Circle().fill(e.1).frame(width: 8, height: 8); Text(e.0).font(ChartLook.labelFont).foregroundStyle(ChartLook.label) } } }
         }
     }
 
-    /// The labels beside the plot, each centred on its value: as wide as the widest.
-    @ViewBuilder private func column(_ ticks: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])]) -> some View {
-        let labels = ticks.flatMap { t in t.parts.filter { if case .label = $0.kind { true } else { false } }.map { (t.value.datum, $0) } }
+    private func labels(_ ticks: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])]) -> [(at: Datum, part: _AxisPart)] {
+        ticks.flatMap { t in t.parts.filter { if case .label = $0.kind { true } else { false } }.map { (t.value.datum, $0) } }
+    }
+    /// The labels beside the plot, each centred on its value: as wide as the widest, `edge` the side the plot is on.
+    @ViewBuilder private func column(_ ticks: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])], _ edge: Edge.Set) -> some View {
+        let labels = self.labels(ticks)
         if !labels.isEmpty {
-            ZStack { ForEach(labels.indices, id: \.self) { label(labels[$0].1) } }.hidden().frame(minHeight: 0, maxHeight: .infinity)
+            ZStack { ForEach(labels.indices, id: \.self) { label(labels[$0].part) } }.hidden().frame(minHeight: 0, maxHeight: .infinity)
                 .overlay { GeometryReader { g in var s = plan.y; let _ = s?.length = g.size.height
-                    ForEach(labels.indices, id: \.self) { i in if let p = s?.position(labels[i].0) { label(labels[i].1).frame(width: g.size.width, height: 0, alignment: .leading).offset(y: p) } } } }
-                .padding(.bottom, 0)
+                    ForEach(labels.indices, id: \.self) { i in if let p = s?.position(labels[i].at) { label(labels[i].part).frame(width: g.size.width, height: 0, alignment: edge == .leading ? .leading : .trailing).offset(y: p) } } } }
+                .padding(edge, ChartLook.labelGap)
         }
     }
+    /// The labels under or over the plot: a name in the middle of its place; a value after its line, cut where the plot ends.
     @ViewBuilder private func row(_ ticks: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])]) -> some View {
-        let labels = ticks.flatMap { t in t.parts.filter { if case .label = $0.kind { true } else { false } }.map { (t.value.datum, $0) } }
+        let labels = self.labels(ticks)
         if !labels.isEmpty {
-            ZStack { ForEach(labels.indices, id: \.self) { label(labels[$0].1) } }.hidden().frame(minWidth: 0, maxWidth: .infinity)
-                .overlay { GeometryReader { g in var s = plan.x; let _ = s?.length = g.size.width; let named = (s?.band ?? 0) > 0
-                    ForEach(labels.indices, id: \.self) { i in if let p = s?.position(labels[i].0) { label(labels[i].1).frame(width: named ? 0 : nil, alignment: .center).offset(x: p) } } } }
+            ZStack { ForEach(labels.indices, id: \.self) { label(labels[$0].part) } }.hidden().frame(minWidth: 0, maxWidth: .infinity)
+                .overlay(alignment: .topLeading) { GeometryReader { g in var s = plan.x; let _ = s?.length = g.size.width; let named = (s?.band ?? 0) > 0
+                    ForEach(labels.indices, id: \.self) { i in if let p = s?.position(labels[i].at) {
+                        let next = labels.indices.contains(i + 1) ? s?.position(labels[i + 1].at) : nil
+                        if named { label(labels[i].part).frame(width: 0, alignment: .center).offset(x: p) }
+                        else if isCentered(labels[i].part) { label(labels[i].part).frame(width: 0, alignment: .center).offset(x: (p + (next ?? g.size.width)) / 2) }
+                        else {
+                            let room = g.size.width - p - ChartLook.labelGap
+                            if room >= 1 { ViewThatFits(in: .horizontal) { label(labels[i].part); label(labels[i].part, isCut: true) }.frame(width: room, alignment: .leading).offset(x: p + ChartLook.labelGap) }
+                        }
+                    } } } }
+                .padding(.vertical, ChartLook.labelGap / 2).offset(y: ChartLook.labelGap / 2)
         }
     }
+    private func isCentered(_ part: _AxisPart) -> Bool { if case .label(_, let centered, _) = part.kind { centered } else { false } }
 
-    private func plot(_ xs: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])], _ ys: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])]) -> some View {
-        let area = AnyView(GeometryReader { g in PlotArea(plan: plan, size: g.size, xs: xs.map { ($0.value.datum, $0.parts) }, ys: ys.map { ($0.value.datum, $0.parts) }) }.anchorPreference(key: PlotAnchorKey.self, value: .bounds) { $0 })
+    private func plot(_ xs: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])], _ ys: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])], _ inside: [(value: AxisValue, position: AxisMarkPosition, parts: [_AxisPart])]) -> some View {
+        let area = AnyView(GeometryReader { g in PlotArea(plan: plan, size: g.size, xs: xs.map { ($0.value.datum, $0.parts) }, ys: ys.map { ($0.value.datum, $0.parts) }, nameRoom: labels(inside).isEmpty ? 0 : ChartLook.labelRow)
+            .overlay(alignment: .topLeading) { let names = labels(inside); var s = plan.y; let _ = s?.length = g.size.height
+                ForEach(names.indices, id: \.self) { i in if let p = s?.position(names[i].at) { label(names[i].part).offset(x: ChartLook.labelGap, y: p - (s?.band ?? 0) / 2 + ChartLook.labelGap) } } } }.anchorPreference(key: PlotAnchorKey.self, value: .bounds) { $0 })
         return (settings.plot?(area) ?? area)
             .backgroundPreferenceValue(PlotAnchorKey.self) { anchor in GeometryReader { g in ZStack { ForEach(settings.backgrounds.indices, id: \.self) { settings.backgrounds[$0](proxy(anchor, g)) } }.frame(width: g.size.width, height: g.size.height) } }
             .overlayPreferenceValue(PlotAnchorKey.self) { anchor in GeometryReader { g in ZStack {
@@ -800,9 +881,34 @@ private struct ChartBody: View {
     }
 }
 
+/// The plot, and the labels round it: each side as wide or as high as its labels.
+private struct ChartFrame: Layout {
+    enum Side: LayoutValueKey { case plot, top, bottom, leading, trailing; static var defaultValue: Side { .plot } }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        func ideal(_ side: Side) -> CGSize { subviews.filter { $0[Side.self] == side }.map { $0.sizeThatFits(.unspecified) }.reduce(.zero) { CGSize(width: max($0.width, $1.width), height: max($0.height, $1.height)) } }
+        let leading = ideal(.leading).width, trailing = ideal(.trailing).width, top = ideal(.top).height, bottom = ideal(.bottom).height
+        let plot = CGRect(x: bounds.minX + leading, y: bounds.minY + top, width: max(0, bounds.width - leading - trailing), height: max(0, bounds.height - top - bottom))
+        for subview in subviews {
+            let r = switch subview[Side.self] {
+            case .plot: plot
+            case .top: CGRect(x: plot.minX, y: bounds.minY, width: plot.width, height: top)
+            case .bottom: CGRect(x: plot.minX, y: plot.maxY, width: plot.width, height: bottom)
+            case .leading: CGRect(x: bounds.minX, y: plot.minY, width: leading, height: plot.height)
+            case .trailing: CGRect(x: plot.maxX, y: plot.minY, width: trailing, height: plot.height)
+            }
+            subview.place(at: r.origin, proposal: ProposedViewSize(r.size))
+        }
+    }
+}
+
 /// The plot's drawing: the grid behind, the marks in the order they were written, their notes.
 private struct PlotArea: View {
     let plan: ChartPlan, size: CGSize, xs: [(Datum, [_AxisPart])], ys: [(Datum, [_AxisPart])]
+    /// Over a bar that lies, for its name.
+    var nameRoom: CGFloat = 0
     private var x: PlotScale? { var s = plan.x; s?.length = size.width; return s }
     private var y: PlotScale? { var s = plan.y; s?.length = size.height; return s }
     private struct Drawn { let path: Path, style: AnyShapeStyle, stroke: StrokeStyle?, opacity: Double, blur: CGFloat, notes: [(_Mark.Note, CGRect)], view: (AnyView, CGPoint)? }
@@ -826,13 +932,24 @@ private struct PlotArea: View {
                 let at = p - (scale?.band ?? 0) / 2
                 ForEach(ticks[i].1.indices, id: \.self) { n in let part = ticks[i].1[n]
                     switch part.kind {
-                    case .grid: Path { q in q.move(to: vertical ? CGPoint(x: at, y: 0) : CGPoint(x: 0, y: at)); q.addLine(to: vertical ? CGPoint(x: at, y: size.height) : CGPoint(x: size.width, y: at)) }.stroke(part.style ?? AnyShapeStyle(ChartLook.grid), style: part.stroke ?? StrokeStyle(lineWidth: 0.5))
-                    case .tick(let l): Path { q in q.move(to: vertical ? CGPoint(x: at, y: size.height) : CGPoint(x: size.width, y: at)); q.addLine(to: vertical ? CGPoint(x: at, y: size.height + l) : CGPoint(x: size.width + l, y: at)) }.stroke(part.style ?? AnyShapeStyle(ChartLook.grid), style: part.stroke ?? StrokeStyle(lineWidth: 0.5))
+                    case .grid:
+                        line(part, at, 0, vertical ? size.height : size.width, vertical)
+                        if i == ticks.count - 1, let band = scale?.band, band > 0 { line(part, at + band, 0, vertical ? size.height : size.width, vertical) }
+                    case .tick(let l):
+                        // By itself, only the lines up the plot go on past it.
+                        if let l = l ?? (vertical ? ChartLook.labelRow : nil) {
+                            line(part, at, vertical ? size.height : size.width, l, vertical)
+                            if i == ticks.count - 1, let band = scale?.band, band > 0 { line(part, at + band, vertical ? size.height : size.width, l, vertical) }
+                        }
                     case .label: EmptyView()
                     }
                 }
             }
         }
+    }
+    private func line(_ part: _AxisPart, _ at: CGFloat, _ from: CGFloat, _ length: CGFloat, _ vertical: Bool) -> some View {
+        Path { q in q.move(to: vertical ? CGPoint(x: at, y: from) : CGPoint(x: from, y: at)); q.addLine(to: vertical ? CGPoint(x: at, y: from + length) : CGPoint(x: from + length, y: at)) }
+            .stroke(part.style ?? AnyShapeStyle(ChartLook.grid), style: part.stroke ?? StrokeStyle(lineWidth: ChartLook.gridWidth, dash: vertical ? ChartLook.gridDash : [], dashPhase: from))
     }
 
     @ViewBuilder private func note(_ n: _Mark.Note, _ r: CGRect) -> some View {
@@ -848,7 +965,11 @@ private struct PlotArea: View {
 
     private func marks(_ x: PlotScale?, _ y: PlotScale?) -> [Drawn] {
         if plan.pie { return sectors() }
-        var out: [Drawn] = [], joined: Set<String> = []
+        var out: [Drawn] = []
+        // The marks one line joins, by the line.
+        struct Line: Hashable { let kind: _Mark.Kind, group: String }
+        var lines: [Line: [_Mark]] = [:]
+        for m in plan.marks where m.kind == .line || m.kind == .area { lines[Line(kind: m.kind, group: m.group), default: []].append(m) }
         for m in plan.marks {
             let style = m.style ?? AnyShapeStyle(ChartLook.palette[0])
             func add(_ path: Path, stroke: StrokeStyle? = nil, frame: CGRect? = nil, view: (AnyView, CGPoint)? = nil) { out.append(Drawn(path: path.offsetBy(dx: m.offset.width, dy: m.offset.height), style: style, stroke: stroke, opacity: m.opacity, blur: m.blur, notes: m.notes.map { ($0, (frame ?? path.boundingRect).offsetBy(dx: m.offset.width, dy: m.offset.height)) }, view: view)) }
@@ -857,7 +978,11 @@ private struct PlotArea: View {
             func extent(_ c: _Mark.Channel?, _ s: PlotScale?, _ full: CGFloat, _ d: MarkDimension) -> (CGFloat, CGFloat)? {
                 guard let c else { return (0, full) }; guard let s, let a = s.position(c.from) else { return nil }
                 if let to = c.to, let b = s.position(to), !c.bin { return (min(a, b), max(a, b)) }
-                let mid = center(c, s) ?? a, room = s.band > 0 ? s.band : c.bin ? abs((c.to.flatMap { s.position($0) } ?? a) - a) : full / CGFloat(max(1, Set(plan.marks.compactMap { (full == size.width ? $0.x : $0.y)?.from }).count))
+                // (Over it, its name.)
+                let names = full == size.height && s.band > 0 ? nameRoom : 0
+                // An interval set at a number is a thin bar in the middle of it.
+                let isThin = m.kind == .bar && s.band == 0 && !c.bin && (full == size.width ? m.y : m.x).map { $0.to != nil && !$0.bin && !m.isStacked } == true
+                let mid = (center(c, s) ?? a) + names / 2, room = isThin ? ChartLook.thinBar / ChartLook.barShare : s.band > 0 ? s.band - names : c.bin ? abs((c.to.flatMap { s.position($0) } ?? a) - a) : full / CGFloat(max(1, Set(plan.marks.compactMap { (full == size.width ? $0.x : $0.y)?.from }).count))
                 var w = d.length(of: room, automatic: room * ChartLook.barShare), from = mid - w / 2
                 if let p = m.positionBy, let i = plan.positions.firstIndex(of: p) { w /= CGFloat(plan.positions.count); from += CGFloat(i) * w }
                 return (from, from + w)
@@ -865,7 +990,7 @@ private struct PlotArea: View {
             switch m.kind {
             case .bar, .rectangle:
                 guard let h = extent(m.x, x, size.width, m.width), let v = extent(m.y, y, size.height, m.height) else { continue }
-                let r = CGRect(x: h.0, y: v.0, width: h.1 - h.0, height: v.1 - v.0); add(m.corner.map { c in Path(roundedRect: r, cornerRadius: min(c, r.width / 2, r.height / 2)) } ?? Path(r), frame: r)
+                let r = CGRect(x: h.0, y: v.0, width: h.1 - h.0, height: v.1 - v.0); add(m.corner.map { c in Path(roundedRect: r, cornerRadius: min(c, r.width / 2, r.height / 2)) } ?? ended(m, r), frame: r)
             case .rule:
                 let stroke = m.line ?? StrokeStyle(lineWidth: 1)
                 if let px = center(m.x, x), m.x?.to == nil || m.x?.bin == true { let v = m.y.flatMap { extent($0, y, size.height, .automatic) } ?? (0, size.height); add(Path { $0.move(to: CGPoint(x: px, y: v.0)); $0.addLine(to: CGPoint(x: px, y: v.1)) }, stroke: stroke) }
@@ -874,9 +999,7 @@ private struct PlotArea: View {
                 guard let px = center(m.x, x), let py = center(m.y, y) else { continue }
                 symbol(m, CGPoint(x: px, y: py), add)
             case .line, .area:
-                let key = "\(m.kind)|\(m.group)"
-                if joined.insert(key).inserted {
-                    let mine = plan.marks.filter { $0.kind == m.kind && $0.group == m.group }
+                if let mine = lines.removeValue(forKey: Line(kind: m.kind, group: m.group)) {
                     let tops: [CGPoint] = mine.compactMap { n in center(n.x, x).flatMap { a in y?.position(m.kind == .area ? n.y!.to ?? n.y!.from : n.y!.from).map { CGPoint(x: a, y: $0) } } }
                     let kind = m.interpolation?.kind ?? .linear
                     if m.kind == .line { add(Path { join(tops, kind, &$0, start: true) }, stroke: m.line ?? StrokeStyle(lineWidth: ChartLook.lineWidth, lineCap: .round, lineJoin: .round)) }
@@ -891,6 +1014,16 @@ private struct PlotArea: View {
             }
         }
         return out
+    }
+
+    /// A bar's far end is round, both of an interval's; what stands on another has none.
+    private func ended(_ m: _Mark, _ r: CGRect) -> Path {
+        let c = min(ChartLook.barCorner, r.width / 2, r.height / 2), isNegative = ((plan.upright ? m.y : m.x)?.to?.amount ?? 0) < 0
+        guard m.kind == .bar, c > 0 else { return Path(r) }
+        if !m.isStacked { return Path(roundedRect: r, cornerRadius: c) }
+        guard m.isRoundEnded else { return Path(r) }
+        let top = plan.upright && !isNegative ? c : 0, bottom = plan.upright && isNegative ? c : 0, right = !plan.upright && !isNegative ? c : 0, left = !plan.upright && isNegative ? c : 0
+        return UnevenRoundedRectangle(topLeadingRadius: max(top, left), bottomLeadingRadius: max(bottom, left), bottomTrailingRadius: max(bottom, right), topTrailingRadius: max(top, right)).path(in: r)
     }
 
     private func symbol(_ m: _Mark, _ at: CGPoint, _ add: (Path, StrokeStyle?, CGRect?, (AnyView, CGPoint)?) -> Void) {

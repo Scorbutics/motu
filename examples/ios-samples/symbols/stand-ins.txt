@@ -915,6 +915,7 @@ flashlight.on.fill material-rounded/flashlight_on-fill
 flask phosphor/flask
 flask.fill phosphor-fill/flask-fill
 flip.horizontal phosphor/flip-horizontal
+flowchart own/flowchart
 folder material-rounded/folder
 folder.badge.gearshape folder_managed
 folder.badge.minus phosphor/folder-minus
@@ -1402,6 +1403,7 @@ phone.down.circle.fill circle-fill(phone.down.fill)0.176,0.373,0.647,0.245
 phone.down.fill fluent/call_end_24_filled
 phone.fill ionicons/call
 photo bootstrap/image
+photo.artframe square(photo)0.2,0.25,0.6,0.5
 photo.badge.arrow.down fluent/image_arrow_forward_24_regular
 photo.badge.checkmark bootstrap/image
 photo.badge.exclamationmark material-rounded/broken_image
@@ -1539,6 +1541,7 @@ rectangle.arrowtriangle.2.inward material-rounded/close_fullscreen
 rectangle.arrowtriangle.2.outward material-rounded/open_in_full
 rectangle.badge.checkmark fact_check
 rectangle.badge.checkmark.fill material-rounded/fact_check-fill
+rectangle.bottomhalf.filled own/rectangle.bottomhalf.filled
 rectangle.bottomhalf.inset.filled phosphor-fill/square-half-bottom-fill
 rectangle.bottomthird.inset.filled bootstrap/window-dock
 rectangle.compress.vertical compress-fill
@@ -1553,6 +1556,7 @@ rectangle.grid.2x2 material-rounded/grid_view
 rectangle.grid.2x2.fill material-rounded/grid_view-fill
 rectangle.grid.3x2 material-rounded/view_module
 rectangle.inset.filled bootstrap/pip-fill
+rectangle.lefthalf.filled own/rectangle.lefthalf.filled
 rectangle.on.rectangle fluent/slide_multiple_24_regular
 rectangle.on.rectangle.angled phosphor/cards
 rectangle.on.rectangle.angled.fill phosphor-fill/cards-fill
@@ -1567,16 +1571,18 @@ rectangle.portrait material-rounded/crop_portrait
 rectangle.portrait.and.arrow.forward bootstrap/box-arrow-right
 rectangle.portrait.and.arrow.right logout
 rectangle.portrait.fill bootstrap/file-fill
+rectangle.righthalf.filled own/rectangle.righthalf.filled
 rectangle.slash block
 rectangle.slash.fill block-fill
 rectangle.split.1x2 phosphor/square-split-vertical
 rectangle.split.1x2.fill splitscreen-fill
 rectangle.split.2x1 bootstrap/layout-split
-rectangle.split.2x1.fill phosphor-fill/square-split-vertical-fill
+rectangle.split.2x1.fill phosphor-fill/square-split-horizontal-fill
 rectangle.split.2x1.slash slash(rectangle.split.2x1)
 rectangle.split.2x1.slash.fill slash(rectangle.split.2x1.fill)
 rectangle.split.2x2 phosphor/grid-four
 rectangle.split.3x1 material-rounded/view_column
+rectangle.split.3x1.fill own/rectangle.split.3x1.fill
 rectangle.split.3x3 bootstrap/grid-3x3
 rectangle.stack bootstrap/collection
 rectangle.stack.badge.minus bootstrap/collection
@@ -1585,6 +1591,7 @@ rectangle.stack.badge.plus library_add
 rectangle.stack.badge.plus.fill material-rounded/library_add-fill
 rectangle.stack.fill bootstrap/collection-fill
 rectangle.stack.fill.badge.plus material-rounded/library_add-fill
+rectangle.tophalf.filled own/rectangle.tophalf.filled
 rectangle.topthird.inset.filled bootstrap/window-fullscreen
 rectangle.trailinghalf.inset.filled.arrow.trailing right_panel_open-fill
 repeat fluent/arrow_repeat_all_24_regular
@@ -1594,6 +1601,7 @@ repeat.1.circle.fill circle-fill(repeat.1)0.176,0.255,0.598,0.529
 repeat.circle circle(repeat)0.186,0.225,0.627,0.559
 repeat.circle.fill circle-fill(repeat)0.186,0.225,0.627,0.559
 restart material-rounded/restart_alt
+restart.circle circle(backward.end)0.275,0.314,0.441,0.382
 return material-rounded/keyboard_return
 return.left material-rounded/keyboard_return
 rhombus.fill bootstrap/diamond-fill

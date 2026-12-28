@@ -248,6 +248,25 @@ final class SkiaTests: XCTestCase {
         XCTAssertFalse(Canvas(width: 60, height: 30, scale: 3).image(file: file.path, x: 0, y: 0, width: 20, height: 10, tint: nil, opacity: 1))
     }
 
+    /// A path's fill and its clip under a projection: a card turned to its back (`rotation3DEffect`, 180°) shows
+    /// its gradient mirrored (the recording of memorize21, run 52244870549).
+    func testWhatIsProjectedIsMovedWithItsEdges() throws {
+        let stops = [Shading.Stop(location: 0, color: .black), Shading.Stop(location: 1, color: .white)]
+        let across = Shading.linear(start: VectorPath.Point(x: 0, y: 0), end: VectorPath.Point(x: 40, y: 0), stops: stops)
+        let s = try XCTUnwrap(SkiaSurface(width: 80, height: 40, scale: 1, mode: .draw, typefaces: typefaces))
+        s.projected(by: [-1, 0, 0, 0, 1, 0, 60, 0, 1]) {
+            s.clipped(to: [(svg: "M0 0 L40 0 L40 40 L0 40 Z", evenOdd: false)]) {
+                s.fill(path: "M0 0 L40 0 L40 30 Q20 40 0 30 Z", evenOdd: false, shading: across, opacity: 1)
+            }
+        }
+        let rgb = s.rgb()
+        func red(_ x: Int) -> Int { Int(rgb[(10 * 80 + x) * 3]) }
+        XCTAssertEqual(red(10), 255)
+        XCTAssertGreaterThan(red(22), 200)
+        XCTAssertLessThan(red(57), 60)
+        XCTAssertEqual(red(70), 255)
+    }
+
     /// What is placed by a matrix is turned and scaled with it, text included; what follows is not.
     func testWhatIsPlacedIsTurnedAndScaled() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("skia-placed-\(getpid()).png")

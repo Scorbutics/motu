@@ -1212,3 +1212,34 @@ They follow motu's Rooms ([52219247254](https://github.com/Scorbutics/motu/actio
 One second for a tap: 11 of the 133 have one slower (SwiftUI-Data-Visualization's time series, 9.4 s, is the worst).
 
 **What is left has no shared cause.** 24 more apps are within five errors of compiling, and hardly two of them for the same reason. From here one mend is one app.
+
+## Twenty that open, beside iOS (chosen 2026-12-28)
+
+**Written before any was seen on iOS, and nothing is mended before the score.** They are drawn from the 133 that open here, so this says how an app that opens fares, not how any app does. Of those, 66 have three screens or more within a tapping robot's reach; taken in the order of the SHA-256 of their names, less those whose task needs an account, a live server, a camera or a wearable (CameraModule, ChatUI, social-network, VRChatTracker, pekis, CoffApp, pulse, threads_swiftui, claude-island, crustacean, covid19). The first twenty count; three stand in for any that iOS's side cannot build. The steps were tried on Linux first, for spelling only.
+**About half are a library's demonstration, not a product**: that is what ordinary open SwiftUI projects that compile are, and it makes the task small.
+
+| App | Its main task |
+| --- | --- |
+| Lively | A Live Photo made of the sample: Try sample, then its editor |
+| BaseNavigationStack | Push, pop to root, a sheet with its own stack |
+| intentflow-ios | Sign in, pay |
+| SBAppPortfolio | The settings, and the catalog of apps from each of the three rows |
+| MyCardBook | Add a card, see its credits |
+| chem_aware_mobile | Search a compound |
+| SwiftUI-Data-Visualization | Each kind of chart, and back |
+| RedeemDeck | Add an app to keep codes of |
+| AwesomeNavigation | Push and pop views |
+| plantly-ios-app | Past the welcome, find a plant and read about it |
+| memorize21 | Choose a theme, turn cards (they are shuffled: their places are compared, their faces not) |
+| swiftui-hooks-form | Fill the form in and submit it |
+| SwiftUI-Animation-Masterclass | Open the demonstrations and set them going |
+| SwiftUI-UrlaunchedChristmasGift | Choose a gift and unwrap it |
+| RoutingManager | Open a document, its history, and the columns |
+| Voyager | Push, a sheet, a full screen, a link |
+| grid-compositional-layout | Open each layout, and back |
+| sfsymbols | Find a symbol and open it |
+| Factory | Change the name, then the linked page |
+| SwiftTheming | Turn the theme and its appearance |
+| SwiftCurrent (reserve) | Through the welcome, then the profile's sign-in |
+| TabBarUIAction (reserve) | The bar's tabs and its middle action |
+| ScrollViewSectionKit (reserve) | Open each style |

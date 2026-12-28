@@ -1,7 +1,9 @@
 // What an app says to a TLS connection of Network's, by Security's C functions. No connection is made by Network here
 // (its stub), so what is set is taken and nothing asks for it; a trust or an identity is the one it was made from.
 public import AppleAdditions
+#if canImport(Dispatch)
 public import Dispatch
+#endif
 public import Foundation
 
 public typealias dispatch_data_t = DispatchData

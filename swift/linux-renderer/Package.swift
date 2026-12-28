@@ -159,8 +159,8 @@ let package = Package(
     targets: [
         .target(name: "MotuProtocol"),
         .target(name: "MotuDispatch", dependencies: ["MotuCombine"]),
-        .target(name: "MotuCombine", dependencies: [
-            "AppleAdditions",
+        // (AppleAdditions for key-value observing; for a page it is AppleAdditions that needs Combine, for its queues.)
+        .target(name: "MotuCombine", dependencies: (wasm ? [] : ["AppleAdditions"]) + [
             .product(name: "OpenCombine", package: "OpenCombine"),
             // Neither builds for WASI: it has no Dispatch and no run loop.
             .product(name: "OpenCombineFoundation", package: "OpenCombine", condition: .when(platforms: [.linux, .macOS])),
@@ -218,7 +218,10 @@ package.targets.append(.target(name: "AppleStubs", path: "Sources/Device/AppleSt
 // What iOS's Foundation has and Linux's does not (ListFormatter…), done for real: app files import it
 // implicitly, as they get it from Foundation on iOS (the hosts' `-import-module AppleAdditions`).
 // (With MotuCombine for a page: the queues its timers and operations run on.)
-package.targets.append(.target(name: "AppleAdditions", dependencies: wasm ? ["MotuCombine"] : [], path: "Sources/Device/AppleAdditions"))
+package.targets.append(.target(name: "AppleAdditions", dependencies: ["MotuRegion"] + (wasm ? ["MotuCombine"] : []), path: "Sources/Device/AppleAdditions"))
+// The device's region, in place of Foundation's answers. Apart: a module that defines a symbol and calls it stops the
+// compiler's optimizer (Swift 6.3.3, for WebAssembly).
+package.targets.append(.target(name: "MotuRegion", path: "Sources/Device/MotuRegion"))
 package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditions"]))
 // CoreGraphics by another name, as QuartzCore below: the engine's, and what else apps name of it.
 package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", "CMotuInit", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))

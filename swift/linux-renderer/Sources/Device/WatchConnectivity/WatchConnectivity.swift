@@ -1,5 +1,6 @@
 // WatchConnectivity as its public documentation declares it, on a device it is not supported on (an iPad's
 // answer): there is no watch, and nothing is ever sent or received.
+import AppleAdditions
 import Foundation
 
 public enum WCSessionActivationState: Int, Sendable { case notActivated = 0, inactive, activated }

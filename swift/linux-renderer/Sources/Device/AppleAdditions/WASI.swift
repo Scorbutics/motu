@@ -241,4 +241,12 @@ open class URLSession: NSObject, @unchecked Sendable {
     open func invalidateAndCancel() {}
     open func finishTasksAndInvalidate() {}
 }
+
+/// The C library's stream, which its module leaves out: apps only pass it on.
+public struct FILE {}
+/// What a request that was answered took: none is here.
+open class URLSessionTaskMetrics: NSObject, @unchecked Sendable { open var redirectCount: Int { 0 } }
+public final class HTTPCookie: NSObject, @unchecked Sendable {}
+/// Dispatch's bytes, which nothing here makes.
+public struct DispatchData: Sendable {}
 #endif

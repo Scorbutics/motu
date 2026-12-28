@@ -1,5 +1,6 @@
 // The stores a coordinator says it has. There is one store, in memory (CoreData.swift): an added one is the same
 // one under another name and address, and no file is read: a file's metadata cannot be.
+import AppleAdditions
 import Foundation
 
 public let NSReadOnlyPersistentStoreOption = "NSReadOnlyPersistentStoreOption"

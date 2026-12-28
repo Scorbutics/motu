@@ -233,6 +233,7 @@ extension URL {
 }
 
 extension Stream {
+    #if !os(WASI)
     /// Two streams, what is written to the one read from the other: a pipe's ends.
     public class func getBoundStreams(withBufferSize bufferSize: Int, inputStream: inout InputStream?, outputStream: inout OutputStream?) {
         var ends: [Int32] = [0, 0]
@@ -242,6 +243,7 @@ extension Stream {
         inputStream = InputStream(fileAtPath: "/dev/fd/\(ends[0])")
         outputStream = OutputStream(toFileAtPath: "/dev/fd/\(ends[1])", append: true)
     }
+    #endif
 }
 
 extension Timer {

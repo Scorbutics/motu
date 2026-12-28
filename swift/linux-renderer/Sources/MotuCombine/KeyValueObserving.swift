@@ -1,3 +1,4 @@
+#if !os(WASI)
 import AppleAdditions
 import Foundation
 
@@ -22,3 +23,4 @@ extension NSObject {
         }
     }
 }
+#endif

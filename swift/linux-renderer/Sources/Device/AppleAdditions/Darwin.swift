@@ -1,7 +1,9 @@
 // The names of Darwin's C library and of Core Foundation apps use, and Linux has not. What only a Mach kernel
 // says is not answered (KERN_FAILURE).
 public import CoreFoundation
+#if canImport(Dispatch)
 public import Dispatch
+#endif
 public import Foundation
 #if canImport(FoundationNetworking)
 public import FoundationNetworking
@@ -61,7 +63,9 @@ extension URLSessionConfiguration {
 /// A queue is one of its own, in order, unless it is made concurrent: iOS 17 gives those a class.
 public typealias DispatchSerialQueue = DispatchQueue
 
+#if !os(WASI)
 public func getrusage(_ who: __rusage_who, _ usage: UnsafeMutablePointer<rusage>!) -> Int32 { getrusage(__rusage_who_t(who.rawValue), usage) }
+#endif
 /// The images dyld loaded: ELF has no Mach-O header to hand out.
 public func _dyld_image_count() -> UInt32 { 0 }
 public func _dyld_get_image_name(_ index: UInt32) -> UnsafePointer<CChar>! { nil }
@@ -91,8 +95,10 @@ public func CFErrorGetCode(_ error: NSError) -> Int { error.code }
 public func CFErrorCopyUserInfo(_ error: NSError) -> [String: Any] { error.userInfo }
 public func CFErrorCopyDescription(_ error: NSError) -> String { error.localizedDescription }
 
+#if !os(WASI)
 /// execinfo.h's, which Glibc's module leaves out: the C library has them.
 @_silgen_name("backtrace")
 public func backtrace(_ frames: UnsafeMutablePointer<UnsafeMutableRawPointer?>!, _ size: Int32) -> Int32
 @_silgen_name("backtrace_symbols_fd")
 public func backtrace_symbols_fd(_ frames: UnsafePointer<UnsafeMutableRawPointer?>!, _ size: Int32, _ fd: Int32)
+#endif

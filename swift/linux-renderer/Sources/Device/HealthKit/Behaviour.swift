@@ -1,6 +1,7 @@
 // HealthKit's stub, beyond its empty values: a device without a health store (as an iPad before iPadOS 17).
 // isHealthDataAvailable() is false, and what an app asks of the store anyway is told so, off the main thread. A type
 // is known by its identifier. Units and quantities are real (Quantities.swift).
+import AppleAdditions
 import AppleStubs
 import Foundation
 

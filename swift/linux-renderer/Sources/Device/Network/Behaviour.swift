@@ -5,6 +5,7 @@
 //            SystemConfiguration's reachability follows it too
 //
 // Unverified against the oracle: no capture reads a path.
+import AppleAdditions
 import AppleStubs
 import Foundation
 

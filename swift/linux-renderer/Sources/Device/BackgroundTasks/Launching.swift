@@ -1,4 +1,5 @@
 #if !os(WASI)
+import AppleAdditions
 import Dispatch
 #endif
 

@@ -1,9 +1,13 @@
 // What apps ask of iOS's Foundation and Dispatch every day, and Linux's have not (docs/ios-app-survey.md, "A hundred apps at once").
 import CoreFoundation
-import Dispatch
 import Foundation
+#if os(WASI)
+import WASILibc
+#else
+import Dispatch
 import FoundationNetworking
 import Glibc
+#endif
 
 // MARK: - Dispatch's units
 
@@ -19,10 +23,6 @@ extension URL {
     private static func folder(_ directory: FileManager.SearchPathDirectory, _ name: String) -> URL {
         FileManager.default.urls(for: directory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(name, isDirectory: true)
     }
-    public static var documentsDirectory: URL { folder(.documentDirectory, "Documents") }
-    public static var applicationSupportDirectory: URL { folder(.applicationSupportDirectory, "Library/Application Support") }
-    public static var cachesDirectory: URL { folder(.cachesDirectory, "Library/Caches") }
-    public static var libraryDirectory: URL { folder(.libraryDirectory, "Library") }
     public static var downloadsDirectory: URL { folder(.downloadsDirectory, "Downloads") }
     public static var picturesDirectory: URL { folder(.picturesDirectory, "Pictures") }
     public static var moviesDirectory: URL { folder(.moviesDirectory, "Movies") }
@@ -341,6 +341,7 @@ extension NotificationCenter {
     }
 }
 
+#if !os(WASI)
 // MARK: - A C stream whose bytes come from functions
 
 public typealias fpos_t = Int64
@@ -370,6 +371,7 @@ public func funopen(_ cookie: UnsafeRawPointer?, _ read: (@convention(c) (Unsafe
     guard let stream = fopencookie(own.toOpaque(), read == nil ? "wb" : write == nil ? "rb" : "rb+", functions) else { own.release(); return nil }
     return stream
 }
+#endif
 
 // MARK: - What a value's Objective-C class provides
 
@@ -396,6 +398,7 @@ open class NSException: NSObject, @unchecked Sendable {
 /// No handler is called: an uncaught exception is Objective-C's, and there are none.
 public func NSSetUncaughtExceptionHandler(_ handler: ((NSException) -> Void)?) {}
 
+#if !os(WASI)
 extension URLSession {
     /// Named without its delegate, as a function to be passed on (`session.data(from:)`).
     public func data(from url: URL) async throws -> (Data, URLResponse) { try alive(); return try await data(from: url, delegate: nil) }
@@ -405,6 +408,7 @@ extension URLSession {
         if Mirror(reflecting: self).children.contains(where: { $0.label == "invalidated" && $0.value as? Bool == true }) { throw URLError(.cancelled) }
     }
 }
+#endif
 extension NSItemProvider {
     /// What it holds, as a file that is there while the handler runs.
     @discardableResult
@@ -420,8 +424,10 @@ extension NSItemProvider {
         }
     }
 }
+#if !os(WASI)
 /// Darwin's takes what `dlopen` gives, which may be none.
 @discardableResult public func dlclose(_ handle: UnsafeMutableRawPointer?) -> Int32 { handle.map { Glibc.dlclose($0) } ?? -1 }
+#endif
 public let noErr: Int32 = 0
 
 /// Text encodings by Core Foundation's numbers; Foundation's of one that has no number of its own is the same with the top bit set.

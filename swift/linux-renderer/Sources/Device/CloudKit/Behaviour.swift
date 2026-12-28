@@ -1,6 +1,7 @@
 // CloudKit's stub, beyond its empty values: a device nobody is signed in to iCloud on, as a fresh
 // Simulator's. `accountStatus` says noAccount; what asks the container or a database for something is
 // told, off the main thread, that it is not authenticated. The `async` forms throw it.
+import AppleAdditions
 import AppleStubs
 import Foundation
 

@@ -1301,3 +1301,37 @@ What was shared, widest first: every axis of `Charts` (its steps, grids, names a
 Known and left: iOS hyphenates a long word in a narrow column (a dictionary's work, seen in one app); UIKit pages laid out by constraints are blank (SwiftCurrent, a reserve); `CAEmitterLayer`; a video made by the app.
 
 Nothing that was right is lost: the corpus is unchanged (1361 of 1652 cases at the layout stage, held out 166 of 275), and the fourteen apps recorded before have 565 of 581 items within 4 points, 567 when their clock says the same hour.
+
+## Twenty more that open, beside iOS (chosen 2026-12-28)
+
+Do the shared fixes above carry over? The same rule: apps of the two walks that open here with three screens or more, in the order of the SHA-256 of their names, the first twenty whose main task can be done alone. No fix was made for any of them, though their first two screens were seen here in the survey. They all open already, so this says nothing of apps that do not compile (37 % of the ordinary ones) or do not open.
+Left out for what they need: a live server (SwiftUISampleApp, Cuisine, nuk-unofficial-app, grok-build-ios, my-comics-app, MakeItSo), a printer (plastic), an Xcode newer than the runner's (FanPicker).
+Their steps were tried here first and mended where the step was wrong, before any iOS picture was seen. One step is known to fail here and is kept: the back button under SwiftUIGraphs' long title does nothing.
+The bar is the same: 90 % of the matched items within 4 points, nothing missing to the eye, the main task done, about a second a tap. Scored before anything is mended.
+
+| App | Its main task |
+| --- | --- |
+| swiftui-tab-bar | The custom bar's tabs, and the bar shown and hidden |
+| swiftui-new-metal-shaders | Open the shaders, and back |
+| Inpenso | Add an expense, see it listed |
+| sudoku_swiftui | Open an easy puzzle and fill a square |
+| BlurTransition | Show the blurred card and close it |
+| Tesla_Clone_Swiftui | The car, its controls, its climate |
+| QRcoder | Make a QR code of a text |
+| Contact | Edit the contact and save it |
+| SSDateTimePicker | Pick a date and a time |
+| MuscleMap | Choose a muscle |
+| Spiral | Each kind of spiral |
+| Xpendi | Sort the payments, remove one |
+| SwiftUI-Kit | Open the catalogue's pages |
+| SwiftyChat | Look at a chat and its themes |
+| Lode | Past the welcome, add a course |
+| Finance-for-teens | Read a lesson, update the savings |
+| AdvancedList | The list's four states |
+| SwiftUIGraphs | Open each kind of graph |
+| LiquidGlassTabBars | The bar's tabs and its styles |
+| Prism | Open the showcases and a template |
+| SwiftUITabPager (reserve) | Turn a pager's pages by its tabs |
+| LifeProgress (reserve) | Say one's birthday, see the life |
+| SwiftUI-ToDos-App (reserve) | Make a list and a reminder in it |
+| CBPinEntryView (reserve) | Type a code, and clear it |

@@ -1335,3 +1335,32 @@ The bar is the same: 90 % of the matched items within 4 points, nothing missing 
 | LifeProgress (reserve) | Say one's birthday, see the life |
 | SwiftUI-ToDos-App (reserve) | Make a list and a reminder in it |
 | CBPinEntryView (reserve) | Type a code, and clear it |
+
+### Scored before anything was mended (iOS: [run 52295524309](https://github.com/Scorbutics/motu/actions/runs/52295524309))
+
+**9 of the 19 that can be compared meet the bar at first sight, against 6 of 20 the last time.** Fourteen place 90 % or more of what matches within 4 points; what stops the others is a detail each, not one shared cause. Nineteen and twenty apps are few: this is an improvement, not a measure of how large a one.
+
+Four of the twenty did not build for iOS there: BlurTransition (names a newer Xcode's), Lode (its asset catalog), Tesla_Clone_Swiftui (a package fetched over SSH), swiftui-new-metal-shaders (no such scheme). The four reserves take their places. Of the speeds, all but the shaders' first page (3.3 s) are about a second or less.
+
+| App | Within 4 points | What fails (or is seen, in brackets) | Bar |
+| --- | --- | --- | --- |
+| Contact | 51/51 | | met |
+| Finance-for-teens | 84/84 | (The profile's figure is another drawing; opening takes 1.3 s) | met |
+| Inpenso | 122/132 on the six steps both sides reached | (A category's name is broken without its hyphen. On iOS the robot typed on the keyboard over the Save button, so the last four steps are not compared; here the expense is saved, listed and charted) | met |
+| LiquidGlassTabBars | 106/115 | (Apple's logo, which cannot be drawn here) | met |
+| MuscleMap | 47/47 | (Two tabs' icons are other drawings. On iOS the robot's touch missed the muscle; here it is chosen) | met |
+| SSDateTimePicker | 272/272 | | met |
+| Xpendi | 36/37 | | met |
+| SwiftUITabPager (reserve) | 118/120 | | met |
+| CBPinEntryView (reserve) | 60/60 | (A stepper at its least has its minus as dark as its plus) | met |
+| AdvancedList | every one, on the steps whose rows are not random | A long row beside an icon is cut much shorter than on iOS | no |
+| Spiral | 132/138 | A tab has no icon (`t.circle.fill`); "Points: 0" where iOS counts 39 | no |
+| SwiftyChat | 59/60 | "Dec 28, 2026 at" where iOS says "Today at"; the map is blank | no |
+| swiftui-tab-bar | 120/130 | The bar's picture is not drawn: grey for orange | no |
+| SwiftUI-ToDos-App (reserve) | 36/37 | A choice's icons are small, and the last (`exclamationmark.3`) is not there | no |
+| LifeProgress (reserve) | 16/16 | Done closes the sheet, but the life never shows: the task fails | no |
+| Prism | 31/35 | Pages have a large title where iOS has a small one | no |
+| QRcoder | 17/24 | The placeholder comes back in what is typed, and Return does not close the keyboard: the task fails | no |
+| SwiftUI-Kit | 92/136 (67 %) | A row's height by its icon (`textformat`), and a circle too small, move what is under them | no |
+| SwiftUIGraphs | 19/21, one page of nine | The back button under a long title does nothing | no |
+| sudoku_swiftui | not compared | iOS shows its Game Center sign-in over every step | not scored |

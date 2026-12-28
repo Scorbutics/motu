@@ -1364,3 +1364,24 @@ Four of the twenty did not build for iOS there: BlurTransition (names a newer Xc
 | SwiftUI-Kit | 92/136 (67 %) | A row's height by its icon (`textformat`), and a circle too small, move what is under them | no |
 | SwiftUIGraphs | 19/21, one page of nine | The back button under a long title does nothing | no |
 | sudoku_swiftui | not compared | iOS shows its Game Center sign-in over every step | not scored |
+
+### After the faults were mended (same iOS run)
+
+**15 of the 19 meet the bar once mended; 9 of 19, above, stays the score that says how an unseen app fares.** The corpus beside iOS is unchanged on every count, held out included.
+
+| App | Within 4 points | What was mended, or is left | Bar |
+| --- | --- | --- | --- |
+| QRcoder | 27/27 | What is typed goes into the text as the app has changed it | met |
+| Prism | 35/35 | A page pushed from one with no title has its own in the bar | met |
+| Spiral | 133/139 | A count set as the page is worked out shows; letters in circles are drawn | met |
+| swiftui-tab-bar | 125/130 | A photo stored on its side is turned, and masked by a material (left: its shadow's corners are square) | met |
+| SwiftUI-ToDos-App | 36/37 | A choice's symbols are the size of the text around it (left: a row with its own insets is 57 high for 44; it was 50) | met |
+| AdvancedList | every one, on the steps whose rows are not random | A row's long text leaves what is beside it its width | met |
+| SwiftyChat | 59/60 | "Today at"; left: the map is blank | no |
+| LifeProgress | 16/25 | The life shows after Done; left: that page is 5.7 points higher than on iOS | no |
+| SwiftUI-Kit | 96/136 | The circle has its size; left: a row's height by its icon (`textformat`) | no |
+| SwiftUIGraphs | 100/145, all nine pages | A tap on a back button of a chevron alone is its own, not the back swipe's; left: a list 370 wide keeps 16 points at its sides for 20 | no |
+
+### Looking for faults without iOS
+
+`oracle/apps/sweep.mjs` walks every app built, reads what the others ask for, and ranks what goes wrong by how many apps it touches. It says that something is wrong, not how it should look: iOS says that.

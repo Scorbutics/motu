@@ -8,6 +8,8 @@ struct RoomsApp: App {
 }
 
 struct Rooms: View {
+    @AppStorage("night") private var night = false
+
     var body: some View {
         TabView {
             First().tabItem { Label("One", systemImage: "star") }
@@ -28,6 +30,7 @@ struct Rooms: View {
             Text("The sixth").tabItem { Label("Six", systemImage: "bell") }
             Text("The seventh").tabItem { Text("Seven") }
         }
+        .preferredColorScheme(night ? .dark : nil)
     }
 }
 
@@ -35,6 +38,7 @@ struct First: View {
     @State private var sheet = false
     @State private var cover = false
     @State private var text = ""
+    @AppStorage("night") private var night = false
 
     var body: some View {
         VStack(spacing: 20) {
@@ -42,6 +46,13 @@ struct First: View {
             Button("A cover") { cover = true }
             Text("Its accent").foregroundColor(.accentColor).accentColor(.accentColor)
             Text("An outer accent").foregroundColor(.accentColor).accentColor(.accentColor).accentColor(.orange)
+            Button(night ? "To day" : "To night") { night.toggle() }
+            Menu("Choices") {
+                Button("Copy", systemImage: "doc.on.doc") {}
+                Button("Share") {}
+                Divider()
+                Button("Delete", role: .destructive) {}
+            }
             TextField("Type here", text: $text).accentColor(.red)
         }
         .padding()

@@ -9,7 +9,7 @@
 //     the licences), its path cropped to its ink so that it fills the measured box as the symbol's drawing fills it.
 //     Which icon: the one nearest in shape and meaning among those sets, compared with a picture of the symbol.
 // A symbol nobody measured is ESTIMATED: the icon's ink at the size other stand-ins have. Such a size says so.
-//   node build.mjs --take <node_modules>   refreshes icons.json from the sets' npm packages
+//   node build.mjs --take <node_modules>   refreshes icons.json from the sets' npm packages (--take alone: from own/ only)
 // The comparison against the oracle excludes each symbol's box (compare.mjs): only the drawing
 // inside differs, by licence.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -55,12 +55,10 @@ export function absolute(d) {
         break;
       }
       case 'A': {
-        // Its two flags may be packed with what follows them ("0 01.6").
-        const [rx, ry, turn] = [num(), num(), num()];
-        const flag = () => { const f = tokens[i][0]; tokens[i] = tokens[i].slice(1); if (!tokens[i]) i++; return f === '1'; };
-        const large = flag(), sweep = flag(), tx = ox + num(), ty = oy + num();
-        for (const c of arc(x, y, rx, ry, turn, large, sweep, tx, ty)) { out.push(['C', ...c]); lastC = null; }
-        x = tx; y = ty;
+        const [rx, ry, turn, large, sweep] = [num(), num(), num(), num(), num()], from = [x, y];
+        x = ox + num(); y = oy + num();
+        for (const c of arcCurves(from, [Math.abs(rx), Math.abs(ry)], turn * Math.PI / 180, large, sweep, [x, y])) out.push(['C', ...c]);
+        lastC = null;
         break;
       }
       case 'Q': case 'T': {
@@ -207,7 +205,7 @@ const frames = {
 function drawing(icon, list, drawn) {
   const [, kind, filled, name, at] = icon.match(/^(circle|square|slash)(-fill)?\((.+)\)(.*)$/) ?? [];
   if (!kind) return { segments: drawn[icon].paths.flatMap((d) => absolute(d)), evenOdd: drawn[icon].evenOdd };
-  const glyph = drawing(list.get(name), list, drawn), box = bounds(glyph.segments);
+  const glyph = drawing(name.includes('/') ? name : list.get(name), list, drawn), box = bounds(glyph.segments);
   if (kind === 'slash') {
     const [, , w, h] = box, side = Math.max(w, h), inside = placed(glyph.segments, box, [50 - 46 * w / side, 50 - 46 * h / side, 92 * w / side, 92 * h / side]);
     // Round the same way as the outline, so that the bar covers it rather than cutting it.
@@ -244,9 +242,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(join(here, 'uikit-metrics.json'), `{\n "about": "UIImage(systemName:) at 17 points, measured on iOS (oracle/metrics/Measure.swift): weight, scale, width without what hangs over, height, baseline from the top, and the ink's x, y, width, height.",\n "symbols": {\n${lines.join(',\n')}\n }\n}\n`);
   }
   if (process.argv[2] === '--take') {
-    const taken = {};
-    for (const icon of [...new Set(listed().values())].filter((icon) => !icon.includes('(')).sort()) {
+    // With no folder: the drawings made here only, the others as they were taken.
+    const before = JSON.parse(readFileSync(icons, 'utf8')).icons, taken = {};
+    for (const icon of [...new Set([...listed().values()].map((icon) => icon.match(/\((\w+\/.+)\)/)?.[1] ?? icon))].filter((icon) => !icon.includes('(')).sort()) {
       const [set, name] = icon.split('/');
+      if (!process.argv[3] && set !== 'own' && before[icon]) { taken[icon] = before[icon]; continue; }
       const file = [name, name.replace(/-fill$/, '')].map((n) => join(set === 'own' ? own : join(process.argv[3], sets[set]), `${n}.svg`)).find(existsSync);
       if (!file) { console.error(`build: no icon ${icon}`); process.exit(1); }
       taken[icon] = outline(readFileSync(file, 'utf8'), icon);

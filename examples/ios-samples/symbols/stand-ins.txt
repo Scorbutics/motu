@@ -1,5 +1,5 @@
 # SF Symbol names iOS draws → the drawing that stands in: set/icon, or a Material Symbols icon (icons.json; licences in icons/NOTICE).
-# circle(name)x,y,w,h, square(…) and their -fill: another symbol's drawing in a frame, in that part of it. slash(name): struck through.
+# circle(name)x,y,w,h, square(…) and their -fill: another symbol's drawing (or an icon's, set/icon) in a frame, in that part of it. slash(name): struck through.
 # Image(systemName:) with a name that is not here is empty, as iOS leaves a name it does not have, and .symbolVariant falls back.
 0.circle bootstrap/0-circle
 0.circle.fill bootstrap/0-circle-fill
@@ -42,6 +42,9 @@
 9.circle.fill bootstrap/9-circle-fill
 9.square bootstrap/9-square
 9.square.fill bootstrap/9-square-fill
+a.circle circle(own/a)0.300,0.265,0.4,0.47
+a.circle.fill circle-fill(own/a)0.300,0.265,0.4,0.47
+a.square square(own/a)0.300,0.265,0.4,0.47
 accessibility bootstrap/universal-access-circle
 accessibility.fill bootstrap/universal-access-circle
 airplane ionicons/airplane
@@ -304,6 +307,8 @@ at bootstrap/at
 at.circle circle(at)0.206,0.196,0.588,0.608
 at.circle.fill circle-fill(at)0.206,0.196,0.588,0.608
 atom phosphor/atom
+b.circle circle(own/b)0.300,0.265,0.4,0.47
+b.circle.fill circle-fill(own/b)0.300,0.265,0.4,0.47
 backward bootstrap/rewind
 backward.circle circle(backward.fill)0.137,0.314,0.647,0.373
 backward.circle.fill circle-fill(backward.fill)0.137,0.314,0.647,0.373
@@ -777,6 +782,7 @@ duffle.bag bootstrap/duffle
 duffle.bag.fill bootstrap/duffle-fill
 dumbbell phosphor/barbell
 dumbbell.fill phosphor/barbell-fill
+e.circle.fill circle-fill(own/e)0.300,0.265,0.4,0.47
 eject bootstrap/eject
 eject.fill bootstrap/eject-fill
 ellipses.bubble bootstrap/chat-dots
@@ -809,6 +815,7 @@ eurosign.circle.fill circle-fill(eurosign)0.24,0.24,0.52,0.52
 eurosign.square square(eurosign)0.239,0.25,0.413,0.5
 eurosign.square.fill square-fill(eurosign)0.239,0.25,0.413,0.5
 exclamationmark material-rounded/priority_high
+exclamationmark.3 own/exclamationmark.3
 exclamationmark.arrow.circlepath material-rounded/sync_problem
 exclamationmark.arrow.triangle.2.circlepath material-rounded/sync_problem
 exclamationmark.arrow.trianglehead.2.clockwise.rotate.90 material-rounded/sync_problem
@@ -851,7 +858,9 @@ eyedropper bootstrap/eyedropper
 eyedropper.full bootstrap/eyedropper
 eyeglasses bootstrap/eyeglasses
 eyes phosphor/eyes
-f.circle.fill circle-fill(textformat)0.3,0.3,0.4,0.4
+f.circle circle(own/f)0.300,0.265,0.4,0.47
+f.circle.fill circle-fill(own/f)0.300,0.265,0.4,0.47
+f.square square(own/f)0.300,0.265,0.4,0.47
 face.dashed phosphor/user-circle-dashed
 face.smiling material-rounded/sentiment_satisfied
 face.smiling.fill material-rounded/sentiment_satisfied-fill
@@ -947,6 +956,8 @@ fuelpump.fill local_gas_station-fill
 fuelpump.slash slash(fuelpump)
 fuelpump.slash.fill slash(fuelpump.fill)
 function function
+g.circle circle(own/g)0.300,0.265,0.4,0.47
+g.circle.fill circle-fill(own/g)0.300,0.265,0.4,0.47
 gamecontroller sports_esports
 gamecontroller.circle circle(gamecontroller.fill)0.176,0.275,0.647,0.402
 gamecontroller.circle.fill circle-fill(gamecontroller.fill)0.176,0.275,0.647,0.402
@@ -1109,6 +1120,7 @@ keyboard.badge.ellipsis bootstrap/keyboard
 keyboard.chevron.compact.down material-rounded/keyboard_hide
 keyboard.chevron.compact.down.fill material-rounded/keyboard_hide-fill
 keyboard.fill bootstrap/keyboard-fill
+l.circle.fill circle-fill(own/l)0.300,0.265,0.4,0.47
 ladybug material-rounded/bug_report-fill
 ladybug.circle circle(ladybug.fill)0.186,0.167,0.618,0.637
 ladybug.circle.fill circle-fill(ladybug.fill)0.186,0.167,0.618,0.637
@@ -1204,6 +1216,7 @@ lock.square square(lock.fill)0.293,0.207,0.402,0.576
 lock.square.fill square-fill(lock.fill)0.293,0.207,0.402,0.576
 lock.trianglebadge.exclamationmark fluent/lock_shield_20_regular
 lungs.fill bootstrap/lungs-fill
+m.circle.fill circle-fill(own/m)0.250,0.265,0.5,0.47
 macbook phosphor/laptop
 macbook.and.iphone phosphor/devices
 macwindow bootstrap/window
@@ -1282,6 +1295,7 @@ music.mic.circle.fill circle-fill(music.mic)0.225,0.225,0.529,0.539
 music.note bootstrap/music-note
 music.note.house material-rounded/home
 music.note.list bootstrap/music-note-list
+n.circle.fill circle-fill(own/n)0.300,0.265,0.4,0.47
 network fluent/globe_24_regular
 network.badge.shield.half.filled fluent/globe_shield_24_regular
 network.slash slash(network)
@@ -1297,6 +1311,7 @@ number.circle circle(number)0.284,0.245,0.431,0.5
 number.circle.fill circle-fill(number)0.284,0.245,0.431,0.5
 number.square square(number)0.261,0.217,0.478,0.554
 number.square.fill square-fill(number)0.261,0.217,0.478,0.554
+o.circle.fill circle-fill(own/o)0.300,0.265,0.4,0.47
 opticaldisc bootstrap/disc
 opticaldisc.fill bootstrap/disc-fill
 opticaldiscdrive phosphor/disc
@@ -1612,6 +1627,7 @@ rotate.left.fill rotate_90_degrees_ccw-fill
 rotate.right rotate_90_degrees_cw
 rotate.right.fill rotate_90_degrees_cw-fill
 ruler phosphor/ruler
+s.circle.fill circle-fill(own/s)0.300,0.265,0.4,0.47
 safari explore
 safari.fill explore-fill
 sailboat.fill phosphor-fill/sailboat-fill
@@ -1811,6 +1827,9 @@ sunset.circle.fill circle-fill(sunset.fill)0.206,0.186,0.578,0.529
 sunset.fill bootstrap/sunset-fill
 switch.2 bootstrap/toggles
 syringe phosphor/syringe
+t.circle circle(own/t)0.300,0.265,0.4,0.47
+t.circle.fill circle-fill(own/t)0.300,0.265,0.4,0.47
+t.square square(own/t)0.300,0.265,0.4,0.47
 tablecells bootstrap/table
 tag fluent/tag_24_regular
 tag.circle circle(tag.fill)0.225,0.245,0.539,0.539
@@ -1931,6 +1950,7 @@ tv.slash.fill slash(tv.fill)
 umbrella bootstrap/umbrella
 umbrella.fill bootstrap/umbrella-fill
 underline fluent/text_underline_24_regular
+v.circle circle(own/v)0.300,0.265,0.4,0.47
 vault phosphor/vault
 video fluent/video_24_regular
 video.badge.plus material-rounded/video_call
@@ -2015,4 +2035,4 @@ xmark.square square(xmark)0.272,0.272,0.457,0.457
 xmark.square.fill square-fill(xmark)0.272,0.272,0.457,0.457
 xmark.triangle.circle.square own/xmark.triangle.circle.square
 xmark.triangle.circle.square.fill own/xmark.triangle.circle.square.fill
-z.square.fill square-fill(textformat)0.25,0.25,0.5,0.5
+z.square.fill square-fill(own/z)0.300,0.265,0.4,0.47

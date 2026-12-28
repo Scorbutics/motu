@@ -359,7 +359,7 @@ open class MKLocalSearch: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { MKLocalSearch() } }
     public init(request: MKLocalSearch.Request) { super.init(); Behaviour.call("MapKit.MKLocalSearch.init(request:)", [self, request]) }
     public init(request: MKLocalPointsOfInterestRequest) { super.init(); Behaviour.call("MapKit.MKLocalSearch.init(request:)", [self, request]) }
-    open func start(completionHandler: @escaping @MainActor @Sendable (MKLocalSearch.Response?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLocalSearch.start(completionHandler:)", [self, completionHandler]) }
+    @preconcurrency open func start(completionHandler: @escaping @MainActor @Sendable (MKLocalSearch.Response?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLocalSearch.start(completionHandler:)", [self, completionHandler]) }
     open func start() async throws -> MKLocalSearch.Response { Stub.answer(Behaviour.value("MapKit.MKLocalSearch.start()", [self]), "MapKit.MKLocalSearch.start()") }
     open func cancel() { Behaviour.call("MapKit.MKLocalSearch.cancel()", [self]) }
     open var isSearching: Bool { get { _stubValues.get("MKLocalSearch.isSearching", "MapKit.MKLocalSearch.isSearching", Behaviour.value("MapKit.MKLocalSearch.isSearching", [self])) } }
@@ -455,7 +455,7 @@ open class MKLookAroundSceneRequest: NSObject {
     open var mapItem: MKMapItem? { get { _stubValues.get("MKLookAroundSceneRequest.mapItem", "MapKit.MKLookAroundSceneRequest.mapItem", Behaviour.value("MapKit.MKLookAroundSceneRequest.mapItem", [self])) } }
     open var isCancelled: Bool { get { _stubValues.get("MKLookAroundSceneRequest.isCancelled", "MapKit.MKLookAroundSceneRequest.isCancelled", Behaviour.value("MapKit.MKLookAroundSceneRequest.isCancelled", [self])) } }
     open var isLoading: Bool { get { _stubValues.get("MKLookAroundSceneRequest.isLoading", "MapKit.MKLookAroundSceneRequest.isLoading", Behaviour.value("MapKit.MKLookAroundSceneRequest.isLoading", [self])) } }
-    open func getSceneWithCompletionHandler(_ completionHandler: @escaping @MainActor @Sendable (MKLookAroundScene?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLookAroundSceneRequest.getSceneWithCompletionHandler(_:)", [self, completionHandler]) }
+    @preconcurrency open func getSceneWithCompletionHandler(_ completionHandler: @escaping @MainActor @Sendable (MKLookAroundScene?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLookAroundSceneRequest.getSceneWithCompletionHandler(_:)", [self, completionHandler]) }
     open var scene: MKLookAroundScene? { get { _stubValues.get("MKLookAroundSceneRequest.scene", "MapKit.MKLookAroundSceneRequest.scene", Behaviour.value("MapKit.MKLookAroundSceneRequest.scene", [self])) } }
     open func cancel() { Behaviour.call("MapKit.MKLookAroundSceneRequest.cancel()", [self]) }
 }
@@ -465,7 +465,7 @@ open class MKLookAroundSnapshotter: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { MKLookAroundSnapshotter() } }
     public init(scene: MKLookAroundScene, options: MKLookAroundSnapshotter.Options) { super.init(); Behaviour.call("MapKit.MKLookAroundSnapshotter.init(scene:options:)", [self, scene, options]) }
-    open func getSnapshotWithCompletionHandler(_ completionHandler: @escaping @MainActor @Sendable (MKLookAroundSnapshotter.Snapshot?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLookAroundSnapshotter.getSnapshotWithCompletionHandler(_:)", [self, completionHandler]) }
+    @preconcurrency open func getSnapshotWithCompletionHandler(_ completionHandler: @escaping @MainActor @Sendable (MKLookAroundSnapshotter.Snapshot?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLookAroundSnapshotter.getSnapshotWithCompletionHandler(_:)", [self, completionHandler]) }
     open var snapshot: MKLookAroundSnapshotter.Snapshot { get { _stubValues.get("MKLookAroundSnapshotter.snapshot", "MapKit.MKLookAroundSnapshotter.snapshot", Behaviour.value("MapKit.MKLookAroundSnapshotter.snapshot", [self])) } }
     open func cancel() { Behaviour.call("MapKit.MKLookAroundSnapshotter.cancel()", [self]) }
     open var isLoading: Bool { get { _stubValues.get("MKLookAroundSnapshotter.isLoading", "MapKit.MKLookAroundSnapshotter.isLoading", Behaviour.value("MapKit.MKLookAroundSnapshotter.isLoading", [self])) } }
@@ -620,7 +620,7 @@ open class MKMapItemRequest: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { MKMapItemRequest() } }
     public init(mapItemIdentifier identifier: MKMapItem.Identifier) { super.init(); _stubValues.set("MKMapItemRequest.mapItemIdentifier", identifier as MKMapItem.Identifier?); Behaviour.call("MapKit.MKMapItemRequest.init(mapItemIdentifier:)", [self, identifier]) }
     public init(mapFeatureAnnotation: MKMapFeatureAnnotation) { super.init(); _stubValues.set("MKMapItemRequest.mapFeatureAnnotation", mapFeatureAnnotation as MKMapFeatureAnnotation?); Behaviour.call("MapKit.MKMapItemRequest.init(mapFeatureAnnotation:)", [self, mapFeatureAnnotation]) }
-    open func getMapItem(completionHandler: @escaping @MainActor @Sendable (MKMapItem?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKMapItemRequest.getMapItem(completionHandler:)", [self, completionHandler]) }
+    @preconcurrency open func getMapItem(completionHandler: @escaping @MainActor @Sendable (MKMapItem?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKMapItemRequest.getMapItem(completionHandler:)", [self, completionHandler]) }
     open var mapItem: MKMapItem { get { _stubValues.get("MKMapItemRequest.mapItem", "MapKit.MKMapItemRequest.mapItem", Behaviour.value("MapKit.MKMapItemRequest.mapItem", [self])) } }
     open func cancel() { Behaviour.call("MapKit.MKMapItemRequest.cancel()", [self]) }
     open var mapItemIdentifier: MKMapItem.Identifier? { get { _stubValues.get("MKMapItemRequest.mapItemIdentifier", "MapKit.MKMapItemRequest.mapItemIdentifier", Behaviour.value("MapKit.MKMapItemRequest.mapItemIdentifier", [self])) } }
@@ -637,7 +637,7 @@ open class MKMapSnapshotter: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { MKMapSnapshotter() } }
     public init(options: MKMapSnapshotter.Options) { super.init(); Behaviour.call("MapKit.MKMapSnapshotter.init(options:)", [self, options]) }
-    open func start(completionHandler: @escaping @MainActor @Sendable (MKMapSnapshotter.Snapshot?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKMapSnapshotter.start(completionHandler:)", [self, completionHandler]) }
+    @preconcurrency open func start(completionHandler: @escaping @MainActor @Sendable (MKMapSnapshotter.Snapshot?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKMapSnapshotter.start(completionHandler:)", [self, completionHandler]) }
     open func start() async throws -> MKMapSnapshotter.Snapshot { Stub.answer(Behaviour.value("MapKit.MKMapSnapshotter.start()", [self]), "MapKit.MKMapSnapshotter.start()") }
     open func start(with queue: dispatch_queue_t, completionHandler: @escaping MKMapSnapshotter.CompletionHandler) { Behaviour.call("MapKit.MKMapSnapshotter.start(with:completionHandler:)", [self, queue, completionHandler]) }
     open func start(with queue: dispatch_queue_t) async throws -> MKMapSnapshotter.Snapshot { Stub.answer(Behaviour.value("MapKit.MKMapSnapshotter.start(with:)", [self, queue]), "MapKit.MKMapSnapshotter.start(with:)") }

@@ -86,6 +86,8 @@ function targetsOf(projectDir, type) {
     const present = [...new Set(files)].filter((p) => existsSync(p));
     return {
       name: t.name, module: (setting('PRODUCT_MODULE_NAME') ?? t.name).replace(/\$\(\w+(?::\w+)?\)/g, t.name).replace(/\W/g, '_'), sdk: setting('SDKROOT'), platforms: setting('SUPPORTED_PLATFORMS'), swift: setting('SWIFT_VERSION'),
+      // What Xcode 26 gives a new project: everything that names no actor is the main one's.
+      features: [...(setting('SWIFT_DEFAULT_ACTOR_ISOLATION') === 'MainActor' ? ['-default-isolation MainActor'] : []), ...(setting('SWIFT_APPROACHABLE_CONCURRENCY') === 'YES' ? ['InferIsolatedConformances', 'GlobalActorIsolatedTypesUsability', 'DisableOutwardActorInference', 'NonisolatedNonsendingByDefault', 'InferSendableFromCaptures'].map((f) => `-enable-upcoming-feature ${f}`) : [])],
       bareSlashRegex: setting('SWIFT_ENABLE_BARE_SLASH_REGEX') !== 'NO',
       bridging: setting('SWIFT_OBJC_BRIDGING_HEADER') ?? null, conditions: [setting('SWIFT_ACTIVE_COMPILATION_CONDITIONS') ?? ''].flat().join(' '),
       assetExtensions: setting('ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS') === 'YES',

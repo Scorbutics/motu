@@ -235,7 +235,7 @@ async function shoot(work, app, out, taps) {
       await drag(host, found.path, found.held, 100);
       msg = { action: 'state', text: msg.text };
     }
-    if (msg.action === 'drag') { await drag(host, msg.path, msg.wait); msg = { action: 'state', text: msg.path.join(',') }; }
+    if (msg.action === 'drag') { await drag(host, msg.path, msg.wait, 200); msg = { action: 'state', text: msg.path.join(',') }; }
     const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }

@@ -14,3 +14,8 @@ extension WKWebViewConfiguration {
 extension WKError {
     public var code: Code { .unknown }
 }
+
+extension WKDownload: ProgressReporting {
+    /// Nothing is ever downloaded here.
+    public var progress: Progress { Progress(totalUnitCount: 0) }
+}

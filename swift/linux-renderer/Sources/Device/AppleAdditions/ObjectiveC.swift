@@ -79,7 +79,8 @@ public struct NSKeyValueObservingOptions: OptionSet, Sendable {
 }
 /// An object whose class declares `observeValue(forKeyPath:of:change:context:)`: the source says so on Linux
 /// (oracle/apps/sources.mjs), where nothing finds a method by name.
-@MainActor public protocol KeyPathObserving: NSObject {
+/// Of no actor, as NSObject's own method is: a class that adopts it is not one of the main actor's for that.
+@preconcurrency public protocol KeyPathObserving: NSObject {
     func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?)
 }
 /// Who observes what, by a property's name. Only what a stub says has changed is told (a view's frame and

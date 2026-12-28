@@ -1186,7 +1186,7 @@ public class CMTypedTag<TypedValue>: CMTag where TypedValue : Sendable {
         public var rawCategory: CMTypedTag<TypedValue>.RawCategory = Stub.value("CoreMedia.CMTypedTag.Category.rawCategory")
         public func value(for tagValue: CMTag.Value) -> TypedValue? { Stub.answer(Behaviour.value("CoreMedia.CMTypedTag.Category.value(for:)", [self, tagValue]), "CoreMedia.CMTypedTag.Category.value(for:)") }
         public func tagValue(for value: TypedValue) -> CMTag.Value { Stub.answer(Behaviour.value("CoreMedia.CMTypedTag.Category.tagValue(for:)", [self, value]), "CoreMedia.CMTypedTag.Category.tagValue(for:)") }
-        public init(rawCategory: CMTypedTag<TypedValue>.RawCategory, valueForTagValue: @escaping @Sendable (CMTag.Value) -> TypedValue?, tagValueForValue: @escaping @Sendable (TypedValue) -> CMTag.Value) { self.rawCategory = rawCategory }
+        @preconcurrency public init(rawCategory: CMTypedTag<TypedValue>.RawCategory, valueForTagValue: @escaping @Sendable (CMTag.Value) -> TypedValue?, tagValueForValue: @escaping @Sendable (TypedValue) -> CMTag.Value) { self.rawCategory = rawCategory }
     }
 }
 public typealias CMAttachmentBearer = CFTypeRef

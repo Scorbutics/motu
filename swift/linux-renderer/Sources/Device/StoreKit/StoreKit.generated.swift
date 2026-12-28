@@ -682,7 +682,7 @@ public struct AdvancedCommerceProduct: Identifiable {
     public init(id: AdvancedCommerceProduct.ID) async throws { self.id = id }
     public struct PurchaseOption: Equatable, Hashable, Sendable {
         public init() {}
-        public static func onStorefrontChange(shouldContinuePurchase: @escaping @Sendable (Storefront) -> Bool) -> AdvancedCommerceProduct.PurchaseOption { Stub.answer(Behaviour.value("StoreKit.AdvancedCommerceProduct.PurchaseOption.onStorefrontChange(shouldContinuePurchase:)", [shouldContinuePurchase]), "StoreKit.AdvancedCommerceProduct.PurchaseOption.onStorefrontChange(shouldContinuePurchase:)") }
+        @preconcurrency public static func onStorefrontChange(shouldContinuePurchase: @escaping @Sendable (Storefront) -> Bool) -> AdvancedCommerceProduct.PurchaseOption { Stub.answer(Behaviour.value("StoreKit.AdvancedCommerceProduct.PurchaseOption.onStorefrontChange(shouldContinuePurchase:)", [shouldContinuePurchase]), "StoreKit.AdvancedCommerceProduct.PurchaseOption.onStorefrontChange(shouldContinuePurchase:)") }
         public static func ==(a: AdvancedCommerceProduct.PurchaseOption, b: AdvancedCommerceProduct.PurchaseOption) -> Bool { Stub.equal(Behaviour.value("StoreKit.AdvancedCommerceProduct.PurchaseOption.==(a:b:)", [a, b]), [a, b]) }
         public func hash(into hasher: inout Hasher) { Behaviour.call("StoreKit.AdvancedCommerceProduct.PurchaseOption.hash(into:)", [self, hasher]) }
         public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.AdvancedCommerceProduct.PurchaseOption.hashValue", [self]), "StoreKit.AdvancedCommerceProduct.PurchaseOption.hashValue") } }

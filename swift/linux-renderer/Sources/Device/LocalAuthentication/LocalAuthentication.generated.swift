@@ -44,7 +44,7 @@ open class LAContext: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { LAContext() } }
     open func canEvaluatePolicy(_ policy: LAPolicy, error: NSErrorPointer) -> Bool { Stub.answer(Behaviour.value("LocalAuthentication.LAContext.canEvaluatePolicy(_:error:)", [self, policy, error]), "LocalAuthentication.LAContext.canEvaluatePolicy(_:error:)") }
-    open func evaluatePolicy(_ policy: LAPolicy, localizedReason: String, reply: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LAContext.evaluatePolicy(_:localizedReason:reply:)", [self, policy, localizedReason, reply]) }
+    @preconcurrency open func evaluatePolicy(_ policy: LAPolicy, localizedReason: String, reply: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LAContext.evaluatePolicy(_:localizedReason:reply:)", [self, policy, localizedReason, reply]) }
     open func evaluatePolicy(_ policy: LAPolicy, localizedReason: String) async throws -> Bool { Stub.answer(Behaviour.value("LocalAuthentication.LAContext.evaluatePolicy(_:localizedReason:)", [self, policy, localizedReason]), "LocalAuthentication.LAContext.evaluatePolicy(_:localizedReason:)") }
     open func invalidate() { Behaviour.call("LocalAuthentication.LAContext.invalidate()", [self]) }
     open func setCredential(_ credential: Data?, type: LACredentialType) -> Bool { Stub.answer(Behaviour.value("LocalAuthentication.LAContext.setCredential(_:type:)", [self, credential, type]), "LocalAuthentication.LAContext.setCredential(_:type:)") }
@@ -197,7 +197,7 @@ open class LAPublicKey: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { LAPublicKey() } }
-    open func exportBytes(completion handler: @escaping @Sendable (Data?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LAPublicKey.exportBytes(completion:)", [self, handler]) }
+    @preconcurrency open func exportBytes(completion handler: @escaping @Sendable (Data?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LAPublicKey.exportBytes(completion:)", [self, handler]) }
     open var bytes: Data { get { _stubValues.get("LAPublicKey.bytes", "LocalAuthentication.LAPublicKey.bytes", Behaviour.value("LocalAuthentication.LAPublicKey.bytes", [self])) } }
 }
 extension LAPublicKey: _StubMakeable {}
@@ -226,9 +226,9 @@ open class LARight: NSObject {
     open var state: LARight.State { get { _stubValues.get("LARight.state", "LocalAuthentication.LARight.state", Behaviour.value("LocalAuthentication.LARight.state", [self])) } }
     open var tag: Int { get { _stubValues.get("LARight.tag", "LocalAuthentication.LARight.tag", Behaviour.value("LocalAuthentication.LARight.tag", [self])) } set { _stubValues.set("LARight.tag", newValue); Behaviour.call("LocalAuthentication.LARight.tag=", [self, newValue]) } }
     public init(requirement: LAAuthenticationRequirement) { super.init(); Behaviour.call("LocalAuthentication.LARight.init(requirement:)", [self, requirement]) }
-    open func authorize(localizedReason: String, completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARight.authorize(localizedReason:completion:)", [self, localizedReason, handler]) }
+    @preconcurrency open func authorize(localizedReason: String, completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARight.authorize(localizedReason:completion:)", [self, localizedReason, handler]) }
     open func authorize(localizedReason: String) async throws { Behaviour.call("LocalAuthentication.LARight.authorize(localizedReason:)", [self, localizedReason]) }
-    open func checkCanAuthorize(completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARight.checkCanAuthorize(completion:)", [self, handler]) }
+    @preconcurrency open func checkCanAuthorize(completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARight.checkCanAuthorize(completion:)", [self, handler]) }
     open func checkCanAuthorize() async throws { Behaviour.call("LocalAuthentication.LARight.checkCanAuthorize()", [self]) }
     open func deauthorize(completion handler: @escaping () -> Void) { Behaviour.call("LocalAuthentication.LARight.deauthorize(completion:)", [self, handler]) }
     open func deauthorize() async { Behaviour.call("LocalAuthentication.LARight.deauthorize()", [self]) }
@@ -245,17 +245,17 @@ open class LARightStore: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { LARightStore() } }
     open class var shared: LARightStore { get { Stub.statics.get("LARightStore.shared", "LocalAuthentication.LARightStore.shared", Behaviour.value("LocalAuthentication.LARightStore.shared", [])) } }
-    open func right(forIdentifier identifier: String, completion handler: @escaping @Sendable (LAPersistedRight?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.right(forIdentifier:completion:)", [self, identifier, handler]) }
+    @preconcurrency open func right(forIdentifier identifier: String, completion handler: @escaping @Sendable (LAPersistedRight?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.right(forIdentifier:completion:)", [self, identifier, handler]) }
     open func right(forIdentifier identifier: String) async throws -> LAPersistedRight { Stub.answer(Behaviour.value("LocalAuthentication.LARightStore.right(forIdentifier:)", [self, identifier]), "LocalAuthentication.LARightStore.right(forIdentifier:)") }
-    open func saveRight(_ right: LARight, identifier: String, completion handler: @escaping @Sendable (LAPersistedRight?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.saveRight(_:identifier:completion:)", [self, right, identifier, handler]) }
+    @preconcurrency open func saveRight(_ right: LARight, identifier: String, completion handler: @escaping @Sendable (LAPersistedRight?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.saveRight(_:identifier:completion:)", [self, right, identifier, handler]) }
     open func saveRight(_ right: LARight, identifier: String) async throws -> LAPersistedRight { Stub.answer(Behaviour.value("LocalAuthentication.LARightStore.saveRight(_:identifier:)", [self, right, identifier]), "LocalAuthentication.LARightStore.saveRight(_:identifier:)") }
-    open func saveRight(_ right: LARight, identifier: String, secret: Data, completion handler: @escaping @Sendable (LAPersistedRight?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.saveRight(_:identifier:secret:completion:)", [self, right, identifier, secret, handler]) }
+    @preconcurrency open func saveRight(_ right: LARight, identifier: String, secret: Data, completion handler: @escaping @Sendable (LAPersistedRight?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.saveRight(_:identifier:secret:completion:)", [self, right, identifier, secret, handler]) }
     open func saveRight(_ right: LARight, identifier: String, secret: Data) async throws -> LAPersistedRight { Stub.answer(Behaviour.value("LocalAuthentication.LARightStore.saveRight(_:identifier:secret:)", [self, right, identifier, secret]), "LocalAuthentication.LARightStore.saveRight(_:identifier:secret:)") }
-    open func removeRight(_ right: LAPersistedRight, completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.removeRight(_:completion:)", [self, right, handler]) }
+    @preconcurrency open func removeRight(_ right: LAPersistedRight, completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.removeRight(_:completion:)", [self, right, handler]) }
     open func removeRight(_ right: LAPersistedRight) async throws { Behaviour.call("LocalAuthentication.LARightStore.removeRight(_:)", [self, right]) }
-    open func removeRight(forIdentifier identifier: String, completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.removeRight(forIdentifier:completion:)", [self, identifier, handler]) }
+    @preconcurrency open func removeRight(forIdentifier identifier: String, completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.removeRight(forIdentifier:completion:)", [self, identifier, handler]) }
     open func removeRight(forIdentifier identifier: String) async throws { Behaviour.call("LocalAuthentication.LARightStore.removeRight(forIdentifier:)", [self, identifier]) }
-    open func removeAllRights(completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.removeAllRights(completion:)", [self, handler]) }
+    @preconcurrency open func removeAllRights(completion handler: @escaping @Sendable ((any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LARightStore.removeAllRights(completion:)", [self, handler]) }
     open func removeAllRights() async throws { Behaviour.call("LocalAuthentication.LARightStore.removeAllRights()", [self]) }
 }
 extension LARightStore: _StubMakeable {}
@@ -263,7 +263,7 @@ open class LASecret: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { LASecret() } }
-    open func loadData(completion handler: @escaping @Sendable (Data?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LASecret.loadData(completion:)", [self, handler]) }
+    @preconcurrency open func loadData(completion handler: @escaping @Sendable (Data?, (any Error)?) -> Void) { Behaviour.call("LocalAuthentication.LASecret.loadData(completion:)", [self, handler]) }
     open var rawData: Data { get { _stubValues.get("LASecret.rawData", "LocalAuthentication.LASecret.rawData", Behaviour.value("LocalAuthentication.LASecret.rawData", [self])) } }
 }
 extension LASecret: _StubMakeable {}

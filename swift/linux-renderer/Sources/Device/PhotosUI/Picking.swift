@@ -69,3 +69,10 @@ extension PHPickerViewController: MotuViewHosting {
         })
     }
 }
+
+/// No photo here moves: asked for as one, it is not there.
+extension PHLivePhoto: @retroactive Transferable, @unchecked Sendable {
+    public static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(importedContentType: .livePhoto) { _ in throw CocoaError(.fileReadCorruptFile) }
+    }
+}

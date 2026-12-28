@@ -110,7 +110,7 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
   // (Before the sources are rewritten: an extension's overrides go into the model's class.)
   const models = [], modelsDir = join(work, 'models'); mkdirSync(modelsDir, { recursive: true });
   for (const m of target.models) { const out = join(modelsDir, `${basename(m, '.xcdatamodeld')}~CoreData.swift`); try { execFileSync(codegen, [m, out], { stdio: 'ignore' }); if (existsSync(out)) models.push(out); } catch { rewriting.modelFailed = (rewriting.modelFailed ?? 0) + 1; } }
-  const main = { name: identifier(target.name), files: copy([...target.swiftFiles, ...models], join(work, identifier(target.name))), resources: target.resources, app: true };
+  const main = { name: identifier(target.name), files: copy([...target.swiftFiles, ...models], join(work, identifier(target.name))), resources: target.resources, features: target.features, app: true };
   units.push(main);
   for (const d of target.resources.filter((r) => r.endsWith('.intentdefinition'))) add(main, `${basename(d, '.intentdefinition')}~Intents.swift`, intentClasses(d));
   const symbols = assetSymbols(target.assets, 'Bundle.main', target.assetExtensions); if (symbols) add(main, 'Asset~symbols.swift', symbols);

@@ -91,6 +91,59 @@ public func CTFrameDraw(_ frame: CTFrame, _ context: CGContext) {
     context.restoreGState()
 }
 
+// MARK: - One line
+
+public final class CTLine: NSObject, @unchecked Sendable {
+    let string: NSAttributedString
+    init(_ string: NSAttributedString) { self.string = string }
+    var size: CGSize { MotuText.size(string, CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)) }
+    /// That of its first letter, as a line of one font has it.
+    var metrics: MotuFontMetrics? { string.length == 0 ? nil : (string.attribute(NSAttributedString.Key("NSFont"), at: 0, effectiveRange: nil) as? any MotuFont).map { MotuText.metrics($0.motuFace) } }
+}
+public struct CTLineBoundsOptions: OptionSet, Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static let excludeTypographicLeading = Self(rawValue: 1), excludeTypographicShifts = Self(rawValue: 2), useHangingPunctuation = Self(rawValue: 4), useGlyphPathBounds = Self(rawValue: 8), useOpticalBounds = Self(rawValue: 16)
+}
+public func CTLineCreateWithAttributedString(_ string: CFAttributedString) -> CTLine { CTLine(string) }
+/// The font's box: a glyph's own outline is not given.
+public func CTLineGetBoundsWithOptions(_ line: CTLine, _ options: CTLineBoundsOptions) -> CGRect {
+    CGRect(x: 0, y: -(line.metrics?.descent ?? 0), width: line.size.width, height: line.metrics.map { $0.ascent + $0.descent } ?? line.size.height)
+}
+@discardableResult public func CTLineGetTypographicBounds(_ line: CTLine, _ ascent: UnsafeMutablePointer<CGFloat>?, _ descent: UnsafeMutablePointer<CGFloat>?, _ leading: UnsafeMutablePointer<CGFloat>?) -> Double {
+    ascent?.pointee = line.metrics?.ascent ?? 0; descent?.pointee = line.metrics?.descent ?? 0; leading?.pointee = line.metrics?.leading ?? 0
+    return Double(line.size.width)
+}
+public func CTLineGetStringRange(_ line: CTLine) -> CFRange { CFRange(location: 0, length: line.string.length) }
+/// On the context's text position, y going up as in CTFrameDraw.
+public func CTLineDraw(_ line: CTLine, _ context: CGContext) {
+    let at = context.textPosition, size = line.size
+    context.saveGState()
+    context.concatenate(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: at.x, ty: at.y))
+    context.motuDraw(line.string, in: CGRect(x: 0, y: -(line.metrics?.ascent ?? size.height), width: ceil(size.width) + 1, height: size.height))
+    context.restoreGState()
+}
+
+public final class CTTypesetter: NSObject, @unchecked Sendable {
+    let string: NSAttributedString
+    init(_ string: NSAttributedString) { self.string = string }
+}
+public func CTTypesetterCreateWithAttributedString(_ string: CFAttributedString) -> CTTypesetter { CTTypesetter(string) }
+/// How many letters from `start` a line that wide holds: whole words, and at least one letter.
+public func CTTypesetterSuggestLineBreak(_ typesetter: CTTypesetter, _ start: CFIndex, _ width: Double) -> CFIndex {
+    let string = typesetter.string, text = string.string as NSString, rest = text.length - start
+    guard rest > 0 else { return 0 }
+    let newline = text.rangeOfCharacter(from: .newlines, range: NSRange(location: start, length: rest))
+    let most = newline.location == NSNotFound ? rest : newline.location + newline.length - start
+    func fits(_ length: Int) -> Bool { CTLine(string.attributedSubstring(from: NSRange(location: start, length: length))).size.width <= width }
+    if fits(most) { return most }
+    var held = 1, over = most
+    while over - held > 1 { let half = (held + over) / 2; if fits(half) { held = half } else { over = half } }
+    let space = text.rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards, range: NSRange(location: start, length: min(held + 1, most)))
+    return space.location == NSNotFound ? held : space.location + 1 - start
+}
+public func CTTypesetterCreateLine(_ typesetter: CTTypesetter, _ range: CFRange) -> CTLine { CTLine(part(typesetter.string, range)) }
+
 // MARK: - An attributed string's keys, which are UIKit's
 
 public let kCTFontAttributeName: CFString = NSString(string: "NSFont"), kCTForegroundColorAttributeName: CFString = NSString(string: "NSColor"), kCTKernAttributeName: CFString = NSString(string: "NSKern")

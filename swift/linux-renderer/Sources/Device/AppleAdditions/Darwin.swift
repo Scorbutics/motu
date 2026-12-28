@@ -65,6 +65,7 @@ public func getrusage(_ who: __rusage_who, _ usage: UnsafeMutablePointer<rusage>
 /// The images dyld loaded: ELF has no Mach-O header to hand out.
 public func _dyld_image_count() -> UInt32 { 0 }
 public func _dyld_get_image_name(_ index: UInt32) -> UnsafePointer<CChar>! { nil }
+public func _dyld_get_image_header(_ index: UInt32) -> UnsafePointer<UInt8>! { nil }
 
 /// Key-value coding, of what no class here keeps by name: nothing is found, and what is set is dropped. A class with
 /// values of its own (a managed object, a record) answers itself.

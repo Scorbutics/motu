@@ -383,7 +383,7 @@ final class StubWriter {
         return nil
     }
 
-    private func attributes(_ list: AttributeListSyntax?) -> String {
+    private func attributes(_ list: AttributeListSyntax?, of decl: (any DeclSyntaxProtocol)? = nil) -> String {
         guard let list else { return "" }
         var out: [String] = []
         for element in list {
@@ -400,6 +400,10 @@ final class StubWriter {
                 out.append("@preconcurrency")
             }
             out.append(a.trimmedDescription)
+        }
+        // So is a block of Objective-C's that may run anywhere: what a Swift 5 app does in it is its own affair.
+        if let decl, index.objectiveC.contains(list.root.id), decl.trimmedDescription.contains("@Sendable"), !out.contains("@preconcurrency") {
+            out.insert("@preconcurrency", at: 0)
         }
         return out.isEmpty ? "" : out.joined(separator: " ") + " "
     }
@@ -481,11 +485,11 @@ final class StubWriter {
         let symbol = "\"\(framework).\(m.id)\""
         let ownerIsClass = ownerKind(m.owner) == .classDecl || (m.owner != nil && index.types[m.owner!] == nil && inExtension && isLikelyClass(m.owner!))
         if let f = m.node.as(FunctionDeclSyntax.self) {
-            let header = "\(attributes(f.attributes))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")\(f.signature.trimmedDescription)\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
+            let header = "\(attributes(f.attributes, of: f))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")\(f.signature.trimmedDescription)\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
             if inProtocol && !defaultImplementation {
                 // Objective-C's nullable arguments are printed with defaults, which a protocol cannot have.
                 let parameters = f.signature.parameterClause.parameters.map { $0.with(\.defaultValue, nil).with(\.trailingComma, nil).trimmedDescription }
-                emit("\(attributes(f.attributes))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")(\(parameters.joined(separator: ", ")))\(f.signature.effectSpecifiers.map { " " + $0.trimmedDescription } ?? "")\(f.signature.returnClause.map { " " + $0.trimmedDescription } ?? "")\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")", depth)
+                emit("\(attributes(f.attributes, of: f))\(modifierText(f.modifiers))func \(f.name.text)\(f.genericParameterClause?.trimmedDescription ?? "")(\(parameters.joined(separator: ", ")))\(f.signature.effectSpecifiers.map { " " + $0.trimmedDescription } ?? "")\(f.signature.returnClause.map { " " + $0.trimmedDescription } ?? "")\(f.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")", depth)
             } else {
                 let returns = f.signature.returnClause?.type.trimmedDescription
                 let body: String
@@ -509,7 +513,7 @@ final class StubWriter {
         } else if let i = m.node.as(InitializerDeclSyntax.self) {
             let isConvenience = i.modifiers.contains { $0.name.text == "convenience" } || (ownerIsClass && inExtension)
             let isCoder = ownerIsClass && !inExtension && m.id.hasSuffix(".init(coder:)")
-            let header = "\(attributes(i.attributes))\(modifierText(i.modifiers, drop: isCoder ? ["override"] : [], add: isConvenience && ownerIsClass ? ["convenience"] : (isCoder ? ["required"] : [])))init\(i.optionalMark?.text ?? "")\(i.genericParameterClause?.trimmedDescription ?? "")\(i.signature.trimmedDescription)\(i.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
+            let header = "\(attributes(i.attributes, of: i))\(modifierText(i.modifiers, drop: isCoder ? ["override"] : [], add: isConvenience && ownerIsClass ? ["convenience"] : (isCoder ? ["required"] : [])))init\(i.optionalMark?.text ?? "")\(i.genericParameterClause?.trimmedDescription ?? "")\(i.signature.trimmedDescription)\(i.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
             if inProtocol && !defaultImplementation { emit(header, depth) } else {
                 let body: String
                 let args = arguments(i.signature.parameterClause, withSelf: true)
@@ -534,14 +538,14 @@ final class StubWriter {
             let accessors = binding.accessorBlock?.trimmedDescription ?? ""
             let settable = (accessors.isEmpty && v.bindingSpecifier.text == "var") || accessors.contains("set")
             if type.hasPrefix("some "), type.hasSuffix("View") {
-                emit("\(attributes(v.attributes))\(modifierText(v.modifiers))var \(name): \(type) { EmptyView() }", depth)
+                emit("\(attributes(v.attributes, of: v))\(modifierText(v.modifiers))var \(name): \(type) { EmptyView() }", depth)
             } else if inProtocol && !defaultImplementation {
-                emit("\(attributes(v.attributes))\(modifierText(v.modifiers))var \(name): \(type) { get\(settable ? " set" : "") }", depth)
+                emit("\(attributes(v.attributes, of: v))\(modifierText(v.modifiers))var \(name): \(type) { get\(settable ? " set" : "") }", depth)
             } else if let owner = m.owner, let raw = rawType(owner), let value = constant(m, typeID: owner, raw: raw) {
-                emit("\(attributes(v.attributes))\(modifierText(v.modifiers, drop: ["final"]))var \(name): \(type) { \(value) }", depth)
+                emit("\(attributes(v.attributes, of: v))\(modifierText(v.modifiers, drop: ["final"]))var \(name): \(type) { \(value) }", depth)
             } else if ownerKind(m.owner) == .structDecl && !inExtension && !isStatic && accessors.isEmpty {
                 // A C struct's field: stored, as it is on iOS.
-                emit("\(attributes(v.attributes))\(modifierText(v.modifiers))var \(name): \(type) = Stub.value(\(symbol))", depth)
+                emit("\(attributes(v.attributes, of: v))\(modifierText(v.modifiers))var \(name): \(type) = Stub.value(\(symbol))", depth)
             } else {
                 let mods = modifierText(v.modifiers, drop: ["weak", "unowned", "lazy", "final"].reduce(into: Set<String>()) { $0.insert($1) })
                 let key = "\"\(m.id)\""
@@ -550,7 +554,7 @@ final class StubWriter {
                 let get = store.map { "\($0).get(\(key), \(symbol), Behaviour.value(\(symbol), \(me)))" } ?? "Stub.answer(Behaviour.value(\(symbol), \(me)), \(symbol))"
                 let witness = "Behaviour.call(\"\(framework).\(m.id)=\", \(me == "[]" ? "[newValue]" : "[self, newValue]"))"
                 let set = store.map { " set { \($0).set(\(key), newValue); \(witness) }" } ?? " set { \(witness) }"
-                emit("\(attributes(v.attributes))\(mods)var \(name): \(type) { get { \(get) }\(settable ? set : "") }", depth)
+                emit("\(attributes(v.attributes, of: v))\(mods)var \(name): \(type) { get { \(get) }\(settable ? set : "") }", depth)
             }
         } else if let s = m.node.as(SubscriptDeclSyntax.self) {
             let header = "\(attributes(s.attributes))\(modifierText(s.modifiers))subscript\(s.genericParameterClause?.trimmedDescription ?? "")\(s.parameterClause.trimmedDescription) \(s.returnClause.trimmedDescription)\(s.genericWhereClause.map { " " + $0.trimmedDescription } ?? "")"
@@ -689,7 +693,7 @@ final class StubWriter {
                 let passed = i.signature.parameterClause.parameters.map { p in
                     (p.firstName.text == "_" ? "" : "\(p.firstName.text): ") + (p.secondName?.text ?? p.firstName.text)
                 }
-                emit("\(attributes(i.attributes))public override init\(i.signature.trimmedDescription) { super.init(\(passed.joined(separator: ", "))) }", depth)
+                emit("\(attributes(i.attributes, of: i))public override init\(i.signature.trimmedDescription) { super.init(\(passed.joined(separator: ", "))) }", depth)
             }
             ancestor = superclass(of: sup)
         }

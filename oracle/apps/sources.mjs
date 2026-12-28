@@ -222,7 +222,7 @@ function observers(files) {
     // What a class of its own adopts is said in its head (one nested in a private type has no other place to say it), so
     // that what changes finds it (AppleAdditions' KeyPathObserving).
     const edits = [];
-    each(text, (c, start, m) => { if (m) edits.push(below(c[2]) ? [start + m.index, 'override '] : [start - 1, /\bwhere\b/.test(c[0].slice(c[0].indexOf('class '))) ? '' : ', KeyPathObserving ']); return -1; });
+    each(text, (c, start, m) => { if (m) edits.push(below(c[2]) ? [start + m.index, 'override '] : [start - 1, /\bwhere\b/.test(c[0].slice(c[0].indexOf('class '))) ? '' : ', @preconcurrency KeyPathObserving ']); return -1; });
     return [f, edits.sort((a, b) => b[0] - a[0]).reduce((t, [at, code]) => t.slice(0, at).replace(code.startsWith(',') ? /\s+$/ : /$^/, '') + code + t.slice(at), text)];
   });
 }

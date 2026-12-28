@@ -17,7 +17,7 @@ public struct GlassProminentButtonStyle: PrimitiveButtonStyle {
 /// A view or a modifier in Xcode's own library.
 public struct LibraryItem {
     public struct Category: Sendable {
-        public static let effects = Self(), layout = Self(), control = Self(), other = Self()
+        public static let effect = Self(), layout = Self(), control = Self(), other = Self()
     }
     public init<SnippetExpressionType>(_ snippet: @autoclosure @escaping () -> SnippetExpressionType, visible: Bool = true, title: String? = nil, category: Category = .other, matchingSignature: String? = nil) {}
 }
@@ -56,4 +56,9 @@ public struct SidebarCommands: Commands {
 public struct ToolbarCommands: Commands {
     public init() {}
     public var body: some Commands { EmptyCommands() }
+}
+
+extension View {
+    /// The menu iOS opens at a bar's title: NOT DRAWN, so what is only in it cannot be reached here.
+    nonisolated public func toolbarTitleMenu<C: View>(@ViewBuilder content: () -> C) -> some View { self }
 }

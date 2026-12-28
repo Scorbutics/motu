@@ -206,7 +206,8 @@ run one, so another machine lends it through an SSH reverse tunnel:
     motu lagoon publish --remote --native-web motu/android/build/lagoon-web --native-server /__motu_renderer
 
 The Caddyfile forwards `/__motu_renderer` to the tunnel's end (127.0.0.1:8788). The strip above the phone
-then offers "Server" and "In this browser"; the browser is the default. On the server, one person can hold
+then offers "Server" and "In this browser"; the browser is the default. "Server" is listed only while the
+tunnel answers: with nothing behind it the strip says that server rendering is not available. On the server, one person can hold
 the live phone at a time (a second is told it
 is busy; a phone left idle for two minutes may be taken). A public renderer refuses `shutdown`,
 `bench` and `frames`: stop it on its own machine.

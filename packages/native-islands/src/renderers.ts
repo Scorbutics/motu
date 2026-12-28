@@ -140,6 +140,48 @@ export function forApp(url: string | undefined): string | undefined {
   }
 }
 
+/** How long a renderer may take to answer before it counts as not there. */
+const ANSWER_MS = 6000;
+
+/**
+ * Whether anything listens at a renderer's address. Asked in plain HTTP, never with a WebSocket: a hub
+ * starts an app's renderer for a WebSocket, and a page that only wants to know must not start one. A
+ * lagoon host with no renderer behind it says so itself (502 to 504: its proxy found nobody). From another
+ * origin the status cannot be read, so any answer counts.
+ */
+export async function answers(url: string): Promise<boolean> {
+  const g = globalThis as { location?: Location };
+  const at = url.replace(/^ws/i, 'http');
+  const own = new URL(at).origin === g.location?.origin;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), ANSWER_MS);
+  try {
+    const r = await fetch(at, { cache: 'no-store', credentials: own ? 'same-origin' : 'omit', mode: own ? 'same-origin' : 'no-cors', signal: stop.signal });
+    void r.body?.cancel();
+    return !(own && r.status >= 502 && r.status <= 504);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Whether this page may look for a renderer on the viewer's own computer without the browser asking them
+ * first: a page served from that computer, or one they already allowed. Not known is no.
+ */
+export async function mayLookLocally(): Promise<boolean> {
+  const g = globalThis as { location?: Location; navigator?: Navigator };
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(g.location?.hostname ?? '')) return true;
+  // The permission's name, newest first: a browser refuses a name it does not know.
+  for (const name of ['loopback-network', 'local-network-access']) {
+    try {
+      return (await g.navigator!.permissions.query({ name: name as PermissionName })).state === 'granted';
+    } catch { /* the next name */ }
+  }
+  return false;
+}
+
 const CHOICE = 'motu.native.renderer';
 
 function store(kind: 'localStorage'): Storage | undefined {

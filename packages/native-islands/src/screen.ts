@@ -3,7 +3,7 @@ import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type 
 import { LAB_CSS, LabPanel, type LabAnswer, type LabRecipe } from './lab-ui.js';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { type NativeBoot, type NativePlatform, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
-import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, automated, chooseGpu, chooseRenderer, gpu, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
+import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, answers, automated, chooseGpu, chooseRenderer, gpu, mayLookLocally, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
 import { type DrawingStep, drawing as drawingOf } from './drawing.js';
 import { type LayerPlace, type LiveLayer, type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
 
@@ -226,6 +226,8 @@ function defineScreen(): void {
       /** Shown only while someone else holds the live phone: asks for it again (see #lostLive). */
       #retakeButton?: HTMLButtonElement;
       #soundButton?: HTMLButtonElement;
+      /** The places this app can run at that answered (#whereItRuns). */
+      #places = new Set<RendererKind>();
       /** This page hears the app (see #setSound). */
       #sound?: { out: SoundOut; reopenOff: () => void };
       /** The bezel's progress bar: the RENDERER at work on an input (a new Activity opening), never the app. */
@@ -932,7 +934,7 @@ function defineScreen(): void {
           el.textContent = 'Loading a part of the app this page did not have yet…';
         } else if (h.state === 'stuck') {
           el.textContent = `The renderer has been on “${h.busy}” for ${Math.round((h.ms ?? 0) / 1000)} s without answering: it is stuck. `
-            + (this.shadowRoot?.querySelector('.where') ? 'Restart it, or choose another place for it to run.' : 'It needs restarting.');
+            + ((this.shadowRoot?.querySelectorAll('.where option:enabled').length ?? 0) > 1 ? 'Restart it, or choose another place for it to run.' : 'It needs restarting.');
           if (was !== 'stuck') this.#say(`The renderer is stuck on “${h.busy}”`, 'error');
         } else if (was !== 'ok' && was !== 'loading') {
           this.#say('The renderer answers again');
@@ -1004,7 +1006,7 @@ function defineScreen(): void {
             // One live phone per renderer process: someone else holds it.
             client.onStream(null);
             this.#streaming = false;
-            const other = [renderers().local && '"This computer"', renderers().browser && '"In this browser"'].filter(Boolean);
+            const other = [this.#places.has('local') && '"This computer"', renderers().browser && '"In this browser"'].filter(Boolean);
             this.#lostLive(other.length
               ? `Someone else is using the live phone on the server, so this one shows settled frames (taps work, scrolling does not). Switch to ${other.join(' or ')} to use your own.`
               : 'Someone else is using the live phone on this renderer, so this one shows settled frames (taps work, scrolling does not). “Take the phone back” asks for it again.');
@@ -1016,6 +1018,81 @@ function defineScreen(): void {
           client.onStream(null);
           this.frames();
         });
+      }
+
+      /**
+       * Where Android runs, when the lagoon offers a choice: a renderer process (fast, one person at a time),
+       * one on this computer (`motu renderer`: fast, yours), or this browser (anyone, a long first start).
+       * Kept per browser; taking it reloads the page.
+       *
+       * Only the places that ANSWER are listed. With no renderer process to choose, a note says so instead. This
+       * computer is looked at when the browser would not ask the person about it, else when they press the
+       * note's button. The place this page is already using stays listed, said to be unavailable: a list
+       * that shows another one would lie, and it is where the person picks another.
+       */
+      #whereItRuns(setup: HTMLElement, field: (label: string, control: HTMLElement) => HTMLElement): void {
+        const offered = renderers();
+        const { server, local } = offered;
+        if (!local) return; // served from the project: its renderer is the only place
+        const now = renderer();
+        const up = new Map<RendererKind, boolean>(offered.browser ? [['browser', true]] : []);
+        const where = document.createElement('select');
+        where.className = 'where';
+        where.setAttribute('part', 'renderer');
+        where.setAttribute('aria-label', `Where ${this.#systemName()} runs`);
+        where.addEventListener('change', () => chooseRenderer(where.value as RendererKind));
+        const runs = field('Runs', where);
+        const note = document.createElement('span');
+        note.className = 'note';
+        note.setAttribute('part', 'renderer-note');
+        note.setAttribute('role', 'status');
+        const look = document.createElement('button');
+        look.type = 'button';
+        look.className = 'look';
+        look.textContent = 'Look on this computer';
+        look.title = `Use a renderer you start in the project (${LOCAL_RENDERER_COMMAND}). The browser may ask you to allow it.`;
+        let known = false;
+        let looked = false;
+        const show = (): void => {
+          this.#places = new Set([...up].filter(([, yes]) => yes).map(([k]) => k));
+          const options: HTMLOptionElement[] = [];
+          for (const [k, label] of [['server', 'Server'], ['local', 'This computer'], ['browser', 'In this browser']] as const) {
+            if (k === 'browser' && offered.browserUnavailable) {
+              // The in-browser renderer this app cannot have (it ships native libraries): greyed out with why.
+              options.push(Object.assign(new Option(`${label} — not available`, k), { disabled: true, title: offered.browserUnavailable }));
+            } else if (up.get(k) || k === now) {
+              options.push(new Option(up.get(k) === false ? `${label} — not available` : label, k));
+            }
+          }
+          where.replaceChildren(...options);
+          where.value = now;
+          where.title = [
+            up.get('server') && `Server: ${this.#systemName()} runs on a machine and the frames are streamed.`,
+            up.get('local') && `This computer: the renderer you started in the project (${LOCAL_RENDERER_COMMAND}).`,
+            offered.browser && `In this browser: ${this.#systemName()} runs here (the first start downloads it).`,
+            offered.browserUnavailable && `In this browser — not available: ${offered.browserUnavailable}.`,
+          ].filter(Boolean).join(' ');
+          runs.hidden = options.length < 2;
+          const none = known && !up.get('server') && !up.get('local');
+          note.textContent = !none ? ''
+            : looked && !up.get('local') ? `Server rendering is not available, and no renderer runs on this computer. To start one, in the project: ${LOCAL_RENDERER_COMMAND}`
+            : 'Server rendering is not available.';
+          note.hidden = !none;
+          look.textContent = looked ? 'Look again' : 'Look on this computer';
+          look.hidden = !known || !!up.get('local');
+        };
+        const lookLocally = async (): Promise<void> => { up.set('local', await answers(local)); };
+        look.addEventListener('click', () => {
+          look.disabled = true;
+          void lookLocally().then(() => { looked = true; look.disabled = false; show(); });
+        });
+        show();
+        setup.prepend(runs, note, look);
+        void Promise.all([
+          server && answers(server).then((yes) => { up.set('server', yes); }),
+          // Chosen already: this page is connecting there, so asking adds no question.
+          now === 'local' ? lookLocally() : mayLookLocally().then((may) => (may ? lookLocally() : undefined)),
+        ]).then(() => { known = true; show(); });
       }
 
       /**
@@ -1036,7 +1113,7 @@ function defineScreen(): void {
           return;
         }
         if (!client.canStream) {
-          this.#say('Sound needs a renderer process ("Server" or "This computer"): this browser\'s renderer sends none.', 'error');
+          this.#say('Sound needs server rendering: this browser\'s renderer sends none.', 'error');
           return;
         }
         const out = new SoundOut();
@@ -1403,6 +1480,9 @@ function defineScreen(): void {
   border-radius: 14px; background: #161b22; color: #9aa4b2; font: 12px/1.6 system-ui, sans-serif; }
 .setup:empty { display: none; }
 .setup label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.setup [hidden] { display: none; }
+.setup .note { flex: 1 1 200px; white-space: normal; }
+.setup .look { font: inherit; color: #e6e8eb; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .setup .again { white-space: nowrap; margin-left: auto; }
 /* THE TURN (#startTurn): the phone lies over what is beside it while the app is laid out again. */
 :host([data-motu-turning]) .device { z-index: 5; will-change: transform; }
@@ -1639,31 +1719,7 @@ function defineScreen(): void {
           sized.className = 'sized';
           setup.append(sized);
         }
-        // Where Android runs, when the lagoon offers a choice: a renderer process (fast, one person at a
-        // time), one on this computer (`motu renderer`: fast, yours), or this browser (anyone, a long first
-        // start). Kept per browser; taking it reloads the page.
-        const offered = renderers();
-        const choices = ([['server', 'Server'], ['local', 'This computer'], ['browser', 'In this browser']] as const)
-          .filter(([k]) => offered[k]);
-        // The in-browser renderer this app cannot have (it ships native libraries) is still shown, greyed
-        // out with why — a choice that silently is not there reads as a lagoon that forgot it.
-        if (choices.length > 1 || (choices.length && offered.browserUnavailable)) {
-          const where = document.createElement('select');
-          where.className = 'where';
-          where.setAttribute('part', 'renderer');
-          where.setAttribute('aria-label', `Where ${this.#systemName()} runs`);
-          for (const [k, label] of choices) where.append(new Option(label, k));
-          if (offered.browserUnavailable) {
-            const no = Object.assign(new Option('In this browser — not available', 'browser'), { disabled: true, title: offered.browserUnavailable });
-            where.append(no);
-          }
-          where.value = renderer();
-          where.title = `Server: ${this.#systemName()} runs on a machine and the frames are streamed. This computer: a renderer you start in the project (`
-            + LOCAL_RENDERER_COMMAND + `). In this browser: ${this.#systemName()} runs here (the first start downloads it).`
-            + (offered.browserUnavailable ? ` In this browser — not available: ${offered.browserUnavailable}.` : '');
-          where.addEventListener('change', () => chooseRenderer(where.value as RendererKind));
-          setup.prepend(field('Runs', where));
-        }
+        this.#whereItRuns(setup, field);
         if (relaunch) setup.append(relaunch);
         // Immersive: in (⛶, on a smaller screen) and out (✕), and what happened, as a bottom sheet.
         const enter = document.createElement('button');

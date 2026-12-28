@@ -1,0 +1,49 @@
+# What the lagoon's in-browser snapshot is warmed on: the app used as a person would, so that no first use of
+# anything waits for its code. Read by packages/android-browser/wjasm/robo/lagoon.sh; the steps are robo/tour.js's.
+app com.example.inspect
+display 412x795
+observe com.example.inspect.CheckInFragment com.example.inspect.ChecklistFragment com.example.inspect.PhotosFragment com.example.inspect.SiteInfoFragment com.example.inspect.TiltFragment com.example.inspect:layout/activity_inspection
+
+press SYNC
+wait 60
+press Due Riverside Primary School 14 Mill Lane Last inspected 2025-09-12
+press Panels clean and undamaged
+# The notes: typed in, tapped again (a field with text shows Android's cursor handle), corrected.
+press Notes for the office
+text Tiles ok
+press Tiles ok
+wait 60
+key Backspace
+press More options
+back
+back
+press Due Hollis & Daughters Bakery 3 Quay Street Never inspected
+back
+
+# Beyond the snapshot: what a longer session needs, sent to the page in the background once the app runs.
+snapshot
+press Due Riverside Primary School 14 Mill Lane Last inspected 2025-09-12
+press CHECK IN
+answer allow
+press Panels clean and undamaged
+press Mounting rails secure, no rust
+press Cables clipped, no chafing
+press Inverter shows no fault
+press Roof membrane intact around fixings
+press TAKE PHOTO
+back
+turn 795x412
+turn 412x795
+press SUBMIT REPORT
+back
+press SYNC
+launch
+press Due Hollis & Daughters Bakery 3 Quay Street Never inspected
+press SUBMIT REPORT
+press More options
+press Map
+back
+launch
+press Due Elm Court (block B) Elm Court, Redland Last inspected 2025-03-02
+press EMAIL REPORT
+back

@@ -217,10 +217,12 @@ let native = false;
 // loaded by default on the pages that show the live view (?live, ?app; ?cpu opts out).
 const nativeGl = join(BUILD, 'native-out-gl');
 if (existsSync(join(nativeGl, 'motu_native.wasm'))) cpSync(nativeGl, join(OUT, 'native-gl'), { recursive: true });
-if (existsSync(join(nativeOut, 'motu_native.wasm'))) {
+// WjASM has those natives in its own engine: for it (MOTU_WJASM=1, wjasm/robo/lagoon.sh) only the data below.
+const cheerpj = existsSync(join(nativeOut, 'motu_native.wasm'));
+if (cheerpj || process.env.MOTU_WJASM === '1') {
   const nat = join(OUT, 'native');
   mkdirSync(join(nat, 'fonts'), { recursive: true });
-  cpSync(nativeOut, nat, { recursive: true });
+  if (cheerpj) cpSync(nativeOut, nat, { recursive: true });
   cpSync(join(HERE, 'aosp-wasm/jni/motu_jni.mjs'), join(nat, 'motu_jni.mjs'));
   const gradle = join(homedir(), '.gradle/caches/modules-2/files-2.1/org.robolectric/nativeruntime-dist-compat');
   const dist = execFileSync('find', [gradle, '-name', 'nativeruntime-dist-compat-*.jar']).toString().trim().split('\n').pop();
@@ -255,7 +257,7 @@ if (existsSync(join(nativeOut, 'motu_native.wasm'))) {
   execFileSync('unzip', ['-oqj', dist, 'hyphen-data/*', '-d', join(nat, 'hyphen-data')]);
   // The loader copies these into /files/ (java.io.File needs a real directory; /app/ is HTTP).
   writeFileSync(join(nat, 'fonts/files.txt'), ['fonts.xml', ...fonts.map((f) => f.replace(/.*>(.*)<.*/, '$1')), SYMBOLS, ...extra].join('\n') + '\n');
-  native = true;
+  native = cheerpj;
 }
 
 // CONTENT-ADDRESSED copies, so a browser keeps them (serve.mjs: /h/ is immutable) and a second boot asks

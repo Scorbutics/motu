@@ -639,6 +639,9 @@ const STATES: [string, string][] = [
   ['denied', 'Denied (asks again)'], ['denied-forever', "Denied — don't ask again"],
 ];
 
+/** `ACCESS_FINE_LOCATION` as words; the constant itself stays in the row's title. */
+export const permissionName = (short: string) => short.charAt(0).toUpperCase() + short.slice(1).toLowerCase().replace(/_/g, ' ');
+
 export class DevicePanel {
   readonly el: HTMLElement;
   #parts: Record<string, HTMLElement> = {};
@@ -853,7 +856,7 @@ export class DevicePanel {
           const sel = this.#input(`perm.${p.name}`, el('select')) as HTMLSelectElement;
           for (const [v, t] of STATES) sel.append(new Option(t, v));
           sel.addEventListener('change', () => this.set({ permissions: { [p.name]: sel.value } }));
-          row.append(el('span', 'dev-perm-name', p.short), sel);
+          row.append(el('span', 'dev-perm-name', permissionName(p.short)), sel);
           row.title = p.name;
           pb.append(row);
         }
@@ -1043,38 +1046,5 @@ export const DEVICE_CSS = `
   font: 12px system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.3); pointer-events: none; }
 .device.buzzing { animation: buzz 70ms linear infinite; }
 @keyframes buzz { 0% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-.3deg); } 75% { transform: translateX(2px) rotate(.3deg); } }
-@media (prefers-reduced-motion: reduce) { .device.buzzing { animation: none; box-shadow: 0 0 0 3px #a78bfa; } }
-.events-tabs { display: flex; gap: 4px; }
-.events-tab { font: 600 13px system-ui, sans-serif; color: #8b949e; background: none; border: 0; border-bottom: 2px solid transparent; padding: 2px 4px; cursor: pointer; }
-.events-tab[aria-selected="true"] { color: #e6e8eb; border-bottom-color: #58a6ff; }
-.events-pane[hidden] { display: none; }
-.events-pane { overflow-y: auto; min-height: 0; }
-.events-list li[data-kind="device"] { border-left-color: #a78bfa; }
-.events-list li[data-kind="warn"] { border-left-color: #f59e0b; }
-.dev { display: grid; gap: 10px; }
-.dev-sec { display: grid; gap: 6px; padding: 8px; border-radius: 10px; background: #0d1117; }
-.dev-h { margin: 0; font: 600 12px system-ui, sans-serif; color: #c9d1d9; text-transform: uppercase; letter-spacing: .05em; }
-.dev-body { display: grid; gap: 6px; }
-.dev-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.dev-check { display: inline-flex; align-items: center; gap: 4px; }
-.dev-num { width: 72px; font: 12px system-ui, sans-serif; background: #161b22; color: #e6e8eb; border: 1px solid #30363d; border-radius: 6px; padding: 2px 4px; }
-.dev-btn { font: 11px/1.7 system-ui, sans-serif; color: #e6e8eb; background: #21262d; border: 1px solid #30363d; border-radius: 999px; padding: 0 8px; cursor: pointer; }
-.dev-witness { margin: 0; color: #9aa4b2; font-size: 11px; }
-.dev-slider { display: grid; grid-template-columns: 1fr; gap: 2px; }
-.dev-slider span { color: #9aa4b2; font-size: 11px; }
-.dev-slider input { width: 100%; }
-.dev-out { font-size: 11px; color: #e6e8eb; }
-.dev-phone { justify-self: center; width: 26px; height: 46px; border-radius: 5px; border: 2px solid #8b949e; background: linear-gradient(#30363d, #161b22);
-  transition: transform .2s; margin: 4px 0; }
-.dev-seg { display: inline-flex; border: 1px solid #30363d; border-radius: 999px; overflow: hidden; }
-.dev-seg-b { font: 11px/1.8 system-ui, sans-serif; color: #c9d1d9; background: none; border: 0; padding: 0 10px; cursor: pointer; }
-.dev-seg-b[aria-checked="true"] { background: #1f6feb; color: #fff; }
-.dev-perm { display: grid; gap: 2px; font-size: 11px; }
-.dev-perm-name { color: #c9d1d9; }
-.dev-perm select { width: 100%; }
-.dev select, .dev-text { font: 11px system-ui, sans-serif; background: #161b22; color: #e6e8eb; border: 1px solid #30363d; border-radius: 6px; }
-.dev-text { width: 100%; box-sizing: border-box; resize: vertical; }
-.dev-note { display: grid; gap: 2px; padding: 6px; border-radius: 8px; background: #161b22; }
-.dev-note small { color: #8b949e; }
-.dev-present { font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .device.buzzing { animation: none; box-shadow: 0 0 0 3px #e3c893; } }
 `;

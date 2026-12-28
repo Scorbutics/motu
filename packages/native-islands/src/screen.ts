@@ -1,11 +1,15 @@
 // @motujs/native-islands — The phone SCREEN: the app's own screens on a device bezel, its knobs and the system's UI over it.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { keyboardAfterLift } from './keyboard.js';
-import { LAB_CSS, LabPanel, type LabAnswer, type LabRecipe } from './lab-ui.js';
+import { LabPanel, type LabAnswer, type LabRecipe } from './lab-ui.js';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { type NativeBoot, type NativePlatform, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
 import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, answers, automated, chooseGpu, chooseRenderer, gpu, mayLookLocally, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
-import { type DrawingStep, drawing as drawingOf } from './drawing.js';
+import { drawing as drawingOf } from './drawing.js';
+import { BOOT_CSS, BootView, bootLog, bootScene } from './boot.js';
+import { appIdentity } from './identity.js';
+import { SHELL_CSS, reicon, shellButton } from './shell.js';
+import { MOTU_MARK_SVG } from '@motujs/chrome';
 import { type LayerPlace, type LiveLayer, type NativeHealth, NrpClient, SoundOut, type StreamFrame, VP9, clientFor, streamCodecs, vp9Why } from './client.js';
 
 
@@ -29,6 +33,15 @@ export interface AppComposed {
  * targets to its own declarations.
  */
 export const APP_COMPOSED_EVENT = 'motu-app-composed';
+
+/** The app's icon, or motu's mark for an app that ships none. */
+function appIcon(src?: string): HTMLElement {
+  const box = document.createElement('span');
+  box.className = 'who-icon';
+  if (src) box.append(Object.assign(new Image(), { src, alt: '' }));
+  else box.innerHTML = MOTU_MARK_SVG;
+  return box;
+}
 
 export const SCREEN_TAG = 'motu-native-screen';
 
@@ -227,6 +240,11 @@ function defineScreen(): void {
       /** Shown only while someone else holds the live phone: asks for it again (see #lostLive). */
       #retakeButton?: HTMLButtonElement;
       #soundButton?: HTMLButtonElement;
+      #showSound(on: boolean) {
+        if (!this.#soundButton) return;
+        reicon(this.#soundButton, on ? 'sound' : 'muted');
+        this.#soundButton.setAttribute('aria-pressed', String(on));
+      }
       /** The places this app can run at that answered (#whereItRuns). */
       #places = new Set<RendererKind>();
       /** This page hears the app (see #setSound). */
@@ -238,133 +256,36 @@ function defineScreen(): void {
       #healthOff?: () => void;
       #workingTimer?: ReturnType<typeof setTimeout>;
 
-      // ---- THE BOOT. Until the first frame, the screen shows how far the renderer has come instead of
-      // black: an in-browser one boots a JVM and Android, which takes a while and longer on a first visit.
-      #boot?: HTMLDivElement;
+      // ---- THE BOOT. Until the first frame, the screen shows the phone opening (boot.ts) instead of black: an
+      // in-browser renderer boots a JVM and Android, which takes a while and longer on a first visit.
+      #boot?: BootView;
       #bootTimer?: ReturnType<typeof setInterval>;
       #bootOff?: () => void;
       /** When this screen began to wait for a picture (`performance.now()`). */
       #bootSince = 0;
-
-      #bootRow(label: string, state: string, time: string) {
-        const li = document.createElement('li');
-        li.className = state;
-        const mark = document.createElement('span');
-        mark.className = 'mark';
-        mark.textContent = state === 'done' ? '✓' : state === 'failed' ? '✕' : state === 'skipped' ? '–' : '';
-        const name = document.createElement('span');
-        name.className = 'label';
-        name.textContent = label;
-        const took = document.createElement('span');
-        took.className = 'time';
-        took.textContent = time;
-        li.append(mark, name, took);
-        return li;
-      }
-
-      /** What went wrong, with the way out: made again only when it changes, so its details stay open. */
-      #bootTrouble(t: { level: string; text: string; detail: string } | undefined) {
-        const el = this.#boot!.querySelector('.boot-trouble') as HTMLElement;
-        el.hidden = !t;
-        if (!t) return;
-        el.dataset.level = t.level;
-        const text = el.querySelector('.boot-trouble-text')!;
-        if (text.textContent !== t.text) text.textContent = t.text;
-        const detail = el.querySelector('pre')!;
-        if (detail.textContent !== t.detail) detail.textContent = t.detail;
-        (el.querySelector('details') as HTMLElement).hidden = !t.detail;
-      }
+      /** What had come down when something last moved, and when that was. */
+      #bootMoved = { bytes: -1, step: -1, at: 0 };
 
       #showBoot(b: NativeBoot) {
-        const box = this.#boot;
-        if (!box) return;
+        const view = this.#boot;
+        if (!view) return;
         const now = performance.now();
-        const secs = (ms: number) => (ms < 950 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`);
-        const title = box.querySelector('.boot-title')!;
-        // Android already running (this screen was mounted again, for another state): only the drawing
-        // is left, and the boot's steps and clock — long over — would say it is starting again.
-        const drawing = b.ready && !b.failed;
-        const start = Math.max(this.#bootSince, b.since);
-        const d = drawing ? drawingOf(clientFor(this.#rendererUrl()).requests, start, now) : undefined;
-        const trouble = d?.trouble ?? (b.failed ? { level: 'failed', text: b.failed, detail: '' } : undefined);
-        title.textContent = b.failed
-          ? 'The renderer could not start'
-          : d?.trouble?.level === 'failed' ? 'This screen could not be drawn'
-          : d?.trouble?.level === 'stuck' ? 'This screen seems stuck'
-          : drawing ? (this.#isApp() ? 'Opening the app' : 'Drawing the screen') : b.inBrowser ? `Starting ${b.system} in this browser` : 'Waiting for the native renderer';
-        const list = box.querySelector('.boot-steps')!;
-        list.replaceChildren(
-          ...(d ? d.steps.map((s: DrawingStep) => this.#bootRow(s.label, s.state, s.ms != null && s.state !== 'todo' ? secs(s.ms) : '')) : b.steps.map((step, i) => {
-            const state = step.skipped ? 'skipped' : i < b.current ? 'done' : i === b.current ? (b.failed ? 'failed' : 'now') : 'todo';
-            return this.#bootRow(step.label, state, state === 'done' && step.ms != null ? secs(step.ms) : state === 'now' ? secs(now - b.since) : '');
-          })),
-        );
-        // The bar: the steps done, and the one under way creeping toward its share (it never claims it).
-        const total = b.steps.reduce((n, st) => n + st.weight, 0);
-        const done = b.steps.slice(0, b.current).reduce((n, st) => n + st.weight, 0);
-        const w = b.steps[b.current].weight;
-        const part = b.failed ? 0 : w * (1 - Math.exp(-(now - b.since) / (w * 1000)));
-        (box.querySelector('.boot-fill') as HTMLElement).style.width = `${Math.min(100, ((done + part) / total) * 100).toFixed(1)}%`;
-        box.querySelector('.boot-total')!.textContent = `${secs(now - (drawing ? start : b.started))}`;
-        // Network or CPU? What has come down, and how fast of late: a slow step at a low rate is the network.
-        const mb = (n: number) => (n >= 1e7 ? `${Math.round(n / 1e6)}` : (n / 1e6).toFixed(1));
-        // What the boot is waiting on: the NETWORK (bytes coming in) or the CPU (the renderer's thread busy
-        // starting Java and Android), with a meter each, and the memory the page holds. Said in one line
-        // too, since that is the question a long boot raises.
-        const net = box.querySelector('.boot-net') as HTMLElement;
-        if (b.bytes == null && b.cpu == null) net.replaceChildren();
-        else {
-          const row = (name: string, fill: number | null, value: string) => {
-            const r = document.createElement('div');
-            r.className = 'boot-meter';
-            const n = document.createElement('span');
-            n.className = 'boot-meter-name';
-            n.textContent = name;
-            const bar = document.createElement('span');
-            bar.className = 'boot-meter-bar';
-            if (fill != null) {
-              const f = document.createElement('span');
-              f.style.width = `${Math.round(Math.max(0, Math.min(1, fill)) * 100)}%`;
-              bar.append(f);
-            } else bar.style.visibility = 'hidden';
-            const v = document.createElement('span');
-            v.className = 'boot-meter-value';
-            v.textContent = value;
-            r.append(n, bar, v);
-            return r;
-          };
-          const live = !b.failed;
-          const rate = live ? (b.rate ?? 0) : 0;
-          // Log scale: 10 kB/s is empty, 10 MB/s full — a phone's link and a desktop's both move it.
-          const netFill = rate > 0 ? Math.log10(rate / 1e4) / 3 : 0;
-          const rows = [
-            row('Network', netFill, `${b.rate != null && live ? `${mb(b.rate)} MB/s · ` : ''}${mb(b.bytes ?? 0)} MB loaded`),
-          ];
-          if (b.cpu != null) rows.push(row('CPU', live ? b.cpu : 0, `${Math.round((live ? b.cpu : 0) * 100)}% busy`));
-          if (b.heap != null) rows.push(row('Memory', null, `${Math.round(b.heap / 1e6)} MB`));
-          if (live && b.cpu != null) {
-            const downloading = rate > 20e3, working = b.cpu > 0.4;
-            const why = document.createElement('div');
-            why.className = 'boot-why';
-            why.textContent = downloading && working ? 'Downloading and working: both the network and the CPU are busy'
-              : downloading ? 'Waiting on the network: downloading'
-              : working ? 'Waiting on the CPU: the network is done, this device is working'
-              : 'Neither the network nor the CPU is busy';
-            rows.push(why);
-          }
-          net.replaceChildren(...rows);
-        }
-        const note = box.querySelector('.boot-note')!;
-        note.textContent = drawing ? `${this.getAttribute('platform') === 'ios' ? 'The app' : 'Android'} is running` : b.inBrowser && !b.failed ? 'A first visit downloads the runtime; later ones start from this browser\'s cache.' : '';
-        this.#bootTrouble(trouble);
-        // Said once per step, not once a second: the live region holds the step's name only.
-        const now$ = box.querySelector('.boot-now')!;
-        const said = b.failed ? `The renderer could not start: ${b.failed}`
-          : d ? (d.trouble ? `${title.textContent}. ${d.trouble.level === 'failed' ? d.trouble.text : ''}` : d.steps.find((s) => s.state === 'now')?.label ?? title.textContent!)
-          : b.steps[b.current].label;
-        if (now$.textContent !== said) now$.textContent = said;
-        box.toggleAttribute('data-drawing', drawing);
-        box.dataset.state = trouble && trouble.level !== 'slow' ? trouble.level : drawing ? 'drawing' : 'booting';
+        const moved = this.#bootMoved;
+        if ((b.bytes ?? 0) !== moved.bytes || b.current !== moved.step || (b.cpu ?? 0) > 0.2) this.#bootMoved = { bytes: b.bytes ?? 0, step: b.current, at: now };
+        // Android already running (this screen was mounted again, for another state): only the drawing is left.
+        const drawing = b.ready && !b.failed
+          ? drawingOf(clientFor(this.#rendererUrl()).requests, Math.max(this.#bootSince, b.since), now) : undefined;
+        const url = this.#rendererUrl();
+        const scene = bootScene(b, drawing, now, {
+          platform: this.getAttribute('platform') === 'ios' ? 'ios' : 'android',
+          app: this.#isApp(),
+          place: /^wss?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(url) ? 'computer' : 'server',
+          command: LOCAL_RENDERER_COMMAND,
+          online: navigator.onLine !== false,
+          // Known only once the renderer has said what it is doing.
+          ...(b.bytes != null || b.cpu != null || navigator.onLine === false ? { idleSince: this.#bootMoved.at } : {}),
+        });
+        view.show(scene, () => bootLog(b, drawing, now));
       }
 
       disconnectedCallback() {
@@ -390,8 +311,9 @@ function defineScreen(): void {
         this.#bootTimer = undefined;
         this.#bootOff?.();
         this.#bootOff = undefined;
-        this.#boot?.remove();
+        this.#boot?.end(automated() || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
         this.#boot = undefined;
+        this.removeAttribute('data-motu-booting');
         // LIVE IS THE DEFAULT for a person, on every renderer: it is what scrolls, flings and animates,
         // and a streamed phone is now quick enough that the settled frames have nothing left to offer
         // them. A check keeps the settled screen (deterministic: a flow's `click` is a settled tap). On a
@@ -428,10 +350,59 @@ function defineScreen(): void {
       }
       #eventsList?: HTMLOListElement;
       #eventsCount?: HTMLElement;
+      /** What happened since the sheet was last open: the menu's number. */
+      #unseen = 0;
+      #sheetToggle?: HTMLButtonElement;
+
+      /** The panel as a bottom sheet (immersive): up, with the way out in the hand; down, focus back where it came from. */
+      #showSheet(up: boolean) {
+        if (up === this.hasAttribute('data-motu-sheet')) return;
+        this.toggleAttribute('data-motu-sheet', up);
+        this.#sheetToggle?.setAttribute('aria-expanded', String(up));
+        this.#eventsPanel?.style.removeProperty('--pulled');
+        this.#renderEvents();
+        if (up) this.#eventsPanel?.focus({ preventScroll: true });
+        else if (this.#immersive) this.#sheetToggle?.focus({ preventScroll: true });
+      }
+
+      /** The sheet's top: whose app, the way out, and what a thumb pulls down. */
+      #sheetGrip(sheet: HTMLElement, icon?: string, name?: string): HTMLElement {
+        const grip = document.createElement('div');
+        grip.className = 'sheet-grip';
+        const title = document.createElement('div');
+        title.className = 'sheet-title';
+        title.textContent = name ?? 'The phone';
+        const close = shellButton('sheet-close', 'close', 'Close');
+        close.querySelector('.sh-word')!.remove();
+        close.addEventListener('click', () => this.#showSheet(false));
+        grip.append(appIcon(icon), title, close);
+        let from: { id: number; y: number; t: number } | null = null;
+        grip.addEventListener('pointerdown', (e) => {
+          if ((e.target as Element).closest('button')) return;
+          from = { id: e.pointerId, y: e.clientY, t: e.timeStamp };
+          grip.setPointerCapture(e.pointerId);
+          sheet.toggleAttribute('data-pulling', true);
+        });
+        grip.addEventListener('pointermove', (e) => {
+          if (from?.id === e.pointerId) sheet.style.setProperty('--pulled', `${Math.max(0, e.clientY - from.y)}px`);
+        });
+        const lift = (e: PointerEvent) => {
+          if (from?.id !== e.pointerId) return;
+          const down = e.clientY - from.y, speed = down / Math.max(1, e.timeStamp - from.t);
+          from = null;
+          sheet.toggleAttribute('data-pulling', false);
+          sheet.style.removeProperty('--pulled');
+          if (e.type === 'pointerup' && (down > 120 || (down > 24 && speed > 0.5))) this.#showSheet(false);
+        };
+        grip.addEventListener('pointerup', lift);
+        grip.addEventListener('pointercancel', lift);
+        return grip;
+      }
 
       #say(text: string, kind: 'toast' | 'share' | 'error' | 'warn' | 'device' | 'note' | 'witness' = 'note', action?: NativeNote['action'], detail?: string) {
         if (!text) return;
         this.#events.unshift({ at: new Date(), text, kind, ...(action ? { action } : {}), ...(detail != null ? { detail } : {}) });
+        if (kind !== 'witness') this.#unseen++; // a log's lines are not news
         this.#events.length = Math.min(this.#events.length, 300); // witnesses (a log) can be many
         if (this.#said) this.#said.textContent = text; // announced (visually hidden)
         this.#renderEvents();
@@ -473,7 +444,10 @@ function defineScreen(): void {
         }));
         const empty = list.parentElement?.querySelector('.events-empty') as HTMLElement | null;
         if (empty) empty.hidden = this.#events.length > 0;
-        if (this.#eventsCount) this.#eventsCount.textContent = this.#events.length ? String(this.#events.length) : '';
+        const clear = list.parentElement?.querySelector('.events-clear') as HTMLElement | null;
+        if (clear) clear.hidden = !this.#events.length;
+        if (this.hasAttribute('data-motu-sheet') || !this.#events.length) this.#unseen = 0;
+        if (this.#eventsCount) this.#eventsCount.textContent = this.#unseen > 9 ? '9+' : this.#unseen ? String(this.#unseen) : '';
       }
 
       #toast(text: string) {
@@ -509,9 +483,9 @@ function defineScreen(): void {
         if (on === this.#immersive) return;
         this.#immersive = on;
         this.toggleAttribute('data-motu-immersive', on);
-        this.toggleAttribute('data-motu-sheet', false);
+        this.#showSheet(false);
         // The strip above the bezel has no room over a phone that fills the page: it goes in the sheet.
-        if (this.#setup) (on ? this.#eventsPanel : this.#phone)?.prepend(this.#setup);
+        if (this.#setup) { if (on) this.#eventsPanel?.querySelector('.sheet-grip')?.after(this.#setup); else this.#phone?.prepend(this.#setup); }
         const html = document.documentElement;
         const vv = window.visualViewport;
         if (on) {
@@ -547,7 +521,7 @@ function defineScreen(): void {
           const bar = this.shadowRoot?.querySelector('.bar') as HTMLElement | null;
           const vv = window.visualViewport;
           const width = vv?.width ?? window.innerWidth;
-          const height = (vv?.height ?? window.innerHeight) - (bar?.offsetHeight ?? 44);
+          const height = (vv?.height ?? window.innerHeight) - (bar?.offsetHeight ?? 52);
           const w = parseFloat(screen.style.width);
           const h = parseFloat(screen.style.height);
           const fits = Math.min(width / w, height / h);
@@ -1054,6 +1028,10 @@ function defineScreen(): void {
         look.title = `Use a renderer you start in the project (${LOCAL_RENDERER_COMMAND}). The browser may ask you to allow it.`;
         let known = false;
         let looked = false;
+        // A row of its own: where it runs, apart from the screen's size and the app started again.
+        const places = document.createElement('div');
+        places.className = 'places';
+        places.append(runs, note, look);
         const show = (): void => {
           this.#places = new Set([...up].filter(([, yes]) => yes).map(([k]) => k));
           const options: HTMLOptionElement[] = [];
@@ -1081,6 +1059,7 @@ function defineScreen(): void {
           note.hidden = !none;
           look.textContent = looked ? 'Look again' : 'Look on this computer';
           look.hidden = !known || !!up.get('local');
+          places.hidden = runs.hidden && note.hidden && look.hidden;
         };
         const lookLocally = async (): Promise<void> => { up.set('local', await answers(local)); };
         look.addEventListener('click', () => {
@@ -1088,7 +1067,7 @@ function defineScreen(): void {
           void lookLocally().then(() => { looked = true; look.disabled = false; show(); });
         });
         show();
-        setup.prepend(runs, note, look);
+        setup.prepend(places);
         void Promise.all([
           server && answers(server).then((yes) => { up.set('server', yes); }),
           // Chosen already: this page is connecting there, so asking adds no question.
@@ -1109,7 +1088,7 @@ function defineScreen(): void {
           client.onAudio(null);
           was?.reopenOff();
           was?.out.close();
-          if (this.#soundButton) this.#soundButton.textContent = '🔈 sound';
+          this.#showSound(false);
           void this.#send({ type: 'audio', on: false });
           return;
         }
@@ -1123,7 +1102,7 @@ function defineScreen(): void {
         // A renderer that came back holds nobody's sound: ask again.
         const reopenOff = client.onReopen(() => { if (this.#sound?.out === out) void this.#send({ type: 'audio', on: true }); });
         this.#sound = { out, reopenOff };
-        if (this.#soundButton) this.#soundButton.textContent = '🔊 sound';
+        this.#showSound(true);
         const r = await this.#send({ type: 'audio', on: true });
         if (r?.type === 'settled' && (r as Settled & { audio?: boolean }).audio) return;
         if (this.#sound?.out === out) {
@@ -1472,143 +1451,7 @@ function defineScreen(): void {
         }
         const root = this.attachShadow({ mode: 'open' });
         const style = document.createElement('style');
-        style.textContent = `
-:host { display: inline-block; line-height: 0; -webkit-tap-highlight-color: transparent; }
-.device { display: inline-block; width: min-content; margin: 16px; padding: 14px; border-radius: 36px; background: #1f2328;
-  box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18); }
-.screen { position: relative; overflow: hidden; border-radius: 22px; background: #000;
-  width: 360px; height: 640px; }
-.frame { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
-/* Nothing is drawn over the picture while the page waits (data-motu-pending): it also reads the app again after
-   every tap, once the frames are still, and the whole phone blinked. The bezel's bar says what takes time. */
-:host([data-motu-redrawing]) img.frame { opacity: .45; filter: grayscale(.4); transition: opacity .2s; }
-.bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; line-height: 1.6; }
-.live, .rotate, .size, .where, .again { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
-  border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
-.size, .where { padding: 0 6px; }
-.live[hidden] { display: none; }
-.phone { width: min-content; }
-.setup { box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 16px 16px 0; padding: 8px 12px;
-  border-radius: 14px; background: #161b22; color: #9aa4b2; font: 12px/1.6 system-ui, sans-serif; }
-.setup:empty { display: none; }
-.setup label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-.setup [hidden] { display: none; }
-.setup .note { flex: 1 1 200px; white-space: normal; }
-.setup .look { font: inherit; color: #e6e8eb; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
-.setup .again { white-space: nowrap; margin-left: auto; }
-/* THE TURN (#startTurn): the phone lies over what is beside it while the app is laid out again. */
-:host([data-motu-turning]) .device { z-index: 5; will-change: transform; }
-:host([data-motu-turning]) .screen { pointer-events: none; }
-.bar { transition: opacity .15s; }
-:host([data-motu-turning]) .bar { opacity: 0; pointer-events: none; }
-.turned { position: absolute; left: 50%; top: 50%; pointer-events: none; }
-.size option, .where option { color: #111; }
-.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.stage { display: flex; flex-wrap: wrap; align-items: flex-start; line-height: normal; }
-.events { box-sizing: border-box; width: 260px; max-height: 760px; margin: 16px 16px 16px 0; padding: 12px; border-radius: 14px;
-  background: #161b22; color: #e6e8eb; font: 12px/1.45 system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-.events-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 13px; }
-.events-clear { font: 11px system-ui, sans-serif; color: #9aa4b2; background: none; border: 0; cursor: pointer; padding: 0; }
-.events-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: grid; gap: 6px; }
-.events-list:empty { display: none; }
-.events-empty { margin: 0; color: #8b949e; }
-.events-list li { display: grid; gap: 2px; padding: 6px 8px; border-radius: 8px; background: #0d1117; border-left: 3px solid #4b5563; }
-.events-list li[data-kind="toast"] { border-left-color: #22c55e; }
-.events-list li[data-kind="share"] { border-left-color: #60a5fa; }
-.events-list li[data-kind="error"] { border-left-color: #f87171; }
-.events-list li details pre { margin: 4px 0 0; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-.events-list li summary { cursor: pointer; }
-.events-list li[data-kind="witness"] { border-left-color: #64748b; opacity: .85; font-family: ui-monospace, monospace; font-size: .92em; overflow-wrap: anywhere; white-space: pre-wrap; }
-.events-action { justify-self: start; margin-top: 2px; font: 12px/1.6 system-ui, sans-serif; color: #0d1117; background: #58a6ff;
-  border: 0; border-radius: 999px; padding: 0 10px; cursor: pointer; }
-.events-list time { color: #8b949e; font-size: 11px; font-variant-numeric: tabular-nums; }
-.toast { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 3; max-width: 80%;
-  padding: 8px 14px; border-radius: 18px; background: rgba(50,50,50,.92); color: #fff; font: 14px/1.4 system-ui, sans-serif;
-  text-align: center; pointer-events: none; animation: toast-in .2s ease-out; }
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
-.immersive-in, .immersive-out, .sheet-toggle { font: 12px/1.6 system-ui, sans-serif; color: #e6e8eb; background: transparent;
-  border: 1px solid #4b5563; border-radius: 999px; padding: 0 10px; cursor: pointer; }
-.immersive-out, .sheet-toggle { display: none; }
-.sheet-toggle .count:not(:empty) { margin-left: 4px; padding: 0 5px; border-radius: 999px; background: #22c55e; color: #0d1117; font-weight: 600; }
-@media (min-width: 901px) { .immersive-in { display: none; } }
-:host([data-motu-immersive]) .device { position: fixed; inset: 0; z-index: 2147483646; margin: 0; padding: 0; border-radius: 0;
-  width: auto; display: flex; flex-direction: column; background: #000; box-shadow: none; }
-:host([data-motu-immersive]) .bar { order: -1; margin: 0; padding: 6px 8px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
-  background: #1f2328; min-height: 32px; }
-:host([data-motu-immersive]) .bar > * { flex: none; white-space: nowrap; }
-:host([data-motu-immersive]) .screen { border-radius: 0; margin: 0 auto; flex: none; }
-:host([data-motu-immersive]) .setup { margin: 0; padding: 0; }
-:host([data-motu-immersive]) :is(.rotate, .sized, .immersive-in, .credit) { display: none; }
-:host([data-motu-immersive]) :is(.immersive-out, .sheet-toggle) { display: inline-block; flex: none; }
-:host([data-motu-immersive]) .immersive-out { margin-left: auto; }
-:host([data-motu-immersive]) .events { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483647; width: auto; max-height: 55vh;
-  margin: 0; border-radius: 16px 16px 0 0; transform: translateY(100%); transition: transform .2s ease-out; }
-:host([data-motu-immersive][data-motu-sheet]) .events { transform: none; box-shadow: 0 -8px 24px rgba(0,0,0,.4); }
-.device { position: relative; }
-.working { position: absolute; left: 40px; right: 40px; top: 5px; height: 3px; border-radius: 2px; overflow: hidden;
-  background: rgba(88,166,255,.18); pointer-events: none; }
-.working[hidden] { display: none; }
-.working::before { content: ''; position: absolute; top: 0; bottom: 0; width: 35%; border-radius: 2px; background: #58a6ff;
-  animation: working-slide 1.1s ease-in-out infinite; }
-@keyframes working-slide { from { left: -35%; } to { left: 100%; } }
-@media (prefers-reduced-motion: reduce) { .working::before { animation: none; left: 0; width: 100%; opacity: .6; } }
-:host([data-motu-immersive]) .working { left: 0; right: 0; top: 41px; border-radius: 0; z-index: 1; }
-.health { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 4; padding: 10px 12px; border-radius: 12px;
-  background: rgba(22,27,34,.94); color: #e6e8eb; font: 13px/1.45 system-ui, sans-serif; border-left: 3px solid #f59e0b;
-  box-shadow: 0 4px 16px rgba(0,0,0,.35); }
-.health[hidden] { display: none; }
-.health:is([data-state="stuck"], [data-state="stopped"], [data-state="failed"]) { border-left-color: #f87171; }
-.credit { margin-top: 6px; font: 11px/1.4 system-ui, sans-serif; text-align: center; color: #9aa4b2; }
-.credit:empty { display: none; }
-.credit a { color: inherit; }
-:host([data-motu-live]) .screen { touch-action: none; user-select: none; -webkit-user-select: none; }
-.kbd { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }
-.boot { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center;
-  gap: 16px; padding: 28px 26px; background: radial-gradient(120% 70% at 50% 0%, #17212e, #0d1117 70%); color: #e6e8eb;
-  font: 13px/1.45 system-ui, sans-serif; overflow-y: auto; }
-.boot > * { width: 100%; max-width: 340px; margin-inline: auto; box-sizing: border-box; }
-.boot-head { display: flex; align-items: center; gap: 12px; }
-.boot-title { font-size: 17px; font-weight: 600; }
-.boot-ring { flex: none; width: 26px; height: 26px; border-radius: 50%; box-sizing: border-box; border: 3px solid #21303f;
-  border-top-color: #22c55e; animation: boot-turn 1s linear infinite; }
-.boot[data-state="failed"] .boot-ring, .boot[data-state="stuck"] .boot-ring { animation: none; display: grid; place-items: center; }
-.boot[data-state="failed"] .boot-ring { border-color: #f87171; }
-.boot[data-state="stuck"] .boot-ring { border-color: #f59e0b; }
-.boot[data-state="failed"] .boot-ring::before, .boot[data-state="stuck"] .boot-ring::before { content: '!'; font-weight: 700; line-height: 1; }
-.boot[data-drawing] .boot-steps { padding: 12px 14px; gap: 8px; border: 1px solid #232b35; border-radius: 12px; background: rgba(22,27,34,.7); }
-.boot[data-drawing] :is(.boot-bar, .boot-net) { display: none; }
-.boot-trouble { padding: 12px 14px; border-radius: 12px; background: #161b22; border-left: 3px solid #f59e0b; display: grid; gap: 8px; overflow-wrap: anywhere; }
-.boot-trouble[hidden], .boot-trouble details[hidden] { display: none; }
-.boot-trouble[data-level="failed"] { border-left-color: #f87171; }
-.boot-trouble[data-level="slow"] { border-left-color: #4b5563; color: #c9d1d9; }
-.boot-trouble summary { cursor: pointer; color: #9aa4b2; }
-.boot-trouble pre { margin: 6px 0 0; max-height: 160px; overflow: auto; white-space: pre-wrap; font: 11px/1.45 ui-monospace, monospace; color: #c9d1d9; }
-.boot-reload { justify-self: start; font: 600 13px/1.6 system-ui, sans-serif; color: #0d1117; background: #e6e8eb; border: 0; border-radius: 999px; padding: 5px 16px; cursor: pointer; }
-.boot-reload:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
-@keyframes boot-turn { to { transform: rotate(1turn); } }
-.boot-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-.boot-steps li { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: baseline; color: #7d8590; }
-.boot-steps li.done { color: #8b949e; }
-.boot-steps li.done .mark { color: #22c55e; }
-.boot-steps li.skipped { display: none; }
-.boot-steps li.now { color: #fff; }
-.boot-steps li.now .mark::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: #22c55e; animation: boot-pulse 1.2s ease-in-out infinite; }
-.boot-steps li.failed { color: #f87171; }
-.boot-steps .time { font-variant-numeric: tabular-nums; font-size: 12px; }
-.boot-bar { height: 3px; border-radius: 2px; background: #21262d; overflow: hidden; }
-.boot-fill { height: 100%; width: 0; background: #22c55e; transition: width .4s linear; }
-.boot[data-state="failed"] .boot-fill { background: #f87171; }
-.boot-foot { display: flex; justify-content: space-between; gap: 12px; color: #8b949e; font-size: 12px; }
-.boot-total { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.boot-net { margin-top: -8px; color: #8b949e; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.45em; display: grid; gap: 3px; }
-.boot-meter { display: grid; grid-template-columns: 5.5em 1fr auto; gap: 8px; align-items: center; }
-.boot-meter-bar { height: 4px; border-radius: 2px; background: #21262d; overflow: hidden; }
-.boot-meter-bar > span { display: block; height: 100%; background: #58a6ff; transition: width .4s; }
-.boot-why { color: #c9d1d9; margin-top: 2px; }
-.boot-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@keyframes boot-pulse { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .boot-ring { animation-duration: 4s; } .boot-steps li.now .mark::before { animation: none; } .boot-fill { transition: none; } }` + DEVICE_CSS + LAB_CSS;
+        style.textContent = SHELL_CSS + BOOT_CSS + DEVICE_CSS;
         const device = document.createElement('div');
         device.className = 'device';
         device.setAttribute('part', 'device');
@@ -1620,15 +1463,12 @@ function defineScreen(): void {
         img.alt = '';
         img.draggable = false;
         screen.append(img, document.createElement('slot'));
-        const boot = document.createElement('div');
-        boot.className = 'boot';
-        boot.setAttribute('part', 'boot');
-        boot.innerHTML = '<div class="boot-head"><span class="boot-ring" aria-hidden="true"></span><div class="boot-title"></div></div><ol class="boot-steps"></ol><div class="boot-bar"><div class="boot-fill"></div></div><div class="boot-net"></div>'
-          + '<div class="boot-trouble" hidden><div class="boot-trouble-text"></div><details><summary>Details</summary><pre></pre></details><button type="button" class="boot-reload">Reload</button></div>'
-          + '<div class="boot-foot"><span class="boot-note"></span><span class="boot-total"></span></div><div class="boot-now" role="status" aria-live="polite"></div>';
-        screen.append(boot);
-        boot.querySelector('.boot-reload')!.addEventListener('click', () => location.reload());
+        const who = appIdentity(this.getAttribute('app') || this.getAttribute('target'), this.getAttribute('platform'));
+        const boot = new BootView(who, () => location.reload());
+        screen.append(boot.el);
         this.#boot = boot;
+        this.toggleAttribute('data-motu-booting', true);
+        this.#bootMoved = { bytes: -1, step: -1, at: performance.now() };
         this.#bootSince = performance.now();
         this.#bezel = device;
         if (this.#isApp()) {
@@ -1650,21 +1490,14 @@ function defineScreen(): void {
           this.#paint(before);
           this.toggleAttribute('data-motu-redrawing', true);
         });
-        const retake = document.createElement('button');
-        retake.type = 'button';
-        retake.className = 'live retake';
+        const retake = shellButton('live retake', 'again', 'Take the phone back');
         retake.setAttribute('part', 'retake');
-        retake.textContent = 'Take the phone back';
         retake.title = 'Someone else is using this renderer\'s live phone: ask for it again';
         retake.hidden = true;
         retake.addEventListener('click', () => this.#setLive(true));
         this.#retakeButton = retake;
-        const rotate = document.createElement('button');
-        rotate.type = 'button';
-        rotate.className = 'rotate';
+        const rotate = shellButton('rotate sh-round', 'rotate', 'Rotate the device');
         rotate.setAttribute('part', 'rotate');
-        rotate.setAttribute('aria-label', 'Rotate the device');
-        rotate.textContent = '⟳';
         rotate.addEventListener('click', () => void this.rotate());
         this.#rotateButton = rotate;
         const size = document.createElement('select');
@@ -1691,71 +1524,61 @@ function defineScreen(): void {
         this.#setup = setup;
         const field = (label: string, control: HTMLElement) => {
           const l = document.createElement('label');
-          l.append(label, control);
+          const word = document.createElement('span');
+          word.textContent = label;
+          l.append(word, control);
           return l;
         };
         let relaunch: HTMLButtonElement | undefined;
         if (this.#isApp()) {
           // The app's own Back (the system's: the top Activity finishes, its result goes back), and a fresh
           // start in the running renderer — the app's data cleared, no new boot.
-          const back = document.createElement('button');
-          back.type = 'button';
-          back.className = 'live';
-          back.textContent = '◁ Back';
+          const back = shellButton('live back', 'back', 'Back');
           back.title = 'The system Back: the app decides what it does';
           // On the home screen Back does nothing, as on a phone: there is no app to ask.
           back.addEventListener('click', () => { if (!this.#system?.home) void this.#appRequest({ action: 'back' }).then(() => this.frames()); });
-          const again = document.createElement('button');
-          again.type = 'button';
-          again.className = 'again';
-          again.textContent = '↺ Relaunch';
+          const again = shellButton('again', 'again', 'Relaunch');
           again.title = this.getAttribute('app-data') === 'kept'
             ? 'Start the app again: its Activities anew, its stored data kept'
             : 'Start the app again as on a fresh install: its stored data cleared';
           again.addEventListener('click', () => void this.#relaunch());
-          bar.append(back);
+          // Whose app this is, as a phone's own top bar says it (the bar over a phone that fills the page).
+          const named = document.createElement('div');
+          named.className = 'who';
+          named.append(appIcon(who.icon), Object.assign(document.createElement('span'), { className: 'who-name', textContent: who.name ?? '' }));
+          bar.append(back, named);
           relaunch = again;
         }
-        const sound = document.createElement('button');
-        sound.type = 'button';
-        sound.className = 'live';
+        const sound = shellButton('live sound', 'muted', 'Sound');
         sound.setAttribute('part', 'sound');
-        sound.textContent = '🔈 sound';
+        sound.setAttribute('aria-pressed', 'false');
+        // An in-browser renderer sends no sound: a button that can only refuse is not one.
+        sound.hidden = !clientFor(this.#rendererUrl()).canStream;
         sound.title = "Hear the app: what it plays, through any of its AudioTracks (OpenSL ES and AAudio's included)";
         sound.addEventListener('click', () => void this.#setSound(!this.#sound));
         this.#soundButton = sound;
         // A recording has the frames a renderer answered: nothing live, no sound, no other display to turn to.
         if (!clientFor(this.#rendererUrl()).recorded) {
-          bar.append(sound, rotate, retake);
+          bar.append(sound, retake);
           const sized = field('Screen', size);
           sized.className = 'sized';
-          setup.append(sized);
+          setup.append(sized, rotate);
         }
         this.#whereItRuns(setup, field);
         if (relaunch) setup.append(relaunch);
         // Immersive: in (⛶, on a smaller screen) and out (✕), and what happened, as a bottom sheet.
-        const enter = document.createElement('button');
-        enter.type = 'button';
-        enter.className = 'immersive-in';
-        enter.textContent = '⛶';
-        enter.setAttribute('aria-label', 'Fill the screen with the phone');
+        const enter = shellButton('immersive-in sh-round', 'fill', 'Fill the screen with the phone');
         enter.title = 'Fill the screen with the phone';
         enter.addEventListener('click', () => this.setImmersive(true));
-        const sheet = document.createElement('button');
-        sheet.type = 'button';
-        sheet.className = 'sheet-toggle';
-        sheet.setAttribute('aria-label', 'What happened, and the device\'s setup');
-        sheet.title = 'What happened (toasts, shares, errors), and the device\'s setup';
+        const sheet = shellButton('sheet-toggle', 'menu', 'Menu', 'Menu: what happened, the phone, relaunch');
+        sheet.setAttribute('aria-expanded', 'false');
         const count = document.createElement('span');
         count.className = 'count';
-        sheet.append('☰', count);
-        sheet.addEventListener('click', () => this.toggleAttribute('data-motu-sheet'));
+        sheet.append(count);
+        sheet.addEventListener('click', () => this.#showSheet(!this.hasAttribute('data-motu-sheet')));
+        this.#sheetToggle = sheet;
         this.#eventsCount = count;
-        const out = document.createElement('button');
-        out.type = 'button';
-        out.className = 'immersive-out';
-        out.textContent = '✕';
-        out.setAttribute('aria-label', 'Leave full screen');
+        const out = shellButton('immersive-out', 'close', 'Leave full screen');
         out.title = 'Leave full screen';
         out.addEventListener('click', () => this.setImmersive(false));
         bar.append(enter, sheet, out);
@@ -1775,10 +1598,12 @@ function defineScreen(): void {
         device.append(working, screen, bar, said);
         const events = document.createElement('aside');
         events.className = 'events';
+        events.tabIndex = -1;
         events.setAttribute('part', 'events');
         events.setAttribute('aria-label', 'What happened');
-        events.innerHTML = '<div class="events-head"><span class="events-tabs"><button type="button" class="events-tab" role="tab" aria-selected="true">What happened</button></span><button type="button" class="events-clear">Clear</button></div>'
-          + '<div class="events-pane"><p class="events-empty">Nothing yet. Toasts, shares the app hands to the system, and errors appear here.</p><ol class="events-list"></ol></div>';
+        events.innerHTML = '<div class="events-tabs" role="tablist"><button type="button" class="events-tab" role="tab" aria-selected="true">What happened</button></div>'
+          + '<div class="events-pane"><p class="events-empty">Nothing yet. Messages, shares and errors from the app show here.</p><ol class="events-list"></ol><button type="button" class="events-clear" hidden>Clear the list</button></div>';
+        events.prepend(this.#sheetGrip(events, who.icon, who.name));
         events.querySelector('.events-clear')!.addEventListener('click', () => { this.#events = []; this.#renderEvents(); });
         if (this.#isApp()) {
           // The PHONE: the knobs a person turns (permissions, location, motion, network, battery, clipboard,
@@ -1828,7 +1653,6 @@ function defineScreen(): void {
           events.append(labPane);
           let labRead = false;
           const list = events.querySelector('.events-pane') as HTMLElement;
-          const clear = events.querySelector('.events-clear') as HTMLElement;
           const pick = (on: 'happened' | 'phone' | 'lab') => {
             happened.setAttribute('aria-selected', String(on === 'happened'));
             phone.setAttribute('aria-selected', String(on === 'phone'));
@@ -1836,7 +1660,6 @@ function defineScreen(): void {
             list.hidden = on !== 'happened';
             pane.hidden = on !== 'phone';
             labPane.hidden = on !== 'lab';
-            clear.hidden = on !== 'happened';
             if (on === 'lab' && !labRead) { labRead = true; void lab.load(); }
           };
           happened.addEventListener('click', () => pick('happened'));
@@ -1882,7 +1705,11 @@ function defineScreen(): void {
         phone.append(setup, device);
         this.#phone = phone;
         this.#eventsPanel = events;
-        stage.append(phone, events);
+        // Behind the sheet: a tap on the phone closes it.
+        const scrim = document.createElement('div');
+        scrim.className = 'scrim';
+        scrim.addEventListener('click', () => this.#showSheet(false));
+        stage.append(phone, scrim, events);
         root.append(style, stage);
         this.#img = img;
         this.#screen = screen;
@@ -1890,7 +1717,7 @@ function defineScreen(): void {
         this.#wire(screen);
         this.#setLive(false);
         if (!automated() && window.matchMedia?.(SMALL_SCREEN).matches && !document.querySelector('[data-motu-immersive]')) this.setImmersive(true);
-        this.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.#immersive) this.setImmersive(false); });
+        this.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !this.#immersive) return; if (this.hasAttribute('data-motu-sheet')) this.#showSheet(false); else this.setImmersive(false); });
         if (this.#isApp()) {
           ensureStyle();
           // Read again once live frames go still (its nodes), and after a display change (its picture too).

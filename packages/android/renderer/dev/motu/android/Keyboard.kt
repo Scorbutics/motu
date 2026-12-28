@@ -9,6 +9,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
+import androidx.test.core.app.ApplicationProvider
 import org.json.JSONObject
 import org.robolectric.Shadows.shadowOf
 
@@ -85,11 +86,41 @@ class Keyboard(private val frame: () -> Unit) {
      * Compose on API 30+ asks through the window's insets controller instead, which it does not — so
      * also ask the focused view what an IME asks it: is it editing text (`onCheckIsTextEditor`, true
      * for a Compose host while a text field holds an input session)?
+     *
+     * What the sandbox records is one flag for the whole process, down only when the app says so. A device
+     * also takes the keyboard away by itself, when the window or the field it was up for goes: done here,
+     * or a field used once left it up on every later screen.
      */
-    fun wanted(window: View): Boolean = runCatching {
-        val imm = window.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        shadowOf(imm).isSoftInputVisible || window.findFocus()?.onCheckIsTextEditor() == true
+    fun wanted(base: View): Boolean = runCatching {
+        val window = Windows.focused(base)
+        val editing = window.findFocus()?.onCheckIsTextEditor() == true
+        if (!shadowOf(manager(window.context)).isSoftInputVisible) {
+            upFor = null
+            return@runCatching editing
+        }
+        val before = upFor
+        if (editing || before == null) {
+            // Asked with no field at all is an app's own keyboard use (a game, on its whole window).
+            upFor = Up(window, editing)
+            return@runCatching true
+        }
+        if (before.window === window && !before.field) return@runCatching true
+        hide(window)
+        false
     }.getOrDefault(false)
+
+    /** Takes the keyboard down: its window or field is gone, or ([window] null) the app starts — a snapshot keeps the flag. */
+    fun hide(window: View?) {
+        upFor = null
+        val imm = manager(window?.context ?: ApplicationProvider.getApplicationContext())
+        if (shadowOf(imm).isSoftInputVisible) imm.hideSoftInputFromWindow(window?.windowToken, 0)
+    }
+
+    private fun manager(context: Context) = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+
+    /** What the keyboard is up for: a window, and whether a text field in it had the focus. */
+    private class Up(val window: View, val field: Boolean)
+    private var upFor: Up? = null
 
     /**
      * The focused view's InputConnection, as an IME gets it: created when the focus moves to a new view,

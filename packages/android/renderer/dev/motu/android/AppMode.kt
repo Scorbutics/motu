@@ -165,6 +165,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         device.outside = null
         device.returning = null
         life = Life.RESUMED
+        keyboard.hide(null)
         if (m.optBoolean("fresh", false)) {
             device.freshInstall()
             // A first launch: the app's stored data gone, as after a fresh install.

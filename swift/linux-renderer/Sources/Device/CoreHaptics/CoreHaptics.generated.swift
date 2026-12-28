@@ -27,8 +27,8 @@ public protocol CHHapticDeviceCapability {
 extension CHHapticDeviceCapability {
     public var supportsHaptics: Bool { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.supportsHaptics", [self]), "CoreHaptics.CHHapticDeviceCapability.supportsHaptics") } }
     public var supportsAudio: Bool { get { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.supportsAudio", [self]), "CoreHaptics.CHHapticDeviceCapability.supportsAudio") } }
-    public func attributes(forEventParameter inParameter: CHHapticEvent.ParameterID, eventType type: CHHapticEvent.EventType) throws -> any CHHapticParameterAttributes { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.attributes(forEventParameter:eventType:)", [inParameter, type]), "CoreHaptics.CHHapticDeviceCapability.attributes(forEventParameter:eventType:)") }
-    public func attributes(forDynamicParameter inParameter: CHHapticDynamicParameter.ID) throws -> any CHHapticParameterAttributes { Stub.answer(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.attributes(forDynamicParameter:)", [inParameter]), "CoreHaptics.CHHapticDeviceCapability.attributes(forDynamicParameter:)") }
+    public func attributes(forEventParameter inParameter: CHHapticEvent.ParameterID, eventType type: CHHapticEvent.EventType) throws -> any CHHapticParameterAttributes { try Stub.attempt(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.attributes(forEventParameter:eventType:)", [inParameter, type]), "CoreHaptics.CHHapticDeviceCapability.attributes(forEventParameter:eventType:)") }
+    public func attributes(forDynamicParameter inParameter: CHHapticDynamicParameter.ID) throws -> any CHHapticParameterAttributes { try Stub.attempt(Behaviour.value("CoreHaptics.CHHapticDeviceCapability.attributes(forDynamicParameter:)", [inParameter]), "CoreHaptics.CHHapticDeviceCapability.attributes(forDynamicParameter:)") }
 }
 open class CHHapticEngine {
     public let _stubValues = StubValues()
@@ -50,9 +50,9 @@ open class CHHapticEngine {
     open func stop(completionHandler: CHHapticEngine.CompletionHandler? = nil) { Behaviour.call("CoreHaptics.CHHapticEngine.stop(completionHandler:)", [self, completionHandler]) }
     open func stop() async throws { Behaviour.call("CoreHaptics.CHHapticEngine.stop()", [self]) }
     open func notifyWhenPlayersFinished(finishedHandler: @escaping CHHapticEngine.FinishedHandler) { Behaviour.call("CoreHaptics.CHHapticEngine.notifyWhenPlayersFinished(finishedHandler:)", [self, finishedHandler]) }
-    open func makePlayer(with pattern: CHHapticPattern) throws -> any CHHapticPatternPlayer { Stub.answer(Behaviour.value("CoreHaptics.CHHapticEngine.makePlayer(with:)", [self, pattern]), "CoreHaptics.CHHapticEngine.makePlayer(with:)") }
-    open func makeAdvancedPlayer(with pattern: CHHapticPattern) throws -> any CHHapticAdvancedPatternPlayer { Stub.answer(Behaviour.value("CoreHaptics.CHHapticEngine.makeAdvancedPlayer(with:)", [self, pattern]), "CoreHaptics.CHHapticEngine.makeAdvancedPlayer(with:)") }
-    open func registerAudioResource(_ resourceURL: URL, options: [AnyHashable : Any] = [:]) throws -> CHHapticAudioResourceID { Stub.answer(Behaviour.value("CoreHaptics.CHHapticEngine.registerAudioResource(_:options:)", [self, resourceURL, options]), "CoreHaptics.CHHapticEngine.registerAudioResource(_:options:)") }
+    open func makePlayer(with pattern: CHHapticPattern) throws -> any CHHapticPatternPlayer { try Stub.attempt(Behaviour.value("CoreHaptics.CHHapticEngine.makePlayer(with:)", [self, pattern]), "CoreHaptics.CHHapticEngine.makePlayer(with:)") }
+    open func makeAdvancedPlayer(with pattern: CHHapticPattern) throws -> any CHHapticAdvancedPatternPlayer { try Stub.attempt(Behaviour.value("CoreHaptics.CHHapticEngine.makeAdvancedPlayer(with:)", [self, pattern]), "CoreHaptics.CHHapticEngine.makeAdvancedPlayer(with:)") }
+    open func registerAudioResource(_ resourceURL: URL, options: [AnyHashable : Any] = [:]) throws -> CHHapticAudioResourceID { try Stub.attempt(Behaviour.value("CoreHaptics.CHHapticEngine.registerAudioResource(_:options:)", [self, resourceURL, options]), "CoreHaptics.CHHapticEngine.registerAudioResource(_:options:)") }
     open func unregisterAudioResource(_ resourceID: CHHapticAudioResourceID) throws { Behaviour.call("CoreHaptics.CHHapticEngine.unregisterAudioResource(_:)", [self, resourceID]) }
     open func playPattern(from fileURL: URL) throws { Behaviour.call("CoreHaptics.CHHapticEngine.playPattern(from:)", [self, fileURL]) }
     open func playPattern(from data: Data) throws { Behaviour.call("CoreHaptics.CHHapticEngine.playPattern(from:)", [self, data]) }
@@ -200,7 +200,7 @@ open class CHHapticPattern: NSObject {
     public init(events: [CHHapticEvent], parameterCurves: [CHHapticParameterCurve]) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(events:parameterCurves:)", [self, events, parameterCurves]) }
     public init(dictionary patternDict: [CHHapticPattern.Key : Any]) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(dictionary:)", [self, patternDict]) }
     public init(contentsOf ahapURL: URL) throws { super.init(); Behaviour.call("CoreHaptics.CHHapticPattern.init(contentsOf:)", [self, ahapURL]) }
-    open func exportDictionary() throws -> [CHHapticPattern.Key : Any] { Stub.answer(Behaviour.value("CoreHaptics.CHHapticPattern.exportDictionary()", [self]), "CoreHaptics.CHHapticPattern.exportDictionary()") }
+    open func exportDictionary() throws -> [CHHapticPattern.Key : Any] { try Stub.attempt(Behaviour.value("CoreHaptics.CHHapticPattern.exportDictionary()", [self]), "CoreHaptics.CHHapticPattern.exportDictionary()") }
     public struct Key: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
         public let rawValue: String
         public init(rawValue: String) { self.rawValue = rawValue }

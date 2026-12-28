@@ -154,9 +154,9 @@ open class MKDirections: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { MKDirections() } }
     public init(request: MKDirections.Request) { super.init(); Behaviour.call("MapKit.MKDirections.init(request:)", [self, request]) }
     open func calculate(completionHandler: @escaping MKDirections.DirectionsHandler) { Behaviour.call("MapKit.MKDirections.calculate(completionHandler:)", [self, completionHandler]) }
-    open func calculate() async throws -> MKDirections.Response { Stub.answer(Behaviour.value("MapKit.MKDirections.calculate()", [self]), "MapKit.MKDirections.calculate()") }
+    open func calculate() async throws -> MKDirections.Response { try Stub.attempt(Behaviour.value("MapKit.MKDirections.calculate()", [self]), "MapKit.MKDirections.calculate()") }
     open func calculateETA(completionHandler: @escaping MKDirections.ETAHandler) { Behaviour.call("MapKit.MKDirections.calculateETA(completionHandler:)", [self, completionHandler]) }
-    open func calculateETA() async throws -> MKDirections.ETAResponse { Stub.answer(Behaviour.value("MapKit.MKDirections.calculateETA()", [self]), "MapKit.MKDirections.calculateETA()") }
+    open func calculateETA() async throws -> MKDirections.ETAResponse { try Stub.attempt(Behaviour.value("MapKit.MKDirections.calculateETA()", [self]), "MapKit.MKDirections.calculateETA()") }
     open func cancel() { Behaviour.call("MapKit.MKDirections.cancel()", [self]) }
     open var isCalculating: Bool { get { _stubValues.get("MKDirections.isCalculating", "MapKit.MKDirections.isCalculating", Behaviour.value("MapKit.MKDirections.isCalculating", [self])) } }
     public enum RoutePreference: Int, @unchecked Sendable {
@@ -264,7 +264,7 @@ open class MKGeoJSONDecoder: NSObject {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { MKGeoJSONDecoder() } }
-    open func decode(_ data: Data) throws -> [any MKGeoJSONObject] { Stub.answer(Behaviour.value("MapKit.MKGeoJSONDecoder.decode(_:)", [self, data]), "MapKit.MKGeoJSONDecoder.decode(_:)") }
+    open func decode(_ data: Data) throws -> [any MKGeoJSONObject] { try Stub.attempt(Behaviour.value("MapKit.MKGeoJSONDecoder.decode(_:)", [self, data]), "MapKit.MKGeoJSONDecoder.decode(_:)") }
 }
 extension MKGeoJSONDecoder: _StubMakeable {}
 open class MKGeoJSONFeature: NSObject, MKGeoJSONObject {
@@ -360,7 +360,7 @@ open class MKLocalSearch: NSObject {
     public init(request: MKLocalSearch.Request) { super.init(); Behaviour.call("MapKit.MKLocalSearch.init(request:)", [self, request]) }
     public init(request: MKLocalPointsOfInterestRequest) { super.init(); Behaviour.call("MapKit.MKLocalSearch.init(request:)", [self, request]) }
     @preconcurrency open func start(completionHandler: @escaping @MainActor @Sendable (MKLocalSearch.Response?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKLocalSearch.start(completionHandler:)", [self, completionHandler]) }
-    open func start() async throws -> MKLocalSearch.Response { Stub.answer(Behaviour.value("MapKit.MKLocalSearch.start()", [self]), "MapKit.MKLocalSearch.start()") }
+    open func start() async throws -> MKLocalSearch.Response { try Stub.attempt(Behaviour.value("MapKit.MKLocalSearch.start()", [self]), "MapKit.MKLocalSearch.start()") }
     open func cancel() { Behaviour.call("MapKit.MKLocalSearch.cancel()", [self]) }
     open var isSearching: Bool { get { _stubValues.get("MKLocalSearch.isSearching", "MapKit.MKLocalSearch.isSearching", Behaviour.value("MapKit.MKLocalSearch.isSearching", [self])) } }
     public struct ResultType: OptionSet, @unchecked Sendable {
@@ -638,9 +638,9 @@ open class MKMapSnapshotter: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { MKMapSnapshotter() } }
     public init(options: MKMapSnapshotter.Options) { super.init(); Behaviour.call("MapKit.MKMapSnapshotter.init(options:)", [self, options]) }
     @preconcurrency open func start(completionHandler: @escaping @MainActor @Sendable (MKMapSnapshotter.Snapshot?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKMapSnapshotter.start(completionHandler:)", [self, completionHandler]) }
-    open func start() async throws -> MKMapSnapshotter.Snapshot { Stub.answer(Behaviour.value("MapKit.MKMapSnapshotter.start()", [self]), "MapKit.MKMapSnapshotter.start()") }
+    open func start() async throws -> MKMapSnapshotter.Snapshot { try Stub.attempt(Behaviour.value("MapKit.MKMapSnapshotter.start()", [self]), "MapKit.MKMapSnapshotter.start()") }
     open func start(with queue: dispatch_queue_t, completionHandler: @escaping MKMapSnapshotter.CompletionHandler) { Behaviour.call("MapKit.MKMapSnapshotter.start(with:completionHandler:)", [self, queue, completionHandler]) }
-    open func start(with queue: dispatch_queue_t) async throws -> MKMapSnapshotter.Snapshot { Stub.answer(Behaviour.value("MapKit.MKMapSnapshotter.start(with:)", [self, queue]), "MapKit.MKMapSnapshotter.start(with:)") }
+    open func start(with queue: dispatch_queue_t) async throws -> MKMapSnapshotter.Snapshot { try Stub.attempt(Behaviour.value("MapKit.MKMapSnapshotter.start(with:)", [self, queue]), "MapKit.MKMapSnapshotter.start(with:)") }
     open func cancel() { Behaviour.call("MapKit.MKMapSnapshotter.cancel()", [self]) }
     open var isLoading: Bool { get { _stubValues.get("MKMapSnapshotter.isLoading", "MapKit.MKMapSnapshotter.isLoading", Behaviour.value("MapKit.MKMapSnapshotter.isLoading", [self])) } }
     open class Snapshot: NSObject {
@@ -1084,7 +1084,7 @@ open class MKTileOverlay: NSObject, MKOverlay {
     open var canReplaceMapContent: Bool { get { _stubValues.get("MKTileOverlay.canReplaceMapContent", "MapKit.MKTileOverlay.canReplaceMapContent", Behaviour.value("MapKit.MKTileOverlay.canReplaceMapContent", [self])) } set { _stubValues.set("MKTileOverlay.canReplaceMapContent", newValue); Behaviour.call("MapKit.MKTileOverlay.canReplaceMapContent=", [self, newValue]) } }
     open func url(forTilePath path: MKTileOverlayPath) -> URL { Stub.answer(Behaviour.value("MapKit.MKTileOverlay.url(forTilePath:)", [self, path]), "MapKit.MKTileOverlay.url(forTilePath:)") }
     open func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, (any Error)?) -> Void) { Behaviour.call("MapKit.MKTileOverlay.loadTile(at:result:)", [self, path, result]) }
-    open func loadTile(at path: MKTileOverlayPath) async throws -> Data { Stub.answer(Behaviour.value("MapKit.MKTileOverlay.loadTile(at:)", [self, path]), "MapKit.MKTileOverlay.loadTile(at:)") }
+    open func loadTile(at path: MKTileOverlayPath) async throws -> Data { try Stub.attempt(Behaviour.value("MapKit.MKTileOverlay.loadTile(at:)", [self, path]), "MapKit.MKTileOverlay.loadTile(at:)") }
 }
 extension MKTileOverlay: _StubMakeable {}
 public struct MKTileOverlayPath {

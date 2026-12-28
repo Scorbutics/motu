@@ -201,13 +201,13 @@ open class EKEventStore: NSObject {
     open class func authorizationStatus(for entityType: EKEntityType) -> EKAuthorizationStatus { Stub.answer(Behaviour.value("EventKit.EKEventStore.authorizationStatus(for:)", [entityType]), "EventKit.EKEventStore.authorizationStatus(for:)") }
     public init(sources: [EKSource]) { super.init(); _stubValues.set("EKEventStore.sources", sources as [EKSource]); Behaviour.call("EventKit.EKEventStore.init(sources:)", [self, sources]) }
     open func requestFullAccessToEvents(completion: @escaping EKEventStoreRequestAccessCompletionHandler) { Behaviour.call("EventKit.EKEventStore.requestFullAccessToEvents(completion:)", [self, completion]) }
-    open func requestFullAccessToEvents() async throws -> Bool { Stub.answer(Behaviour.value("EventKit.EKEventStore.requestFullAccessToEvents()", [self]), "EventKit.EKEventStore.requestFullAccessToEvents()") }
+    open func requestFullAccessToEvents() async throws -> Bool { try Stub.attempt(Behaviour.value("EventKit.EKEventStore.requestFullAccessToEvents()", [self]), "EventKit.EKEventStore.requestFullAccessToEvents()") }
     open func requestWriteOnlyAccessToEvents(completion: @escaping EKEventStoreRequestAccessCompletionHandler) { Behaviour.call("EventKit.EKEventStore.requestWriteOnlyAccessToEvents(completion:)", [self, completion]) }
-    open func requestWriteOnlyAccessToEvents() async throws -> Bool { Stub.answer(Behaviour.value("EventKit.EKEventStore.requestWriteOnlyAccessToEvents()", [self]), "EventKit.EKEventStore.requestWriteOnlyAccessToEvents()") }
+    open func requestWriteOnlyAccessToEvents() async throws -> Bool { try Stub.attempt(Behaviour.value("EventKit.EKEventStore.requestWriteOnlyAccessToEvents()", [self]), "EventKit.EKEventStore.requestWriteOnlyAccessToEvents()") }
     open func requestFullAccessToReminders(completion: @escaping EKEventStoreRequestAccessCompletionHandler) { Behaviour.call("EventKit.EKEventStore.requestFullAccessToReminders(completion:)", [self, completion]) }
-    open func requestFullAccessToReminders() async throws -> Bool { Stub.answer(Behaviour.value("EventKit.EKEventStore.requestFullAccessToReminders()", [self]), "EventKit.EKEventStore.requestFullAccessToReminders()") }
+    open func requestFullAccessToReminders() async throws -> Bool { try Stub.attempt(Behaviour.value("EventKit.EKEventStore.requestFullAccessToReminders()", [self]), "EventKit.EKEventStore.requestFullAccessToReminders()") }
     open func requestAccess(to entityType: EKEntityType, completion: @escaping EKEventStoreRequestAccessCompletionHandler) { Behaviour.call("EventKit.EKEventStore.requestAccess(to:completion:)", [self, entityType, completion]) }
-    open func requestAccess(to entityType: EKEntityType) async throws -> Bool { Stub.answer(Behaviour.value("EventKit.EKEventStore.requestAccess(to:)", [self, entityType]), "EventKit.EKEventStore.requestAccess(to:)") }
+    open func requestAccess(to entityType: EKEntityType) async throws -> Bool { try Stub.attempt(Behaviour.value("EventKit.EKEventStore.requestAccess(to:)", [self, entityType]), "EventKit.EKEventStore.requestAccess(to:)") }
     open var eventStoreIdentifier: String { get { _stubValues.get("EKEventStore.eventStoreIdentifier", "EventKit.EKEventStore.eventStoreIdentifier", Behaviour.value("EventKit.EKEventStore.eventStoreIdentifier", [self])) } }
     open var delegateSources: [EKSource] { get { _stubValues.get("EKEventStore.delegateSources", "EventKit.EKEventStore.delegateSources", Behaviour.value("EventKit.EKEventStore.delegateSources", [self])) } }
     open var sources: [EKSource] { get { _stubValues.get("EKEventStore.sources", "EventKit.EKEventStore.sources", Behaviour.value("EventKit.EKEventStore.sources", [self])) } }
@@ -472,9 +472,9 @@ open class EKVirtualConferenceProvider: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { EKVirtualConferenceProvider() } }
     open func fetchAvailableRoomTypes(completionHandler: @escaping ([EKVirtualConferenceRoomTypeDescriptor]?, (any Error)?) -> Void) { Behaviour.call("EventKit.EKVirtualConferenceProvider.fetchAvailableRoomTypes(completionHandler:)", [self, completionHandler]) }
-    open func fetchAvailableRoomTypes() async throws -> [EKVirtualConferenceRoomTypeDescriptor] { Stub.answer(Behaviour.value("EventKit.EKVirtualConferenceProvider.fetchAvailableRoomTypes()", [self]), "EventKit.EKVirtualConferenceProvider.fetchAvailableRoomTypes()") }
+    open func fetchAvailableRoomTypes() async throws -> [EKVirtualConferenceRoomTypeDescriptor] { try Stub.attempt(Behaviour.value("EventKit.EKVirtualConferenceProvider.fetchAvailableRoomTypes()", [self]), "EventKit.EKVirtualConferenceProvider.fetchAvailableRoomTypes()") }
     open func fetchVirtualConference(identifier: EKVirtualConferenceRoomTypeIdentifier, completionHandler: @escaping (EKVirtualConferenceDescriptor?, (any Error)?) -> Void) { Behaviour.call("EventKit.EKVirtualConferenceProvider.fetchVirtualConference(identifier:completionHandler:)", [self, identifier, completionHandler]) }
-    open func fetchVirtualConference(identifier: EKVirtualConferenceRoomTypeIdentifier) async throws -> EKVirtualConferenceDescriptor { Stub.answer(Behaviour.value("EventKit.EKVirtualConferenceProvider.fetchVirtualConference(identifier:)", [self, identifier]), "EventKit.EKVirtualConferenceProvider.fetchVirtualConference(identifier:)") }
+    open func fetchVirtualConference(identifier: EKVirtualConferenceRoomTypeIdentifier) async throws -> EKVirtualConferenceDescriptor { try Stub.attempt(Behaviour.value("EventKit.EKVirtualConferenceProvider.fetchVirtualConference(identifier:)", [self, identifier]), "EventKit.EKVirtualConferenceProvider.fetchVirtualConference(identifier:)") }
 }
 extension EKVirtualConferenceProvider: _StubMakeable {}
 public var EKErrorDomain: String { get { Stub.answer(Behaviour.value("EventKit.EKErrorDomain", []), "EventKit.EKErrorDomain") } }

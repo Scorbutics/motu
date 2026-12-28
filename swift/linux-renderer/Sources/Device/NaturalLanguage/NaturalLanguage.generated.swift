@@ -39,10 +39,10 @@ open class NLContextualEmbedding: NSObject {
     open var maximumSequenceLength: Int { get { _stubValues.get("NLContextualEmbedding.maximumSequenceLength", "NaturalLanguage.NLContextualEmbedding.maximumSequenceLength", Behaviour.value("NaturalLanguage.NLContextualEmbedding.maximumSequenceLength", [self])) } }
     open func load() throws { Behaviour.call("NaturalLanguage.NLContextualEmbedding.load()", [self]) }
     open func unload() { Behaviour.call("NaturalLanguage.NLContextualEmbedding.unload()", [self]) }
-    open func embeddingResult(for string: String, language: NLLanguage?) throws -> NLContextualEmbeddingResult { Stub.answer(Behaviour.value("NaturalLanguage.NLContextualEmbedding.embeddingResult(for:language:)", [self, string, language]), "NaturalLanguage.NLContextualEmbedding.embeddingResult(for:language:)") }
+    open func embeddingResult(for string: String, language: NLLanguage?) throws -> NLContextualEmbeddingResult { try Stub.attempt(Behaviour.value("NaturalLanguage.NLContextualEmbedding.embeddingResult(for:language:)", [self, string, language]), "NaturalLanguage.NLContextualEmbedding.embeddingResult(for:language:)") }
     open var hasAvailableAssets: Bool { get { _stubValues.get("NLContextualEmbedding.hasAvailableAssets", "NaturalLanguage.NLContextualEmbedding.hasAvailableAssets", Behaviour.value("NaturalLanguage.NLContextualEmbedding.hasAvailableAssets", [self])) } }
     open func requestAssets(completionHandler: @escaping (NLContextualEmbedding.AssetsResult, (any Error)?) -> Void) { Behaviour.call("NaturalLanguage.NLContextualEmbedding.requestAssets(completionHandler:)", [self, completionHandler]) }
-    open func requestAssets() async throws -> NLContextualEmbedding.AssetsResult { Stub.answer(Behaviour.value("NaturalLanguage.NLContextualEmbedding.requestAssets()", [self]), "NaturalLanguage.NLContextualEmbedding.requestAssets()") }
+    open func requestAssets() async throws -> NLContextualEmbedding.AssetsResult { try Stub.attempt(Behaviour.value("NaturalLanguage.NLContextualEmbedding.requestAssets()", [self]), "NaturalLanguage.NLContextualEmbedding.requestAssets()") }
     public enum AssetsResult: Int, @unchecked Sendable {
         case available = 0
         case notAvailable = 1
@@ -183,7 +183,7 @@ open class NLTagger: NSObject {
     open func setGazetteers(_ gazetteers: [NLGazetteer], for tagScheme: NLTagScheme) { Behaviour.call("NaturalLanguage.NLTagger.setGazetteers(_:for:)", [self, gazetteers, tagScheme]) }
     open func gazetteers(for tagScheme: NLTagScheme) -> [NLGazetteer] { Stub.answer(Behaviour.value("NaturalLanguage.NLTagger.gazetteers(for:)", [self, tagScheme]), "NaturalLanguage.NLTagger.gazetteers(for:)") }
     open class func requestAssets(for language: NLLanguage, tagScheme: NLTagScheme, completionHandler: @escaping (NLTagger.AssetsResult, (any Error)?) -> Void) { Behaviour.call("NaturalLanguage.NLTagger.requestAssets(for:tagScheme:completionHandler:)", [language, tagScheme, completionHandler]) }
-    open class func requestAssets(for language: NLLanguage, tagScheme: NLTagScheme) async throws -> NLTagger.AssetsResult { Stub.answer(Behaviour.value("NaturalLanguage.NLTagger.requestAssets(for:tagScheme:)", [language, tagScheme]), "NaturalLanguage.NLTagger.requestAssets(for:tagScheme:)") }
+    open class func requestAssets(for language: NLLanguage, tagScheme: NLTagScheme) async throws -> NLTagger.AssetsResult { try Stub.attempt(Behaviour.value("NaturalLanguage.NLTagger.requestAssets(for:tagScheme:)", [language, tagScheme]), "NaturalLanguage.NLTagger.requestAssets(for:tagScheme:)") }
     public func tokenRange(at index: String.Index, unit: NLTokenUnit) -> Range<String.Index> { Stub.answer(Behaviour.value("NaturalLanguage.NLTagger.tokenRange(at:unit:)", [self, index, unit]), "NaturalLanguage.NLTagger.tokenRange(at:unit:)") }
     public func tokenRange(for range: Range<String.Index>, unit: NLTokenUnit) -> Range<String.Index> { Stub.answer(Behaviour.value("NaturalLanguage.NLTagger.tokenRange(for:unit:)", [self, range, unit]), "NaturalLanguage.NLTagger.tokenRange(for:unit:)") }
     public func tag(at index: String.Index, unit: NLTokenUnit, scheme: NLTagScheme) -> (NLTag?, Range<String.Index>) { Stub.answer(Behaviour.value("NaturalLanguage.NLTagger.tag(at:unit:scheme:)", [self, index, unit, scheme]), "NaturalLanguage.NLTagger.tag(at:unit:scheme:)") }

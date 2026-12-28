@@ -453,6 +453,14 @@ final class StubWriter {
 
     private func isRootClass(_ typeID: String) -> Bool { storedValues(typeID) && superclass(of: typeID) == nil }
 
+    /// A field of a type only the app has (`ActivityContent<State>.state`), which the type's own initializer is given: it
+    /// has no empty value, and one is not asked for.
+    private func isGiven(_ m: StubDecl) -> Bool {
+        guard let owner = m.owner, let entry = index.types[owner], let type = entry.node.as(StructDeclSyntax.self), let generics = type.genericParameterClause,
+              let field = m.node.as(VariableDeclSyntax.self)?.bindings.first?.typeAnnotation?.type.trimmedDescription, isStoredField(m) else { return false }
+        return generics.parameters.contains { $0.name.text == field } && entry.members.contains { $0.node.kind == .initializerDecl && kept.contains($0.id) }
+    }
+
     private func ownerKind(_ owner: String?) -> SyntaxKind? { owner.flatMap { index.types[$0]?.node.kind } }
 
     /// A member, written with a stub body. `inExtension`: written in an extension of `owner`.
@@ -506,6 +514,9 @@ final class StubWriter {
                 case _ where f.name.text == "==":
                     // Two values are equal as what they hold: an empty answer would make any two differ.
                     body = "{ Stub.equal(Behaviour.value(\(symbol), \(args)), \(args)) }"
+                // What may fail does, where nothing answers it.
+                case _ where f.signature.effectSpecifiers?.trimmedDescription.contains("throws") == true && f.signature.effectSpecifiers?.trimmedDescription.contains("rethrows") == false:
+                    body = "{ try Stub.attempt(Behaviour.value(\(symbol), \(args)), \(symbol)) }"
                 default: body = "{ Stub.answer(Behaviour.value(\(symbol), \(args)), \(symbol)) }"
                 }
                 emit("\(header) \(body)", depth)
@@ -545,7 +556,7 @@ final class StubWriter {
                 emit("\(attributes(v.attributes, of: v))\(modifierText(v.modifiers, drop: ["final"]))var \(name): \(type) { \(value) }", depth)
             } else if ownerKind(m.owner) == .structDecl && !inExtension && !isStatic && accessors.isEmpty {
                 // A C struct's field: stored, as it is on iOS.
-                emit("\(attributes(v.attributes, of: v))\(modifierText(v.modifiers))var \(name): \(type) = Stub.value(\(symbol))", depth)
+                emit("\(attributes(v.attributes, of: v))\(modifierText(v.modifiers))var \(name): \(type)\(isGiven(m) ? "" : " = Stub.value(\(symbol))")", depth)
             } else {
                 let mods = modifierText(v.modifiers, drop: ["weak", "unowned", "lazy", "final"].reduce(into: Set<String>()) { $0.insert($1) })
                 let key = "\"\(m.id)\""
@@ -844,7 +855,7 @@ final class StubWriter {
         } else if keyword == "struct" {
             // A C struct: all its fields, and its empty value (`init()`).
             for m in entry.members where isStoredField(m) { keep(m.id) }
-            if !entry.members.contains(where: { $0.id == "\(id).init()" && kept.contains($0.id) }) { emit("public init() {}", depth + 1) }
+            if !entry.members.contains(where: { $0.id == "\(id).init()" && kept.contains($0.id) }), !entry.members.contains(where: isGiven) { emit("public init() {}", depth + 1) }
         }
         for m in entry.members where kept.contains(m.id) && !skip.contains(m.id) {
             // `init()` is the stub's own, above, for classes (unless the interface's is failable or throws).

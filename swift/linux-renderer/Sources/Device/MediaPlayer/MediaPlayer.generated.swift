@@ -176,9 +176,9 @@ open class MPMediaLibrary: NSObject {
     open class func requestAuthorization(_ completionHandler: @escaping (MPMediaLibraryAuthorizationStatus) -> Void) { Behaviour.call("MediaPlayer.MPMediaLibrary.requestAuthorization(_:)", [completionHandler]) }
     open class func requestAuthorization() async -> MPMediaLibraryAuthorizationStatus { Stub.answer(Behaviour.value("MediaPlayer.MPMediaLibrary.requestAuthorization()", []), "MediaPlayer.MPMediaLibrary.requestAuthorization()") }
     open func addItem(withProductID productID: String, completionHandler: (([MPMediaEntity], (any Error)?) -> Void)? = nil) { Behaviour.call("MediaPlayer.MPMediaLibrary.addItem(withProductID:completionHandler:)", [self, productID, completionHandler]) }
-    open func addItem(withProductID productID: String) async throws -> [MPMediaEntity] { Stub.answer(Behaviour.value("MediaPlayer.MPMediaLibrary.addItem(withProductID:)", [self, productID]), "MediaPlayer.MPMediaLibrary.addItem(withProductID:)") }
+    open func addItem(withProductID productID: String) async throws -> [MPMediaEntity] { try Stub.attempt(Behaviour.value("MediaPlayer.MPMediaLibrary.addItem(withProductID:)", [self, productID]), "MediaPlayer.MPMediaLibrary.addItem(withProductID:)") }
     open func getPlaylist(with uuid: UUID, creationMetadata: MPMediaPlaylistCreationMetadata?, completionHandler: @escaping (MPMediaPlaylist?, (any Error)?) -> Void) { Behaviour.call("MediaPlayer.MPMediaLibrary.getPlaylist(with:creationMetadata:completionHandler:)", [self, uuid, creationMetadata, completionHandler]) }
-    open func getPlaylist(with uuid: UUID, creationMetadata: MPMediaPlaylistCreationMetadata?) async throws -> MPMediaPlaylist { Stub.answer(Behaviour.value("MediaPlayer.MPMediaLibrary.getPlaylist(with:creationMetadata:)", [self, uuid, creationMetadata]), "MediaPlayer.MPMediaLibrary.getPlaylist(with:creationMetadata:)") }
+    open func getPlaylist(with uuid: UUID, creationMetadata: MPMediaPlaylistCreationMetadata?) async throws -> MPMediaPlaylist { try Stub.attempt(Behaviour.value("MediaPlayer.MPMediaLibrary.getPlaylist(with:creationMetadata:)", [self, uuid, creationMetadata]), "MediaPlayer.MPMediaLibrary.getPlaylist(with:creationMetadata:)") }
 }
 extension MPMediaLibrary: _StubMakeable {}
 open class MPMediaPickerController: UIViewController {
@@ -486,7 +486,7 @@ open class MPMusicPlayerControllerMutableQueue: MPMusicPlayerControllerQueue {
 open class MPMusicPlayerApplicationController: MPMusicPlayerController {
     nonisolated open override class func _stubMake() -> Any { Stub.made { MPMusicPlayerApplicationController() } }
     open func perform(queueTransaction: @escaping (MPMusicPlayerControllerMutableQueue) -> Void, completionHandler: @escaping (MPMusicPlayerControllerQueue, (any Error)?) -> Void) { Behaviour.call("MediaPlayer.MPMusicPlayerApplicationController.perform(queueTransaction:completionHandler:)", [self, queueTransaction, completionHandler]) }
-    open func perform(queueTransaction: @escaping (MPMusicPlayerControllerMutableQueue) -> Void) async throws -> MPMusicPlayerControllerQueue { Stub.answer(Behaviour.value("MediaPlayer.MPMusicPlayerApplicationController.perform(queueTransaction:)", [self, queueTransaction]), "MediaPlayer.MPMusicPlayerApplicationController.perform(queueTransaction:)") }
+    open func perform(queueTransaction: @escaping (MPMusicPlayerControllerMutableQueue) -> Void) async throws -> MPMusicPlayerControllerQueue { try Stub.attempt(Behaviour.value("MediaPlayer.MPMusicPlayerApplicationController.perform(queueTransaction:)", [self, queueTransaction]), "MediaPlayer.MPMusicPlayerApplicationController.perform(queueTransaction:)") }
 }
 public enum MPMusicPlaybackState: Int, @unchecked Sendable {
     case stopped = 0
@@ -683,7 +683,7 @@ extension MPPlayableContentDataSource {
     public func beginLoadingChildItems(at indexPath: IndexPath) async throws { Behaviour.call("MediaPlayer.MPPlayableContentDataSource.beginLoadingChildItems(at:)", [indexPath]) }
     public func childItemsDisplayPlaybackProgress(at indexPath: IndexPath) -> Bool { Stub.answer(Behaviour.value("MediaPlayer.MPPlayableContentDataSource.childItemsDisplayPlaybackProgress(at:)", [indexPath]), "MediaPlayer.MPPlayableContentDataSource.childItemsDisplayPlaybackProgress(at:)") }
     public func contentItem(forIdentifier identifier: String, completionHandler: @escaping (MPContentItem?, (any Error)?) -> Void) { Behaviour.call("MediaPlayer.MPPlayableContentDataSource.contentItem(forIdentifier:completionHandler:)", [identifier, completionHandler]) }
-    public func contentItem(forIdentifier identifier: String) async throws -> MPContentItem { Stub.answer(Behaviour.value("MediaPlayer.MPPlayableContentDataSource.contentItem(forIdentifier:)", [identifier]), "MediaPlayer.MPPlayableContentDataSource.contentItem(forIdentifier:)") }
+    public func contentItem(forIdentifier identifier: String) async throws -> MPContentItem { try Stub.attempt(Behaviour.value("MediaPlayer.MPPlayableContentDataSource.contentItem(forIdentifier:)", [identifier]), "MediaPlayer.MPPlayableContentDataSource.contentItem(forIdentifier:)") }
     public func numberOfChildItems(at indexPath: IndexPath) -> Int { Stub.answer(Behaviour.value("MediaPlayer.MPPlayableContentDataSource.numberOfChildItems(at:)", [indexPath]), "MediaPlayer.MPPlayableContentDataSource.numberOfChildItems(at:)") }
     public func contentItem(at indexPath: IndexPath) -> MPContentItem? { Stub.answer(Behaviour.value("MediaPlayer.MPPlayableContentDataSource.contentItem(at:)", [indexPath]), "MediaPlayer.MPPlayableContentDataSource.contentItem(at:)") }
 }

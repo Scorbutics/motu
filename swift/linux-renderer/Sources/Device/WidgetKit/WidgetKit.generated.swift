@@ -76,7 +76,7 @@ public class ControlCenter {
     public init() {}
     nonisolated public class func _stubMake() -> Any { Stub.made { ControlCenter() } }
     public static var shared: ControlCenter { get { Stub.statics.get("ControlCenter.shared", "WidgetKit.ControlCenter.shared", Behaviour.value("WidgetKit.ControlCenter.shared", [])) } }
-    public func currentControls() async throws -> [ControlInfo] { Stub.answer(Behaviour.value("WidgetKit.ControlCenter.currentControls()", [self]), "WidgetKit.ControlCenter.currentControls()") }
+    public func currentControls() async throws -> [ControlInfo] { try Stub.attempt(Behaviour.value("WidgetKit.ControlCenter.currentControls()", [self]), "WidgetKit.ControlCenter.currentControls()") }
     public func reloadControls(ofKind kind: String) { Behaviour.call("WidgetKit.ControlCenter.reloadControls(ofKind:)", [self, kind]) }
     public func reloadAllControls() { Behaviour.call("WidgetKit.ControlCenter.reloadAllControls()", [self]) }
 }
@@ -129,7 +129,7 @@ public protocol AppIntentControlValueProvider {
 }
 extension AppIntentControlValueProvider {
     public func previewValue(configuration: Self.Configuration) -> Self.Value { Stub.answer(Behaviour.value("WidgetKit.AppIntentControlValueProvider.previewValue(configuration:)", [configuration]), "WidgetKit.AppIntentControlValueProvider.previewValue(configuration:)") }
-    public func currentValue(configuration: Self.Configuration) async throws -> Self.Value { Stub.answer(Behaviour.value("WidgetKit.AppIntentControlValueProvider.currentValue(configuration:)", [configuration]), "WidgetKit.AppIntentControlValueProvider.currentValue(configuration:)") }
+    public func currentValue(configuration: Self.Configuration) async throws -> Self.Value { try Stub.attempt(Behaviour.value("WidgetKit.AppIntentControlValueProvider.currentValue(configuration:)", [configuration]), "WidgetKit.AppIntentControlValueProvider.currentValue(configuration:)") }
 }
 public struct WidgetPreviewContext {
     public init() {}
@@ -167,7 +167,7 @@ public class WidgetCenter {
     public static var shared: WidgetCenter { get { Stub.statics.get("WidgetCenter.shared", "WidgetKit.WidgetCenter.shared", Behaviour.value("WidgetKit.WidgetCenter.shared", [])) } }
     public func invalidateConfigurationRecommendations() { Behaviour.call("WidgetKit.WidgetCenter.invalidateConfigurationRecommendations()", [self]) }
     @preconcurrency public func getCurrentConfigurations(_ completion: @escaping @Sendable (Result<[WidgetInfo], any Error>) -> Void) { Behaviour.call("WidgetKit.WidgetCenter.getCurrentConfigurations(_:)", [self, completion]) }
-    public func currentConfigurations() async throws -> [WidgetInfo] { Stub.answer(Behaviour.value("WidgetKit.WidgetCenter.currentConfigurations()", [self]), "WidgetKit.WidgetCenter.currentConfigurations()") }
+    public func currentConfigurations() async throws -> [WidgetInfo] { try Stub.attempt(Behaviour.value("WidgetKit.WidgetCenter.currentConfigurations()", [self]), "WidgetKit.WidgetCenter.currentConfigurations()") }
     public func reloadTimelines(ofKind kind: String) { Behaviour.call("WidgetKit.WidgetCenter.reloadTimelines(ofKind:)", [self, kind]) }
     public func reloadAllTimelines() { Behaviour.call("WidgetKit.WidgetCenter.reloadAllTimelines()", [self]) }
     public func invalidateRelevance(ofKind kind: String) { Behaviour.call("WidgetKit.WidgetCenter.invalidateRelevance(ofKind:)", [self, kind]) }
@@ -272,7 +272,7 @@ public protocol ControlValueProvider {
 }
 extension ControlValueProvider {
     public var previewValue: Self.Value { get { Stub.answer(Behaviour.value("WidgetKit.ControlValueProvider.previewValue", [self]), "WidgetKit.ControlValueProvider.previewValue") } }
-    public func currentValue() async throws -> Self.Value { Stub.answer(Behaviour.value("WidgetKit.ControlValueProvider.currentValue()", []), "WidgetKit.ControlValueProvider.currentValue()") }
+    public func currentValue() async throws -> Self.Value { try Stub.attempt(Behaviour.value("WidgetKit.ControlValueProvider.currentValue()", []), "WidgetKit.ControlValueProvider.currentValue()") }
 }
 @preconcurrency public enum ActivityPreviewViewKind: Sendable {
     case content

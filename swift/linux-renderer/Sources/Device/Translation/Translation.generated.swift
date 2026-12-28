@@ -30,7 +30,7 @@ public class LanguageAvailability {
     nonisolated public class func _stubMake() -> Any { Stub.made { LanguageAvailability() } }
     public var supportedLanguages: [Locale.Language] { get { _stubValues.get("LanguageAvailability.supportedLanguages", "Translation.LanguageAvailability.supportedLanguages", Behaviour.value("Translation.LanguageAvailability.supportedLanguages", [self])) } }
     public func status(from source: Locale.Language, to target: Locale.Language?) async -> LanguageAvailability.Status { Stub.answer(Behaviour.value("Translation.LanguageAvailability.status(from:to:)", [self, source, target]), "Translation.LanguageAvailability.status(from:to:)") }
-    public func status(for text: String, to target: Locale.Language?) async throws -> LanguageAvailability.Status { Stub.answer(Behaviour.value("Translation.LanguageAvailability.status(for:to:)", [self, text, target]), "Translation.LanguageAvailability.status(for:to:)") }
+    public func status(for text: String, to target: Locale.Language?) async throws -> LanguageAvailability.Status { try Stub.attempt(Behaviour.value("Translation.LanguageAvailability.status(for:to:)", [self, text, target]), "Translation.LanguageAvailability.status(for:to:)") }
     public enum Status: Equatable, Sendable {
         case installed
         case supported
@@ -61,9 +61,9 @@ public class TranslationSession {
     nonisolated public class func _stubMake() -> Any { Stub.made { TranslationSession() } }
     public var sourceLanguage: Locale.Language? { get { _stubValues.get("TranslationSession.sourceLanguage", "Translation.TranslationSession.sourceLanguage", Behaviour.value("Translation.TranslationSession.sourceLanguage", [self])) } }
     public var targetLanguage: Locale.Language? { get { _stubValues.get("TranslationSession.targetLanguage", "Translation.TranslationSession.targetLanguage", Behaviour.value("Translation.TranslationSession.targetLanguage", [self])) } }
-    public func translate(_ string: String) async throws -> TranslationSession.Response { Stub.answer(Behaviour.value("Translation.TranslationSession.translate(_:)", [self, string]), "Translation.TranslationSession.translate(_:)") }
+    public func translate(_ string: String) async throws -> TranslationSession.Response { try Stub.attempt(Behaviour.value("Translation.TranslationSession.translate(_:)", [self, string]), "Translation.TranslationSession.translate(_:)") }
     public func translate(batch: [TranslationSession.Request]) -> TranslationSession.BatchResponse { Stub.answer(Behaviour.value("Translation.TranslationSession.translate(batch:)", [self, batch]), "Translation.TranslationSession.translate(batch:)") }
-    public func translations(from batch: [TranslationSession.Request]) async throws -> [TranslationSession.Response] { Stub.answer(Behaviour.value("Translation.TranslationSession.translations(from:)", [self, batch]), "Translation.TranslationSession.translations(from:)") }
+    public func translations(from batch: [TranslationSession.Request]) async throws -> [TranslationSession.Response] { try Stub.attempt(Behaviour.value("Translation.TranslationSession.translations(from:)", [self, batch]), "Translation.TranslationSession.translations(from:)") }
     public func prepareTranslation() async throws { Behaviour.call("Translation.TranslationSession.prepareTranslation()", [self]) }
     public struct Request {
         public init() {}
@@ -86,7 +86,7 @@ public class TranslationSession {
         public func makeAsyncIterator() -> TranslationSession.BatchResponse.AsyncIterator { Stub.answer(Behaviour.value("Translation.TranslationSession.BatchResponse.makeAsyncIterator()", [self]), "Translation.TranslationSession.BatchResponse.makeAsyncIterator()") }
         public struct AsyncIterator {
             public init() {}
-            public mutating func next() async throws -> TranslationSession.BatchResponse.Element? { Stub.answer(Behaviour.value("Translation.TranslationSession.BatchResponse.AsyncIterator.next()", [self]), "Translation.TranslationSession.BatchResponse.AsyncIterator.next()") }
+            public mutating func next() async throws -> TranslationSession.BatchResponse.Element? { try Stub.attempt(Behaviour.value("Translation.TranslationSession.BatchResponse.AsyncIterator.next()", [self]), "Translation.TranslationSession.BatchResponse.AsyncIterator.next()") }
             public typealias Element = TranslationSession.BatchResponse.Element
         }
     }

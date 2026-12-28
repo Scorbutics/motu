@@ -79,8 +79,8 @@ public class MLComputePlan {
     public init() {}
     nonisolated public class func _stubMake() -> Any { Stub.made { MLComputePlan() } }
     public var modelStructure: MLModelStructure { get { _stubValues.get("MLComputePlan.modelStructure", "CoreML.MLComputePlan.modelStructure", Behaviour.value("CoreML.MLComputePlan.modelStructure", [self])) } }
-    public static func load(asset: MLModelAsset, configuration: MLModelConfiguration) async throws -> MLComputePlan { Stub.answer(Behaviour.value("CoreML.MLComputePlan.load(asset:configuration:)", [asset, configuration]), "CoreML.MLComputePlan.load(asset:configuration:)") }
-    public static func load(contentsOf url: URL, configuration: MLModelConfiguration) async throws -> MLComputePlan { Stub.answer(Behaviour.value("CoreML.MLComputePlan.load(contentsOf:configuration:)", [url, configuration]), "CoreML.MLComputePlan.load(contentsOf:configuration:)") }
+    public static func load(asset: MLModelAsset, configuration: MLModelConfiguration) async throws -> MLComputePlan { try Stub.attempt(Behaviour.value("CoreML.MLComputePlan.load(asset:configuration:)", [asset, configuration]), "CoreML.MLComputePlan.load(asset:configuration:)") }
+    public static func load(contentsOf url: URL, configuration: MLModelConfiguration) async throws -> MLComputePlan { try Stub.attempt(Behaviour.value("CoreML.MLComputePlan.load(contentsOf:configuration:)", [url, configuration]), "CoreML.MLComputePlan.load(contentsOf:configuration:)") }
     public func estimatedCost(of operation: MLModelStructure.Program.Operation) -> MLComputePlan.Cost? { Stub.answer(Behaviour.value("CoreML.MLComputePlan.estimatedCost(of:)", [self, operation]), "CoreML.MLComputePlan.estimatedCost(of:)") }
     public func deviceUsage(for layer: MLModelStructure.NeuralNetwork.Layer) -> MLComputePlan.DeviceUsage? { Stub.answer(Behaviour.value("CoreML.MLComputePlan.deviceUsage(for:)", [self, layer]), "CoreML.MLComputePlan.deviceUsage(for:)") }
     public func deviceUsage(for operation: MLModelStructure.Program.Operation) -> MLComputePlan.DeviceUsage? { Stub.answer(Behaviour.value("CoreML.MLComputePlan.deviceUsage(for:)", [self, operation]), "CoreML.MLComputePlan.deviceUsage(for:)") }
@@ -135,8 +135,8 @@ public enum MLModelStructure: Sendable {
     case program(MLModelStructure.Program)
     case pipeline(MLModelStructure.Pipeline)
     case unsupported
-    public static func load(contentsOf url: URL) async throws -> MLModelStructure { Stub.answer(Behaviour.value("CoreML.MLModelStructure.load(contentsOf:)", [url]), "CoreML.MLModelStructure.load(contentsOf:)") }
-    public static func load(asset: MLModelAsset) async throws -> MLModelStructure { Stub.answer(Behaviour.value("CoreML.MLModelStructure.load(asset:)", [asset]), "CoreML.MLModelStructure.load(asset:)") }
+    public static func load(contentsOf url: URL) async throws -> MLModelStructure { try Stub.attempt(Behaviour.value("CoreML.MLModelStructure.load(contentsOf:)", [url]), "CoreML.MLModelStructure.load(contentsOf:)") }
+    public static func load(asset: MLModelAsset) async throws -> MLModelStructure { try Stub.attempt(Behaviour.value("CoreML.MLModelStructure.load(asset:)", [asset]), "CoreML.MLModelStructure.load(asset:)") }
     public struct Program: Sendable {
         public init() {}
         public var functions: [String : MLModelStructure.Program.Function] = Stub.value("CoreML.MLModelStructure.Program.functions")
@@ -275,7 +275,7 @@ public protocol MLCustomLayer: AnyObject {
 }
 extension MLCustomLayer {
     public func setWeightData(_ weights: [Data]) throws { Behaviour.call("CoreML.MLCustomLayer.setWeightData(_:)", [weights]) }
-    public func outputShapes(forInputShapes inputShapes: [[NSNumber]]) throws -> [[NSNumber]] { Stub.answer(Behaviour.value("CoreML.MLCustomLayer.outputShapes(forInputShapes:)", [inputShapes]), "CoreML.MLCustomLayer.outputShapes(forInputShapes:)") }
+    public func outputShapes(forInputShapes inputShapes: [[NSNumber]]) throws -> [[NSNumber]] { try Stub.attempt(Behaviour.value("CoreML.MLCustomLayer.outputShapes(forInputShapes:)", [inputShapes]), "CoreML.MLCustomLayer.outputShapes(forInputShapes:)") }
     public func evaluate(inputs: [MLMultiArray], outputs: [MLMultiArray]) throws { Behaviour.call("CoreML.MLCustomLayer.evaluate(inputs:outputs:)", [inputs, outputs]) }
 }
 public protocol MLCustomModel: AnyObject {
@@ -283,8 +283,8 @@ public protocol MLCustomModel: AnyObject {
     func predictions(from inputBatch: any MLBatchProvider, options: MLPredictionOptions) throws -> any MLBatchProvider
 }
 extension MLCustomModel {
-    public func prediction(from input: any MLFeatureProvider, options: MLPredictionOptions) throws -> any MLFeatureProvider { Stub.answer(Behaviour.value("CoreML.MLCustomModel.prediction(from:options:)", [input, options]), "CoreML.MLCustomModel.prediction(from:options:)") }
-    public func predictions(from inputBatch: any MLBatchProvider, options: MLPredictionOptions) throws -> any MLBatchProvider { Stub.answer(Behaviour.value("CoreML.MLCustomModel.predictions(from:options:)", [inputBatch, options]), "CoreML.MLCustomModel.predictions(from:options:)") }
+    public func prediction(from input: any MLFeatureProvider, options: MLPredictionOptions) throws -> any MLFeatureProvider { try Stub.attempt(Behaviour.value("CoreML.MLCustomModel.prediction(from:options:)", [input, options]), "CoreML.MLCustomModel.prediction(from:options:)") }
+    public func predictions(from inputBatch: any MLBatchProvider, options: MLPredictionOptions) throws -> any MLBatchProvider { try Stub.attempt(Behaviour.value("CoreML.MLCustomModel.predictions(from:options:)", [inputBatch, options]), "CoreML.MLCustomModel.predictions(from:options:)") }
 }
 open class MLDictionaryConstraint: NSObject {
     public let _stubValues = StubValues()
@@ -426,26 +426,26 @@ open class MLModel: NSObject {
     open var configuration: MLModelConfiguration { get { _stubValues.get("MLModel.configuration", "CoreML.MLModel.configuration", Behaviour.value("CoreML.MLModel.configuration", [self])) } }
     public convenience init(contentsOf url: URL) throws { self.init(); Behaviour.call("CoreML.MLModel.init(contentsOf:)", [self, url]) }
     public convenience init(contentsOf url: URL, configuration: MLModelConfiguration) throws { self.init(); _stubValues.set("MLModel.configuration", configuration as MLModelConfiguration); Behaviour.call("CoreML.MLModel.init(contentsOf:configuration:)", [self, url, configuration]) }
-    open func prediction(from input: any MLFeatureProvider) throws -> any MLFeatureProvider { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(from:)", [self, input]), "CoreML.MLModel.prediction(from:)") }
-    open func prediction(from input: any MLFeatureProvider, options: MLPredictionOptions) throws -> any MLFeatureProvider { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(from:options:)", [self, input, options]), "CoreML.MLModel.prediction(from:options:)") }
-    open func predictions(fromBatch inputBatch: any MLBatchProvider) throws -> any MLBatchProvider { Stub.answer(Behaviour.value("CoreML.MLModel.predictions(fromBatch:)", [self, inputBatch]), "CoreML.MLModel.predictions(fromBatch:)") }
-    open func predictions(from inputBatch: any MLBatchProvider, options: MLPredictionOptions) throws -> any MLBatchProvider { Stub.answer(Behaviour.value("CoreML.MLModel.predictions(from:options:)", [self, inputBatch, options]), "CoreML.MLModel.predictions(from:options:)") }
-    open func parameterValue(for key: MLParameterKey) throws -> Any { Stub.answer(Behaviour.value("CoreML.MLModel.parameterValue(for:)", [self, key]), "CoreML.MLModel.parameterValue(for:)") }
+    open func prediction(from input: any MLFeatureProvider) throws -> any MLFeatureProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(from:)", [self, input]), "CoreML.MLModel.prediction(from:)") }
+    open func prediction(from input: any MLFeatureProvider, options: MLPredictionOptions) throws -> any MLFeatureProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(from:options:)", [self, input, options]), "CoreML.MLModel.prediction(from:options:)") }
+    open func predictions(fromBatch inputBatch: any MLBatchProvider) throws -> any MLBatchProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.predictions(fromBatch:)", [self, inputBatch]), "CoreML.MLModel.predictions(fromBatch:)") }
+    open func predictions(from inputBatch: any MLBatchProvider, options: MLPredictionOptions) throws -> any MLBatchProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.predictions(from:options:)", [self, inputBatch, options]), "CoreML.MLModel.predictions(from:options:)") }
+    open func parameterValue(for key: MLParameterKey) throws -> Any { try Stub.attempt(Behaviour.value("CoreML.MLModel.parameterValue(for:)", [self, key]), "CoreML.MLModel.parameterValue(for:)") }
     open class func load(_ asset: MLModelAsset, configuration: MLModelConfiguration, completionHandler handler: @escaping (MLModel?, (any Error)?) -> Void) { Behaviour.call("CoreML.MLModel.load(_:configuration:completionHandler:)", [asset, configuration, handler]) }
-    open class func load(asset: MLModelAsset, configuration: MLModelConfiguration) async throws -> MLModel { Stub.answer(Behaviour.value("CoreML.MLModel.load(asset:configuration:)", [asset, configuration]), "CoreML.MLModel.load(asset:configuration:)") }
-    public func prediction(from inputs: [String : MLTensor]) async throws -> [String : MLTensor] { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(from:)", [self, inputs]), "CoreML.MLModel.prediction(from:)") }
-    public func prediction(from inputs: [String : MLTensor], using state: MLState) async throws -> [String : MLTensor] { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(from:using:)", [self, inputs, state]), "CoreML.MLModel.prediction(from:using:)") }
+    open class func load(asset: MLModelAsset, configuration: MLModelConfiguration) async throws -> MLModel { try Stub.attempt(Behaviour.value("CoreML.MLModel.load(asset:configuration:)", [asset, configuration]), "CoreML.MLModel.load(asset:configuration:)") }
+    public func prediction(from inputs: [String : MLTensor]) async throws -> [String : MLTensor] { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(from:)", [self, inputs]), "CoreML.MLModel.prediction(from:)") }
+    public func prediction(from inputs: [String : MLTensor], using state: MLState) async throws -> [String : MLTensor] { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(from:using:)", [self, inputs, state]), "CoreML.MLModel.prediction(from:using:)") }
     public class func load(contentsOf url: URL, configuration: MLModelConfiguration = MLModelConfiguration(), completionHandler handler: @escaping (Result<MLModel, any Error>) -> Void) { Behaviour.call("CoreML.MLModel.load(contentsOf:configuration:completionHandler:)", [url, configuration, handler]) }
-    public class func load(contentsOf url: URL, configuration: MLModelConfiguration = MLModelConfiguration()) async throws -> MLModel { Stub.answer(Behaviour.value("CoreML.MLModel.load(contentsOf:configuration:)", [url, configuration]), "CoreML.MLModel.load(contentsOf:configuration:)") }
+    public class func load(contentsOf url: URL, configuration: MLModelConfiguration = MLModelConfiguration()) async throws -> MLModel { try Stub.attempt(Behaviour.value("CoreML.MLModel.load(contentsOf:configuration:)", [url, configuration]), "CoreML.MLModel.load(contentsOf:configuration:)") }
     public class func compileModel(at url: URL, completionHandler handler: @escaping (Result<URL, any Error>) -> Void) { Behaviour.call("CoreML.MLModel.compileModel(at:completionHandler:)", [url, handler]) }
-    public class func compileModel(at url: URL) async throws -> URL { Stub.answer(Behaviour.value("CoreML.MLModel.compileModel(at:)", [url]), "CoreML.MLModel.compileModel(at:)") }
+    public class func compileModel(at url: URL) async throws -> URL { try Stub.attempt(Behaviour.value("CoreML.MLModel.compileModel(at:)", [url]), "CoreML.MLModel.compileModel(at:)") }
     public func makeState() -> MLState { Stub.answer(Behaviour.value("CoreML.MLModel.makeState()", [self]), "CoreML.MLModel.makeState()") }
-    public func prediction(from input: any MLFeatureProvider, options: MLPredictionOptions = MLPredictionOptions()) async throws -> any MLFeatureProvider { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(from:options:)", [self, input, options]), "CoreML.MLModel.prediction(from:options:)") }
-    public func prediction(from input: any MLFeatureProvider, using state: MLState, options: MLPredictionOptions = MLPredictionOptions()) async throws -> any MLFeatureProvider { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(from:using:options:)", [self, input, state, options]), "CoreML.MLModel.prediction(from:using:options:)") }
+    public func prediction(from input: any MLFeatureProvider, options: MLPredictionOptions = MLPredictionOptions()) async throws -> any MLFeatureProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(from:options:)", [self, input, options]), "CoreML.MLModel.prediction(from:options:)") }
+    public func prediction(from input: any MLFeatureProvider, using state: MLState, options: MLPredictionOptions = MLPredictionOptions()) async throws -> any MLFeatureProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(from:using:options:)", [self, input, state, options]), "CoreML.MLModel.prediction(from:using:options:)") }
     public static var availableComputeDevices: [MLComputeDevice] { get { Stub.statics.get("MLModel.availableComputeDevices", "CoreML.MLModel.availableComputeDevices", Behaviour.value("CoreML.MLModel.availableComputeDevices", [])) } }
-    open class func compileModel(at modelURL: URL) throws -> URL { Stub.answer(Behaviour.value("CoreML.MLModel.compileModel(at:)", [modelURL]), "CoreML.MLModel.compileModel(at:)") }
-    open func prediction(from inputFeatures: any MLFeatureProvider, using state: MLState) throws -> any MLFeatureProvider { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(from:using:)", [self, inputFeatures, state]), "CoreML.MLModel.prediction(from:using:)") }
-    open func prediction(from inputFeatures: any MLFeatureProvider, using state: MLState, options: MLPredictionOptions) throws -> any MLFeatureProvider { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(from:using:options:)", [self, inputFeatures, state, options]), "CoreML.MLModel.prediction(from:using:options:)") }
+    open class func compileModel(at modelURL: URL) throws -> URL { try Stub.attempt(Behaviour.value("CoreML.MLModel.compileModel(at:)", [modelURL]), "CoreML.MLModel.compileModel(at:)") }
+    open func prediction(from inputFeatures: any MLFeatureProvider, using state: MLState) throws -> any MLFeatureProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(from:using:)", [self, inputFeatures, state]), "CoreML.MLModel.prediction(from:using:)") }
+    open func prediction(from inputFeatures: any MLFeatureProvider, using state: MLState, options: MLPredictionOptions) throws -> any MLFeatureProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(from:using:options:)", [self, inputFeatures, state, options]), "CoreML.MLModel.prediction(from:using:options:)") }
 }
 extension MLModel: _StubMakeable {}
 open class MLModelAsset: NSObject {
@@ -458,7 +458,7 @@ open class MLModelAsset: NSObject {
     open func modelDescription(completionHandler handler: @escaping (MLModelDescription?, (any Error)?) -> Void) { Behaviour.call("CoreML.MLModelAsset.modelDescription(completionHandler:)", [self, handler]) }
     open var modelDescription: MLModelDescription { get { _stubValues.get("MLModelAsset.modelDescription", "CoreML.MLModelAsset.modelDescription", Behaviour.value("CoreML.MLModelAsset.modelDescription", [self])) } }
     open func modelDescription(ofFunctionNamed functionName: String, completionHandler handler: @escaping (MLModelDescription?, (any Error)?) -> Void) { Behaviour.call("CoreML.MLModelAsset.modelDescription(ofFunctionNamed:completionHandler:)", [self, functionName, handler]) }
-    open func modelDescription(of functionName: String) async throws -> MLModelDescription { Stub.answer(Behaviour.value("CoreML.MLModelAsset.modelDescription(of:)", [self, functionName]), "CoreML.MLModelAsset.modelDescription(of:)") }
+    open func modelDescription(of functionName: String) async throws -> MLModelDescription { try Stub.attempt(Behaviour.value("CoreML.MLModelAsset.modelDescription(of:)", [self, functionName]), "CoreML.MLModelAsset.modelDescription(of:)") }
     open func functionNames(completionHandler handler: @escaping ([String]?, (any Error)?) -> Void) { Behaviour.call("CoreML.MLModelAsset.functionNames(completionHandler:)", [self, handler]) }
     open var functionNames: [String] { get { _stubValues.get("MLModelAsset.functionNames", "CoreML.MLModelAsset.functionNames", Behaviour.value("CoreML.MLModelAsset.functionNames", [self])) } }
 }
@@ -655,7 +655,7 @@ public class MLState: NSObject, @unchecked Sendable {
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated public class func _stubMake() -> Any { Stub.made { MLState() } }
-    @available(*, deprecated, message: "Use withMultiArray(for:) instead.") public func withMultiArray<R>(_ body: (MLMultiArray) -> R) throws -> R { Stub.answer(Behaviour.value("CoreML.MLState.withMultiArray(_:)", [self, "<closure>"]), "CoreML.MLState.withMultiArray(_:)") }
+    @available(*, deprecated, message: "Use withMultiArray(for:) instead.") public func withMultiArray<R>(_ body: (MLMultiArray) -> R) throws -> R { try Stub.attempt(Behaviour.value("CoreML.MLState.withMultiArray(_:)", [self, "<closure>"]), "CoreML.MLState.withMultiArray(_:)") }
     public func withMultiArray<R>(for stateName: String, _ body: (MLMultiArray) throws -> R) rethrows -> R { Stub.answer(Behaviour.value("CoreML.MLState.withMultiArray(for:_:)", [self, stateName, "<closure>"]), "CoreML.MLState.withMultiArray(for:_:)") }
 }
 extension MLState: _StubMakeable {}
@@ -1123,8 +1123,8 @@ extension MLTensor {
 }
 extension MLModel {
     public func newState() -> CoreML.MLState { Stub.answer(Behaviour.value("CoreML.MLModel.newState()", [self]), "CoreML.MLModel.newState()") }
-    public func prediction(fromFeatures input: any CoreML.MLFeatureProvider, options: CoreML.MLPredictionOptions = MLPredictionOptions()) throws -> any CoreML.MLFeatureProvider { Stub.answer(Behaviour.value("CoreML.MLModel.prediction(fromFeatures:options:)", [self, input, options]), "CoreML.MLModel.prediction(fromFeatures:options:)") }
-    public func predictions(fromBatch input: any CoreML.MLBatchProvider, options: CoreML.MLPredictionOptions = MLPredictionOptions()) throws -> any CoreML.MLBatchProvider { Stub.answer(Behaviour.value("CoreML.MLModel.predictions(fromBatch:options:)", [self, input, options]), "CoreML.MLModel.predictions(fromBatch:options:)") }
+    public func prediction(fromFeatures input: any CoreML.MLFeatureProvider, options: CoreML.MLPredictionOptions = MLPredictionOptions()) throws -> any CoreML.MLFeatureProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.prediction(fromFeatures:options:)", [self, input, options]), "CoreML.MLModel.prediction(fromFeatures:options:)") }
+    public func predictions(fromBatch input: any CoreML.MLBatchProvider, options: CoreML.MLPredictionOptions = MLPredictionOptions()) throws -> any CoreML.MLBatchProvider { try Stub.attempt(Behaviour.value("CoreML.MLModel.predictions(fromBatch:options:)", [self, input, options]), "CoreML.MLModel.predictions(fromBatch:options:)") }
 }
 extension MLFeatureValue.ImageOption {
     public static var cropRect: MLFeatureValue.ImageOption { MLFeatureValue.ImageOption(rawValue: "cropRect") }

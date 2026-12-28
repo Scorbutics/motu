@@ -50,7 +50,7 @@ public struct HKStatisticsCollectionQueryDescriptor {
         public typealias AsyncIterator = HKStatisticsCollectionQueryDescriptor.Results.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> HKStatisticsCollectionQueryDescriptor.Results.Iterator.Element? { Stub.answer(Behaviour.value("HealthKit.HKStatisticsCollectionQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKStatisticsCollectionQueryDescriptor.Results.Iterator.next()") }
+            public mutating func next() async throws -> HKStatisticsCollectionQueryDescriptor.Results.Iterator.Element? { try Stub.attempt(Behaviour.value("HealthKit.HKStatisticsCollectionQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKStatisticsCollectionQueryDescriptor.Results.Iterator.next()") }
             public typealias Element = HKStatisticsCollectionQueryDescriptor.Results.Element
         }
     }
@@ -78,7 +78,7 @@ public struct HKWorkoutRouteQueryDescriptor {
         public typealias AsyncIterator = HKWorkoutRouteQueryDescriptor.Results.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> HKWorkoutRouteQueryDescriptor.Results.Iterator.Element? { Stub.answer(Behaviour.value("HealthKit.HKWorkoutRouteQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKWorkoutRouteQueryDescriptor.Results.Iterator.next()") }
+            public mutating func next() async throws -> HKWorkoutRouteQueryDescriptor.Results.Iterator.Element? { try Stub.attempt(Behaviour.value("HealthKit.HKWorkoutRouteQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKWorkoutRouteQueryDescriptor.Results.Iterator.next()") }
             public typealias Element = HKWorkoutRouteQueryDescriptor.Results.Element
         }
     }
@@ -105,7 +105,7 @@ public struct HKHeartbeatSeriesQueryDescriptor {
         public typealias AsyncIterator = HKHeartbeatSeriesQueryDescriptor.Results.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> HKHeartbeatSeriesQueryDescriptor.Results.Iterator.Element? { Stub.answer(Behaviour.value("HealthKit.HKHeartbeatSeriesQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKHeartbeatSeriesQueryDescriptor.Results.Iterator.next()") }
+            public mutating func next() async throws -> HKHeartbeatSeriesQueryDescriptor.Results.Iterator.Element? { try Stub.attempt(Behaviour.value("HealthKit.HKHeartbeatSeriesQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKHeartbeatSeriesQueryDescriptor.Results.Iterator.next()") }
             public typealias Element = HKHeartbeatSeriesQueryDescriptor.Results.Element
         }
         internal struct HeartbeatIterator: IteratorProtocol {
@@ -138,7 +138,7 @@ public struct HKActivitySummaryQueryDescriptor {
         public typealias AsyncIterator = HKActivitySummaryQueryDescriptor.Results.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> HKActivitySummaryQueryDescriptor.Results.Iterator.Element? { Stub.answer(Behaviour.value("HealthKit.HKActivitySummaryQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKActivitySummaryQueryDescriptor.Results.Iterator.next()") }
+            public mutating func next() async throws -> HKActivitySummaryQueryDescriptor.Results.Iterator.Element? { try Stub.attempt(Behaviour.value("HealthKit.HKActivitySummaryQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKActivitySummaryQueryDescriptor.Results.Iterator.next()") }
             public typealias Element = HKActivitySummaryQueryDescriptor.Results.Element
         }
     }
@@ -157,7 +157,7 @@ public struct HKElectrocardiogramQueryDescriptor {
         public typealias AsyncIterator = HKElectrocardiogramQueryDescriptor.Results.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> HKElectrocardiogramQueryDescriptor.Results.Iterator.Element? { Stub.answer(Behaviour.value("HealthKit.HKElectrocardiogramQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKElectrocardiogramQueryDescriptor.Results.Iterator.next()") }
+            public mutating func next() async throws -> HKElectrocardiogramQueryDescriptor.Results.Iterator.Element? { try Stub.attempt(Behaviour.value("HealthKit.HKElectrocardiogramQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKElectrocardiogramQueryDescriptor.Results.Iterator.next()") }
             public typealias Element = HKElectrocardiogramQueryDescriptor.Results.Element
         }
     }
@@ -173,7 +173,7 @@ public protocol HKAsyncQuery {
     func result(for healthStore: HKHealthStore) async throws -> Self.Output
 }
 extension HKAsyncQuery {
-    public func result(for healthStore: HKHealthStore) async throws -> Self.Output { Stub.answer(Behaviour.value("HealthKit.HKAsyncQuery.result(for:)", [healthStore]), "HealthKit.HKAsyncQuery.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> Self.Output { try Stub.attempt(Behaviour.value("HealthKit.HKAsyncQuery.result(for:)", [healthStore]), "HealthKit.HKAsyncQuery.result(for:)") }
 }
 public protocol HKAsyncSequenceQuery {
     associatedtype Sequence : AsyncSequence
@@ -201,7 +201,7 @@ public struct HKAnchoredObjectQueryDescriptor<Sample> where Sample : HKSample {
         public typealias AsyncIterator = HKAnchoredObjectQueryDescriptor<Sample>.Results.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> HKAnchoredObjectQueryDescriptor<Sample>.Results.Iterator.Element? { Stub.answer(Behaviour.value("HealthKit.HKAnchoredObjectQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKAnchoredObjectQueryDescriptor.Results.Iterator.next()") }
+            public mutating func next() async throws -> HKAnchoredObjectQueryDescriptor<Sample>.Results.Iterator.Element? { try Stub.attempt(Behaviour.value("HealthKit.HKAnchoredObjectQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKAnchoredObjectQueryDescriptor.Results.Iterator.next()") }
             public typealias Element = HKAnchoredObjectQueryDescriptor<Sample>.Results.Element
         }
     }
@@ -224,7 +224,7 @@ public struct HKWorkoutEffortRelationshipQueryDescriptor {
         public typealias AsyncIterator = HKWorkoutEffortRelationshipQueryDescriptor.Results.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> HKWorkoutEffortRelationshipQueryDescriptor.Results.Iterator.Element? { Stub.answer(Behaviour.value("HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.Results.Iterator.next()") }
+            public mutating func next() async throws -> HKWorkoutEffortRelationshipQueryDescriptor.Results.Iterator.Element? { try Stub.attempt(Behaviour.value("HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.Results.Iterator.next()") }
             public typealias Element = HKWorkoutEffortRelationshipQueryDescriptor.Results.Element
         }
     }
@@ -281,7 +281,7 @@ public struct HKQuantitySeriesSampleQueryDescriptor {
         public typealias AsyncIterator = HKQuantitySeriesSampleQueryDescriptor.Results.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> HKQuantitySeriesSampleQueryDescriptor.Results.Iterator.Element? { Stub.answer(Behaviour.value("HealthKit.HKQuantitySeriesSampleQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKQuantitySeriesSampleQueryDescriptor.Results.Iterator.next()") }
+            public mutating func next() async throws -> HKQuantitySeriesSampleQueryDescriptor.Results.Iterator.Element? { try Stub.attempt(Behaviour.value("HealthKit.HKQuantitySeriesSampleQueryDescriptor.Results.Iterator.next()", [self]), "HealthKit.HKQuantitySeriesSampleQueryDescriptor.Results.Iterator.next()") }
             public typealias Element = HKQuantitySeriesSampleQueryDescriptor.Results.Element
         }
     }
@@ -305,7 +305,7 @@ extension HKAttachmentDataReader: _StubMakeable {}
 public struct BufferedAsyncByteIterator {
     public init() {}
     public typealias Element = UInt8
-    public mutating func next() async throws -> UInt8? { Stub.answer(Behaviour.value("HealthKit.BufferedAsyncByteIterator.next()", [self]), "HealthKit.BufferedAsyncByteIterator.next()") }
+    public mutating func next() async throws -> UInt8? { try Stub.attempt(Behaviour.value("HealthKit.BufferedAsyncByteIterator.next()", [self]), "HealthKit.BufferedAsyncByteIterator.next()") }
 }
 extension BufferedAsyncByteIterator: StubDefault { public static var stubDefault: BufferedAsyncByteIterator { BufferedAsyncByteIterator() } }
 public struct HKSourceQueryDescriptor<Sample> where Sample : HKSample {
@@ -381,7 +381,7 @@ open class HKAttachmentStore: NSObject {
     open func removeAttachment(_ attachment: HKAttachment, from object: HKObject, completion: @escaping (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKAttachmentStore.removeAttachment(_:from:completion:)", [self, attachment, object, completion]) }
     open func removeAttachment(_ attachment: HKAttachment, from object: HKObject) async throws { Behaviour.call("HealthKit.HKAttachmentStore.removeAttachment(_:from:)", [self, attachment, object]) }
     open func getAttachments(for object: HKObject, completion: @escaping ([HKAttachment]?, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKAttachmentStore.getAttachments(for:completion:)", [self, object, completion]) }
-    open func attachments(for object: HKObject) async throws -> [HKAttachment] { Stub.answer(Behaviour.value("HealthKit.HKAttachmentStore.attachments(for:)", [self, object]), "HealthKit.HKAttachmentStore.attachments(for:)") }
+    open func attachments(for object: HKObject) async throws -> [HKAttachment] { try Stub.attempt(Behaviour.value("HealthKit.HKAttachmentStore.attachments(for:)", [self, object]), "HealthKit.HKAttachmentStore.attachments(for:)") }
     open func getData(for attachment: HKAttachment, completion: @escaping (Data?, (any Error)?) -> Void) -> Progress { Stub.answer(Behaviour.value("HealthKit.HKAttachmentStore.getData(for:completion:)", [self, attachment, completion]), "HealthKit.HKAttachmentStore.getData(for:completion:)") }
     open func streamData(for attachment: HKAttachment, dataHandler: @escaping (Data?, (any Error)?, Bool) -> Void) -> Progress { Stub.answer(Behaviour.value("HealthKit.HKAttachmentStore.streamData(for:dataHandler:)", [self, attachment, dataHandler]), "HealthKit.HKAttachmentStore.streamData(for:dataHandler:)") }
     public func dataReader(for attachment: HKAttachment) -> HKAttachmentDataReader { Stub.answer(Behaviour.value("HealthKit.HKAttachmentStore.dataReader(for:)", [self, attachment]), "HealthKit.HKAttachmentStore.dataReader(for:)") }
@@ -898,7 +898,7 @@ open class HKHealthStore: NSObject, @unchecked Sendable {
     open func requestPerObjectReadAuthorization(for objectType: HKObjectType, predicate: NSPredicate?, completion: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.requestPerObjectReadAuthorization(for:predicate:completion:)", [self, objectType, predicate, completion]) }
     open func requestPerObjectReadAuthorization(for objectType: HKObjectType, predicate: NSPredicate?) async throws { Behaviour.call("HealthKit.HKHealthStore.requestPerObjectReadAuthorization(for:predicate:)", [self, objectType, predicate]) }
     open func getRequestStatusForAuthorization(toShare typesToShare: Set<HKSampleType>, read typesToRead: Set<HKObjectType>, completion: @escaping @Sendable (HKAuthorizationRequestStatus, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.getRequestStatusForAuthorization(toShare:read:completion:)", [self, typesToShare, typesToRead, completion]) }
-    open func statusForAuthorizationRequest(toShare typesToShare: Set<HKSampleType>, read typesToRead: Set<HKObjectType>) async throws -> HKAuthorizationRequestStatus { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.statusForAuthorizationRequest(toShare:read:)", [self, typesToShare, typesToRead]), "HealthKit.HKHealthStore.statusForAuthorizationRequest(toShare:read:)") }
+    open func statusForAuthorizationRequest(toShare typesToShare: Set<HKSampleType>, read typesToRead: Set<HKObjectType>) async throws -> HKAuthorizationRequestStatus { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.statusForAuthorizationRequest(toShare:read:)", [self, typesToShare, typesToRead]), "HealthKit.HKHealthStore.statusForAuthorizationRequest(toShare:read:)") }
     open func handleAuthorizationForExtension(completion: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.handleAuthorizationForExtension(completion:)", [self, completion]) }
     open func handleAuthorizationForExtension() async throws { Behaviour.call("HealthKit.HKHealthStore.handleAuthorizationForExtension()", [self]) }
     open func earliestPermittedSampleDate() -> Date { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.earliestPermittedSampleDate()", [self]), "HealthKit.HKHealthStore.earliestPermittedSampleDate()") }
@@ -911,17 +911,17 @@ open class HKHealthStore: NSObject, @unchecked Sendable {
     open func delete(_ objects: [HKObject], withCompletion completion: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.delete(_:withCompletion:)", [self, objects, completion]) }
     open func delete(_ objects: [HKObject]) async throws { Behaviour.call("HealthKit.HKHealthStore.delete(_:)", [self, objects]) }
     open func deleteObjects(of objectType: HKObjectType, predicate: NSPredicate, withCompletion completion: @escaping @Sendable (Bool, Int, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.deleteObjects(of:predicate:withCompletion:)", [self, objectType, predicate, completion]) }
-    open func deleteObjects(of objectType: HKObjectType, predicate: NSPredicate) async throws -> Int { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.deleteObjects(of:predicate:)", [self, objectType, predicate]), "HealthKit.HKHealthStore.deleteObjects(of:predicate:)") }
+    open func deleteObjects(of objectType: HKObjectType, predicate: NSPredicate) async throws -> Int { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.deleteObjects(of:predicate:)", [self, objectType, predicate]), "HealthKit.HKHealthStore.deleteObjects(of:predicate:)") }
     open func execute(_ query: HKQuery) { Behaviour.call("HealthKit.HKHealthStore.execute(_:)", [self, query]) }
     open func stop(_ query: HKQuery) { Behaviour.call("HealthKit.HKHealthStore.stop(_:)", [self, query]) }
     open func splitTotalEnergy(_ totalEnergy: HKQuantity, start startDate: Date, end endDate: Date, resultsHandler: @escaping @Sendable (HKQuantity?, HKQuantity?, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.splitTotalEnergy(_:start:end:resultsHandler:)", [self, totalEnergy, startDate, endDate, resultsHandler]) }
-    open func dateOfBirth() throws -> Date { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.dateOfBirth()", [self]), "HealthKit.HKHealthStore.dateOfBirth()") }
-    open func dateOfBirthComponents() throws -> DateComponents { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.dateOfBirthComponents()", [self]), "HealthKit.HKHealthStore.dateOfBirthComponents()") }
-    open func biologicalSex() throws -> HKBiologicalSexObject { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.biologicalSex()", [self]), "HealthKit.HKHealthStore.biologicalSex()") }
-    open func bloodType() throws -> HKBloodTypeObject { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.bloodType()", [self]), "HealthKit.HKHealthStore.bloodType()") }
-    open func fitzpatrickSkinType() throws -> HKFitzpatrickSkinTypeObject { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.fitzpatrickSkinType()", [self]), "HealthKit.HKHealthStore.fitzpatrickSkinType()") }
-    open func wheelchairUse() throws -> HKWheelchairUseObject { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.wheelchairUse()", [self]), "HealthKit.HKHealthStore.wheelchairUse()") }
-    open func activityMoveMode() throws -> HKActivityMoveModeObject { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.activityMoveMode()", [self]), "HealthKit.HKHealthStore.activityMoveMode()") }
+    open func dateOfBirth() throws -> Date { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.dateOfBirth()", [self]), "HealthKit.HKHealthStore.dateOfBirth()") }
+    open func dateOfBirthComponents() throws -> DateComponents { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.dateOfBirthComponents()", [self]), "HealthKit.HKHealthStore.dateOfBirthComponents()") }
+    open func biologicalSex() throws -> HKBiologicalSexObject { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.biologicalSex()", [self]), "HealthKit.HKHealthStore.biologicalSex()") }
+    open func bloodType() throws -> HKBloodTypeObject { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.bloodType()", [self]), "HealthKit.HKHealthStore.bloodType()") }
+    open func fitzpatrickSkinType() throws -> HKFitzpatrickSkinTypeObject { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.fitzpatrickSkinType()", [self]), "HealthKit.HKHealthStore.fitzpatrickSkinType()") }
+    open func wheelchairUse() throws -> HKWheelchairUseObject { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.wheelchairUse()", [self]), "HealthKit.HKHealthStore.wheelchairUse()") }
+    open func activityMoveMode() throws -> HKActivityMoveModeObject { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.activityMoveMode()", [self]), "HealthKit.HKHealthStore.activityMoveMode()") }
     public func requestAuthorization(toShare typesToShare: Set<HKSampleType>, read typesToRead: Set<HKObjectType>) async throws { Behaviour.call("HealthKit.HKHealthStore.requestAuthorization(toShare:read:)", [self, typesToShare, typesToRead]) }
     open var workoutSessionMirroringStartHandler: (@Sendable (HKWorkoutSession) -> Void)? { get { _stubValues.get("HKHealthStore.workoutSessionMirroringStartHandler", "HealthKit.HKHealthStore.workoutSessionMirroringStartHandler", Behaviour.value("HealthKit.HKHealthStore.workoutSessionMirroringStartHandler", [self])) } set { _stubValues.set("HKHealthStore.workoutSessionMirroringStartHandler", newValue); Behaviour.call("HealthKit.HKHealthStore.workoutSessionMirroringStartHandler=", [self, newValue]) } }
     open func add(_ samples: [HKSample], to workout: HKWorkout, completion: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.add(_:to:completion:)", [self, samples, workout, completion]) }
@@ -935,13 +935,13 @@ open class HKHealthStore: NSObject, @unchecked Sendable {
     open func disableAllBackgroundDelivery(completion: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.disableAllBackgroundDelivery(completion:)", [self, completion]) }
     open func disableAllBackgroundDelivery() async throws { Behaviour.call("HealthKit.HKHealthStore.disableAllBackgroundDelivery()", [self]) }
     open func preferredUnits(for quantityTypes: Set<HKQuantityType>, completion: @escaping ([HKQuantityType : HKUnit], (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.preferredUnits(for:completion:)", [self, quantityTypes, completion]) }
-    open func preferredUnits(for quantityTypes: Set<HKQuantityType>) async throws -> [HKQuantityType : HKUnit] { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.preferredUnits(for:)", [self, quantityTypes]), "HealthKit.HKHealthStore.preferredUnits(for:)") }
+    open func preferredUnits(for quantityTypes: Set<HKQuantityType>) async throws -> [HKQuantityType : HKUnit] { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.preferredUnits(for:)", [self, quantityTypes]), "HealthKit.HKHealthStore.preferredUnits(for:)") }
     open func recalibrateEstimates(sampleType: HKSampleType, date: Date, completion: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.recalibrateEstimates(sampleType:date:completion:)", [self, sampleType, date, completion]) }
     open func recalibrateEstimates(sampleType: HKSampleType, date: Date) async throws { Behaviour.call("HealthKit.HKHealthStore.recalibrateEstimates(sampleType:date:)", [self, sampleType, date]) }
     open func relateWorkoutEffortSample(_ sample: HKSample, with workout: HKWorkout, activity: HKWorkoutActivity?, completion: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.relateWorkoutEffortSample(_:with:activity:completion:)", [self, sample, workout, activity, completion]) }
-    open func relateWorkoutEffortSample(_ sample: HKSample, with workout: HKWorkout, activity: HKWorkoutActivity?) async throws -> Bool { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.relateWorkoutEffortSample(_:with:activity:)", [self, sample, workout, activity]), "HealthKit.HKHealthStore.relateWorkoutEffortSample(_:with:activity:)") }
+    open func relateWorkoutEffortSample(_ sample: HKSample, with workout: HKWorkout, activity: HKWorkoutActivity?) async throws -> Bool { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.relateWorkoutEffortSample(_:with:activity:)", [self, sample, workout, activity]), "HealthKit.HKHealthStore.relateWorkoutEffortSample(_:with:activity:)") }
     open func unrelateWorkoutEffortSample(_ sample: HKSample, from workout: HKWorkout, activity: HKWorkoutActivity?, completion: @escaping @Sendable (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHealthStore.unrelateWorkoutEffortSample(_:from:activity:completion:)", [self, sample, workout, activity, completion]) }
-    open func unrelateWorkoutEffortSample(_ sample: HKSample, from workout: HKWorkout, activity: HKWorkoutActivity?) async throws -> Bool { Stub.answer(Behaviour.value("HealthKit.HKHealthStore.unrelateWorkoutEffortSample(_:from:activity:)", [self, sample, workout, activity]), "HealthKit.HKHealthStore.unrelateWorkoutEffortSample(_:from:activity:)") }
+    open func unrelateWorkoutEffortSample(_ sample: HKSample, from workout: HKWorkout, activity: HKWorkoutActivity?) async throws -> Bool { try Stub.attempt(Behaviour.value("HealthKit.HKHealthStore.unrelateWorkoutEffortSample(_:from:activity:)", [self, sample, workout, activity]), "HealthKit.HKHealthStore.unrelateWorkoutEffortSample(_:from:activity:)") }
 }
 extension HKHealthStore: _StubMakeable {}
 open class HKHeartbeatSeriesBuilder: HKSeriesBuilder, @unchecked Sendable {
@@ -954,7 +954,7 @@ open class HKHeartbeatSeriesBuilder: HKSeriesBuilder, @unchecked Sendable {
     open func addMetadata(_ metadata: [String : Any], completion: @escaping (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHeartbeatSeriesBuilder.addMetadata(_:completion:)", [self, metadata, completion]) }
     open func addMetadata(_ metadata: [String : Any]) async throws { Behaviour.call("HealthKit.HKHeartbeatSeriesBuilder.addMetadata(_:)", [self, metadata]) }
     open func finishSeries(completion: @escaping (HKHeartbeatSeriesSample?, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKHeartbeatSeriesBuilder.finishSeries(completion:)", [self, completion]) }
-    open func finishSeries() async throws -> HKHeartbeatSeriesSample { Stub.answer(Behaviour.value("HealthKit.HKHeartbeatSeriesBuilder.finishSeries()", [self]), "HealthKit.HKHeartbeatSeriesBuilder.finishSeries()") }
+    open func finishSeries() async throws -> HKHeartbeatSeriesSample { try Stub.attempt(Behaviour.value("HealthKit.HKHeartbeatSeriesBuilder.finishSeries()", [self]), "HealthKit.HKHeartbeatSeriesBuilder.finishSeries()") }
 }
 open class HKHeartbeatSeriesQuery: HKQuery {
     public override init() { super.init() }
@@ -1228,9 +1228,9 @@ open class HKQuantitySeriesSampleBuilder: NSObject, @unchecked Sendable {
     open func insert(_ quantity: HKQuantity, for dateInterval: DateInterval) throws { Behaviour.call("HealthKit.HKQuantitySeriesSampleBuilder.insert(_:for:)", [self, quantity, dateInterval]) }
     open func insert(_ quantity: HKQuantity, at date: Date) throws { Behaviour.call("HealthKit.HKQuantitySeriesSampleBuilder.insert(_:at:)", [self, quantity, date]) }
     open func finishSeries(metadata: [String : Any]?, endDate: Date?, completion: @escaping ([HKQuantitySample]?, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:endDate:completion:)", [self, metadata, endDate, completion]) }
-    open func finishSeries(metadata: [String : Any]?, endDate: Date?) async throws -> [HKQuantitySample] { Stub.answer(Behaviour.value("HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:endDate:)", [self, metadata, endDate]), "HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:endDate:)") }
+    open func finishSeries(metadata: [String : Any]?, endDate: Date?) async throws -> [HKQuantitySample] { try Stub.attempt(Behaviour.value("HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:endDate:)", [self, metadata, endDate]), "HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:endDate:)") }
     open func finishSeries(metadata: [String : Any]?, completion: @escaping ([HKQuantitySample]?, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:completion:)", [self, metadata, completion]) }
-    open func finishSeries(metadata: [String : Any]?) async throws -> [HKQuantitySample] { Stub.answer(Behaviour.value("HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:)", [self, metadata]), "HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:)") }
+    open func finishSeries(metadata: [String : Any]?) async throws -> [HKQuantitySample] { try Stub.attempt(Behaviour.value("HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:)", [self, metadata]), "HealthKit.HKQuantitySeriesSampleBuilder.finishSeries(metadata:)") }
     open func discard() { Behaviour.call("HealthKit.HKQuantitySeriesSampleBuilder.discard()", [self]) }
 }
 extension HKQuantitySeriesSampleBuilder: _StubMakeable {}
@@ -1791,7 +1791,7 @@ open class HKWorkoutBuilder: NSObject, @unchecked Sendable {
     open func endCollection(withEnd endDate: Date, completion: @escaping (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKWorkoutBuilder.endCollection(withEnd:completion:)", [self, endDate, completion]) }
     open func endCollection(at endDate: Date) async throws { Behaviour.call("HealthKit.HKWorkoutBuilder.endCollection(at:)", [self, endDate]) }
     open func finishWorkout(completion: @escaping (HKWorkout?, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKWorkoutBuilder.finishWorkout(completion:)", [self, completion]) }
-    open func finishWorkout() async throws -> HKWorkout? { Stub.answer(Behaviour.value("HealthKit.HKWorkoutBuilder.finishWorkout()", [self]), "HealthKit.HKWorkoutBuilder.finishWorkout()") }
+    open func finishWorkout() async throws -> HKWorkout? { try Stub.attempt(Behaviour.value("HealthKit.HKWorkoutBuilder.finishWorkout()", [self]), "HealthKit.HKWorkoutBuilder.finishWorkout()") }
     open func discardWorkout() { Behaviour.call("HealthKit.HKWorkoutBuilder.discardWorkout()", [self]) }
     open func elapsedTime(at date: Date) -> TimeInterval { Stub.answer(Behaviour.value("HealthKit.HKWorkoutBuilder.elapsedTime(at:)", [self, date]), "HealthKit.HKWorkoutBuilder.elapsedTime(at:)") }
     open func statistics(for quantityType: HKQuantityType) -> HKStatistics? { Stub.answer(Behaviour.value("HealthKit.HKWorkoutBuilder.statistics(for:)", [self, quantityType]), "HealthKit.HKWorkoutBuilder.statistics(for:)") }
@@ -1843,7 +1843,7 @@ open class HKWorkoutRouteBuilder: HKSeriesBuilder, @unchecked Sendable {
     open func addMetadata(_ metadata: [String : Any], completion: @escaping (Bool, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKWorkoutRouteBuilder.addMetadata(_:completion:)", [self, metadata, completion]) }
     open func addMetadata(_ metadata: [String : Any]) async throws { Behaviour.call("HealthKit.HKWorkoutRouteBuilder.addMetadata(_:)", [self, metadata]) }
     open func finishRoute(with workout: HKWorkout, metadata: [String : Any]?, completion: @escaping (HKWorkoutRoute?, (any Error)?) -> Void) { Behaviour.call("HealthKit.HKWorkoutRouteBuilder.finishRoute(with:metadata:completion:)", [self, workout, metadata, completion]) }
-    open func finishRoute(with workout: HKWorkout, metadata: [String : Any]?) async throws -> HKWorkoutRoute { Stub.answer(Behaviour.value("HealthKit.HKWorkoutRouteBuilder.finishRoute(with:metadata:)", [self, workout, metadata]), "HealthKit.HKWorkoutRouteBuilder.finishRoute(with:metadata:)") }
+    open func finishRoute(with workout: HKWorkout, metadata: [String : Any]?) async throws -> HKWorkoutRoute { try Stub.attempt(Behaviour.value("HealthKit.HKWorkoutRouteBuilder.finishRoute(with:metadata:)", [self, workout, metadata]), "HealthKit.HKWorkoutRouteBuilder.finishRoute(with:metadata:)") }
 }
 open class HKWorkoutRouteQuery: HKQuery {
     public override init() { super.init() }
@@ -1907,11 +1907,11 @@ extension HKWorkoutSessionDelegate {
     public func workoutSession(_ workoutSession: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: (any Error)?) { Behaviour.call("HealthKit.HKWorkoutSessionDelegate.workoutSession(_:didDisconnectFromRemoteDeviceWithError:)", [workoutSession, error]) }
 }
 extension HKSampleQueryDescriptor {
-    public func result(for healthStore: HKHealthStore) async throws -> [Sample] { Stub.answer(Behaviour.value("HealthKit.HKSampleQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKSampleQueryDescriptor.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> [Sample] { try Stub.attempt(Behaviour.value("HealthKit.HKSampleQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKSampleQueryDescriptor.result(for:)") }
     public typealias Output = [Sample]
 }
 extension HKStatisticsCollectionQueryDescriptor {
-    public func result(for healthStore: HKHealthStore) async throws -> HKStatisticsCollection { Stub.answer(Behaviour.value("HealthKit.HKStatisticsCollectionQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKStatisticsCollectionQueryDescriptor.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> HKStatisticsCollection { try Stub.attempt(Behaviour.value("HealthKit.HKStatisticsCollectionQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKStatisticsCollectionQueryDescriptor.result(for:)") }
     public typealias Output = HealthKit.HKStatisticsCollection
 }
 extension HKStatisticsCollectionQueryDescriptor {
@@ -1919,7 +1919,7 @@ extension HKStatisticsCollectionQueryDescriptor {
     public typealias Sequence = HealthKit.HKStatisticsCollectionQueryDescriptor.Results
 }
 extension HKVerifiableClinicalRecordQueryDescriptor {
-    public func result(for healthStore: HKHealthStore) async throws -> [HKVerifiableClinicalRecord] { Stub.answer(Behaviour.value("HealthKit.HKVerifiableClinicalRecordQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKVerifiableClinicalRecordQueryDescriptor.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> [HKVerifiableClinicalRecord] { try Stub.attempt(Behaviour.value("HealthKit.HKVerifiableClinicalRecordQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKVerifiableClinicalRecordQueryDescriptor.result(for:)") }
     public typealias Output = [HealthKit.HKVerifiableClinicalRecord]
 }
 extension HKWorkoutRouteQueryDescriptor {
@@ -1940,11 +1940,11 @@ extension HKStateOfMind {
     convenience public init(date: Date, kind: HKStateOfMind.Kind, valence: Double, labels: [HKStateOfMind.Label], associations: [HKStateOfMind.Association], metadata: [String : Any]? = [:]) { self.init(); _stubValues.set("HKStateOfMind.kind", kind as HKStateOfMind.Kind); _stubValues.set("HKStateOfMind.valence", valence as Double); _stubValues.set("HKStateOfMind.labels", labels as [HKStateOfMind.Label]); _stubValues.set("HKStateOfMind.associations", associations as [HKStateOfMind.Association]); _stubValues.set("HKObject.metadata", metadata as [String : Any]?); Behaviour.call("HealthKit.HKStateOfMind.init(date:kind:valence:labels:associations:metadata:)", [self, date, kind, valence, labels, associations, metadata]) }
 }
 extension HKStatisticsQueryDescriptor {
-    public func result(for healthStore: HKHealthStore) async throws -> HKStatistics? { Stub.answer(Behaviour.value("HealthKit.HKStatisticsQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKStatisticsQueryDescriptor.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> HKStatistics? { try Stub.attempt(Behaviour.value("HealthKit.HKStatisticsQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKStatisticsQueryDescriptor.result(for:)") }
     public typealias Output = HealthKit.HKStatistics?
 }
 extension HKActivitySummaryQueryDescriptor {
-    public func result(for healthStore: HKHealthStore) async throws -> [HKActivitySummary] { Stub.answer(Behaviour.value("HealthKit.HKActivitySummaryQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKActivitySummaryQueryDescriptor.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> [HKActivitySummary] { try Stub.attempt(Behaviour.value("HealthKit.HKActivitySummaryQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKActivitySummaryQueryDescriptor.result(for:)") }
     public typealias Output = [HealthKit.HKActivitySummary]
 }
 extension HKActivitySummaryQueryDescriptor {
@@ -1956,7 +1956,7 @@ extension HKElectrocardiogramQueryDescriptor {
     public typealias Sequence = HealthKit.HKElectrocardiogramQueryDescriptor.Results
 }
 extension HKAnchoredObjectQueryDescriptor {
-    public func result(for healthStore: HKHealthStore) async throws -> Result { Stub.answer(Behaviour.value("HealthKit.HKAnchoredObjectQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKAnchoredObjectQueryDescriptor.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> Result { try Stub.attempt(Behaviour.value("HealthKit.HKAnchoredObjectQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKAnchoredObjectQueryDescriptor.result(for:)") }
     public typealias Output = HealthKit.HKAnchoredObjectQueryDescriptor<Sample>.Result
 }
 extension HKAnchoredObjectQueryDescriptor {
@@ -1964,7 +1964,7 @@ extension HKAnchoredObjectQueryDescriptor {
     public typealias Sequence = HealthKit.HKAnchoredObjectQueryDescriptor<Sample>.Results
 }
 extension HKWorkoutEffortRelationshipQueryDescriptor {
-    public func result(for healthStore: HKHealthStore) async throws -> Result { Stub.answer(Behaviour.value("HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> Result { try Stub.attempt(Behaviour.value("HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.result(for:)") }
     public typealias Output = HealthKit.HKWorkoutEffortRelationshipQueryDescriptor.Result
 }
 extension HKWorkoutEffortRelationshipQueryDescriptor {
@@ -2023,7 +2023,7 @@ extension HKScoredAssessmentType {
     convenience public init(_ identifier: HKScoredAssessmentTypeIdentifier) { self.init(); Behaviour.call("HealthKit.HKScoredAssessmentType.init(_:)", [self, identifier]) }
 }
 extension HKSourceQueryDescriptor {
-    public func result(for healthStore: HKHealthStore) async throws -> [HKSource] { Stub.answer(Behaviour.value("HealthKit.HKSourceQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKSourceQueryDescriptor.result(for:)") }
+    public func result(for healthStore: HKHealthStore) async throws -> [HKSource] { try Stub.attempt(Behaviour.value("HealthKit.HKSourceQueryDescriptor.result(for:)", [self, healthStore]), "HealthKit.HKSourceQueryDescriptor.result(for:)") }
     public typealias Output = [HealthKit.HKSource]
 }
 extension HKSamplePredicate {

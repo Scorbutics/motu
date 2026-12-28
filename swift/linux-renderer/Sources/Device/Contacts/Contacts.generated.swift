@@ -240,12 +240,12 @@ open class CNContactStore: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { CNContactStore() } }
     open class func authorizationStatus(for entityType: CNEntityType) -> CNAuthorizationStatus { Stub.answer(Behaviour.value("Contacts.CNContactStore.authorizationStatus(for:)", [entityType]), "Contacts.CNContactStore.authorizationStatus(for:)") }
     open func requestAccess(for entityType: CNEntityType, completionHandler: @escaping (Bool, (any Error)?) -> Void) { Behaviour.call("Contacts.CNContactStore.requestAccess(for:completionHandler:)", [self, entityType, completionHandler]) }
-    open func requestAccess(for entityType: CNEntityType) async throws -> Bool { Stub.answer(Behaviour.value("Contacts.CNContactStore.requestAccess(for:)", [self, entityType]), "Contacts.CNContactStore.requestAccess(for:)") }
-    open func unifiedContacts(matching predicate: NSPredicate, keysToFetch keys: [any CNKeyDescriptor]) throws -> [CNContact] { Stub.answer(Behaviour.value("Contacts.CNContactStore.unifiedContacts(matching:keysToFetch:)", [self, predicate, keys]), "Contacts.CNContactStore.unifiedContacts(matching:keysToFetch:)") }
-    open func unifiedContact(withIdentifier identifier: String, keysToFetch keys: [any CNKeyDescriptor]) throws -> CNContact { Stub.answer(Behaviour.value("Contacts.CNContactStore.unifiedContact(withIdentifier:keysToFetch:)", [self, identifier, keys]), "Contacts.CNContactStore.unifiedContact(withIdentifier:keysToFetch:)") }
+    open func requestAccess(for entityType: CNEntityType) async throws -> Bool { try Stub.attempt(Behaviour.value("Contacts.CNContactStore.requestAccess(for:)", [self, entityType]), "Contacts.CNContactStore.requestAccess(for:)") }
+    open func unifiedContacts(matching predicate: NSPredicate, keysToFetch keys: [any CNKeyDescriptor]) throws -> [CNContact] { try Stub.attempt(Behaviour.value("Contacts.CNContactStore.unifiedContacts(matching:keysToFetch:)", [self, predicate, keys]), "Contacts.CNContactStore.unifiedContacts(matching:keysToFetch:)") }
+    open func unifiedContact(withIdentifier identifier: String, keysToFetch keys: [any CNKeyDescriptor]) throws -> CNContact { try Stub.attempt(Behaviour.value("Contacts.CNContactStore.unifiedContact(withIdentifier:keysToFetch:)", [self, identifier, keys]), "Contacts.CNContactStore.unifiedContact(withIdentifier:keysToFetch:)") }
     open func enumerateContacts(with fetchRequest: CNContactFetchRequest, usingBlock block: (CNContact, UnsafeMutablePointer<ObjCBool>) -> Void) throws { Behaviour.call("Contacts.CNContactStore.enumerateContacts(with:usingBlock:)", [self, fetchRequest, "<closure>"]) }
-    open func groups(matching predicate: NSPredicate?) throws -> [CNGroup] { Stub.answer(Behaviour.value("Contacts.CNContactStore.groups(matching:)", [self, predicate]), "Contacts.CNContactStore.groups(matching:)") }
-    open func containers(matching predicate: NSPredicate?) throws -> [CNContainer] { Stub.answer(Behaviour.value("Contacts.CNContactStore.containers(matching:)", [self, predicate]), "Contacts.CNContactStore.containers(matching:)") }
+    open func groups(matching predicate: NSPredicate?) throws -> [CNGroup] { try Stub.attempt(Behaviour.value("Contacts.CNContactStore.groups(matching:)", [self, predicate]), "Contacts.CNContactStore.groups(matching:)") }
+    open func containers(matching predicate: NSPredicate?) throws -> [CNContainer] { try Stub.attempt(Behaviour.value("Contacts.CNContactStore.containers(matching:)", [self, predicate]), "Contacts.CNContactStore.containers(matching:)") }
     open func execute(_ saveRequest: CNSaveRequest) throws { Behaviour.call("Contacts.CNContactStore.execute(_:)", [self, saveRequest]) }
     open var currentHistoryToken: Data? { get { _stubValues.get("CNContactStore.currentHistoryToken", "Contacts.CNContactStore.currentHistoryToken", Behaviour.value("Contacts.CNContactStore.currentHistoryToken", [self])) } }
     open func defaultContainerIdentifier() -> String { Stub.answer(Behaviour.value("Contacts.CNContactStore.defaultContainerIdentifier()", [self]), "Contacts.CNContactStore.defaultContainerIdentifier()") }
@@ -256,8 +256,8 @@ open class CNContactVCardSerialization: NSObject {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { CNContactVCardSerialization() } }
     open class func descriptorForRequiredKeys() -> any CNKeyDescriptor { Stub.answer(Behaviour.value("Contacts.CNContactVCardSerialization.descriptorForRequiredKeys()", []), "Contacts.CNContactVCardSerialization.descriptorForRequiredKeys()") }
-    open class func data(with contacts: [CNContact]) throws -> Data { Stub.answer(Behaviour.value("Contacts.CNContactVCardSerialization.data(with:)", [contacts]), "Contacts.CNContactVCardSerialization.data(with:)") }
-    open class func contacts(with data: Data) throws -> [CNContact] { Stub.answer(Behaviour.value("Contacts.CNContactVCardSerialization.contacts(with:)", [data]), "Contacts.CNContactVCardSerialization.contacts(with:)") }
+    open class func data(with contacts: [CNContact]) throws -> Data { try Stub.attempt(Behaviour.value("Contacts.CNContactVCardSerialization.data(with:)", [contacts]), "Contacts.CNContactVCardSerialization.data(with:)") }
+    open class func contacts(with data: Data) throws -> [CNContact] { try Stub.attempt(Behaviour.value("Contacts.CNContactVCardSerialization.contacts(with:)", [data]), "Contacts.CNContactVCardSerialization.contacts(with:)") }
 }
 extension CNContactVCardSerialization: _StubMakeable {}
 open class CNContactsUserDefaults: NSObject {

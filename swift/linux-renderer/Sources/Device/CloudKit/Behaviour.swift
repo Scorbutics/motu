@@ -1,12 +1,14 @@
 // CloudKit's stub, beyond its empty values: a device nobody is signed in to iCloud on, as a fresh
 // Simulator's. `accountStatus` says noAccount; what asks the container or a database for something is
-// told, off the main thread, that it is not authenticated. (The `async` forms keep their empty values.)
+// told, off the main thread, that it is not authenticated. The `async` forms throw it.
 import AppleStubs
 import Foundation
 
 enum Behaviour {
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         if symbol == "CloudKit.CKContainer.accountStatus()" { return CKAccountStatus.noAccount }
+        // What a container or a database is asked and may fail, does (`Stub.attempt`).
+        if symbol.hasSuffix(")"), symbol.hasPrefix("CloudKit.CKDatabase.") || symbol.hasPrefix("CloudKit.CKContainer.") { return CKError(.notAuthenticated) }
         guard symbol.hasPrefix("CloudKit.CKError.") else { return nil }
         if symbol.hasSuffix(".errorDomain") { return "CKErrorDomain" }
         return codes[String(symbol.dropFirst("CloudKit.CKError.".count))]

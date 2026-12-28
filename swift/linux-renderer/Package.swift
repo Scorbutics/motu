@@ -267,7 +267,7 @@ package.products.append(.plugin(name: "CoreDataModels", targets: ["CoreDataModel
 package.targets.append(.testTarget(name: "CoreDataTests", dependencies: ["CoreData"], resources: [.copy("Trips.xcdatamodeld")], plugins: ["CoreDataModels"]))
 // The kind-B stubs as an app uses them (knobs, witnesses, callbacks).
 if ["GameKit", "CoreHaptics", "Speech", "UserNotifications"].allSatisfy({ name in stubbed.contains { $0.name == name } }) {
-    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["AppleStubs", "CoreImage", "GameKit", "Network", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio", "AppleAdditions", "CoreData", "CloudKit", "MotuCoreGraphics", "MotuSimd"]))
+    package.targets.append(.testTarget(name: "AppleStubsTests", dependencies: ["ActivityKit", "AppleStubs", "CoreImage", "GameKit", "Network", "CoreHaptics", "Speech", "UserNotifications", "UIKit", "AVFAudio", "AppleAdditions", "CoreData", "CloudKit", "MotuCoreGraphics", "MotuSimd"]))
 }
 
 if let skia {

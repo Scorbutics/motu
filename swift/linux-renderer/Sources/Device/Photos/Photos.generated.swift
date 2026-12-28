@@ -289,7 +289,7 @@ open class PHContentEditingOutput: NSObject {
     open var renderedContentURL: URL { get { _stubValues.get("PHContentEditingOutput.renderedContentURL", "Photos.PHContentEditingOutput.renderedContentURL", Behaviour.value("Photos.PHContentEditingOutput.renderedContentURL", [self])) } }
     open var defaultRenderedContentType: UTType? { get { _stubValues.get("PHContentEditingOutput.defaultRenderedContentType", "Photos.PHContentEditingOutput.defaultRenderedContentType", Behaviour.value("Photos.PHContentEditingOutput.defaultRenderedContentType", [self])) } }
     open var supportedRenderedContentTypes: [UTType] { get { _stubValues.get("PHContentEditingOutput.supportedRenderedContentTypes", "Photos.PHContentEditingOutput.supportedRenderedContentTypes", Behaviour.value("Photos.PHContentEditingOutput.supportedRenderedContentTypes", [self])) } }
-    open func renderedContentURL(for type: UTType) throws -> URL { Stub.answer(Behaviour.value("Photos.PHContentEditingOutput.renderedContentURL(for:)", [self, type]), "Photos.PHContentEditingOutput.renderedContentURL(for:)") }
+    open func renderedContentURL(for type: UTType) throws -> URL { try Stub.attempt(Behaviour.value("Photos.PHContentEditingOutput.renderedContentURL(for:)", [self, type]), "Photos.PHContentEditingOutput.renderedContentURL(for:)") }
 }
 extension PHContentEditingOutput: _StubMakeable {}
 public struct PHPhotosError: Hashable, Swift.Error {
@@ -480,7 +480,7 @@ open class PHLivePhotoEditingContext: NSObject {
     open var audioVolume: Float { get { _stubValues.get("PHLivePhotoEditingContext.audioVolume", "Photos.PHLivePhotoEditingContext.audioVolume", Behaviour.value("Photos.PHLivePhotoEditingContext.audioVolume", [self])) } set { _stubValues.set("PHLivePhotoEditingContext.audioVolume", newValue); Behaviour.call("Photos.PHLivePhotoEditingContext.audioVolume=", [self, newValue]) } }
     open var orientation: CGImagePropertyOrientation { get { _stubValues.get("PHLivePhotoEditingContext.orientation", "Photos.PHLivePhotoEditingContext.orientation", Behaviour.value("Photos.PHLivePhotoEditingContext.orientation", [self])) } }
     open func prepareLivePhotoForPlayback(withTargetSize targetSize: CGSize, options: [String : Any]? = nil, completionHandler handler: @escaping (PHLivePhoto?, (any Error)?) -> Void) { Behaviour.call("Photos.PHLivePhotoEditingContext.prepareLivePhotoForPlayback(withTargetSize:options:completionHandler:)", [self, targetSize, options, handler]) }
-    open func livePhotoForPlayback(targetSize: CGSize, options: [String : Any]? = nil) async throws -> PHLivePhoto { Stub.answer(Behaviour.value("Photos.PHLivePhotoEditingContext.livePhotoForPlayback(targetSize:options:)", [self, targetSize, options]), "Photos.PHLivePhotoEditingContext.livePhotoForPlayback(targetSize:options:)") }
+    open func livePhotoForPlayback(targetSize: CGSize, options: [String : Any]? = nil) async throws -> PHLivePhoto { try Stub.attempt(Behaviour.value("Photos.PHLivePhotoEditingContext.livePhotoForPlayback(targetSize:options:)", [self, targetSize, options]), "Photos.PHLivePhotoEditingContext.livePhotoForPlayback(targetSize:options:)") }
     open func saveLivePhoto(to output: PHContentEditingOutput, options: [String : Any]? = nil, completionHandler handler: @escaping (Bool, (any Error)?) -> Void) { Behaviour.call("Photos.PHLivePhotoEditingContext.saveLivePhoto(to:options:completionHandler:)", [self, output, options, handler]) }
     open func saveLivePhoto(to output: PHContentEditingOutput, options: [String : Any]? = nil) async throws { Behaviour.call("Photos.PHLivePhotoEditingContext.saveLivePhoto(to:options:)", [self, output, options]) }
     open func cancel() { Behaviour.call("Photos.PHLivePhotoEditingContext.cancel()", [self]) }
@@ -521,7 +521,7 @@ open class PHPersistentChange: NSObject, @unchecked Sendable {
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { PHPersistentChange() } }
     open var changeToken: PHPersistentChangeToken { get { _stubValues.get("PHPersistentChange.changeToken", "Photos.PHPersistentChange.changeToken", Behaviour.value("Photos.PHPersistentChange.changeToken", [self])) } }
-    open func changeDetails(for objectType: PHObjectType) throws -> PHPersistentObjectChangeDetails { Stub.answer(Behaviour.value("Photos.PHPersistentChange.changeDetails(for:)", [self, objectType]), "Photos.PHPersistentChange.changeDetails(for:)") }
+    open func changeDetails(for objectType: PHObjectType) throws -> PHPersistentObjectChangeDetails { try Stub.attempt(Behaviour.value("Photos.PHPersistentChange.changeDetails(for:)", [self, objectType]), "Photos.PHPersistentChange.changeDetails(for:)") }
 }
 extension PHPersistentChange: _StubMakeable {}
 open class PHPersistentChangeFetchResult: NSObject {
@@ -597,7 +597,7 @@ open class PHPhotoLibrary: NSObject, @unchecked Sendable {
     open func performChangesAndWait(_ changeBlock: @escaping () -> Void) throws { Behaviour.call("Photos.PHPhotoLibrary.performChangesAndWait(_:)", [self, changeBlock]) }
     open func register(_ observer: any PHPhotoLibraryChangeObserver) { Behaviour.call("Photos.PHPhotoLibrary.register(_:)", [self, observer]) }
     open func unregisterChangeObserver(_ observer: any PHPhotoLibraryChangeObserver) { Behaviour.call("Photos.PHPhotoLibrary.unregisterChangeObserver(_:)", [self, observer]) }
-    open func fetchPersistentChanges(since token: PHPersistentChangeToken) throws -> PHPersistentChangeFetchResult { Stub.answer(Behaviour.value("Photos.PHPhotoLibrary.fetchPersistentChanges(since:)", [self, token]), "Photos.PHPhotoLibrary.fetchPersistentChanges(since:)") }
+    open func fetchPersistentChanges(since token: PHPersistentChangeToken) throws -> PHPersistentChangeFetchResult { try Stub.attempt(Behaviour.value("Photos.PHPhotoLibrary.fetchPersistentChanges(since:)", [self, token]), "Photos.PHPhotoLibrary.fetchPersistentChanges(since:)") }
     open var currentChangeToken: PHPersistentChangeToken { get { _stubValues.get("PHPhotoLibrary.currentChangeToken", "Photos.PHPhotoLibrary.currentChangeToken", Behaviour.value("Photos.PHPhotoLibrary.currentChangeToken", [self])) } }
     public func cloudIdentifierMappings(forLocalIdentifiers localIdentifiers: [String]) -> [String : Result<PHCloudIdentifier, any Error>] { Stub.answer(Behaviour.value("Photos.PHPhotoLibrary.cloudIdentifierMappings(forLocalIdentifiers:)", [self, localIdentifiers]), "Photos.PHPhotoLibrary.cloudIdentifierMappings(forLocalIdentifiers:)") }
     public func localIdentifierMappings(for cloudIdentifiers: [PHCloudIdentifier]) -> [PHCloudIdentifier : Result<String, any Error>] { Stub.answer(Behaviour.value("Photos.PHPhotoLibrary.localIdentifierMappings(for:)", [self, cloudIdentifiers]), "Photos.PHPhotoLibrary.localIdentifierMappings(for:)") }

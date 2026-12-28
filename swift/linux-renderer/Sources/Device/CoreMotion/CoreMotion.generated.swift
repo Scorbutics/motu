@@ -124,7 +124,7 @@ open class CMBatchedSensorManager: NSObject {
         public typealias AsyncIterator = CoreMotion.CMBatchedSensorManager.AccelerometerUpdates.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> CoreMotion.CMBatchedSensorManager.AccelerometerUpdates.Element? { Stub.answer(Behaviour.value("CoreMotion.CMBatchedSensorManager.AccelerometerUpdates.Iterator.next()", [self]), "CoreMotion.CMBatchedSensorManager.AccelerometerUpdates.Iterator.next()") }
+            public mutating func next() async throws -> CoreMotion.CMBatchedSensorManager.AccelerometerUpdates.Element? { try Stub.attempt(Behaviour.value("CoreMotion.CMBatchedSensorManager.AccelerometerUpdates.Iterator.next()", [self]), "CoreMotion.CMBatchedSensorManager.AccelerometerUpdates.Iterator.next()") }
             public typealias Element = CoreMotion.CMBatchedSensorManager.AccelerometerUpdates.Element
         }
     }
@@ -135,7 +135,7 @@ open class CMBatchedSensorManager: NSObject {
         public typealias AsyncIterator = CoreMotion.CMBatchedSensorManager.DeviceMotionUpdates.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> CoreMotion.CMBatchedSensorManager.DeviceMotionUpdates.Element? { Stub.answer(Behaviour.value("CoreMotion.CMBatchedSensorManager.DeviceMotionUpdates.Iterator.next()", [self]), "CoreMotion.CMBatchedSensorManager.DeviceMotionUpdates.Iterator.next()") }
+            public mutating func next() async throws -> CoreMotion.CMBatchedSensorManager.DeviceMotionUpdates.Element? { try Stub.attempt(Behaviour.value("CoreMotion.CMBatchedSensorManager.DeviceMotionUpdates.Iterator.next()", [self]), "CoreMotion.CMBatchedSensorManager.DeviceMotionUpdates.Iterator.next()") }
             public typealias Element = CoreMotion.CMBatchedSensorManager.DeviceMotionUpdates.Element
         }
     }

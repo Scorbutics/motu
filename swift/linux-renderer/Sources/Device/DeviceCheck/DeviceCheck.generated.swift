@@ -30,11 +30,11 @@ open class DCAppAttestService: NSObject {
     open class var shared: DCAppAttestService { get { Stub.statics.get("DCAppAttestService.shared", "DeviceCheck.DCAppAttestService.shared", Behaviour.value("DeviceCheck.DCAppAttestService.shared", [])) } }
     open var isSupported: Bool { get { _stubValues.get("DCAppAttestService.isSupported", "DeviceCheck.DCAppAttestService.isSupported", Behaviour.value("DeviceCheck.DCAppAttestService.isSupported", [self])) } }
     open func generateKey(completionHandler: @escaping (String?, (any Error)?) -> Void) { Behaviour.call("DeviceCheck.DCAppAttestService.generateKey(completionHandler:)", [self, completionHandler]) }
-    open func generateKey() async throws -> String { Stub.answer(Behaviour.value("DeviceCheck.DCAppAttestService.generateKey()", [self]), "DeviceCheck.DCAppAttestService.generateKey()") }
+    open func generateKey() async throws -> String { try Stub.attempt(Behaviour.value("DeviceCheck.DCAppAttestService.generateKey()", [self]), "DeviceCheck.DCAppAttestService.generateKey()") }
     open func attestKey(_ keyId: String, clientDataHash: Data, completionHandler: @escaping (Data?, (any Error)?) -> Void) { Behaviour.call("DeviceCheck.DCAppAttestService.attestKey(_:clientDataHash:completionHandler:)", [self, keyId, clientDataHash, completionHandler]) }
-    open func attestKey(_ keyId: String, clientDataHash: Data) async throws -> Data { Stub.answer(Behaviour.value("DeviceCheck.DCAppAttestService.attestKey(_:clientDataHash:)", [self, keyId, clientDataHash]), "DeviceCheck.DCAppAttestService.attestKey(_:clientDataHash:)") }
+    open func attestKey(_ keyId: String, clientDataHash: Data) async throws -> Data { try Stub.attempt(Behaviour.value("DeviceCheck.DCAppAttestService.attestKey(_:clientDataHash:)", [self, keyId, clientDataHash]), "DeviceCheck.DCAppAttestService.attestKey(_:clientDataHash:)") }
     open func generateAssertion(_ keyId: String, clientDataHash: Data, completionHandler: @escaping (Data?, (any Error)?) -> Void) { Behaviour.call("DeviceCheck.DCAppAttestService.generateAssertion(_:clientDataHash:completionHandler:)", [self, keyId, clientDataHash, completionHandler]) }
-    open func generateAssertion(_ keyId: String, clientDataHash: Data) async throws -> Data { Stub.answer(Behaviour.value("DeviceCheck.DCAppAttestService.generateAssertion(_:clientDataHash:)", [self, keyId, clientDataHash]), "DeviceCheck.DCAppAttestService.generateAssertion(_:clientDataHash:)") }
+    open func generateAssertion(_ keyId: String, clientDataHash: Data) async throws -> Data { try Stub.attempt(Behaviour.value("DeviceCheck.DCAppAttestService.generateAssertion(_:clientDataHash:)", [self, keyId, clientDataHash]), "DeviceCheck.DCAppAttestService.generateAssertion(_:clientDataHash:)") }
 }
 extension DCAppAttestService: _StubMakeable {}
 open class DCDevice: NSObject {
@@ -44,7 +44,7 @@ open class DCDevice: NSObject {
     open class var current: DCDevice { get { Stub.statics.get("DCDevice.current", "DeviceCheck.DCDevice.current", Behaviour.value("DeviceCheck.DCDevice.current", [])) } }
     open var isSupported: Bool { get { _stubValues.get("DCDevice.isSupported", "DeviceCheck.DCDevice.isSupported", Behaviour.value("DeviceCheck.DCDevice.isSupported", [self])) } }
     open func generateToken(completionHandler completion: @escaping (Data?, (any Error)?) -> Void) { Behaviour.call("DeviceCheck.DCDevice.generateToken(completionHandler:)", [self, completion]) }
-    open func generateToken() async throws -> Data { Stub.answer(Behaviour.value("DeviceCheck.DCDevice.generateToken()", [self]), "DeviceCheck.DCDevice.generateToken()") }
+    open func generateToken() async throws -> Data { try Stub.attempt(Behaviour.value("DeviceCheck.DCDevice.generateToken()", [self]), "DeviceCheck.DCDevice.generateToken()") }
 }
 extension DCDevice: _StubMakeable {}
 public struct DCError: Hashable, Swift.Error {

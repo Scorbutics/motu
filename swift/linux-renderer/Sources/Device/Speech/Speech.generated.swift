@@ -107,7 +107,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
             public init() {}
             nonisolated public class func _stubMake() -> Any { Stub.made { Iterator() } }
             public typealias Element = SFCustomLanguageModelData.PhraseCount
-            public func next() async throws -> SFCustomLanguageModelData.PhraseCount? { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCountGenerator.Iterator.next()", [self]), "Speech.SFCustomLanguageModelData.PhraseCountGenerator.Iterator.next()") }
+            public func next() async throws -> SFCustomLanguageModelData.PhraseCount? { try Stub.attempt(Behaviour.value("Speech.SFCustomLanguageModelData.PhraseCountGenerator.Iterator.next()", [self]), "Speech.SFCustomLanguageModelData.PhraseCountGenerator.Iterator.next()") }
         }
     }
     public class TemplatePhraseCountGenerator: SFCustomLanguageModelData.PhraseCountGenerator {
@@ -135,7 +135,7 @@ public class SFCustomLanguageModelData: Hashable, Codable {
             nonisolated public override class func _stubMake() -> Any { Stub.made { Iterator() } }
             public typealias Element = SFCustomLanguageModelData.PhraseCount
             public init(templates: [SFCustomLanguageModelData.TemplatePhraseCountGenerator.Template], templateClasses: [String : [String]]) { super.init(); Behaviour.call("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Iterator.init(templates:templateClasses:)", [self, templates, templateClasses]) }
-            override public func next() async throws -> SFCustomLanguageModelData.PhraseCount? { Stub.answer(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Iterator.next()", [self]), "Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Iterator.next()") }
+            override public func next() async throws -> SFCustomLanguageModelData.PhraseCount? { try Stub.attempt(Behaviour.value("Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Iterator.next()", [self]), "Speech.SFCustomLanguageModelData.TemplatePhraseCountGenerator.Iterator.next()") }
         }
     }
     public struct CompoundTemplate: TemplateInsertable {

@@ -1149,7 +1149,7 @@ taken all together, and what is mended first is what most of them use.
 - **The apps**: 351 open-source apps surveyed, from the lists above. The three held out are not among them.
 - **The boundary, stated beforehand**: an ordinary SwiftUI app. It has a SwiftUI `App`; it does not import a framework of special hardware
   or another system (ARKit, RealityKit, SceneKit, SpriteKit, Metal, Core Bluetooth, HealthKit, Vision, Core ML, CarPlay, Family Controls… the whole list is
-  29 names); and at most 15 % of its files subclass UIKit's views and controllers. That leaves **220 of the 351** (77 start from UIKit, 52
+  31 names); and at most 15 % of its files subclass UIKit's views and controllers. That leaves **220 of the 351** (77 start from UIKit, 52
   need the hardware, 1 is mostly UIKit). An app that cannot be built from its public sources (keys left out, a compiled library) still counts, as a failure.
 - **Five parts, reported apart**: it compiles; it opens; its layout; its pictures; its main task.
 
@@ -1179,3 +1179,36 @@ They follow iOS recordings of two probes, `oracle/apps/record/Presses` (runs
 [52182320451](https://github.com/Scorbutics/motu/actions/runs/52182320451) and [52184047455](https://github.com/Scorbutics/motu/actions/runs/52184047455)) and
 `oracle/apps/record/Paints` ([52186709496](https://github.com/Scorbutics/motu/actions/runs/52186709496)), and `Files` ([52195068758](https://github.com/Scorbutics/motu/actions/runs/52195068758);
 the simulator had no file, so how one stands in the browser is not measured), not any app.
+
+### What opening all of them showed
+
+Every ordinary app that compiles was built optimised and opened, and its controls were tapped for some minutes each. What stopped or spoiled the most, all of it general and mended:
+
+| What | Seen in |
+| --- | --- |
+| a color used as a view kept its first scheme's shade when the window turned dark after the first frame | any app with `preferredColorScheme` |
+| the dark shades of lists, controls, menus, alerts, action sheets, the keyboard and the calendar, which were the light ones | every app in the dark |
+| an Apple call that may fail stopped the app; it throws now, which the app is ready for | CloudKit, StoreKit, some 560 functions |
+| Apple's text constants were all `""`: two as keys of one dictionary stopped the app, and all notifications had one name | some 2,500 constants |
+| `UIImage(named:)` had no size, and was there for a picture the app does not have | ConcentricOnboarding |
+| a UIKit controller was never told it had appeared: an app that starts there never navigated | 12 apps define it |
+| more than five tabs, a sheet of several views, where a menu opens | Spiral, CompositionalList and others |
+| `UIPageViewController` showed nothing (its pages do not turn by a finger yet) | 4 apps |
+| live activities stopped the app; they are the app's own now, and no lock screen shows them | 2 apps |
+
+They follow motu's Rooms ([52219247254](https://github.com/Scorbutics/motu/actions/runs/52219247254)), Night (every common control in a dark window) and Places (sixteen menus; both [52224904988](https://github.com/Scorbutics/motu/actions/runs/52224904988)).
+**Dark mode was the gap that neither the corpus nor the probes had**: both look at light pages, so no number above moved when it was mended.
+
+### The five parts (2026-12-28)
+
+| Part | Result |
+| --- | --- |
+| It compiles | **138 of 220** ordinary apps (63 %) |
+| It opens | **129 of the 133** that were built, so 59 % of the 220. Not: two stop for want of something of their own (a signed-in iCloud, generated content), one's test app wants an environment variable, one is a UIKit storyboard |
+| Its layout | not measured on these: only a recording on iOS says, and these have none. The recorded apps' last figure (567 of 581 items within 4 points) was not taken again after this round |
+| Its pictures | looked at by one pair of eyes, first two screens, without iOS beside them: most look right. Seen and left: maps are blank, 55 symbols of 1,491 are missing (3 % of their uses), a symbol effect does not move |
+| Its main task | not measured. Two crashes were met while tapping some 500 screens: one an app's own demonstration of crashes, one a list of a million rows |
+
+One second for a tap: 11 of the 133 have one slower (SwiftUI-Data-Visualization's time series, 9.4 s, is the worst).
+
+**What is left has no shared cause.** 24 more apps are within five errors of compiling, and hardly two of them for the same reason. From here one mend is one app.

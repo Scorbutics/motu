@@ -48,7 +48,7 @@ public struct MusicLibrarySectionedRequest<SectionType, MusicItemType> where Sec
     public mutating func filterSections<Value>(matching keyPath: Swift.KeyPath<SectionType.LibraryFilter, Value?>, memberOf values: [Value?]) where SectionType : MusicKit.MusicLibraryRequestable, Value : MusicKit.MusicLibraryRequestFilterValueMembershipComparable { Behaviour.call("MusicKit.MusicLibrarySectionedRequest.filterSections(matching:memberOf:)", [self, keyPath, values]) }
     public mutating func filterSections(text: Swift.String) where SectionType : MusicKit.MusicLibraryRequestable { Behaviour.call("MusicKit.MusicLibrarySectionedRequest.filterSections(text:)", [self, text]) }
     public mutating func sortSections<Value>(by keyPath: Swift.KeyPath<SectionType.LibrarySortProperties, Value>, ascending: Swift.Bool) where SectionType : MusicKit.MusicLibraryRequestable { Behaviour.call("MusicKit.MusicLibrarySectionedRequest.sortSections(by:ascending:)", [self, keyPath, ascending]) }
-    public func response() async throws -> MusicKit.MusicLibrarySectionedResponse<SectionType, MusicItemType> { Stub.answer(Behaviour.value("MusicKit.MusicLibrarySectionedRequest.response()", [self]), "MusicKit.MusicLibrarySectionedRequest.response()") }
+    public func response() async throws -> MusicKit.MusicLibrarySectionedResponse<SectionType, MusicItemType> { try Stub.attempt(Behaviour.value("MusicKit.MusicLibrarySectionedRequest.response()", [self]), "MusicKit.MusicLibrarySectionedRequest.response()") }
 }
 public struct MusicCatalogResourceRequest<MusicItemType>: Swift.Sendable where MusicItemType : MusicKit.MusicItem, MusicItemType : Swift.Decodable {
     public init() where MusicItemType : MusicKit.MusicCatalogTopLevelResourceRequesting {}
@@ -56,7 +56,7 @@ public struct MusicCatalogResourceRequest<MusicItemType>: Swift.Sendable where M
     public init<Value>(matching keyPath: Swift.KeyPath<MusicItemType.FilterType, Value>, memberOf values: [Value]) where MusicItemType : MusicKit.FilterableMusicItem {}
     public var limit: Swift.Int? = Stub.value("MusicKit.MusicCatalogResourceRequest.limit")
     public var properties: [MusicKit.PartialMusicAsyncProperty<MusicItemType>] = Stub.value("MusicKit.MusicCatalogResourceRequest.properties")
-    public func response() async throws -> MusicKit.MusicCatalogResourceResponse<MusicItemType> { Stub.answer(Behaviour.value("MusicKit.MusicCatalogResourceRequest.response()", [self]), "MusicKit.MusicCatalogResourceRequest.response()") }
+    public func response() async throws -> MusicKit.MusicCatalogResourceResponse<MusicItemType> { try Stub.attempt(Behaviour.value("MusicKit.MusicCatalogResourceRequest.response()", [self]), "MusicKit.MusicCatalogResourceRequest.response()") }
 }
 public protocol MusicCatalogTopLevelResourceRequesting: MusicItem {
 }
@@ -120,7 +120,7 @@ public protocol FilterableMusicItem: MusicItem {
 }
 public struct MusicDataRequest: Swift.Equatable, Swift.Hashable, Swift.Sendable {
     public init() {}
-    public func response() async throws -> MusicKit.MusicDataResponse { Stub.answer(Behaviour.value("MusicKit.MusicDataRequest.response()", [self]), "MusicKit.MusicDataRequest.response()") }
+    public func response() async throws -> MusicKit.MusicDataResponse { try Stub.attempt(Behaviour.value("MusicKit.MusicDataRequest.response()", [self]), "MusicKit.MusicDataRequest.response()") }
     public static var currentCountryCode: Swift.String { get { Stub.statics.get("MusicDataRequest.currentCountryCode", "MusicKit.MusicDataRequest.currentCountryCode", Behaviour.value("MusicKit.MusicDataRequest.currentCountryCode", [])) } }
     public static func ==(a: MusicKit.MusicDataRequest, b: MusicKit.MusicDataRequest) -> Swift.Bool { Stub.equal(Behaviour.value("MusicKit.MusicDataRequest.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("MusicKit.MusicDataRequest.hash(into:)", [self, hasher]) }
@@ -232,7 +232,7 @@ public struct MusicCatalogSearchSuggestionsRequest {
     public var term: Swift.String = Stub.value("MusicKit.MusicCatalogSearchSuggestionsRequest.term")
     public var typesForTopResults: [any MusicKit.MusicCatalogSearchable.Type] { get { Stub.answer(Behaviour.value("MusicKit.MusicCatalogSearchSuggestionsRequest.typesForTopResults", [self]), "MusicKit.MusicCatalogSearchSuggestionsRequest.typesForTopResults") } }
     public var limit: Swift.Int? = Stub.value("MusicKit.MusicCatalogSearchSuggestionsRequest.limit")
-    public func response() async throws -> MusicKit.MusicCatalogSearchSuggestionsResponse { Stub.answer(Behaviour.value("MusicKit.MusicCatalogSearchSuggestionsRequest.response()", [self]), "MusicKit.MusicCatalogSearchSuggestionsRequest.response()") }
+    public func response() async throws -> MusicKit.MusicCatalogSearchSuggestionsResponse { try Stub.attempt(Behaviour.value("MusicKit.MusicCatalogSearchSuggestionsRequest.response()", [self]), "MusicKit.MusicCatalogSearchSuggestionsRequest.response()") }
 }
 extension MusicCatalogSearchSuggestionsRequest: StubDefault { public static var stubDefault: MusicCatalogSearchSuggestionsRequest { MusicCatalogSearchSuggestionsRequest() } }
 public struct MusicAuthorization {
@@ -267,7 +267,7 @@ public struct MusicCatalogChartsRequest: Swift.Equatable, Swift.Hashable, Swift.
     public var types: [any MusicKit.MusicCatalogChartRequestable.Type] { get { Stub.answer(Behaviour.value("MusicKit.MusicCatalogChartsRequest.types", [self]), "MusicKit.MusicCatalogChartsRequest.types") } }
     public var limit: Swift.Int? = Stub.value("MusicKit.MusicCatalogChartsRequest.limit")
     public var offset: Swift.Int? = Stub.value("MusicKit.MusicCatalogChartsRequest.offset")
-    public func response() async throws -> MusicKit.MusicCatalogChartsResponse { Stub.answer(Behaviour.value("MusicKit.MusicCatalogChartsRequest.response()", [self]), "MusicKit.MusicCatalogChartsRequest.response()") }
+    public func response() async throws -> MusicKit.MusicCatalogChartsResponse { try Stub.attempt(Behaviour.value("MusicKit.MusicCatalogChartsRequest.response()", [self]), "MusicKit.MusicCatalogChartsRequest.response()") }
     public static func ==(a: MusicKit.MusicCatalogChartsRequest, b: MusicKit.MusicCatalogChartsRequest) -> Swift.Bool { Stub.equal(Behaviour.value("MusicKit.MusicCatalogChartsRequest.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("MusicKit.MusicCatalogChartsRequest.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("MusicKit.MusicCatalogChartsRequest.hashValue", [self]), "MusicKit.MusicCatalogChartsRequest.hashValue") } }
@@ -325,7 +325,7 @@ public struct MusicRecentlyPlayedRequest<MusicItemType> where MusicItemType : Mu
     public init() {}
     public var limit: Swift.Int? = Stub.value("MusicKit.MusicRecentlyPlayedRequest.limit")
     public var offset: Swift.Int? = Stub.value("MusicKit.MusicRecentlyPlayedRequest.offset")
-    public func response() async throws -> MusicKit.MusicRecentlyPlayedResponse<MusicItemType> { Stub.answer(Behaviour.value("MusicKit.MusicRecentlyPlayedRequest.response()", [self]), "MusicKit.MusicRecentlyPlayedRequest.response()") }
+    public func response() async throws -> MusicKit.MusicRecentlyPlayedResponse<MusicItemType> { try Stub.attempt(Behaviour.value("MusicKit.MusicRecentlyPlayedRequest.response()", [self]), "MusicKit.MusicRecentlyPlayedRequest.response()") }
 }
 public class MusicLibrary {
     public let _stubValues = StubValues()
@@ -333,11 +333,11 @@ public class MusicLibrary {
     nonisolated public class func _stubMake() -> Any { Stub.made { MusicLibrary() } }
     public static var shared: MusicKit.MusicLibrary { get { Stub.statics.get("MusicLibrary.shared", "MusicKit.MusicLibrary.shared", Behaviour.value("MusicKit.MusicLibrary.shared", [])) } }
     public func add<MusicItemType>(_ item: MusicItemType) async throws where MusicItemType : MusicKit.MusicLibraryAddable { Behaviour.call("MusicKit.MusicLibrary.add(_:)", [self, item]) }
-    @discardableResult public func add<MusicItemType>(_ item: MusicItemType, to playlist: MusicKit.Playlist) async throws -> MusicKit.Playlist where MusicItemType : MusicKit.MusicPlaylistAddable { Stub.answer(Behaviour.value("MusicKit.MusicLibrary.add(_:to:)", [self, item, playlist]), "MusicKit.MusicLibrary.add(_:to:)") }
-    @discardableResult public func createPlaylist(name: Swift.String, description: Swift.String? = nil, authorDisplayName: Swift.String? = nil) async throws -> MusicKit.Playlist { Stub.answer(Behaviour.value("MusicKit.MusicLibrary.createPlaylist(name:description:authorDisplayName:)", [self, name, description, authorDisplayName]), "MusicKit.MusicLibrary.createPlaylist(name:description:authorDisplayName:)") }
-    @discardableResult public func createPlaylist<S, MusicPlaylistAddableType>(name: Swift.String, description: Swift.String? = nil, authorDisplayName: Swift.String? = nil, items: S) async throws -> MusicKit.Playlist where S : Swift.Sequence, MusicPlaylistAddableType : MusicKit.MusicPlaylistAddable, MusicPlaylistAddableType == S.Element { Stub.answer(Behaviour.value("MusicKit.MusicLibrary.createPlaylist(name:description:authorDisplayName:items:)", [self, name, description, authorDisplayName, items]), "MusicKit.MusicLibrary.createPlaylist(name:description:authorDisplayName:items:)") }
-    @discardableResult public func edit(_ playlist: MusicKit.Playlist, name: Swift.String? = nil, description: Swift.String? = nil, authorDisplayName: Swift.String? = nil) async throws -> MusicKit.Playlist { Stub.answer(Behaviour.value("MusicKit.MusicLibrary.edit(_:name:description:authorDisplayName:)", [self, playlist, name, description, authorDisplayName]), "MusicKit.MusicLibrary.edit(_:name:description:authorDisplayName:)") }
-    @discardableResult public func edit<S, MusicPlaylistAddableType>(_ playlist: MusicKit.Playlist, name: Swift.String? = nil, description: Swift.String? = nil, authorDisplayName: Swift.String? = nil, items: S) async throws -> MusicKit.Playlist where S : Swift.Sequence, MusicPlaylistAddableType : MusicKit.MusicPlaylistAddable, MusicPlaylistAddableType == S.Element { Stub.answer(Behaviour.value("MusicKit.MusicLibrary.edit(_:name:description:authorDisplayName:items:)", [self, playlist, name, description, authorDisplayName, items]), "MusicKit.MusicLibrary.edit(_:name:description:authorDisplayName:items:)") }
+    @discardableResult public func add<MusicItemType>(_ item: MusicItemType, to playlist: MusicKit.Playlist) async throws -> MusicKit.Playlist where MusicItemType : MusicKit.MusicPlaylistAddable { try Stub.attempt(Behaviour.value("MusicKit.MusicLibrary.add(_:to:)", [self, item, playlist]), "MusicKit.MusicLibrary.add(_:to:)") }
+    @discardableResult public func createPlaylist(name: Swift.String, description: Swift.String? = nil, authorDisplayName: Swift.String? = nil) async throws -> MusicKit.Playlist { try Stub.attempt(Behaviour.value("MusicKit.MusicLibrary.createPlaylist(name:description:authorDisplayName:)", [self, name, description, authorDisplayName]), "MusicKit.MusicLibrary.createPlaylist(name:description:authorDisplayName:)") }
+    @discardableResult public func createPlaylist<S, MusicPlaylistAddableType>(name: Swift.String, description: Swift.String? = nil, authorDisplayName: Swift.String? = nil, items: S) async throws -> MusicKit.Playlist where S : Swift.Sequence, MusicPlaylistAddableType : MusicKit.MusicPlaylistAddable, MusicPlaylistAddableType == S.Element { try Stub.attempt(Behaviour.value("MusicKit.MusicLibrary.createPlaylist(name:description:authorDisplayName:items:)", [self, name, description, authorDisplayName, items]), "MusicKit.MusicLibrary.createPlaylist(name:description:authorDisplayName:items:)") }
+    @discardableResult public func edit(_ playlist: MusicKit.Playlist, name: Swift.String? = nil, description: Swift.String? = nil, authorDisplayName: Swift.String? = nil) async throws -> MusicKit.Playlist { try Stub.attempt(Behaviour.value("MusicKit.MusicLibrary.edit(_:name:description:authorDisplayName:)", [self, playlist, name, description, authorDisplayName]), "MusicKit.MusicLibrary.edit(_:name:description:authorDisplayName:)") }
+    @discardableResult public func edit<S, MusicPlaylistAddableType>(_ playlist: MusicKit.Playlist, name: Swift.String? = nil, description: Swift.String? = nil, authorDisplayName: Swift.String? = nil, items: S) async throws -> MusicKit.Playlist where S : Swift.Sequence, MusicPlaylistAddableType : MusicKit.MusicPlaylistAddable, MusicPlaylistAddableType == S.Element { try Stub.attempt(Behaviour.value("MusicKit.MusicLibrary.edit(_:name:description:authorDisplayName:items:)", [self, playlist, name, description, authorDisplayName, items]), "MusicKit.MusicLibrary.edit(_:name:description:authorDisplayName:items:)") }
     public enum Error: Swift.String, Swift.Sendable, Swift.CustomStringConvertible {
         case unknown
         case permissionDenied
@@ -367,7 +367,7 @@ public struct MusicPersonalRecommendationsRequest: Swift.Equatable, Swift.Hashab
     public init<S>(refreshing recommendations: S) where S : Swift.Sequence, S.Element == MusicKit.MusicPersonalRecommendation {}
     public var limit: Swift.Int? = Stub.value("MusicKit.MusicPersonalRecommendationsRequest.limit")
     public var offset: Swift.Int? = Stub.value("MusicKit.MusicPersonalRecommendationsRequest.offset")
-    public func response() async throws -> MusicKit.MusicPersonalRecommendationsResponse { Stub.answer(Behaviour.value("MusicKit.MusicPersonalRecommendationsRequest.response()", [self]), "MusicKit.MusicPersonalRecommendationsRequest.response()") }
+    public func response() async throws -> MusicKit.MusicPersonalRecommendationsResponse { try Stub.attempt(Behaviour.value("MusicKit.MusicPersonalRecommendationsRequest.response()", [self]), "MusicKit.MusicPersonalRecommendationsRequest.response()") }
     public static func ==(a: MusicKit.MusicPersonalRecommendationsRequest, b: MusicKit.MusicPersonalRecommendationsRequest) -> Swift.Bool { Stub.equal(Behaviour.value("MusicKit.MusicPersonalRecommendationsRequest.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("MusicKit.MusicPersonalRecommendationsRequest.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("MusicKit.MusicPersonalRecommendationsRequest.hashValue", [self]), "MusicKit.MusicPersonalRecommendationsRequest.hashValue") } }
@@ -500,14 +500,14 @@ open class MusicUserTokenProvider {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated open class func _stubMake() -> Any { Stub.made { MusicUserTokenProvider() } }
-    public func userToken(for developerToken: Swift.String, options: MusicKit.MusicTokenRequestOptions) async throws -> Swift.String { Stub.answer(Behaviour.value("MusicKit.MusicUserTokenProvider.userToken(for:options:)", [self, developerToken, options]), "MusicKit.MusicUserTokenProvider.userToken(for:options:)") }
+    public func userToken(for developerToken: Swift.String, options: MusicKit.MusicTokenRequestOptions) async throws -> Swift.String { try Stub.attempt(Behaviour.value("MusicKit.MusicUserTokenProvider.userToken(for:options:)", [self, developerToken, options]), "MusicKit.MusicUserTokenProvider.userToken(for:options:)") }
 }
 extension MusicUserTokenProvider: _StubMakeable {}
 public class DefaultMusicTokenProvider: @unchecked Swift.Sendable {
     public let _stubValues = StubValues()
     public init() {}
     nonisolated public class func _stubMake() -> Any { Stub.made { DefaultMusicTokenProvider() } }
-    public func developerToken(options: MusicKit.MusicTokenRequestOptions) async throws -> Swift.String { Stub.answer(Behaviour.value("MusicKit.DefaultMusicTokenProvider.developerToken(options:)", [self, options]), "MusicKit.DefaultMusicTokenProvider.developerToken(options:)") }
+    public func developerToken(options: MusicKit.MusicTokenRequestOptions) async throws -> Swift.String { try Stub.attempt(Behaviour.value("MusicKit.DefaultMusicTokenProvider.developerToken(options:)", [self, options]), "MusicKit.DefaultMusicTokenProvider.developerToken(options:)") }
 }
 extension DefaultMusicTokenProvider: _StubMakeable {}
 public struct MusicDataResponse: Swift.Equatable, Swift.Hashable, Swift.Sendable {
@@ -1128,7 +1128,7 @@ public struct MusicLibrarySearchRequest: Swift.Equatable, Swift.Hashable, Swift.
     public var types: [any MusicKit.MusicLibrarySearchable.Type] { get { Stub.answer(Behaviour.value("MusicKit.MusicLibrarySearchRequest.types", [self]), "MusicKit.MusicLibrarySearchRequest.types") } }
     public var includeTopResults: Swift.Bool = Stub.value("MusicKit.MusicLibrarySearchRequest.includeTopResults")
     public var limit: Swift.Int = Stub.value("MusicKit.MusicLibrarySearchRequest.limit")
-    public func response() async throws -> MusicKit.MusicLibrarySearchResponse { Stub.answer(Behaviour.value("MusicKit.MusicLibrarySearchRequest.response()", [self]), "MusicKit.MusicLibrarySearchRequest.response()") }
+    public func response() async throws -> MusicKit.MusicLibrarySearchResponse { try Stub.attempt(Behaviour.value("MusicKit.MusicLibrarySearchRequest.response()", [self]), "MusicKit.MusicLibrarySearchRequest.response()") }
     public static func ==(a: MusicKit.MusicLibrarySearchRequest, b: MusicKit.MusicLibrarySearchRequest) -> Swift.Bool { Stub.equal(Behaviour.value("MusicKit.MusicLibrarySearchRequest.==(a:b:)", [a, b]), [a, b]) }
     public func hash(into hasher: inout Swift.Hasher) { Behaviour.call("MusicKit.MusicLibrarySearchRequest.hash(into:)", [self, hasher]) }
     public var hashValue: Swift.Int { get { Stub.answer(Behaviour.value("MusicKit.MusicLibrarySearchRequest.hashValue", [self]), "MusicKit.MusicLibrarySearchRequest.hashValue") } }
@@ -1149,7 +1149,7 @@ public struct MusicCatalogSearchRequest {
     public var limit: Swift.Int? = Stub.value("MusicKit.MusicCatalogSearchRequest.limit")
     public var offset: Swift.Int? = Stub.value("MusicKit.MusicCatalogSearchRequest.offset")
     public var includeTopResults: Swift.Bool = Stub.value("MusicKit.MusicCatalogSearchRequest.includeTopResults")
-    public func response() async throws -> MusicKit.MusicCatalogSearchResponse { Stub.answer(Behaviour.value("MusicKit.MusicCatalogSearchRequest.response()", [self]), "MusicKit.MusicCatalogSearchRequest.response()") }
+    public func response() async throws -> MusicKit.MusicCatalogSearchResponse { try Stub.attempt(Behaviour.value("MusicKit.MusicCatalogSearchRequest.response()", [self]), "MusicKit.MusicCatalogSearchRequest.response()") }
 }
 extension MusicCatalogSearchRequest: StubDefault { public static var stubDefault: MusicCatalogSearchRequest { MusicCatalogSearchRequest() } }
 public struct MusicLibraryRequest<MusicItemType> where MusicItemType : MusicKit.MusicLibraryRequestable {
@@ -1166,7 +1166,7 @@ public struct MusicLibraryRequest<MusicItemType> where MusicItemType : MusicKit.
     public mutating func filter<Value>(matching keyPath: Swift.KeyPath<MusicItemType.LibraryFilter, Value?>, memberOf values: [Value?]) where Value : MusicKit.MusicLibraryRequestFilterValueMembershipComparable { Behaviour.call("MusicKit.MusicLibraryRequest.filter(matching:memberOf:)", [self, keyPath, values]) }
     public mutating func filter(text: Swift.String) { Behaviour.call("MusicKit.MusicLibraryRequest.filter(text:)", [self, text]) }
     public mutating func sort<Value>(by keyPath: Swift.KeyPath<MusicItemType.LibrarySortProperties, Value>, ascending: Swift.Bool) { Behaviour.call("MusicKit.MusicLibraryRequest.sort(by:ascending:)", [self, keyPath, ascending]) }
-    public func response() async throws -> MusicKit.MusicLibraryResponse<MusicItemType> { Stub.answer(Behaviour.value("MusicKit.MusicLibraryRequest.response()", [self]), "MusicKit.MusicLibraryRequest.response()") }
+    public func response() async throws -> MusicKit.MusicLibraryResponse<MusicItemType> { try Stub.attempt(Behaviour.value("MusicKit.MusicLibraryRequest.response()", [self]), "MusicKit.MusicLibraryRequest.response()") }
 }
 public struct MusicCatalogResourceResponse<MusicItemType> where MusicItemType : MusicKit.MusicItem {
     public init() {}
@@ -1357,9 +1357,9 @@ extension MusicPlayer.Queue {
     public var hashValue: Swift.Int { get { _stubValues.get("MusicPlayer.Queue.hashValue", "MusicKit.MusicPlayer.Queue.hashValue", Behaviour.value("MusicKit.MusicPlayer.Queue.hashValue", [self])) } }
 }
 extension MusicItem where Self : MusicKit.MusicPropertyContainer, Self : Swift.Decodable {
-    public func with(_ properties: [MusicKit.PartialMusicAsyncProperty<Self>]) async throws -> Self { Stub.answer(Behaviour.value("MusicKit.MusicItem.with(_:)", [self, properties]), "MusicKit.MusicItem.with(_:)") }
-    public func with(_ properties: [MusicKit.PartialMusicAsyncProperty<Self>], preferredSource: MusicKit.MusicPropertySource) async throws -> Self { Stub.answer(Behaviour.value("MusicKit.MusicItem.with(_:preferredSource:)", [self, properties, preferredSource]), "MusicKit.MusicItem.with(_:preferredSource:)") }
-    public func with(_ properties: MusicKit.PartialMusicAsyncProperty<Self>..., preferredSource: MusicKit.MusicPropertySource) async throws -> Self { Stub.answer(Behaviour.value("MusicKit.MusicItem.with(_:preferredSource:)", [self, properties, preferredSource]), "MusicKit.MusicItem.with(_:preferredSource:)") }
+    public func with(_ properties: [MusicKit.PartialMusicAsyncProperty<Self>]) async throws -> Self { try Stub.attempt(Behaviour.value("MusicKit.MusicItem.with(_:)", [self, properties]), "MusicKit.MusicItem.with(_:)") }
+    public func with(_ properties: [MusicKit.PartialMusicAsyncProperty<Self>], preferredSource: MusicKit.MusicPropertySource) async throws -> Self { try Stub.attempt(Behaviour.value("MusicKit.MusicItem.with(_:preferredSource:)", [self, properties, preferredSource]), "MusicKit.MusicItem.with(_:preferredSource:)") }
+    public func with(_ properties: MusicKit.PartialMusicAsyncProperty<Self>..., preferredSource: MusicKit.MusicPropertySource) async throws -> Self { try Stub.attempt(Behaviour.value("MusicKit.MusicItem.with(_:preferredSource:)", [self, properties, preferredSource]), "MusicKit.MusicItem.with(_:preferredSource:)") }
 }
 extension Curator {
     internal subscript<Value>(property property: MusicKit.MusicAttributeProperty<MusicKit.Curator, Value>) -> Value? where Value : Swift.Decodable { get { Stub.value("MusicKit.Curator.subscript(property:)") } }
@@ -1455,7 +1455,7 @@ extension MusicCatalogChart {
     public var debugDescription: Swift.String { get { Stub.answer(Behaviour.value("MusicKit.MusicCatalogChart.debugDescription", [self]), "MusicKit.MusicCatalogChart.debugDescription") } }
 }
 extension MusicPropertyContainer {
-    public func with(_ properties: MusicKit.PartialMusicAsyncProperty<Self>...) async throws -> Self { Stub.answer(Behaviour.value("MusicKit.MusicPropertyContainer.with(_:)", [self, properties]), "MusicKit.MusicPropertyContainer.with(_:)") }
+    public func with(_ properties: MusicKit.PartialMusicAsyncProperty<Self>...) async throws -> Self { try Stub.attempt(Behaviour.value("MusicKit.MusicPropertyContainer.with(_:)", [self, properties]), "MusicKit.MusicPropertyContainer.with(_:)") }
 }
 extension MusicSubscription {
     public static var subscriptionUpdates: MusicKit.MusicSubscription.Updates { get { Stub.statics.get("MusicSubscription.subscriptionUpdates", "MusicKit.MusicSubscription.subscriptionUpdates", Behaviour.value("MusicKit.MusicSubscription.subscriptionUpdates", [])) } }
@@ -1861,8 +1861,8 @@ extension Album {
 }
 extension MusicItemCollection {
     public var hasNextBatch: Swift.Bool { get { Stub.answer(Behaviour.value("MusicKit.MusicItemCollection.hasNextBatch", [self]), "MusicKit.MusicItemCollection.hasNextBatch") } }
-    public func nextBatch(limit: Swift.Int? = nil) async throws -> MusicKit.MusicItemCollection<MusicItemType>? { Stub.answer(Behaviour.value("MusicKit.MusicItemCollection.nextBatch(limit:)", [self, limit]), "MusicKit.MusicItemCollection.nextBatch(limit:)") }
-    public func nextBatch(limit: Swift.Int? = nil) async throws -> MusicKit.MusicItemCollection<MusicItemType>? where MusicItemType : Swift.Decodable { Stub.answer(Behaviour.value("MusicKit.MusicItemCollection.nextBatch(limit:)", [self, limit]), "MusicKit.MusicItemCollection.nextBatch(limit:)") }
+    public func nextBatch(limit: Swift.Int? = nil) async throws -> MusicKit.MusicItemCollection<MusicItemType>? { try Stub.attempt(Behaviour.value("MusicKit.MusicItemCollection.nextBatch(limit:)", [self, limit]), "MusicKit.MusicItemCollection.nextBatch(limit:)") }
+    public func nextBatch(limit: Swift.Int? = nil) async throws -> MusicKit.MusicItemCollection<MusicItemType>? where MusicItemType : Swift.Decodable { try Stub.attempt(Behaviour.value("MusicKit.MusicItemCollection.nextBatch(limit:)", [self, limit]), "MusicKit.MusicItemCollection.nextBatch(limit:)") }
 }
 extension MusicItemCollection {
     public init(arrayLiteral items: MusicItemType...) { self = Stub.answer(Behaviour.value("MusicKit.MusicItemCollection.init(arrayLiteral:)", [items]), "MusicKit.MusicItemCollection.init(arrayLiteral:)") }

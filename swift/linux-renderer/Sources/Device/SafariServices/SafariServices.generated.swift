@@ -61,7 +61,7 @@ open class SFContentBlockerManager: NSObject {
     open class func reloadContentBlocker(withIdentifier identifier: String, completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("SafariServices.SFContentBlockerManager.reloadContentBlocker(withIdentifier:completionHandler:)", [identifier, completionHandler]) }
     open class func reloadContentBlocker(withIdentifier identifier: String) async throws { Behaviour.call("SafariServices.SFContentBlockerManager.reloadContentBlocker(withIdentifier:)", [identifier]) }
     open class func getStateOfContentBlocker(withIdentifier identifier: String, completionHandler: @escaping (SFContentBlockerState?, (any Error)?) -> Void) { Behaviour.call("SafariServices.SFContentBlockerManager.getStateOfContentBlocker(withIdentifier:completionHandler:)", [identifier, completionHandler]) }
-    open class func stateOfContentBlocker(withIdentifier identifier: String) async throws -> SFContentBlockerState { Stub.answer(Behaviour.value("SafariServices.SFContentBlockerManager.stateOfContentBlocker(withIdentifier:)", [identifier]), "SafariServices.SFContentBlockerManager.stateOfContentBlocker(withIdentifier:)") }
+    open class func stateOfContentBlocker(withIdentifier identifier: String) async throws -> SFContentBlockerState { try Stub.attempt(Behaviour.value("SafariServices.SFContentBlockerManager.stateOfContentBlocker(withIdentifier:)", [identifier]), "SafariServices.SFContentBlockerManager.stateOfContentBlocker(withIdentifier:)") }
 }
 extension SFContentBlockerManager: _StubMakeable {}
 open class SFContentBlockerState: NSObject {

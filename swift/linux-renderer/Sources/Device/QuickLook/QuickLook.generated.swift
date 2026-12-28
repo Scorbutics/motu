@@ -148,7 +148,7 @@ extension QLPreviewingController {
     public func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping ((any Error)?) -> Void) { Behaviour.call("QuickLook.QLPreviewingController.preparePreviewOfFile(at:completionHandler:)", [url, handler]) }
     public func preparePreviewOfFile(at url: URL) async throws { Behaviour.call("QuickLook.QLPreviewingController.preparePreviewOfFile(at:)", [url]) }
     public func providePreview(for request: QLFilePreviewRequest, completionHandler handler: @escaping (QLPreviewReply?, (any Error)?) -> Void) { Behaviour.call("QuickLook.QLPreviewingController.providePreview(for:completionHandler:)", [request, handler]) }
-    public func providePreview(for request: QLFilePreviewRequest) async throws -> QLPreviewReply { Stub.answer(Behaviour.value("QuickLook.QLPreviewingController.providePreview(for:)", [request]), "QuickLook.QLPreviewingController.providePreview(for:)") }
+    public func providePreview(for request: QLFilePreviewRequest) async throws -> QLPreviewReply { try Stub.attempt(Behaviour.value("QuickLook.QLPreviewingController.providePreview(for:)", [request]), "QuickLook.QLPreviewingController.providePreview(for:)") }
 }
 public typealias EditingMode = QuickLook.QLPreviewItemEditingMode
 extension View {

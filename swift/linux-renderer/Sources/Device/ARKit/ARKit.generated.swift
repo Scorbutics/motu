@@ -692,7 +692,7 @@ open class ARReferenceObject: NSObject, @unchecked Sendable {
     public init(archiveURL url: URL) throws { super.init(); Behaviour.call("ARKit.ARReferenceObject.init(archiveURL:)", [self, url]) }
     open func export(to url: URL, previewImage: UIImage?) throws { Behaviour.call("ARKit.ARReferenceObject.export(to:previewImage:)", [self, url, previewImage]) }
     open func applyingTransform(_ transform: simd_float4x4) -> ARReferenceObject { Stub.answer(Behaviour.value("ARKit.ARReferenceObject.applyingTransform(_:)", [self, transform]), "ARKit.ARReferenceObject.applyingTransform(_:)") }
-    open func merging(_ object: ARReferenceObject) throws -> ARReferenceObject { Stub.answer(Behaviour.value("ARKit.ARReferenceObject.merging(_:)", [self, object]), "ARKit.ARReferenceObject.merging(_:)") }
+    open func merging(_ object: ARReferenceObject) throws -> ARReferenceObject { try Stub.attempt(Behaviour.value("ARKit.ARReferenceObject.merging(_:)", [self, object]), "ARKit.ARReferenceObject.merging(_:)") }
     public class var archiveExtension: String { get { Stub.statics.get("ARReferenceObject.archiveExtension", "ARKit.ARReferenceObject.archiveExtension", Behaviour.value("ARKit.ARReferenceObject.archiveExtension", [])) } }
 }
 extension ARReferenceObject: _StubMakeable {}
@@ -770,16 +770,16 @@ open class ARSession: NSObject {
     open func remove(anchor: ARAnchor) { Behaviour.call("ARKit.ARSession.remove(anchor:)", [self, anchor]) }
     open func setWorldOrigin(relativeTransform: simd_float4x4) { Behaviour.call("ARKit.ARSession.setWorldOrigin(relativeTransform:)", [self, relativeTransform]) }
     open func getCurrentWorldMap(completionHandler: @escaping (ARWorldMap?, (any Error)?) -> Void) { Behaviour.call("ARKit.ARSession.getCurrentWorldMap(completionHandler:)", [self, completionHandler]) }
-    open func currentWorldMap() async throws -> ARWorldMap { Stub.answer(Behaviour.value("ARKit.ARSession.currentWorldMap()", [self]), "ARKit.ARSession.currentWorldMap()") }
+    open func currentWorldMap() async throws -> ARWorldMap { try Stub.attempt(Behaviour.value("ARKit.ARSession.currentWorldMap()", [self]), "ARKit.ARSession.currentWorldMap()") }
     open func createReferenceObject(transform: simd_float4x4, center: simd_float3, extent: simd_float3, completionHandler: @escaping (ARReferenceObject?, (any Error)?) -> Void) { Behaviour.call("ARKit.ARSession.createReferenceObject(transform:center:extent:completionHandler:)", [self, transform, center, extent, completionHandler]) }
-    open func createReferenceObject(transform: simd_float4x4, center: simd_float3, extent: simd_float3) async throws -> ARReferenceObject { Stub.answer(Behaviour.value("ARKit.ARSession.createReferenceObject(transform:center:extent:)", [self, transform, center, extent]), "ARKit.ARSession.createReferenceObject(transform:center:extent:)") }
+    open func createReferenceObject(transform: simd_float4x4, center: simd_float3, extent: simd_float3) async throws -> ARReferenceObject { try Stub.attempt(Behaviour.value("ARKit.ARSession.createReferenceObject(transform:center:extent:)", [self, transform, center, extent]), "ARKit.ARSession.createReferenceObject(transform:center:extent:)") }
     open func raycast(_ query: ARRaycastQuery) -> [ARRaycastResult] { Stub.answer(Behaviour.value("ARKit.ARSession.raycast(_:)", [self, query]), "ARKit.ARSession.raycast(_:)") }
     open func trackedRaycast(_ query: ARRaycastQuery, updateHandler: @escaping ([ARRaycastResult]) -> Void) -> ARTrackedRaycast? { Stub.answer(Behaviour.value("ARKit.ARSession.trackedRaycast(_:updateHandler:)", [self, query, updateHandler]), "ARKit.ARSession.trackedRaycast(_:updateHandler:)") }
     open func update(with collaborationData: ARSession.CollaborationData) { Behaviour.call("ARKit.ARSession.update(with:)", [self, collaborationData]) }
     open func getGeoLocation(forPoint position: simd_float3, completionHandler: @escaping (CLLocationCoordinate2D, CLLocationDistance, (any Error)?) -> Void) { Behaviour.call("ARKit.ARSession.getGeoLocation(forPoint:completionHandler:)", [self, position, completionHandler]) }
-    open func geoLocation(forPoint position: simd_float3) async throws -> (CLLocationCoordinate2D, CLLocationDistance) { Stub.answer(Behaviour.value("ARKit.ARSession.geoLocation(forPoint:)", [self, position]), "ARKit.ARSession.geoLocation(forPoint:)") }
+    open func geoLocation(forPoint position: simd_float3) async throws -> (CLLocationCoordinate2D, CLLocationDistance) { try Stub.attempt(Behaviour.value("ARKit.ARSession.geoLocation(forPoint:)", [self, position]), "ARKit.ARSession.geoLocation(forPoint:)") }
     open func captureHighResolutionFrame(completion: @escaping (ARFrame?, (any Error)?) -> Void) { Behaviour.call("ARKit.ARSession.captureHighResolutionFrame(completion:)", [self, completion]) }
-    open func captureHighResolutionFrame() async throws -> ARFrame { Stub.answer(Behaviour.value("ARKit.ARSession.captureHighResolutionFrame()", [self]), "ARKit.ARSession.captureHighResolutionFrame()") }
+    open func captureHighResolutionFrame() async throws -> ARFrame { try Stub.attempt(Behaviour.value("ARKit.ARSession.captureHighResolutionFrame()", [self]), "ARKit.ARSession.captureHighResolutionFrame()") }
     open class CollaborationData: NSObject, @unchecked Sendable {
         public let _stubValues = StubValues()
         public override init() { super.init() }

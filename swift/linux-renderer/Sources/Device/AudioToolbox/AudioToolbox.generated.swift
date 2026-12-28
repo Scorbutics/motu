@@ -43,7 +43,7 @@ open class AUAudioUnit: NSObject {
     public init(componentDescription: AudioComponentDescription, options: AudioComponentInstantiationOptions = []) throws { super.init(); _stubValues.set("AUAudioUnit.componentDescription", componentDescription as AudioComponentDescription); Behaviour.call("AudioToolbox.AUAudioUnit.init(componentDescription:options:)", [self, componentDescription, options]) }
     public convenience init(componentDescription: AudioComponentDescription) throws { self.init(); _stubValues.set("AUAudioUnit.componentDescription", componentDescription as AudioComponentDescription); Behaviour.call("AudioToolbox.AUAudioUnit.init(componentDescription:)", [self, componentDescription]) }
     open class func instantiate(with componentDescription: AudioComponentDescription, options: AudioComponentInstantiationOptions = [], completionHandler: @escaping (AUAudioUnit?, (any Error)?) -> Void) { Behaviour.call("AudioToolbox.AUAudioUnit.instantiate(with:options:completionHandler:)", [componentDescription, options, completionHandler]) }
-    open class func instantiate(with componentDescription: AudioComponentDescription, options: AudioComponentInstantiationOptions = []) async throws -> AUAudioUnit { Stub.answer(Behaviour.value("AudioToolbox.AUAudioUnit.instantiate(with:options:)", [componentDescription, options]), "AudioToolbox.AUAudioUnit.instantiate(with:options:)") }
+    open class func instantiate(with componentDescription: AudioComponentDescription, options: AudioComponentInstantiationOptions = []) async throws -> AUAudioUnit { try Stub.attempt(Behaviour.value("AudioToolbox.AUAudioUnit.instantiate(with:options:)", [componentDescription, options]), "AudioToolbox.AUAudioUnit.instantiate(with:options:)") }
     open var componentDescription: AudioComponentDescription { get { _stubValues.get("AUAudioUnit.componentDescription", "AudioToolbox.AUAudioUnit.componentDescription", Behaviour.value("AudioToolbox.AUAudioUnit.componentDescription", [self])) } }
     open var component: AudioComponent { get { _stubValues.get("AUAudioUnit.component", "AudioToolbox.AUAudioUnit.component", Behaviour.value("AudioToolbox.AUAudioUnit.component", [self])) } }
     open var componentName: String? { get { _stubValues.get("AUAudioUnit.componentName", "AudioToolbox.AUAudioUnit.componentName", Behaviour.value("AudioToolbox.AUAudioUnit.componentName", [self])) } }
@@ -77,7 +77,7 @@ open class AUAudioUnit: NSObject {
     open var userPresets: [AUAudioUnitPreset] { get { _stubValues.get("AUAudioUnit.userPresets", "AudioToolbox.AUAudioUnit.userPresets", Behaviour.value("AudioToolbox.AUAudioUnit.userPresets", [self])) } }
     open func saveUserPreset(_ userPreset: AUAudioUnitPreset) throws { Behaviour.call("AudioToolbox.AUAudioUnit.saveUserPreset(_:)", [self, userPreset]) }
     open func deleteUserPreset(_ userPreset: AUAudioUnitPreset) throws { Behaviour.call("AudioToolbox.AUAudioUnit.deleteUserPreset(_:)", [self, userPreset]) }
-    open func presetState(for userPreset: AUAudioUnitPreset) throws -> [String : Any] { Stub.answer(Behaviour.value("AudioToolbox.AUAudioUnit.presetState(for:)", [self, userPreset]), "AudioToolbox.AUAudioUnit.presetState(for:)") }
+    open func presetState(for userPreset: AUAudioUnitPreset) throws -> [String : Any] { try Stub.attempt(Behaviour.value("AudioToolbox.AUAudioUnit.presetState(for:)", [self, userPreset]), "AudioToolbox.AUAudioUnit.presetState(for:)") }
     open var supportsUserPresets: Bool { get { _stubValues.get("AUAudioUnit.supportsUserPresets", "AudioToolbox.AUAudioUnit.supportsUserPresets", Behaviour.value("AudioToolbox.AUAudioUnit.supportsUserPresets", [self])) } }
     open var currentPreset: AUAudioUnitPreset? { get { _stubValues.get("AUAudioUnit.currentPreset", "AudioToolbox.AUAudioUnit.currentPreset", Behaviour.value("AudioToolbox.AUAudioUnit.currentPreset", [self])) } set { _stubValues.set("AUAudioUnit.currentPreset", newValue); Behaviour.call("AudioToolbox.AUAudioUnit.currentPreset=", [self, newValue]) } }
     open var latency: TimeInterval { get { _stubValues.get("AUAudioUnit.latency", "AudioToolbox.AUAudioUnit.latency", Behaviour.value("AudioToolbox.AUAudioUnit.latency", [self])) } }
@@ -227,7 +227,7 @@ public protocol AUAudioUnitFactory: AnyObject {
     func createAudioUnit(with desc: AudioComponentDescription) throws -> AUAudioUnit
 }
 extension AUAudioUnitFactory {
-    public func createAudioUnit(with desc: AudioComponentDescription) throws -> AUAudioUnit { Stub.answer(Behaviour.value("AudioToolbox.AUAudioUnitFactory.createAudioUnit(with:)", [desc]), "AudioToolbox.AUAudioUnitFactory.createAudioUnit(with:)") }
+    public func createAudioUnit(with desc: AudioComponentDescription) throws -> AUAudioUnit { try Stub.attempt(Behaviour.value("AudioToolbox.AUAudioUnitFactory.createAudioUnit(with:)", [desc]), "AudioToolbox.AUAudioUnitFactory.createAudioUnit(with:)") }
 }
 public struct AudioUnitRenderActionFlags: OptionSet, @unchecked Sendable {
     public let rawValue: UInt32

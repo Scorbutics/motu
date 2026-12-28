@@ -126,16 +126,16 @@ open class CLGeocoder: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { CLGeocoder() } }
     open var isGeocoding: Bool { get { _stubValues.get("CLGeocoder.isGeocoding", "CoreLocation.CLGeocoder.isGeocoding", Behaviour.value("CoreLocation.CLGeocoder.isGeocoding", [self])) } }
     open func reverseGeocodeLocation(_ location: CLLocation, completionHandler: @escaping CLGeocodeCompletionHandler) { Behaviour.call("CoreLocation.CLGeocoder.reverseGeocodeLocation(_:completionHandler:)", [self, location, completionHandler]) }
-    open func reverseGeocodeLocation(_ location: CLLocation) async throws -> [CLPlacemark] { Stub.answer(Behaviour.value("CoreLocation.CLGeocoder.reverseGeocodeLocation(_:)", [self, location]), "CoreLocation.CLGeocoder.reverseGeocodeLocation(_:)") }
+    open func reverseGeocodeLocation(_ location: CLLocation) async throws -> [CLPlacemark] { try Stub.attempt(Behaviour.value("CoreLocation.CLGeocoder.reverseGeocodeLocation(_:)", [self, location]), "CoreLocation.CLGeocoder.reverseGeocodeLocation(_:)") }
     open func reverseGeocodeLocation(_ location: CLLocation, preferredLocale locale: Locale?, completionHandler: @escaping CLGeocodeCompletionHandler) { Behaviour.call("CoreLocation.CLGeocoder.reverseGeocodeLocation(_:preferredLocale:completionHandler:)", [self, location, locale, completionHandler]) }
-    open func reverseGeocodeLocation(_ location: CLLocation, preferredLocale locale: Locale?) async throws -> [CLPlacemark] { Stub.answer(Behaviour.value("CoreLocation.CLGeocoder.reverseGeocodeLocation(_:preferredLocale:)", [self, location, locale]), "CoreLocation.CLGeocoder.reverseGeocodeLocation(_:preferredLocale:)") }
+    open func reverseGeocodeLocation(_ location: CLLocation, preferredLocale locale: Locale?) async throws -> [CLPlacemark] { try Stub.attempt(Behaviour.value("CoreLocation.CLGeocoder.reverseGeocodeLocation(_:preferredLocale:)", [self, location, locale]), "CoreLocation.CLGeocoder.reverseGeocodeLocation(_:preferredLocale:)") }
     open func geocodeAddressDictionary(_ addressDictionary: [AnyHashable : Any], completionHandler: @escaping CLGeocodeCompletionHandler) { Behaviour.call("CoreLocation.CLGeocoder.geocodeAddressDictionary(_:completionHandler:)", [self, addressDictionary, completionHandler]) }
     open func geocodeAddressString(_ addressString: String, in region: CLRegion?, completionHandler: @escaping CLGeocodeCompletionHandler) { Behaviour.call("CoreLocation.CLGeocoder.geocodeAddressString(_:in:completionHandler:)", [self, addressString, region, completionHandler]) }
-    open func geocodeAddressString(_ addressString: String, in region: CLRegion?) async throws -> [CLPlacemark] { Stub.answer(Behaviour.value("CoreLocation.CLGeocoder.geocodeAddressString(_:in:)", [self, addressString, region]), "CoreLocation.CLGeocoder.geocodeAddressString(_:in:)") }
+    open func geocodeAddressString(_ addressString: String, in region: CLRegion?) async throws -> [CLPlacemark] { try Stub.attempt(Behaviour.value("CoreLocation.CLGeocoder.geocodeAddressString(_:in:)", [self, addressString, region]), "CoreLocation.CLGeocoder.geocodeAddressString(_:in:)") }
     open func geocodeAddressString(_ addressString: String, in region: CLRegion?, preferredLocale locale: Locale?, completionHandler: @escaping CLGeocodeCompletionHandler) { Behaviour.call("CoreLocation.CLGeocoder.geocodeAddressString(_:in:preferredLocale:completionHandler:)", [self, addressString, region, locale, completionHandler]) }
-    open func geocodeAddressString(_ addressString: String, in region: CLRegion?, preferredLocale locale: Locale?) async throws -> [CLPlacemark] { Stub.answer(Behaviour.value("CoreLocation.CLGeocoder.geocodeAddressString(_:in:preferredLocale:)", [self, addressString, region, locale]), "CoreLocation.CLGeocoder.geocodeAddressString(_:in:preferredLocale:)") }
+    open func geocodeAddressString(_ addressString: String, in region: CLRegion?, preferredLocale locale: Locale?) async throws -> [CLPlacemark] { try Stub.attempt(Behaviour.value("CoreLocation.CLGeocoder.geocodeAddressString(_:in:preferredLocale:)", [self, addressString, region, locale]), "CoreLocation.CLGeocoder.geocodeAddressString(_:in:preferredLocale:)") }
     open func geocodeAddressString(_ addressString: String, completionHandler: @escaping CLGeocodeCompletionHandler) { Behaviour.call("CoreLocation.CLGeocoder.geocodeAddressString(_:completionHandler:)", [self, addressString, completionHandler]) }
-    open func geocodeAddressString(_ addressString: String) async throws -> [CLPlacemark] { Stub.answer(Behaviour.value("CoreLocation.CLGeocoder.geocodeAddressString(_:)", [self, addressString]), "CoreLocation.CLGeocoder.geocodeAddressString(_:)") }
+    open func geocodeAddressString(_ addressString: String) async throws -> [CLPlacemark] { try Stub.attempt(Behaviour.value("CoreLocation.CLGeocoder.geocodeAddressString(_:)", [self, addressString]), "CoreLocation.CLGeocoder.geocodeAddressString(_:)") }
     open func cancelGeocode() { Behaviour.call("CoreLocation.CLGeocoder.cancelGeocode()", [self]) }
 }
 extension CLGeocoder: _StubMakeable {}
@@ -268,7 +268,7 @@ open class CLLocationManager: NSObject {
     open func startMonitoringSignificantLocationChanges() { Behaviour.call("CoreLocation.CLLocationManager.startMonitoringSignificantLocationChanges()", [self]) }
     open func stopMonitoringSignificantLocationChanges() { Behaviour.call("CoreLocation.CLLocationManager.stopMonitoringSignificantLocationChanges()", [self]) }
     open func startMonitoringLocationPushes(completion: ((Data?, (any Error)?) -> Void)? = nil) { Behaviour.call("CoreLocation.CLLocationManager.startMonitoringLocationPushes(completion:)", [self, completion]) }
-    open func startMonitoringLocationPushes() async throws -> Data { Stub.answer(Behaviour.value("CoreLocation.CLLocationManager.startMonitoringLocationPushes()", [self]), "CoreLocation.CLLocationManager.startMonitoringLocationPushes()") }
+    open func startMonitoringLocationPushes() async throws -> Data { try Stub.attempt(Behaviour.value("CoreLocation.CLLocationManager.startMonitoringLocationPushes()", [self]), "CoreLocation.CLLocationManager.startMonitoringLocationPushes()") }
     open func stopMonitoringLocationPushes() { Behaviour.call("CoreLocation.CLLocationManager.stopMonitoringLocationPushes()", [self]) }
     open func stopMonitoring(for region: CLRegion) { Behaviour.call("CoreLocation.CLLocationManager.stopMonitoring(for:)", [self, region]) }
     open func startMonitoring(for region: CLRegion) { Behaviour.call("CoreLocation.CLLocationManager.startMonitoring(for:)", [self, region]) }
@@ -433,7 +433,7 @@ final public class CLBackgroundActivitySession: Sendable {
         public typealias AsyncIterator = CLBackgroundActivitySession.Diagnostics.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> CLBackgroundActivitySession.Diagnostics.Element? { Stub.answer(Behaviour.value("CoreLocation.CLBackgroundActivitySession.Diagnostics.Iterator.next()", [self]), "CoreLocation.CLBackgroundActivitySession.Diagnostics.Iterator.next()") }
+            public mutating func next() async throws -> CLBackgroundActivitySession.Diagnostics.Element? { try Stub.attempt(Behaviour.value("CoreLocation.CLBackgroundActivitySession.Diagnostics.Iterator.next()", [self]), "CoreLocation.CLBackgroundActivitySession.Diagnostics.Iterator.next()") }
             public typealias Element = CLBackgroundActivitySession.Diagnostics.Element
         }
     }
@@ -475,7 +475,7 @@ public struct CLLocationUpdate: Sendable {
         public typealias AsyncIterator = CLLocationUpdate.Updates.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> CLLocationUpdate.Updates.Element? { Stub.answer(Behaviour.value("CoreLocation.CLLocationUpdate.Updates.Iterator.next()", [self]), "CoreLocation.CLLocationUpdate.Updates.Iterator.next()") }
+            public mutating func next() async throws -> CLLocationUpdate.Updates.Element? { try Stub.attempt(Behaviour.value("CoreLocation.CLLocationUpdate.Updates.Iterator.next()", [self]), "CoreLocation.CLLocationUpdate.Updates.Iterator.next()") }
             public typealias Element = CLLocationUpdate.Updates.Element
         }
     }
@@ -512,7 +512,7 @@ final public class CLServiceSession: Sendable {
         public typealias AsyncIterator = CLServiceSession.Diagnostics.Iterator
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> CLServiceSession.Diagnostics.Element? { Stub.answer(Behaviour.value("CoreLocation.CLServiceSession.Diagnostics.Iterator.next()", [self]), "CoreLocation.CLServiceSession.Diagnostics.Iterator.next()") }
+            public mutating func next() async throws -> CLServiceSession.Diagnostics.Element? { try Stub.attempt(Behaviour.value("CoreLocation.CLServiceSession.Diagnostics.Iterator.next()", [self]), "CoreLocation.CLServiceSession.Diagnostics.Iterator.next()") }
             public typealias Element = CLServiceSession.Diagnostics.Element
         }
     }

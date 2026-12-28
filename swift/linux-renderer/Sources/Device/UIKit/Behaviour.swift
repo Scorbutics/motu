@@ -42,6 +42,12 @@ public enum SymbolNames {
     nonisolated(unsafe) public static var exists: (String) -> Bool = { _ in true }
 }
 
+/// An app's own images by name, in its catalogs and beside them: whoever draws them says.
+public enum NamedImages {
+    nonisolated(unsafe) public static var exists: (String, Bundle?) -> Bool = { _, _ in true }
+    nonisolated(unsafe) public static var size: (String, Bundle?) -> CGSize? = { _, _ in nil }
+}
+
 enum Behaviour {
     /// The views of the hierarchy, changed as UIKit changes it: a view has one superview at most.
     private static func insert(_ child: UIView, in parent: UIView, at place: ([UIView]) -> Int) {
@@ -103,7 +109,10 @@ enum Behaviour {
         case "UIKit.UIImage.cgImage":
             return Arguments.get(arguments, 0, UIImage.self)?._stubValues.stored("UIImage.named").flatMap { $0 as? String }.map { BitmapFile.image(named: $0) }
         case "UIKit.UIImage.size":
-            guard let image = Arguments.get(arguments, 0, UIImage.self), let file = image.cgImage.flatMap(BitmapFile.of), file.width > 0 else { return nil }
+            guard let image = Arguments.get(arguments, 0, UIImage.self) else { return nil }
+            guard let file = image.cgImage.flatMap(BitmapFile.of), file.width > 0 else {
+                return (image._stubValues.stored("UIImage.named") as? String).flatMap { NamedImages.size($0, image._stubValues.stored("motu.bundle") as? Bundle) }
+            }
             let scale = max(image.scale, 1)
             return CGSize(width: CGFloat(file.width) / scale, height: CGFloat(file.height) / scale)
         // An animated picture is still here: its first frame, its own animation known.
@@ -192,6 +201,23 @@ enum Behaviour {
         case "UIKit.UIBarAppearance.configureWithDefaultBackground()":
             guard let look = arguments.first as? UIBarAppearance else { return }
             look._stubValues.set("UIBarAppearance.backgroundColor", nil as UIColor?)
+        case "UIKit.UIPageViewController.setViewControllers(_:direction:animated:completion:)":
+            // The page it is put on, as large as itself. A finger does not turn pages here.
+            guard let pages = Arguments.get(arguments, 0, UIPageViewController.self) else { return }
+            let shown = Arguments.get(arguments, 1, [UIViewController].self)
+            let before = pages._stubValues.stored("UIPageViewController.viewControllers") as? [UIViewController] ?? []
+            pages._stubValues.set("UIPageViewController.viewControllers", shown as [UIViewController]?)
+            MainActor.assumeIsolated {
+                for old in before where !(shown ?? []).contains(where: { $0 === old }) { old.view.removeFromSuperview(); old.removeFromParent() }
+                for page in shown ?? [] where page.parent !== pages {
+                    pages.addChild(page)
+                    page.view.frame = pages.view.bounds
+                    page.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                    pages.view.addSubview(page.view)
+                    page.didMove(toParent: pages)
+                }
+            }
+            Arguments.get(arguments, 4, ((Bool) -> Void).self)?(true)
         case "UIKit.UIView.addSubview(_:)":
             if let parent = Arguments.get(arguments, 0, UIView.self), let child = Arguments.get(arguments, 1, UIView.self) { insert(child, in: parent) { $0.count } }
         case "UIKit.UIView.insertSubview(_:at:)":
@@ -268,6 +294,7 @@ enum Behaviour {
         case "UIKit.UIImage.init(named:)", "UIKit.UIImage.init(named:in:compatibleWith:)", "UIKit.UIImage.init(named:in:with:)":
             if let image = Arguments.get(arguments, 0, UIImage.self), let name = Arguments.get(arguments, 1, String.self) {
                 image._stubValues.set("UIImage.named", name)
+                if let bundle = Arguments.get(arguments, 2, Bundle.self) { image._stubValues.set("motu.bundle", bundle) }
             }
         case "UIKit.UIImage.init(contentsOfFile:)":
             if let image = Arguments.get(arguments, 0, UIImage.self), let path = Arguments.get(arguments, 1, String.self) {

@@ -26,9 +26,9 @@ public class Activity<Attributes>: Identifiable where Attributes : ActivityAttri
     public init() {}
     nonisolated public class func _stubMake() -> Any { Stub.made { Activity() } }
     public typealias ContentState = Attributes.ContentState
-    public static func request(attributes: Attributes, contentState: Activity<Attributes>.ContentState, pushType: PushType? = nil) throws -> Activity<Attributes> { Stub.answer(Behaviour.value("ActivityKit.Activity.request(attributes:contentState:pushType:)", [attributes, contentState, pushType]), "ActivityKit.Activity.request(attributes:contentState:pushType:)") }
-    public static func request(attributes: Attributes, content: ActivityContent<Activity<Attributes>.ContentState>, pushType: PushType? = nil) throws -> Activity<Attributes> { Stub.answer(Behaviour.value("ActivityKit.Activity.request(attributes:content:pushType:)", [attributes, content, pushType]), "ActivityKit.Activity.request(attributes:content:pushType:)") }
-    public static func request(attributes: Attributes, content: ActivityContent<Activity<Attributes>.ContentState>, pushType: PushType? = nil, style: ActivityStyle) throws -> Activity<Attributes> { Stub.answer(Behaviour.value("ActivityKit.Activity.request(attributes:content:pushType:style:)", [attributes, content, pushType, style]), "ActivityKit.Activity.request(attributes:content:pushType:style:)") }
+    public static func request(attributes: Attributes, contentState: Activity<Attributes>.ContentState, pushType: PushType? = nil) throws -> Activity<Attributes> { try Stub.attempt(Behaviour.value("ActivityKit.Activity.request(attributes:contentState:pushType:)", [attributes, contentState, pushType]), "ActivityKit.Activity.request(attributes:contentState:pushType:)") }
+    public static func request(attributes: Attributes, content: ActivityContent<Activity<Attributes>.ContentState>, pushType: PushType? = nil) throws -> Activity<Attributes> { try Stub.attempt(Behaviour.value("ActivityKit.Activity.request(attributes:content:pushType:)", [attributes, content, pushType]), "ActivityKit.Activity.request(attributes:content:pushType:)") }
+    public static func request(attributes: Attributes, content: ActivityContent<Activity<Attributes>.ContentState>, pushType: PushType? = nil, style: ActivityStyle) throws -> Activity<Attributes> { try Stub.attempt(Behaviour.value("ActivityKit.Activity.request(attributes:content:pushType:style:)", [attributes, content, pushType, style]), "ActivityKit.Activity.request(attributes:content:pushType:style:)") }
     public static var activities: [Activity<Attributes>] { get { Stub.statics.get("Activity.activities", "ActivityKit.Activity.activities", Behaviour.value("ActivityKit.Activity.activities", [])) } }
     public static var activityUpdates: Activity<Attributes>.ActivityUpdates { get { Stub.statics.get("Activity.activityUpdates", "ActivityKit.Activity.activityUpdates", Behaviour.value("ActivityKit.Activity.activityUpdates", [])) } }
     public var id: String { get { _stubValues.get("Activity.id", "ActivityKit.Activity.id", Behaviour.value("ActivityKit.Activity.id", [self])) } }
@@ -122,8 +122,7 @@ public enum ActivityState: Sendable, Codable, Hashable {
 }
 extension ActivityState: StubFirstCase { public static var stubDefault: ActivityState { .active } }
 public struct ActivityContent<State> where State : Decodable, State : Encodable, State : Hashable {
-    public init() {}
-    public var state: State = Stub.value("ActivityKit.ActivityContent.state")
+    public var state: State
     public var staleDate: Date? = Stub.value("ActivityKit.ActivityContent.staleDate")
     public var relevanceScore: Double = Stub.value("ActivityKit.ActivityContent.relevanceScore")
     public init(state: State, staleDate: Date?, relevanceScore: Double = 0.0) { self.state = state ; self.staleDate = staleDate ; self.relevanceScore = relevanceScore }

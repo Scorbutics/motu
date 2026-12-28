@@ -111,7 +111,7 @@ open class CSSearchQuery: NSObject {
         }
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> CSSearchQuery.Results.Item? { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchQuery.Results.Iterator.next()", [self]), "CoreSpotlight.CSSearchQuery.Results.Iterator.next()") }
+            public mutating func next() async throws -> CSSearchQuery.Results.Item? { try Stub.attempt(Behaviour.value("CoreSpotlight.CSSearchQuery.Results.Iterator.next()", [self]), "CoreSpotlight.CSSearchQuery.Results.Iterator.next()") }
             public typealias Element = CSSearchQuery.Results.Item
         }
     }
@@ -168,7 +168,7 @@ open class CSSearchableIndex: NSObject {
     open func endBatch(withClientState clientState: Data, completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("CoreSpotlight.CSSearchableIndex.endBatch(withClientState:completionHandler:)", [self, clientState, completionHandler]) }
     open func endBatch(withClientState clientState: Data) async throws { Behaviour.call("CoreSpotlight.CSSearchableIndex.endBatch(withClientState:)", [self, clientState]) }
     open func fetchLastClientState(completionHandler: @escaping (Data?, (any Error)?) -> Void) { Behaviour.call("CoreSpotlight.CSSearchableIndex.fetchLastClientState(completionHandler:)", [self, completionHandler]) }
-    open func fetchLastClientState() async throws -> Data { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchableIndex.fetchLastClientState()", [self]), "CoreSpotlight.CSSearchableIndex.fetchLastClientState()") }
+    open func fetchLastClientState() async throws -> Data { try Stub.attempt(Behaviour.value("CoreSpotlight.CSSearchableIndex.fetchLastClientState()", [self]), "CoreSpotlight.CSSearchableIndex.fetchLastClientState()") }
 }
 extension CSSearchableIndex: _StubMakeable {}
 public protocol CSSearchableIndexDelegate: AnyObject {
@@ -186,8 +186,8 @@ extension CSSearchableIndexDelegate {
     public func searchableIndex(_ searchableIndex: CSSearchableIndex, reindexSearchableItemsWithIdentifiers identifiers: [String], acknowledgementHandler: @escaping () -> Void) { Behaviour.call("CoreSpotlight.CSSearchableIndexDelegate.searchableIndex(_:reindexSearchableItemsWithIdentifiers:acknowledgementHandler:)", [searchableIndex, identifiers, acknowledgementHandler]) }
     public func searchableIndexDidThrottle(_ searchableIndex: CSSearchableIndex) { Behaviour.call("CoreSpotlight.CSSearchableIndexDelegate.searchableIndexDidThrottle(_:)", [searchableIndex]) }
     public func searchableIndexDidFinishThrottle(_ searchableIndex: CSSearchableIndex) { Behaviour.call("CoreSpotlight.CSSearchableIndexDelegate.searchableIndexDidFinishThrottle(_:)", [searchableIndex]) }
-    public func data(for searchableIndex: CSSearchableIndex, itemIdentifier: String, typeIdentifier: String) throws -> Data { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchableIndexDelegate.data(for:itemIdentifier:typeIdentifier:)", [searchableIndex, itemIdentifier, typeIdentifier]), "CoreSpotlight.CSSearchableIndexDelegate.data(for:itemIdentifier:typeIdentifier:)") }
-    public func fileURL(for searchableIndex: CSSearchableIndex, itemIdentifier: String, typeIdentifier: String, inPlace: Bool) throws -> URL { Stub.answer(Behaviour.value("CoreSpotlight.CSSearchableIndexDelegate.fileURL(for:itemIdentifier:typeIdentifier:inPlace:)", [searchableIndex, itemIdentifier, typeIdentifier, inPlace]), "CoreSpotlight.CSSearchableIndexDelegate.fileURL(for:itemIdentifier:typeIdentifier:inPlace:)") }
+    public func data(for searchableIndex: CSSearchableIndex, itemIdentifier: String, typeIdentifier: String) throws -> Data { try Stub.attempt(Behaviour.value("CoreSpotlight.CSSearchableIndexDelegate.data(for:itemIdentifier:typeIdentifier:)", [searchableIndex, itemIdentifier, typeIdentifier]), "CoreSpotlight.CSSearchableIndexDelegate.data(for:itemIdentifier:typeIdentifier:)") }
+    public func fileURL(for searchableIndex: CSSearchableIndex, itemIdentifier: String, typeIdentifier: String, inPlace: Bool) throws -> URL { try Stub.attempt(Behaviour.value("CoreSpotlight.CSSearchableIndexDelegate.fileURL(for:itemIdentifier:typeIdentifier:inPlace:)", [searchableIndex, itemIdentifier, typeIdentifier, inPlace]), "CoreSpotlight.CSSearchableIndexDelegate.fileURL(for:itemIdentifier:typeIdentifier:inPlace:)") }
     public func searchableItems(forIdentifiers identifiers: [String], searchableItemsHandler: @escaping ([CSSearchableItem]) -> Void) { Behaviour.call("CoreSpotlight.CSSearchableIndexDelegate.searchableItems(forIdentifiers:searchableItemsHandler:)", [identifiers, searchableItemsHandler]) }
     public func searchableItemsDidUpdate(_ items: [CSSearchableItem]) { Behaviour.call("CoreSpotlight.CSSearchableIndexDelegate.searchableItemsDidUpdate(_:)", [items]) }
 }
@@ -509,7 +509,7 @@ open class CSUserQuery: CSSearchQuery {
         }
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> CSUserQuery.Responses.Element? { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Responses.Iterator.next()", [self]), "CoreSpotlight.CSUserQuery.Responses.Iterator.next()") }
+            public mutating func next() async throws -> CSUserQuery.Responses.Element? { try Stub.attempt(Behaviour.value("CoreSpotlight.CSUserQuery.Responses.Iterator.next()", [self]), "CoreSpotlight.CSUserQuery.Responses.Iterator.next()") }
             public typealias Element = CSUserQuery.Responses.Element
         }
     }
@@ -520,7 +520,7 @@ open class CSUserQuery: CSSearchQuery {
         public func makeAsyncIterator() -> CSUserQuery.Suggestions.Iterator { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Suggestions.makeAsyncIterator()", [self]), "CoreSpotlight.CSUserQuery.Suggestions.makeAsyncIterator()") }
         public struct Iterator {
             public init() {}
-            public mutating func next() async throws -> CSUserQuery.Suggestions.Element? { Stub.answer(Behaviour.value("CoreSpotlight.CSUserQuery.Suggestions.Iterator.next()", [self]), "CoreSpotlight.CSUserQuery.Suggestions.Iterator.next()") }
+            public mutating func next() async throws -> CSUserQuery.Suggestions.Element? { try Stub.attempt(Behaviour.value("CoreSpotlight.CSUserQuery.Suggestions.Iterator.next()", [self]), "CoreSpotlight.CSUserQuery.Suggestions.Iterator.next()") }
             public typealias Element = CSUserQuery.Suggestions.Element
         }
     }

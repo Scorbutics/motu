@@ -254,7 +254,8 @@ enum Semantics {
     }
 
     static func read(_ tree: [_HeadlessAccessibilityNode], in place: CGRect, screen: Bool) -> (text: String, size: [Int], nodes: [Node]) {
-        let px = { (v: CGFloat) in Int((v * Device.scale).rounded()) }
+        // A page may place a view nowhere (an animation of its own that divides by nothing): it is then at 0.
+        let px = { (v: CGFloat) in Int(exactly: (v * Device.scale).rounded()) ?? 0 }
         var nodes: [Node] = []
         // An element is a node with something to say or do; one whose children are the elements is a
         // container, which VoiceOver enters.

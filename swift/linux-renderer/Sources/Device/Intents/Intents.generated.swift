@@ -5172,9 +5172,9 @@ open class INVoiceShortcutCenter: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { INVoiceShortcutCenter() } }
     open class var shared: INVoiceShortcutCenter { get { Stub.statics.get("INVoiceShortcutCenter.shared", "Intents.INVoiceShortcutCenter.shared", Behaviour.value("Intents.INVoiceShortcutCenter.shared", [])) } }
     open func getAllVoiceShortcuts(completion completionHandler: @escaping ([INVoiceShortcut]?, (any Error)?) -> Void) { Behaviour.call("Intents.INVoiceShortcutCenter.getAllVoiceShortcuts(completion:)", [self, completionHandler]) }
-    open func allVoiceShortcuts() async throws -> [INVoiceShortcut] { Stub.answer(Behaviour.value("Intents.INVoiceShortcutCenter.allVoiceShortcuts()", [self]), "Intents.INVoiceShortcutCenter.allVoiceShortcuts()") }
+    open func allVoiceShortcuts() async throws -> [INVoiceShortcut] { try Stub.attempt(Behaviour.value("Intents.INVoiceShortcutCenter.allVoiceShortcuts()", [self]), "Intents.INVoiceShortcutCenter.allVoiceShortcuts()") }
     open func getVoiceShortcut(with identifier: UUID, completion completionHandler: @escaping (INVoiceShortcut?, (any Error)?) -> Void) { Behaviour.call("Intents.INVoiceShortcutCenter.getVoiceShortcut(with:completion:)", [self, identifier, completionHandler]) }
-    open func getVoiceShortcut(with identifier: UUID) async throws -> INVoiceShortcut { Stub.answer(Behaviour.value("Intents.INVoiceShortcutCenter.getVoiceShortcut(with:)", [self, identifier]), "Intents.INVoiceShortcutCenter.getVoiceShortcut(with:)") }
+    open func getVoiceShortcut(with identifier: UUID) async throws -> INVoiceShortcut { try Stub.attempt(Behaviour.value("Intents.INVoiceShortcutCenter.getVoiceShortcut(with:)", [self, identifier]), "Intents.INVoiceShortcutCenter.getVoiceShortcut(with:)") }
     open func setShortcutSuggestions(_ suggestions: [INShortcut]) { Behaviour.call("Intents.INVoiceShortcutCenter.setShortcutSuggestions(_:)", [self, suggestions]) }
 }
 extension INVoiceShortcutCenter: _StubMakeable {}

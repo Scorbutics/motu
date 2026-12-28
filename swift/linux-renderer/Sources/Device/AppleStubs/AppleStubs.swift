@@ -33,6 +33,14 @@ extension Date: StubDefault { public static var stubDefault: Date { Date(timeInt
 extension UUID: StubDefault { public static var stubDefault: UUID { UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) } }
 extension Locale: StubDefault { public static var stubDefault: Locale { Locale(identifier: "en_US") } }
 
+extension DateComponents: StubDefault { public static var stubDefault: DateComponents { DateComponents() } }
+extension Calendar: StubDefault { public static var stubDefault: Calendar { .current } }
+extension TimeZone: StubDefault { public static var stubDefault: TimeZone { .current } }
+extension IndexPath: StubDefault { public static var stubDefault: IndexPath { IndexPath() } }
+extension IndexSet: StubDefault { public static var stubDefault: IndexSet { IndexSet() } }
+extension CharacterSet: StubDefault { public static var stubDefault: CharacterSet { CharacterSet() } }
+extension NSRange: StubDefault { public static var stubDefault: NSRange { NSRange(location: NSNotFound, length: 0) } }
+
 public enum Stub {
     /// A class's instance, made on whichever thread asks for it: many of Apple's classes belong to no actor, and an app
     /// may ask for their shared one from a queue of its own, which `MainActor.assumeIsolated` would stop.
@@ -42,14 +50,40 @@ public enum Stub {
 
     /// The empty value of `T`; a symbol whose type has none stops the app, saying which.
     public static func value<T>(_ symbol: String) -> T {
+        if let name: T = constant(symbol) { return name }
         if let value: T = empty() { if T.self is any StubFirstCase.Type { guessed(symbol, value) }; return value }
         unanswered(symbol)
+    }
+
+    /// A framework's text constant, a key as a rule (`AVVideoCodecKey`): its own name, so that two are never equal. Of no
+    /// letters, two in one dictionary stopped the app.
+    private static func constant<T>(_ symbol: String) -> T? {
+        guard T.self == String.self || T.self == NSString.self else { return nil }
+        let parts = symbol.split(separator: ".")
+        guard parts.count == 2, !symbol.contains("(") else { return nil }
+        return T.self == String.self ? String(parts[1]) as? T : NSString(string: String(parts[1])) as? T
+    }
+
+    /// The same for a type's constant that is a text underneath: a notification's name, a media type.
+    fileprivate static func constant<T>(of key: String) -> T? {
+        func named<R: RawRepresentable>(_: R.Type) -> Any? { (key as? R.RawValue).flatMap(R.init(rawValue:)) }
+        return (T.self as? any RawRepresentable.Type).flatMap { named($0) as? T }
     }
 
     /// What a framework's Behaviour answered, when it answered with a `T`; else the empty value.
     public static func answer<T>(_ answered: Any?, _ symbol: String) -> T {
         if let answered = answered as? T { return answered }
         return value(symbol)
+    }
+
+    /// The same for what may fail: Behaviour may answer with the error, and what has no answer and no empty value throws
+    /// instead of stopping the app, which must be ready for it on a device too.
+    public static func attempt<T>(_ answered: Any?, _ symbol: String) throws -> T {
+        if let answered = answered as? T { return answered }
+        if let error = answered as? any Error { throw error }
+        if let value: T = empty() { if T.self is any StubFirstCase.Type { guessed(symbol, value) }; return value }
+        FileHandle.standardError.write(Data("\(symbol): the Linux stub has no answer for this; it throws\n".utf8))
+        throw CocoaError(.featureUnsupported)
     }
 
     /// Whether a stub type's two values are equal: what its framework's Behaviour answered, else the same
@@ -97,6 +131,9 @@ public enum Stub {
     public static func empty<T>(_ type: T.Type = T.self) -> T? {
         if let t = T.self as? any ExpressibleByNilLiteral.Type { return t.init(nilLiteral: ()) as? T }
         if let t = T.self as? any StubDefault.Type { return t.stubDefault as? T }
+        // Foundation's classes: a search that finds nothing (EventKit's, Contacts'), a text of no letters.
+        if T.self == NSPredicate.self { return NSPredicate(value: false) as? T }
+        if T.self == NSAttributedString.self { return NSAttributedString(string: "") as? T }
         if let t = T.self as? any _StubMakeable.Type { return t._stubMake() as? T }
         if let t = T.self as? any AdditiveArithmetic.Type { return zero(t) as? T }
         if let t = T.self as? any RangeReplaceableCollection.Type { return t.init() as? T }
@@ -125,6 +162,7 @@ public final class StubValues: @unchecked Sendable {
         // every optional property before Behaviour was asked. A nil the app set is stored as a value.
         if let stored, let value = stored as? T { return value }
         if let answered, let value = answered as? T { return value }
+        if self === Stub.statics, let name: T = Stub.constant(of: key) { return name }
         let made: T = Stub.value(symbol)
         if type(of: made as Any) is AnyClass { set(key, made) }
         return made

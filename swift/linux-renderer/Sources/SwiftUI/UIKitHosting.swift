@@ -167,7 +167,20 @@ struct UIKitHost: View {
         let fits = update(object, made.coordinator as Any, environment)
         made.updates += 1
         let edits = object is UITextView || object is UITextField || object is UISearchBar
-        return UIKitDrawn(object: object, fits: fits, updates: made.updates).onAppear { if edits { isShown = true } }
+        return UIKitDrawn(object: object, fits: fits, updates: made.updates)
+            .onAppear {
+                if edits { isShown = true }
+                if let controller = object as? UIViewController { Self.appeared(controller, true) }
+            }
+            .onDisappear { if let controller = object as? UIViewController { Self.appeared(controller, false) } }
+    }
+
+    /// A controller is told that it is on the screen, or no more, and those in it: apps begin there.
+    private static func appeared(_ controller: UIViewController, _ isOn: Bool) {
+        _ = controller.view
+        if isOn { controller.viewWillAppear(false) } else { controller.viewWillDisappear(false) }
+        for child in controller.children { appeared(child, isOn) }
+        if isOn { controller.viewDidAppear(false) } else { controller.viewDidDisappear(false) }
     }
 }
 

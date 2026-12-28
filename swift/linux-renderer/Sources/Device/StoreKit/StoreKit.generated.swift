@@ -117,7 +117,7 @@ public struct AppTransaction: Sendable {
     public var deviceVerificationNonce: UUID = Stub.value("StoreKit.AppTransaction.deviceVerificationNonce")
     public var signedDate: Date = Stub.value("StoreKit.AppTransaction.signedDate")
     public static var shared: VerificationResult<AppTransaction> { get { Stub.statics.get("AppTransaction.shared", "StoreKit.AppTransaction.shared", Behaviour.value("StoreKit.AppTransaction.shared", [])) } }
-    public static func refresh() async throws -> VerificationResult<AppTransaction> { Stub.answer(Behaviour.value("StoreKit.AppTransaction.refresh()", []), "StoreKit.AppTransaction.refresh()") }
+    public static func refresh() async throws -> VerificationResult<AppTransaction> { try Stub.attempt(Behaviour.value("StoreKit.AppTransaction.refresh()", []), "StoreKit.AppTransaction.refresh()") }
 }
 extension AppTransaction: StubDefault { public static var stubDefault: AppTransaction { AppTransaction() } }
 @frozen public enum VerificationResult<SignedType> {
@@ -712,8 +712,8 @@ public enum ExternalLinkAccount: Sendable {
 }
 public enum ExternalPurchaseCustomLink: Sendable {
     public static var isEligible: Bool { get { Stub.statics.get("ExternalPurchaseCustomLink.isEligible", "StoreKit.ExternalPurchaseCustomLink.isEligible", Behaviour.value("StoreKit.ExternalPurchaseCustomLink.isEligible", [])) } }
-    public static func showNotice(type: ExternalPurchaseCustomLink.NoticeType) async throws -> ExternalPurchaseCustomLink.NoticeResult { Stub.answer(Behaviour.value("StoreKit.ExternalPurchaseCustomLink.showNotice(type:)", [type]), "StoreKit.ExternalPurchaseCustomLink.showNotice(type:)") }
-    public static func token(for tokenType: String) async throws -> ExternalPurchaseCustomLink.Token? { Stub.answer(Behaviour.value("StoreKit.ExternalPurchaseCustomLink.token(for:)", [tokenType]), "StoreKit.ExternalPurchaseCustomLink.token(for:)") }
+    public static func showNotice(type: ExternalPurchaseCustomLink.NoticeType) async throws -> ExternalPurchaseCustomLink.NoticeResult { try Stub.attempt(Behaviour.value("StoreKit.ExternalPurchaseCustomLink.showNotice(type:)", [type]), "StoreKit.ExternalPurchaseCustomLink.showNotice(type:)") }
+    public static func token(for tokenType: String) async throws -> ExternalPurchaseCustomLink.Token? { try Stub.attempt(Behaviour.value("StoreKit.ExternalPurchaseCustomLink.token(for:)", [tokenType]), "StoreKit.ExternalPurchaseCustomLink.token(for:)") }
     public enum NoticeResult: Hashable, Sendable {
         case cancelled
         case continued
@@ -740,7 +740,7 @@ extension ExternalPurchaseCustomLink.NoticeResult: StubFirstCase { public static
 extension ExternalPurchaseCustomLink.Token: StubDefault { public static var stubDefault: ExternalPurchaseCustomLink.Token { ExternalPurchaseCustomLink.Token() } }
 public enum ExternalPurchase: Sendable {
     public static var canPresent: Bool { get { Stub.statics.get("ExternalPurchase.canPresent", "StoreKit.ExternalPurchase.canPresent", Behaviour.value("StoreKit.ExternalPurchase.canPresent", [])) } }
-    public static func presentNoticeSheet() async throws -> ExternalPurchase.NoticeResult { Stub.answer(Behaviour.value("StoreKit.ExternalPurchase.presentNoticeSheet()", []), "StoreKit.ExternalPurchase.presentNoticeSheet()") }
+    public static func presentNoticeSheet() async throws -> ExternalPurchase.NoticeResult { try Stub.attempt(Behaviour.value("StoreKit.ExternalPurchase.presentNoticeSheet()", []), "StoreKit.ExternalPurchase.presentNoticeSheet()") }
     public enum NoticeResult: Hashable, Sendable {
         case cancelled
         case continuedWithExternalPurchaseToken(token: String)
@@ -877,13 +877,13 @@ open class SKCloudServiceController: NSObject {
     open class func requestAuthorization(_ completionHandler: @escaping (SKCloudServiceAuthorizationStatus) -> Void) { Behaviour.call("StoreKit.SKCloudServiceController.requestAuthorization(_:)", [completionHandler]) }
     open class func requestAuthorization() async -> SKCloudServiceAuthorizationStatus { Stub.answer(Behaviour.value("StoreKit.SKCloudServiceController.requestAuthorization()", []), "StoreKit.SKCloudServiceController.requestAuthorization()") }
     open func requestCapabilities(completionHandler: @escaping (SKCloudServiceCapability, (any Error)?) -> Void) { Behaviour.call("StoreKit.SKCloudServiceController.requestCapabilities(completionHandler:)", [self, completionHandler]) }
-    open func requestCapabilities() async throws -> SKCloudServiceCapability { Stub.answer(Behaviour.value("StoreKit.SKCloudServiceController.requestCapabilities()", [self]), "StoreKit.SKCloudServiceController.requestCapabilities()") }
+    open func requestCapabilities() async throws -> SKCloudServiceCapability { try Stub.attempt(Behaviour.value("StoreKit.SKCloudServiceController.requestCapabilities()", [self]), "StoreKit.SKCloudServiceController.requestCapabilities()") }
     open func requestStorefrontCountryCode(completionHandler: @escaping (String?, (any Error)?) -> Void) { Behaviour.call("StoreKit.SKCloudServiceController.requestStorefrontCountryCode(completionHandler:)", [self, completionHandler]) }
-    open func requestStorefrontCountryCode() async throws -> String { Stub.answer(Behaviour.value("StoreKit.SKCloudServiceController.requestStorefrontCountryCode()", [self]), "StoreKit.SKCloudServiceController.requestStorefrontCountryCode()") }
+    open func requestStorefrontCountryCode() async throws -> String { try Stub.attempt(Behaviour.value("StoreKit.SKCloudServiceController.requestStorefrontCountryCode()", [self]), "StoreKit.SKCloudServiceController.requestStorefrontCountryCode()") }
     open func requestStorefrontIdentifier(completionHandler: @escaping (String?, (any Error)?) -> Void) { Behaviour.call("StoreKit.SKCloudServiceController.requestStorefrontIdentifier(completionHandler:)", [self, completionHandler]) }
-    open func requestStorefrontIdentifier() async throws -> String { Stub.answer(Behaviour.value("StoreKit.SKCloudServiceController.requestStorefrontIdentifier()", [self]), "StoreKit.SKCloudServiceController.requestStorefrontIdentifier()") }
+    open func requestStorefrontIdentifier() async throws -> String { try Stub.attempt(Behaviour.value("StoreKit.SKCloudServiceController.requestStorefrontIdentifier()", [self]), "StoreKit.SKCloudServiceController.requestStorefrontIdentifier()") }
     open func requestUserToken(forDeveloperToken developerToken: String, completionHandler: @escaping (String?, (any Error)?) -> Void) { Behaviour.call("StoreKit.SKCloudServiceController.requestUserToken(forDeveloperToken:completionHandler:)", [self, developerToken, completionHandler]) }
-    open func requestUserToken(forDeveloperToken developerToken: String) async throws -> String { Stub.answer(Behaviour.value("StoreKit.SKCloudServiceController.requestUserToken(forDeveloperToken:)", [self, developerToken]), "StoreKit.SKCloudServiceController.requestUserToken(forDeveloperToken:)") }
+    open func requestUserToken(forDeveloperToken developerToken: String) async throws -> String { try Stub.attempt(Behaviour.value("StoreKit.SKCloudServiceController.requestUserToken(forDeveloperToken:)", [self, developerToken]), "StoreKit.SKCloudServiceController.requestUserToken(forDeveloperToken:)") }
     open func requestPersonalizationToken(forClientToken clientToken: String, withCompletionHandler completionHandler: @escaping (String?, (any Error)?) -> Void) { Behaviour.call("StoreKit.SKCloudServiceController.requestPersonalizationToken(forClientToken:withCompletionHandler:)", [self, clientToken, completionHandler]) }
 }
 extension SKCloudServiceController: _StubMakeable {}
@@ -903,7 +903,7 @@ open class SKCloudServiceSetupViewController: UIViewController {
     nonisolated open override class func _stubMake() -> Any { Stub.made { SKCloudServiceSetupViewController() } }
     open var delegate: (any SKCloudServiceSetupViewControllerDelegate)? { get { _stubValues.get("SKCloudServiceSetupViewController.delegate", "StoreKit.SKCloudServiceSetupViewController.delegate", Behaviour.value("StoreKit.SKCloudServiceSetupViewController.delegate", [self])) } set { _stubValues.set("SKCloudServiceSetupViewController.delegate", newValue); Behaviour.call("StoreKit.SKCloudServiceSetupViewController.delegate=", [self, newValue]) } }
     open func load(options: [SKCloudServiceSetupOptionsKey : Any] = [:], completionHandler: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("StoreKit.SKCloudServiceSetupViewController.load(options:completionHandler:)", [self, options, completionHandler]) }
-    open func load(options: [SKCloudServiceSetupOptionsKey : Any] = [:]) async throws -> Bool { Stub.answer(Behaviour.value("StoreKit.SKCloudServiceSetupViewController.load(options:)", [self, options]), "StoreKit.SKCloudServiceSetupViewController.load(options:)") }
+    open func load(options: [SKCloudServiceSetupOptionsKey : Any] = [:]) async throws -> Bool { try Stub.attempt(Behaviour.value("StoreKit.SKCloudServiceSetupViewController.load(options:)", [self, options]), "StoreKit.SKCloudServiceSetupViewController.load(options:)") }
 }
 public protocol SKCloudServiceSetupViewControllerDelegate: AnyObject {
     func cloudServiceSetupViewControllerDidDismiss(_ cloudServiceSetupViewController: SKCloudServiceSetupViewController)
@@ -1231,11 +1231,11 @@ open class SKProductStorePromotionController: NSObject {
     nonisolated open class func _stubMake() -> Any { Stub.made { SKProductStorePromotionController() } }
     open class func `default`() -> Self { Stub.answer(Behaviour.value("StoreKit.SKProductStorePromotionController.`default`()", []), "StoreKit.SKProductStorePromotionController.`default`()") }
     open func fetchStorePromotionVisibility(for product: SKProduct, completionHandler: ((SKProductStorePromotionVisibility, (any Error)?) -> Void)? = nil) { Behaviour.call("StoreKit.SKProductStorePromotionController.fetchStorePromotionVisibility(for:completionHandler:)", [self, product, completionHandler]) }
-    open func promotionVisibility(for product: SKProduct) async throws -> SKProductStorePromotionVisibility { Stub.answer(Behaviour.value("StoreKit.SKProductStorePromotionController.promotionVisibility(for:)", [self, product]), "StoreKit.SKProductStorePromotionController.promotionVisibility(for:)") }
+    open func promotionVisibility(for product: SKProduct) async throws -> SKProductStorePromotionVisibility { try Stub.attempt(Behaviour.value("StoreKit.SKProductStorePromotionController.promotionVisibility(for:)", [self, product]), "StoreKit.SKProductStorePromotionController.promotionVisibility(for:)") }
     open func update(storePromotionVisibility promotionVisibility: SKProductStorePromotionVisibility, for product: SKProduct, completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("StoreKit.SKProductStorePromotionController.update(storePromotionVisibility:for:completionHandler:)", [self, promotionVisibility, product, completionHandler]) }
     open func update(promotionVisibility: SKProductStorePromotionVisibility, for product: SKProduct) async throws { Behaviour.call("StoreKit.SKProductStorePromotionController.update(promotionVisibility:for:)", [self, promotionVisibility, product]) }
     open func fetchStorePromotionOrder(completionHandler: (([SKProduct], (any Error)?) -> Void)? = nil) { Behaviour.call("StoreKit.SKProductStorePromotionController.fetchStorePromotionOrder(completionHandler:)", [self, completionHandler]) }
-    open func promotionOrder() async throws -> [SKProduct] { Stub.answer(Behaviour.value("StoreKit.SKProductStorePromotionController.promotionOrder()", [self]), "StoreKit.SKProductStorePromotionController.promotionOrder()") }
+    open func promotionOrder() async throws -> [SKProduct] { try Stub.attempt(Behaviour.value("StoreKit.SKProductStorePromotionController.promotionOrder()", [self]), "StoreKit.SKProductStorePromotionController.promotionOrder()") }
     open func update(storePromotionOrder promotionOrder: [SKProduct], completionHandler: (((any Error)?) -> Void)? = nil) { Behaviour.call("StoreKit.SKProductStorePromotionController.update(storePromotionOrder:completionHandler:)", [self, promotionOrder, completionHandler]) }
     open func update(promotionOrder: [SKProduct]) async throws { Behaviour.call("StoreKit.SKProductStorePromotionController.update(promotionOrder:)", [self, promotionOrder]) }
 }
@@ -1286,9 +1286,9 @@ open class SKStoreProductViewController: UIViewController {
     nonisolated open override class func _stubMake() -> Any { Stub.made { SKStoreProductViewController() } }
     open var delegate: (any SKStoreProductViewControllerDelegate)? { get { _stubValues.get("SKStoreProductViewController.delegate", "StoreKit.SKStoreProductViewController.delegate", Behaviour.value("StoreKit.SKStoreProductViewController.delegate", [self])) } set { _stubValues.set("SKStoreProductViewController.delegate", newValue); Behaviour.call("StoreKit.SKStoreProductViewController.delegate=", [self, newValue]) } }
     open func loadProduct(withParameters parameters: [String : Any], completionBlock block: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("StoreKit.SKStoreProductViewController.loadProduct(withParameters:completionBlock:)", [self, parameters, block]) }
-    open func loadProduct(withParameters parameters: [String : Any]) async throws -> Bool { Stub.answer(Behaviour.value("StoreKit.SKStoreProductViewController.loadProduct(withParameters:)", [self, parameters]), "StoreKit.SKStoreProductViewController.loadProduct(withParameters:)") }
+    open func loadProduct(withParameters parameters: [String : Any]) async throws -> Bool { try Stub.attempt(Behaviour.value("StoreKit.SKStoreProductViewController.loadProduct(withParameters:)", [self, parameters]), "StoreKit.SKStoreProductViewController.loadProduct(withParameters:)") }
     open func loadProduct(withParameters parameters: [String : Any], impression: SKAdImpression, completionBlock block: ((Bool, (any Error)?) -> Void)? = nil) { Behaviour.call("StoreKit.SKStoreProductViewController.loadProduct(withParameters:impression:completionBlock:)", [self, parameters, impression, block]) }
-    open func loadProduct(withParameters parameters: [String : Any], impression: SKAdImpression) async throws -> Bool { Stub.answer(Behaviour.value("StoreKit.SKStoreProductViewController.loadProduct(withParameters:impression:)", [self, parameters, impression]), "StoreKit.SKStoreProductViewController.loadProduct(withParameters:impression:)") }
+    open func loadProduct(withParameters parameters: [String : Any], impression: SKAdImpression) async throws -> Bool { try Stub.attempt(Behaviour.value("StoreKit.SKStoreProductViewController.loadProduct(withParameters:impression:)", [self, parameters, impression]), "StoreKit.SKStoreProductViewController.loadProduct(withParameters:impression:)") }
 }
 public protocol SKStoreProductViewControllerDelegate: AnyObject {
     func productViewControllerDidFinish(_ viewController: SKStoreProductViewController)
@@ -1378,7 +1378,7 @@ extension ProductViewStyleConfiguration.Icon: StubDefault { public static var st
 extension ProductViewStyleConfiguration: StubDefault { public static var stubDefault: ProductViewStyleConfiguration { ProductViewStyleConfiguration() } }
 public struct PurchaseAction {
     public init() {}
-    public func callAsFunction(_ product: Product, options: Set<Product.PurchaseOption> = []) async throws -> Product.PurchaseResult { Stub.answer(Behaviour.value("StoreKit.PurchaseAction.callAsFunction(_:options:)", [self, product, options]), "StoreKit.PurchaseAction.callAsFunction(_:options:)") }
+    public func callAsFunction(_ product: Product, options: Set<Product.PurchaseOption> = []) async throws -> Product.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.PurchaseAction.callAsFunction(_:options:)", [self, product, options]), "StoreKit.PurchaseAction.callAsFunction(_:options:)") }
 }
 extension PurchaseAction: StubDefault { public static var stubDefault: PurchaseAction { PurchaseAction() } }
 @preconcurrency @MainActor public struct RequestReviewAction {
@@ -1708,8 +1708,8 @@ extension Transaction {
     public static func currentEntitlements(for productID: Swift.String) -> StoreKit.Transaction.Transactions { Stub.answer(Behaviour.value("StoreKit.Transaction.currentEntitlements(for:)", [productID]), "StoreKit.Transaction.currentEntitlements(for:)") }
 }
 extension Transaction {
-    public func beginRefundRequest(in scene: UIKit.UIWindowScene) async throws -> StoreKit.Transaction.RefundRequestStatus { Stub.answer(Behaviour.value("StoreKit.Transaction.beginRefundRequest(in:)", [self, scene]), "StoreKit.Transaction.beginRefundRequest(in:)") }
-    public static func beginRefundRequest(for transactionID: Swift.UInt64, in scene: UIKit.UIWindowScene) async throws -> StoreKit.Transaction.RefundRequestStatus { Stub.answer(Behaviour.value("StoreKit.Transaction.beginRefundRequest(for:in:)", [transactionID, scene]), "StoreKit.Transaction.beginRefundRequest(for:in:)") }
+    public func beginRefundRequest(in scene: UIKit.UIWindowScene) async throws -> StoreKit.Transaction.RefundRequestStatus { try Stub.attempt(Behaviour.value("StoreKit.Transaction.beginRefundRequest(in:)", [self, scene]), "StoreKit.Transaction.beginRefundRequest(in:)") }
+    public static func beginRefundRequest(for transactionID: Swift.UInt64, in scene: UIKit.UIWindowScene) async throws -> StoreKit.Transaction.RefundRequestStatus { try Stub.attempt(Behaviour.value("StoreKit.Transaction.beginRefundRequest(for:in:)", [transactionID, scene]), "StoreKit.Transaction.beginRefundRequest(for:in:)") }
 }
 extension Transaction {
     public var subscriptionStatus: StoreKit.Product.SubscriptionInfo.Status? { get { Stub.answer(Behaviour.value("StoreKit.Transaction.subscriptionStatus", [self]), "StoreKit.Transaction.subscriptionStatus") } }
@@ -1721,9 +1721,9 @@ extension Product.PurchaseOption {
     public var debugDescription: Swift.String { get { Stub.answer(Behaviour.value("StoreKit.Product.PurchaseOption.debugDescription", [self]), "StoreKit.Product.PurchaseOption.debugDescription") } }
 }
 extension Product {
-    public func purchase(options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { Stub.answer(Behaviour.value("StoreKit.Product.purchase(options:)", [self, options]), "StoreKit.Product.purchase(options:)") }
-    public func purchase(confirmIn scene: some UIScene, options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { Stub.answer(Behaviour.value("StoreKit.Product.purchase(confirmIn:options:)", [self, scene, options]), "StoreKit.Product.purchase(confirmIn:options:)") }
-    public func purchase(confirmIn viewController: UIKit.UIViewController, options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { Stub.answer(Behaviour.value("StoreKit.Product.purchase(confirmIn:options:)", [self, viewController, options]), "StoreKit.Product.purchase(confirmIn:options:)") }
+    public func purchase(options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.Product.purchase(options:)", [self, options]), "StoreKit.Product.purchase(options:)") }
+    public func purchase(confirmIn scene: some UIScene, options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.Product.purchase(confirmIn:options:)", [self, scene, options]), "StoreKit.Product.purchase(confirmIn:options:)") }
+    public func purchase(confirmIn viewController: UIKit.UIViewController, options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.Product.purchase(confirmIn:options:)", [self, viewController, options]), "StoreKit.Product.purchase(confirmIn:options:)") }
 }
 extension Product {
     public static func ==(lhs: StoreKit.Product, rhs: StoreKit.Product) -> Swift.Bool { Stub.equal(Behaviour.value("StoreKit.Product.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
@@ -1736,7 +1736,7 @@ extension Product {
     public var debugDescription: Swift.String { get { Stub.answer(Behaviour.value("StoreKit.Product.debugDescription", [self]), "StoreKit.Product.debugDescription") } }
 }
 extension Product {
-    public static func products<Identifiers>(for identifiers: Identifiers) async throws -> [StoreKit.Product] where Identifiers : Swift.Collection, Identifiers.Element == Swift.String { Stub.answer(Behaviour.value("StoreKit.Product.products(for:)", [identifiers]), "StoreKit.Product.products(for:)") }
+    public static func products<Identifiers>(for identifiers: Identifiers) async throws -> [StoreKit.Product] where Identifiers : Swift.Collection, Identifiers.Element == Swift.String { try Stub.attempt(Behaviour.value("StoreKit.Product.products(for:)", [identifiers]), "StoreKit.Product.products(for:)") }
 }
 extension Product {
     public var latestTransaction: StoreKit.VerificationResult<StoreKit.Transaction>? { get { Stub.answer(Behaviour.value("StoreKit.Product.latestTransaction", [self]), "StoreKit.Product.latestTransaction") } }
@@ -1768,7 +1768,7 @@ extension AdvancedCommerceProduct.PurchaseOption {
 }
 extension AdvancedCommerceProduct {
     public typealias PurchaseResult = StoreKit.Product.PurchaseResult
-    public func purchase(compactJWS: Swift.String, confirmIn viewController: UIKit.UIViewController, options: Swift.Set<StoreKit.AdvancedCommerceProduct.PurchaseOption> = []) async throws -> StoreKit.AdvancedCommerceProduct.PurchaseResult { Stub.answer(Behaviour.value("StoreKit.AdvancedCommerceProduct.purchase(compactJWS:confirmIn:options:)", [self, compactJWS, viewController, options]), "StoreKit.AdvancedCommerceProduct.purchase(compactJWS:confirmIn:options:)") }
+    public func purchase(compactJWS: Swift.String, confirmIn viewController: UIKit.UIViewController, options: Swift.Set<StoreKit.AdvancedCommerceProduct.PurchaseOption> = []) async throws -> StoreKit.AdvancedCommerceProduct.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.AdvancedCommerceProduct.purchase(compactJWS:confirmIn:options:)", [self, compactJWS, viewController, options]), "StoreKit.AdvancedCommerceProduct.purchase(compactJWS:confirmIn:options:)") }
 }
 extension AdvancedCommerceProduct {
     public var latestTransaction: StoreKit.VerificationResult<StoreKit.Transaction>? { get { Stub.answer(Behaviour.value("StoreKit.AdvancedCommerceProduct.latestTransaction", [self]), "StoreKit.AdvancedCommerceProduct.latestTransaction") } }
@@ -1787,8 +1787,8 @@ extension AdvancedCommerceProduct {
 }
 extension Product.SubscriptionInfo {
     public var status: [StoreKit.Product.SubscriptionInfo.Status] { get { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.status", [self]), "StoreKit.Product.SubscriptionInfo.status") } }
-    public static func status(for groupID: Swift.String) async throws -> [StoreKit.Product.SubscriptionInfo.Status] { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.status(for:)", [groupID]), "StoreKit.Product.SubscriptionInfo.status(for:)") }
-    public static func status(transactionID: Swift.UInt64) async throws -> StoreKit.SubscriptionStatus? { Stub.answer(Behaviour.value("StoreKit.Product.SubscriptionInfo.status(transactionID:)", [transactionID]), "StoreKit.Product.SubscriptionInfo.status(transactionID:)") }
+    public static func status(for groupID: Swift.String) async throws -> [StoreKit.Product.SubscriptionInfo.Status] { try Stub.attempt(Behaviour.value("StoreKit.Product.SubscriptionInfo.status(for:)", [groupID]), "StoreKit.Product.SubscriptionInfo.status(for:)") }
+    public static func status(transactionID: Swift.UInt64) async throws -> StoreKit.SubscriptionStatus? { try Stub.attempt(Behaviour.value("StoreKit.Product.SubscriptionInfo.status(transactionID:)", [transactionID]), "StoreKit.Product.SubscriptionInfo.status(transactionID:)") }
 }
 extension Product.SubscriptionInfo.Status {
     public static var updates: StoreKit.Product.SubscriptionInfo.Status.Statuses { get { Stub.statics.get("Product.SubscriptionInfo.Status.updates", "StoreKit.Product.SubscriptionInfo.Status.updates", Behaviour.value("StoreKit.Product.SubscriptionInfo.Status.updates", [])) } }

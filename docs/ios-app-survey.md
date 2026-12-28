@@ -1243,3 +1243,61 @@ One second for a tap: 11 of the 133 have one slower (SwiftUI-Data-Visualization'
 | SwiftCurrent (reserve) | Through the welcome, then the profile's sign-in |
 | TabBarUIAction (reserve) | The bar's tabs and its middle action |
 | ScrollViewSectionKit (reserve) | Open each style |
+
+### Scored before anything was mended (iOS: [run 52244870549](https://github.com/Scorbutics/motu/actions/runs/52244870549) and, for the last seven and two reserves, [run 52254263390](https://github.com/Scorbutics/motu/actions/runs/52254263390))
+
+Every one of the twenty was built and recorded on iOS, so the reserves count for nothing here. The bar is the one agreed: 90 % of what matches within 4 points of iOS, nothing missing by eye, the main task done, about a second a tap.
+
+| App | Within 4 points | What fails | Bar |
+| --- | --- | --- | --- |
+| BaseNavigationStack | 90/90 | | met |
+| Lively | 38/38 | The sample's video cannot be made, nor its picture shown: the task fails | no |
+| intentflow-ios | 50/51 | One row has no icon (`flowchart`) | no |
+| SBAppPortfolio | 78/80 | | met |
+| MyCardBook | 104/116 (89 %) | "No Credits Found" where iOS lists the card's credits: the task fails | no |
+| chem_aware_mobile | 14/14 | (Helvetica Neue's medium weight is drawn regular) | met |
+| SwiftUI-Data-Visualization | 60/65 | The axes' numbers and grids differ; one page takes 9 s | no |
+| RedeemDeck | 61/65 | | met |
+| AwesomeNavigation | 42/42 | | met |
+| plantly-ios-app | 192/195 | One tap takes 2.1 s; its row of tips starts one further | no |
+| memorize21 | 57/59 (the shuffled faces left out) | The game starts again when a card is turned | no |
+| swiftui-hooks-form | 64/87 (74 %) | Rows of a field and its error are too high. (What iOS's robot typed went to other fields than here, so its screens part after the third) | no |
+| SwiftUI-Animation-Masterclass | 100/100 | One row has no icon (`rectangle.bottomhalf.filled`) | no |
+| SwiftUI-UrlaunchedChristmasGift | 4/5 (80 %) | The confetti (a `CAEmitterLayer`) is not there | no |
+| RoutingManager | 82/85 | A warning sign is missing from one page | no |
+| Voyager | 59/61 | The app's own link does not open its page | no |
+| grid-compositional-layout | 48/48 | None of the 99 pictures is there | no |
+| sfsymbols | 4/52 | iOS hides the search field, so its robot never searched: the screens are not of the same steps | not known |
+| Factory | 5/81 (6 %) | A random identifier wraps to a line more and pushes the page down 22 points | no |
+| SwiftTheming | 23/23 | (Its font is iOS's alone) | met |
+
+**6 of 20 met the bar; 15 of 20 had their layout right.** The layout is mostly there, and what is missing decides: a picture, an icon, a page that stays empty.
+
+### After the shared causes were mended (2026-12-28)
+
+These twenty chose what was mended, so their second score says what the mending did and not how an unseen app fares: **the first score is the one to go by.**
+
+| App | Within 4 points | What still fails | Bar |
+| --- | --- | --- | --- |
+| BaseNavigationStack, AwesomeNavigation, SwiftTheming, chem_aware_mobile, RedeemDeck, SBAppPortfolio | all but 2 of 314 | | still met |
+| intentflow-ios | 50/51 | (its row's icon is a drawing of ours) | met |
+| MyCardBook | 157/157 | | met |
+| memorize21 | 65/65 beside the shuffled faces | (a picture taken here is of the animations' end, so its countdown shows none) | met |
+| SwiftUI-Animation-Masterclass | 100/100 | | met |
+| RoutingManager | 101/101 | | met |
+| Voyager | 66/67 | | met |
+| grid-compositional-layout | 147/147, pictures and all | | met |
+| Factory | 81/81 | Its identifier is random: the page is right when it takes as many lines as iOS's did | met |
+| SwiftUI-Data-Visualization | 64/65 | One page takes 3.4 s: the app works 100,000 readings out again, 3 s of it | no |
+| plantly-ios-app | 192/195 | One tap takes 2.2 s, in drawing; the row of tips starts one further | no |
+| swiftui-hooks-form | 74/87 (85 %) | iOS moves the focus and clears other errors where this does not | no |
+| Lively | 38/38 | The sample's video | no |
+| SwiftUI-UrlaunchedChristmasGift | 4/5 | The confetti | no |
+| sfsymbols | not known | Not searched on iOS; some of its 5,296 icons have no drawing here, and iOS hyphenates its names | not known |
+
+**14 of 20.** Every other tap measured takes less than 0.8 s, on an optimised build.
+
+What was shared, widest first: every axis of `Charts` (its steps, grids, names and thirds of a point, measured on two pages of `Twenty`); words that agree with their number and addresses that are links in a `Text`; where a line ends within a word; a tab whose page was made before it was shown; what is asked of a scroll view's several views; the rows of a form; an app's own property lists, which `launch.mjs` left out; an app's own links; masks and turns in space; icons.
+Known and left: iOS hyphenates a long word in a narrow column (a dictionary's work, seen in one app); UIKit pages laid out by constraints are blank (SwiftCurrent, a reserve); `CAEmitterLayer`; a video made by the app.
+
+Nothing that was right is lost: the corpus is unchanged (1361 of 1652 cases at the layout stage, held out 166 of 275), and the fourteen apps recorded before have 565 of 581 items within 4 points, 567 when their clock says the same hour.

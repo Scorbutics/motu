@@ -71,6 +71,20 @@ function resourceValue(res, ref, depth = 0) {
   return null;
 }
 
+/** What the module's Gradle file makes of a string (`resValue`): the release build's, when its build types differ. */
+function gradleString(module, name) {
+  const file = ['build.gradle.kts', 'build.gradle'].map((f) => resolve(module, f)).find(existsSync);
+  if (!file) return null;
+  const text = readFileSync(file, 'utf8');
+  const said = [...text.matchAll(/resValue\s*\(?\s*["']string["']\s*,\s*["'](\w+)["']\s*,\s*["']([^"'\n]*)["']/g)].filter((m) => m[1] === name);
+  if (said.length <= 1) return said[0]?.[2] ?? null;
+  const at = /\b(?:release|getByName\("release"\)|named\("release"\))\s*\{/.exec(text);
+  if (!at) return null;
+  let end = at.index + at[0].length;
+  for (let depth = 1; depth && end < text.length; end++) depth += text[end] === '{' ? 1 : text[end] === '}' ? -1 : 0;
+  return said.find((m) => m.index > at.index && m.index < end)?.[2] ?? null;
+}
+
 /** `#RGB`, `#ARGB`, `#RRGGBB`, `#AARRGGBB` or a colour resource, as SVG says it; null when it is neither. */
 function color(res, value) {
   const text = value?.startsWith('@android:color/')
@@ -188,7 +202,9 @@ export function androidIdentity(module) {
   const app = manifest && find(manifest, 'application');
   if (!app) return {};
   const label = app.attrs['android:label'];
-  const text = label?.startsWith('@') ? resourceValue(src.res, label) : label;
+  const generated = label?.startsWith('@string/') && gradleString(module, label.slice(8));
+  const said = generated || label;
+  const text = said?.startsWith('@') ? resourceValue(src.res, said) : said;
   // `${appName}` is the build's to fill, which this does not run.
   const name = text && !text.includes('${') ? text.replace(/\\(['"@?])/g, '$1').replace(/^"(.*)"$/s, '$1').trim() : '';
   const icon = androidIcon(src.res, app.attrs['android:icon']);
@@ -255,7 +271,9 @@ export function nativeIdentity(lagoonDir) {
     if (modules.length === 1) found = androidIdentity(modules[0]);
     else if (!modules.length && script) {
       const root = swiftPackageRoot(dirname(script));
-      if (root) found = iosIdentity(root);
+      // Where the Xcode project is, when the renderer's Swift package is not in it.
+      const project = typeof native.project === 'string' ? resolve(lagoonDir, native.project) : root;
+      if (project) found = iosIdentity(project);
     }
   } catch { /* unreadable: the app opens on motu's mark */ }
   const apps = Object.fromEntries(Object.entries(native.apps ?? {}).map(([start, spec]) => [start, declared(lagoonDir, spec, `native.apps["${start}"]`)]));

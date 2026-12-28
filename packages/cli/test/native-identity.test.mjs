@@ -89,3 +89,16 @@ test('the reader keeps nesting and closes what closes itself', () => {
   assert.equal(x.children[0].attrs.c, '1>2');
   assert.equal(x.children[1].children[0].tag, 'e');
 });
+
+test("Android: a name the Gradle file makes (`resValue`), the release build's", (t) => {
+  const files = {
+    ...manifest('android:label="@string/shown_name"'),
+    [`${R}values/s.xml`]: '<resources><string name="app_name">Dunes</string><string name="dev_name">DEV Dunes</string></resources>',
+  };
+  const module = R.replace(/src\/.*/, '');
+  const gradle = (body) => nativeIdentity(project(t, { ...files, [`${module}build.gradle.kts`]: body })).name;
+  const says = (ref) => `resValue("string", "shown_name", "${ref}")`;
+  assert.equal(gradle(`plugins { id("com.android.application") }\nandroid { buildTypes { debug { ${says('@string/dev_name')} }\n release { x { }\n ${says('@string/app_name')} } } }`), 'Dunes');
+  assert.equal(gradle(`plugins { id("com.android.application") }\nandroid { defaultConfig { ${says('Only')} } }`), 'Only');
+  assert.equal(gradle('plugins { id("com.android.application") }'), undefined);
+});

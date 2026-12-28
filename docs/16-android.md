@@ -181,7 +181,8 @@ a machine that has none. A fix inside the renderer needs the build itself made a
 
 **The app's name and icon** are what its phone opens on, and head its top bar and menu. The lagoon build reads
 them from the app's own files: the manifest's label and icon (an adaptive icon is drawn from its layers), or
-the iOS project's one app icon set and display name. An icon it cannot draw exactly (a gradient, say), or an
+the iOS project's one app icon set and display name (`native.project` says where that project is, when the
+renderer's Swift package is not in it). An icon it cannot draw exactly (a gradient, say), or an
 app with none of its own, shows motu's mark. `native.name` and `native.icon` (a PNG, WebP, JPEG or SVG beside
 the config, 400 kB at most) win over both. A lagoon that shows several apps names each by where it starts:
 `"apps": { "Game2048.Game": { "name": "2048", "icon": "2048.png" } }`.

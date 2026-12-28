@@ -93,6 +93,9 @@ export const SHELL_CSS = `
 .events-tabs { flex: none; display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(11,111,104,.1); }
 .events-tab { flex: 1 1 auto; height: 34px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--m-deep); font: 550 13px/1 var(--m-font); white-space: nowrap; cursor: pointer; }
 .events-tab[aria-selected="true"] { background: var(--m-card); font-weight: 650; box-shadow: 0 1px 3px rgba(11,60,64,.2); }
+/* One tab alone (an island, not an app) is a heading. */
+.events-tabs:has(> :only-child) { background: none; }
+.events-tab:only-child { flex: none; padding: 0 3px; background: none; box-shadow: none; }
 .events-tab:focus-visible, .events-clear:focus-visible, .events-action:focus-visible { outline: 3px solid var(--m-primary); outline-offset: 1px; }
 .events-pane { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
 .events-pane[hidden] { display: none; }

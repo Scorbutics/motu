@@ -1542,13 +1542,14 @@ function defineScreen(): void {
             ? 'Start the app again: its Activities anew, its stored data kept'
             : 'Start the app again as on a fresh install: its stored data cleared';
           again.addEventListener('click', () => void this.#relaunch());
-          // Whose app this is, as a phone's own top bar says it (the bar over a phone that fills the page).
-          const named = document.createElement('div');
-          named.className = 'who';
-          named.append(appIcon(who.icon), Object.assign(document.createElement('span'), { className: 'who-name', textContent: who.name ?? '' }));
-          bar.append(back, named);
+          bar.append(back);
           relaunch = again;
         }
+        // Whose app this is, as a phone's own top bar says it (the bar over a phone that fills the page).
+        const named = document.createElement('div');
+        named.className = 'who';
+        named.append(appIcon(who.icon), Object.assign(document.createElement('span'), { className: 'who-name', textContent: who.name ?? '' }));
+        bar.append(named);
         const sound = shellButton('live sound', 'muted', 'Sound');
         sound.setAttribute('part', 'sound');
         sound.setAttribute('aria-pressed', 'false');

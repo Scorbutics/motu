@@ -16,8 +16,8 @@
 //   an app has a window, whose controllers present others (Presenting.swift);
 //   the general pasteboard holds the clipboard knob (Android's name; absent: empty, as a fresh Simulator's),
 //   and what the app copies, as a witness.
-import AppleStubs
 import AppleAdditions
+import AppleStubs
 import Foundation
 
 /// An object kept without holding it: a superview, a parent, a view's controller.
@@ -86,6 +86,12 @@ enum Behaviour {
     private static func scrolled(_ view: UIScrollView, _ key: String, _ value: Any) { MainActor.assumeIsolated { KeyPathObservers.changed(view, key, to: value) } }
 
     private static func rect(_ view: UIView, _ key: String) -> CGRect? { view._stubValues.stored(key) as? CGRect }
+    /// Whether the argument at `index` is an optional that holds nothing (`to: nil`).
+    private static func isNil(_ arguments: [Any], _ index: Int) -> Bool {
+        guard index < arguments.count else { return true }
+        let mirror = Mirror(reflecting: arguments[index])
+        return mirror.displayStyle == .optional && mirror.children.isEmpty
+    }
     static func value(_ symbol: String, _ arguments: [Any]) -> Any? {
         switch symbol {
         case "UIKit.UILabel.numberOfLines": return 1
@@ -158,6 +164,11 @@ enum Behaviour {
         case "UIKit.UIActivityIndicatorView.hidesWhenStopped": return true
         // There is a photo library to choose from, and no camera.
         case "UIKit.UIImagePickerController.isSourceTypeAvailable(_:)": return Arguments.get(arguments, 0, UIImagePickerController.SourceType.self) != .camera
+        case "UIKit.UIApplication.canOpenURL(_:)":
+            return Arguments.get(arguments, 1, URL.self).map { ["http", "https"].contains($0.scheme) } ?? false
+        // The version the engine is measured against (oracle/).
+        case "UIKit.UIDevice.systemName": return "iOS"
+        case "UIKit.UIDevice.systemVersion": return "18.5"
         case "UIKit.UIPasteboard.string":
             return Knobs.value("clipboard") as? String
         case "UIKit.UIColor.resolvedColor(with:)":
@@ -178,6 +189,10 @@ enum Behaviour {
             if let value = UIKitResponding.value(name, arguments) { return value }
             if let value = UIKitDrawing.value(name, arguments) { return value }
             if name.contains("Anchor") || name.hasPrefix("NSLayout") || name.hasSuffix("Guide"), let value = UIKitLayout.value(name, arguments) { return value }
+            // A notification's name, each its own (`UIResponder.keyboardWillShowNotification`).
+            if symbol.hasSuffix("Notification"), arguments.isEmpty, let last = symbol.split(separator: ".").last {
+                return NSNotification.Name("UI" + last.prefix(1).uppercased() + last.dropFirst())
+            }
             // A class colour (UIColor.systemBlue, .label…): one that knows its name.
             if symbol.hasPrefix("UIKit.UIColor."), arguments.isEmpty {
                 let color = UIColor()
@@ -218,6 +233,9 @@ enum Behaviour {
                 }
             }
             Arguments.get(arguments, 4, ((Bool) -> Void).self)?(true)
+        case "UIKit.UIApplication.open(_:options:completionHandler:)":
+            if let url = Arguments.get(arguments, 1, URL.self) { Witnesses.record("open", "Opened \(url.absoluteString)") }
+            if let done = Arguments.first(arguments, (@MainActor @Sendable (Bool) -> Void).self) { MainActor.assumeIsolated { done(true) } }
         case "UIKit.UIView.addSubview(_:)":
             if let parent = Arguments.get(arguments, 0, UIView.self), let child = Arguments.get(arguments, 1, UIView.self) { insert(child, in: parent) { $0.count } }
         case "UIKit.UIView.insertSubview(_:at:)":

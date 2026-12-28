@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing spike: recorded frames at 30 FPS</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 12px; }
+  #stage { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { border: 1px solid #ccc; width: 201px; height: 437px; }
+  pre { font-size: 12px; white-space: pre-wrap; max-width: 760px; }
+</style>
+</head>
+<body>
+<p>Each run replays a scenario's recorded display lists in a worker at 30 FPS and posts the timings to the
+server. URL parameters: <code>modes</code> (webgl,sw,canvas2d), <code>scenarios</code> (comma separated; default all),
+<code>dpr</code> (device or a number; default device,3), <code>passes</code> (2).</p>
+<button id="go">Run</button>
+<div id="stage"><canvas id="c"></canvas><pre id="log"></pre></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(s.length * p) - 1)] : 0; };
+
+async function runOne(mode, scenario, dpr, passes) {
+  const old = document.getElementById('c');
+  const canvas = document.createElement('canvas');
+  canvas.id = 'c';
+  old.replaceWith(canvas);
+  const off = canvas.transferControlToOffscreen();
+  const worker = new Worker('worker.js');
+  const result = await new Promise((resolve) => {
+    worker.onmessage = ({ data }) => resolve(data);
+    worker.onerror = (e) => resolve({ error: e.message });
+    worker.postMessage({ canvas: off, mode, scenario, dpr, passes, textCache: q.get('textcache') !== '0', cull: q.get('cull') === '1' }, [off]);
+  });
+  worker.terminate();
+  if (result.error) { log(`${mode} ${scenario} @${dpr}: ERROR ${result.error}`); return; }
+  const warm = result.lines.filter((l) => l.pass > 0);
+  const cpu = warm.map((l) => l.cpu), iv = warm.map((l) => l.interval).filter((x) => x > 0);
+  const dropped = iv.filter((x) => x > 1.5 * 1000 / 30).length;
+  const summary = { mode, scenario, dpr, textCache: q.get('textcache') !== '0', cull: q.get('cull') === '1', renderer: result.renderer, size: [result.width, result.height], frames: warm.length,
+    cpu: [pct(cpu, 0.5), pct(cpu, 0.95), pct(cpu, 0.99)], interval: [pct(iv, 0.5), pct(iv, 0.95), pct(iv, 0.99)], dropped };
+  log(`${mode.padEnd(8)} ${scenario.padEnd(28)} @${dpr} ${result.width}x${result.height}: cpu ms p50/p95/p99 ${summary.cpu.map((x) => x.toFixed(1)).join('/')}, ` +
+      `interval p95 ${summary.interval[1].toFixed(1)}, dropped ${dropped}/${iv.length}`);
+  await fetch('result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+    at: new Date().toISOString(), ua: navigator.userAgent, devicePixelRatio, cores: navigator.hardwareConcurrency, summary, lines: result.lines }) });
+}
+
+async function runAll() {
+  document.getElementById('go').disabled = true;
+  const scenarios = q.get('scenarios')?.split(',') ?? await (await fetch('scenarios')).json();
+  const modes = (q.get('modes') ?? 'webgl,sw,canvas2d').split(',');
+  const dprs = (q.get('dpr') ?? 'device,3').split(',').map((d) => d === 'device' ? devicePixelRatio : Number(d));
+  const passes = Number(q.get('passes') ?? 2);
+  log(`${navigator.userAgent}\ndevicePixelRatio ${devicePixelRatio}, cores ${navigator.hardwareConcurrency}, crossOriginIsolated ${crossOriginIsolated}`);
+  for (const dpr of [...new Set(dprs)]) for (const mode of modes) for (const s of scenarios) await runOne(mode, s, dpr, passes);
+  log('DONE');
+  await fetch('result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ done: true, at: new Date().toISOString(), ua: navigator.userAgent }) });
+}
+document.getElementById('go').onclick = runAll;
+if (q.has('auto')) runAll();
+</script>
+</body>
+</html>

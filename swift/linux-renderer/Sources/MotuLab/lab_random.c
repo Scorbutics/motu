@@ -12,6 +12,10 @@
 //     arc4random_buf (DYLD_INSERT_LIBRARIES, as lab_font.c).
 //   - Linux: compiled into the renderer's executable, its syscall is the one libswiftCore binds.
 // Both draw the same bytes: splitmix64, each request filled from whole 64-bit outputs, little-endian.
+// Not on WASI (a person's browser, nothing to compare): the apps draw the browser's own randomness.
+#ifdef __wasi__
+void motu_lab_random_reset(void) {}
+#else
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <stdarg.h>
@@ -85,3 +89,4 @@ __attribute__((visibility("default"))) long syscall(long number, ...) {
     return system_syscall(number, a[0], a[1], a[2], a[3], a[4], a[5]);
 }
 #endif
+#endif // __wasi__

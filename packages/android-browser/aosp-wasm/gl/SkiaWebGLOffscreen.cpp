@@ -49,11 +49,12 @@ namespace {
 EMSCRIPTEN_WEBGL_CONTEXT_HANDLE gWebGL = 0;
 sk_sp<GrDirectContext> gGr;
 
-// A WebGL2 context on a new OffscreenCanvas of this thread: its handle, or 0.
+// A WebGL2 context on a new OffscreenCanvas of this thread: its handle, or 0. With alpha: a SurfaceView's
+// layer is drawn by the page under the window, seen through the hole the window leaves in its picture.
 EM_JS(int, motu_gl_create, (), {
     if (typeof OffscreenCanvas == 'undefined') return 0;
     return GL.createContext(new OffscreenCanvas(1, 1), {
-        majorVersion: 2, minorVersion: 0, alpha: false, depth: false, stencil: true, antialias: false,
+        majorVersion: 2, minorVersion: 0, alpha: true, depth: false, stencil: true, antialias: false,
         premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance',
         failIfMajorPerformanceCaveat: false, enableExtensionsByDefault: true,
     });
@@ -102,7 +103,7 @@ GrDirectContext* webgl() {
     EmscriptenWebGLContextAttributes attrs;
     emscripten_webgl_init_context_attributes(&attrs);
     attrs.majorVersion = 2;
-    attrs.alpha = false;       // the window is opaque
+    attrs.alpha = true;        // the holes of SurfaceView layers
     attrs.antialias = false;   // Skia anti-aliases itself, as on the device
     attrs.stencil = true;      // Ganesh clips with the stencil
     attrs.depth = false;
@@ -143,10 +144,12 @@ public:
         const int h = ceilf(node->getHeight() / float(LAYER_SIZE)) * LAYER_SIZE;
         SkSurface* layer = node->getLayerSurface();
         if (layer && layer->width() == w && layer->height() == h) return false;
-        SkImageInfo info = SkImageInfo::Make(w, h, getSurfaceColorType(), kPremul_SkAlphaType,
-                                             getSurfaceColorSpace());
-        SkSurfaceProps props(0, kUnknown_SkPixelGeometry);
         GrDirectContext* gr = useGpu() ? webgl() : nullptr;
+        // hwui's 8-bit color type is Skia's native one (kN32): BGRA in this build, which WebGL cannot draw into.
+        SkColorType color = getSurfaceColorType();
+        if (gr && color == kBGRA_8888_SkColorType) color = kRGBA_8888_SkColorType;
+        SkImageInfo info = SkImageInfo::Make(w, h, color, kPremul_SkAlphaType, getSurfaceColorSpace());
+        SkSurfaceProps props(0, kUnknown_SkPixelGeometry);
         node->setLayerSurface(gr ? SkSurfaces::RenderTarget(gr, skgpu::Budgeted::kYes, info, 0,
                                                             kTopLeft_GrSurfaceOrigin, &props)
                                  : SkSurfaces::Raster(info, &props));

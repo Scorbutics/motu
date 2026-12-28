@@ -156,8 +156,19 @@ async function regionRuntime(argv, report, id, region, hasLayout) {
         const r = await step('region-mount', () => runArchipelagoLagoon({ id, port }));
         if (r.region) {
           const unmounted = r.islands.filter((i) => !i.tag);
+          // Drawn, not only mounted: a native island the renderer refused, or never answered for.
+          const refused = r.islands.filter((i) => i.native === 'error');
+          const undrawn = r.islands.filter((i) => i.native === 'pending');
           if (r.islands.length === 0) {
             report.error('lagoon-render', 'archipelago region rendered no island slots');
+          } else if (refused.length) {
+            const said = (i) => `${i.slot}: ${String(i.said ?? '').split('\n')[0].slice(0, 400)}`;
+            const couldNot = refused.filter((i) => i.code === 2);
+            const wrong = refused.filter((i) => i.code !== 2);
+            if (wrong.length) report.error('lagoon-render', `the composed region was refused by its renderer — ${wrong.map(said).join('; ')}`);
+            else report.inconclusive('lagoon-render', `the native renderer could not run — ${couldNot.map(said).join('; ')}`);
+          } else if (undrawn.length) {
+            report.inconclusive('lagoon-render', `mounted but never drawn: ${undrawn.map((i) => i.slot).join(', ')} — the native renderer did not answer in time`);
           } else if (unmounted.length === 0) {
             // "all N" used to mean "all N I happened to find". A slot the arrangement never places —
             // an island behind a closed drawer, a conditional branch — simply was not in the list, so

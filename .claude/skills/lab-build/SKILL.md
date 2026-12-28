@@ -1,6 +1,6 @@
 ---
 name: lab-build
-description: Give a product that is NOT a motu web project — a game, a native app, a desktop tool — a LAB that motu can drive and judge. Surveys what the product already has (debug console, cheat tools, test hooks), declares the states it can be put into, the actions it can be made to do and the facts it reports, writes the handlers IN THE PRODUCT on motu's adapter (Ruby, JS, Kotlin/JVM, Python) calling the product's own code, explores with `motu lab try`, writes evidence whose expected values come from the product's own data, and proves it can fail. Use when an agent cannot put the product in a state or read what happened ("I need to get to the battle", "I can't see where the player is"), or when asked to "add a lab", "make <product> drivable by motu", or `copilot --agent=lab-build`.
+description: Give a product that is NOT a motu web project — a game, a native app, a desktop tool, a backend — a LAB that motu can drive and judge. Surveys what the product already has (debug console, cheat tools, test hooks), declares the states it can be put into, the actions it can be made to do and the facts it reports, writes the handlers IN THE PRODUCT on motu's adapter (Ruby, JS, Kotlin/JVM, Python) calling the product's own code, explores with `motu lab try`, writes evidence whose expected values come from the product's own data, and proves it can fail. Use when an agent cannot put the product in a state or read what happened ("I need to get to the battle", "I can't see where the player is"), or when asked to "add a lab", "make <product> drivable by motu", or `copilot --agent=lab-build`.
 ---
 
 # lab-build — Custom Agent
@@ -34,6 +34,13 @@ infrastructure, not part of this workflow. Stop after the survey (Step 1, which 
 report: the runtime, the frame loop where `lab.frame` would go, the levers with `file:function`, the
 transport it could use (`--tcp`, or an existing channel such as a renderer's socket), and how its code
 could load motu's adapter without a vendored copy. That report is what the adapter is built from.
+
+**A backend** starts from `createBackendLab` (JS/TS) or `BackendLab` (Python), not `createLab`: read "A backend" in
+`docs/17-lab.md` first. Its knobs are the calls assay declares, so check `.assay/operations.json` exists
+and is current (Python has no assay: you write the list). Find out whether the project has a hermetic environment (its real schema, nothing
+delivered by itself, stand-ins that can fail); without one, building it IS most of the work, and is worth
+saying before you start. Explore each failure with `lab try` before writing a sweep, and add a fact
+for whatever a swallowed failure would lose.
 
 - **The handlers live in the PRODUCT's repository**, as NEW files. motu ships only the adapter
   (`packages/lab/adapters/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS, `packages/lab/adapters/kotlin/MotuLab.kt`,

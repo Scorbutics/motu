@@ -40,6 +40,19 @@ async function waitFor(fn: () => boolean, timeoutMs: number, pollMs = 50): Promi
   }
 }
 
+/**
+ * A step's values, with their Dates back. The wire is JSON, so the CLI marks each Date before sending
+ * (`cli/src/lib/evidence-json.mjs`, same marker): an island handed an ISO string where its app holds a
+ * Date throws as soon as it formats it, and the flow reads "the region rendered nothing".
+ */
+export function reviveDates<T>(value: T): T {
+  if (!value || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(reviveDates) as T;
+  const date = (value as { __motuDate?: unknown }).__motuDate;
+  if (typeof date === 'string') return new Date(date) as T;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, reviveDates(v)])) as T;
+}
+
 // ── What a person can PERCEIVE in a slot ─────────────────────────────────────────────────────────
 // Carried from the runner, where each rule is explained at length (inputs' values, accessible names,
 // `checked`, `pressed|selected|current`; portals by React fiber and by ARIA ownership, never another
@@ -292,7 +305,7 @@ export function lagoonLab(): Lab {
         await sleep(400);
         // SEED, THEN MOUNT — the mount happens in the flow's own state.
         const l = lagoon();
-        for (const [k, v] of Object.entries(p.seed ?? {})) (l?.seed ?? l?.provide)?.(k, v);
+        for (const [k, v] of Object.entries(reviveDates(p.seed ?? {}))) (l?.seed ?? l?.provide)?.(k, v);
         // Step 1's calls start HERE: the mount is part of what the flow's first state does.
         mountMark = lastSeq();
         // A separate task from the reset above: tearing the tree down in the same tick as the store
@@ -318,15 +331,15 @@ export function lagoonLab(): Lab {
         const l = lagoon();
         if (!l || typeof l.emit !== 'function') throw new Refuse('no emit seam on this mount path', 'emit');
         if (st.seedNow) {
-          for (const [k, v] of Object.entries(st.seedNow)) (l.seed ?? l.provide)(k, v);
+          for (const [k, v] of Object.entries(reviveDates(st.seedNow))) (l.seed ?? l.provide)(k, v);
           await sleep(120);
         }
         for (const until = Date.now() + 10000; Date.now() < until && pending(); ) await sleep(50);
         suspects()?.reset?.();
         if (st.emit) {
-          if (!l.emit(st.emit.slot, st.emit.event, st.emit.detail)) throw new Refuse(`no island mounted under slot "${st.emit.slot}"`, 'emit');
+          if (!l.emit(st.emit.slot, st.emit.event, reviveDates(st.emit.detail))) throw new Refuse(`no island mounted under slot "${st.emit.slot}"`, 'emit');
         } else if (st.provide) {
-          for (const [k, v] of Object.entries(st.provide)) l.provide(k, v);
+          for (const [k, v] of Object.entries(reviveDates(st.provide))) l.provide(k, v);
         } else if (st.click) {
           clickByName(st.click);
         }

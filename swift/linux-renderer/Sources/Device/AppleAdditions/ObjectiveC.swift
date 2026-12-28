@@ -1,7 +1,9 @@
 // What Foundation brings on iOS from the Objective-C runtime, os and libdispatch, for code with no such
 // runtime under it: associated objects kept aside, the unfair lock, the pool that drains nothing.
 import Foundation
+#if canImport(FoundationNetworking)
 import FoundationNetworking
+#endif
 import Synchronization
 
 public typealias NSInteger = Int

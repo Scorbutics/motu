@@ -5,6 +5,10 @@
 // `OpenSwiftUI` define, importing OpenSwiftUI and OpenObservation.
 //
 // Built by run-renderer.sh, which sets the engine's build settings (swift/linux-renderer/engine-env.sh).
+//
+// MOTU_WASM=1: the four apps for a BROWSER (../../../ios-apps, swift/linux-renderer/build-wasm.sh), one WebAssembly
+// module that the page of packages/ios-wasm runs. Without the probes (LabProbes, ApiCases): they compare
+// engines, and would more than double what a person downloads.
 import Foundation
 import PackageDescription
 
@@ -19,7 +23,8 @@ let sampleDependencies: [Target.Dependency] = [
     .product(name: "OpenObservation", package: "OpenObservation"),
 ]
 // With the lab's probes (../../LabProbes) and its generated API cases (../../ApiCases), built the same way.
-let samples = ["HelloWorld", "Game2048", "TimingCurves", "LabProbes", "ApiCases"]
+let wasm = ProcessInfo.processInfo.environment["MOTU_WASM"] == "1"
+let samples = ["HelloWorld", "Game2048", "TimingCurves"] + (wasm ? [] : ["LabProbes", "ApiCases"])
 
 // A target whose sources declare Objective-C names (`@objc(Trip)`), which Swift on Linux cannot compile,
 // is compiled from its mirror: ObjCFree/<target>, the same files with those attributes taken out, written
@@ -44,17 +49,92 @@ let combineByAlias: [SwiftSetting] = [.unsafeFlags(["-module-alias", "Combine=Mo
 // (`ObservableObject`, `@Published` in a file importing Foundation alone) and Observation: imported implicitly
 // here. Swift 5 mode, as the held-out apps on Linux. Its `@main` renamed, so the lagoon host's main is the
 // process's (as on iOS: ../../Package.swift); its Info.plist and its font (Sailec, commercial) left out.
-let wiggles: Target = .target(
-    name: "Wiggles",
-    dependencies: ["SwiftUI", "Combine", "Observation", "AppleAdditions"].map { .product(name: $0, package: "linux-renderer") },
-    path: sources("Wiggles"),
-    exclude: ["Info.plist", "sailec", "Preview Content"],
-    resources: [.copy("Assets.xcassets")],
-    swiftSettings: [.swiftLanguageMode(.v5)] + foundationBringsObservation + combineByAlias + [
-        .unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "MotuCombine"]),
-        .unsafeFlags(["-Xfrontend", "-entry-point-function-name", "-Xfrontend", "wiggles_main"]),
-    ]
-)
+func realApp(_ name: String, leavingOut: [String]) -> Target {
+    .target(
+        name: name,
+        dependencies: ["SwiftUI", "Combine", "Observation", "AppleAdditions"].map { .product(name: $0, package: "linux-renderer") },
+        path: sources(name),
+        // For the page, its catalog is packed beside the module (packages/ios-wasm/stage.mjs).
+        exclude: leavingOut + (wasm ? ["Assets.xcassets"] : []),
+        resources: wasm ? nil : [.copy("Assets.xcassets")],
+        swiftSettings: [.swiftLanguageMode(.v5)] + foundationBringsObservation + combineByAlias + [
+            .unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "MotuCombine"]),
+            .unsafeFlags(["-Xfrontend", "-entry-point-function-name", "-Xfrontend", "\(name.lowercased())_main"]),
+            // Testable: the page's host names its App, which is internal (on Linux, run-renderer.sh says it).
+        ] + (wasm ? [.unsafeFlags(["-enable-testing"])] : [])
+    )
+}
+let wiggles = realApp("Wiggles", leavingOut: ["Info.plist", "sailec", "Preview Content"])
+// Skailer (../../upstream-skailer), for the page alone.
+let pageApps = wasm ? [realApp("Skailer", leavingOut: ["Info.plist", "Lato"])] : []
+
+// Larger apps for the page, with their packages and Core Data classes, as oracle/apps/launch.mjs lays them out
+// (`page`, into PageApps/, not committed): each of its modules a target, and PageApps, which has them by name.
+struct PageModule: Decodable { var name: String, of: [String], uses: [String], defines: [String], modules: [String], regex: Bool, app: Bool, coreData: Bool }
+let laidOut: [PageModule] = !wasm ? [] : (try? Data(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("PageApps/page-apps.json")))
+    .map { try! JSONDecoder().decode([PageModule].self, from: $0) } ?? []
+// What stands on Linux for a framework the engine's own dependencies ask for by name (oracle/apps/units.mjs), and what
+// Foundation, SwiftUI and UIKit bring on iOS.
+let otherNames = ["Combine=MotuCombine", "Dispatch=MotuDispatch", "os=MotuOS", "OSLog=MotuOSLog", "CoreGraphics=MotuCoreGraphics", "QuartzCore=MotuQuartzCore", "CoreText=MotuCoreText", "ImageIO=MotuImageIO", "simd=MotuSimd", "CommonCrypto=MotuCommonCrypto"].flatMap { ["-module-alias", $0] }
+let broughtByFoundation = ["Foundation", "FoundationXML", "CoreData", "Observation", "AppleAdditions", "MotuCombine"].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] }
+func target(_ m: PageModule) -> Target {
+    let uses: [String] = m.uses + ["MotuRenderer", "Dispatch"]
+    var dependencies: [Target.Dependency] = m.of.map { .target(name: $0) }
+    dependencies += uses.map { .product(name: $0, package: "linux-renderer") }
+    var flags: [String] = otherNames + broughtByFoundation
+    for alias in m.modules { flags += ["-module-alias", alias] }
+    for define in m.defines { flags.append("-D\(define)") }
+    if m.regex { flags.append("-enable-bare-slash-regex") }
+    flags += ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", m.name + "_main"]
+    return .target(name: m.name, dependencies: dependencies, path: "PageApps/Sources/\(m.name)", swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(flags)])
+}
+// What Core Data gives an app's @NSManaged properties at run time (swift/linux-renderer/managed-accessors.mjs).
+func accessors(_ m: PageModule) -> Target {
+    .target(name: "\(m.name)_Accessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")], path: "PageApps/Sources/\(m.name)_Accessors")
+}
+var laidOutTargets: [Target] = []
+if wasm {
+    let models = laidOut.filter(\.coreData)
+    var dependencies: [Target.Dependency] = laidOut.filter(\.app).map { .target(name: $0.name) }
+    dependencies += models.map { .target(name: "\($0.name)_Accessors") }
+    dependencies.append(.product(name: "MotuRenderer", package: "linux-renderer"))
+    laidOutTargets = laidOut.map(target) + models.map(accessors)
+    laidOutTargets.append(.target(name: "PageApps", dependencies: dependencies, path: laidOut.isEmpty ? "Sources/NoPageApps" : "PageApps/Sources/PageApps", swiftSettings: [.unsafeFlags(otherNames)]))
+}
+
+// The lagoon host: for the page, a module it calls; on Linux, a process, with what checks it.
+let host: [Target] = wasm ? [
+    .executableTarget(
+        name: "motu-lagoon-wasm",
+        dependencies: (samples + ["Wiggles", "PageApps"] + pageApps.map(\.name)).map { .target(name: $0) } + [.product(name: "MotuRenderer", package: "linux-renderer")],
+        path: "Sources/MotuLagoonWasm",
+        swiftSettings: laidOut.isEmpty ? combineByAlias : [.unsafeFlags(otherNames)]
+    ),
+] : [
+    // An app's imports as apps write them (no OpenSwiftUI define): what the Linux host gives an app
+    // beyond SwiftUI builds, or shows where it does not (docs/proposals/ios-apple-stubs.md).
+    .target(name: "AppImports", dependencies: [
+        .product(name: "SwiftUI", package: "linux-renderer"),
+        .product(name: "Combine", package: "linux-renderer"),
+        .product(name: "Observation", package: "linux-renderer"),
+        .product(name: "AppleAdditions", package: "linux-renderer"),
+    ], swiftSettings: foundationBringsObservation + combineByAlias),
+    // The accessors of LabProbes' @NSManaged declarations (CoreDataProbe's ProbeNote), which Core Data
+    // supplies at run time on iOS: generated by run-renderer.sh from LabProbes' object files
+    // (swift/linux-renderer/managed-accessors.mjs).
+    .target(name: "ManagedAccessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")]),
+    .executableTarget(
+        name: "motu-lagoon-linux",
+        // AppImports too, so every build of the host checks it.
+        dependencies: (samples + ["Wiggles"]).map { .target(name: $0) } + ["AppImports", "ManagedAccessors"] + [
+            .product(name: "SwiftUI", package: "linux-renderer"),
+            .product(name: "MotuRenderer", package: "linux-renderer"),
+        ],
+        path: "Sources/MotuLagoonLinux",
+        // It imports the app targets, whose modules depend on Combine by its alias.
+        swiftSettings: combineByAlias
+    ),
+]
 
 let package = Package(
     name: "SamplesLagoonLinux",
@@ -67,7 +147,7 @@ let package = Package(
         // ObservableObject, as an app's is.
         .package(url: "https://github.com/OpenSwiftUIProject/OpenCombine.git", from: "0.16.0"),
     ],
-    targets: [wiggles] + samples.map {
+    targets: [wiggles] + pageApps + laidOutTargets + samples.map {
         .target(
             name: $0,
             dependencies: sampleDependencies + ($0 == "LabProbes" ? [
@@ -95,30 +175,6 @@ let package = Package(
             swiftSettings: [.define("OpenSwiftUI")],
             plugins: $0 == "LabProbes" ? [.plugin(name: "CoreDataModels", package: "linux-renderer")] : []
         )
-    } + [
-        // An app's imports as apps write them (no OpenSwiftUI define): what the Linux host gives an app
-        // beyond SwiftUI builds, or shows where it does not (docs/proposals/ios-apple-stubs.md).
-        .target(name: "AppImports", dependencies: [
-            .product(name: "SwiftUI", package: "linux-renderer"),
-            .product(name: "Combine", package: "linux-renderer"),
-            .product(name: "Observation", package: "linux-renderer"),
-            .product(name: "AppleAdditions", package: "linux-renderer"),
-        ], swiftSettings: foundationBringsObservation + combineByAlias),
-        // The accessors of LabProbes' @NSManaged declarations (CoreDataProbe's ProbeNote), which Core Data
-        // supplies at run time on iOS: generated by run-renderer.sh from LabProbes' object files
-        // (swift/linux-renderer/managed-accessors.mjs).
-        .target(name: "ManagedAccessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")]),
-        .executableTarget(
-            name: "motu-lagoon-linux",
-            // AppImports too, so every build of the host checks it.
-            dependencies: (samples + ["Wiggles"]).map { .target(name: $0) } + ["AppImports", "ManagedAccessors"] + [
-                .product(name: "SwiftUI", package: "linux-renderer"),
-                .product(name: "MotuRenderer", package: "linux-renderer"),
-            ],
-            path: "Sources/MotuLagoonLinux",
-            // It imports the app targets, whose modules depend on Combine by its alias.
-            swiftSettings: combineByAlias
-        ),
-    ],
+    } + host,
     swiftLanguageModes: [.v5]
 )

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Composer
 import java.lang.reflect.Method
 import androidx.compose.runtime.currentComposer
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.reflect.asComposableMethod
 import kotlin.metadata.KmClassifier
 import kotlin.metadata.KmType
@@ -11,8 +12,15 @@ import kotlin.metadata.declaresDefaultValue
 import kotlin.metadata.isNullable
 import kotlin.metadata.jvm.KotlinClassMetadata
 import kotlin.metadata.jvm.annotations
+import kotlin.metadata.jvm.signature
 import org.json.JSONArray
 import org.json.JSONObject
+
+/**
+ * The island `MotuProviders` is wrapping, by its target: for an app whose screens do not all live in one
+ * theme (one look being replaced by another, a design system per feature), so each island gets its own.
+ */
+val LocalIslandTarget = staticCompositionLocalOf { "" }
 
 /**
  * Mount an island BY NAME, with no edit to the app: `dev.example.hello.ExpenseListKt.ExpenseList`.
@@ -86,7 +94,8 @@ class IslandBinding(override val target: String, private val method: Method, ove
         for (i in params.indices) {
             val a = args[i]
             if (a == null && params[i].hasDefault && defaultsCount > 0) masks[i / 31] = masks[i / 31] or (1 shl (i % 31))
-            all[i] = a ?: zero(types[i])
+            // A value class (`Dp`) is its own value where the compiled function takes that.
+            all[i] = if (a == null) zero(types[i]) else Values.unboxTo(types[i], a)
         }
         all[params.size] = composer
         for (c in 0 until changedCount) all[params.size + 1 + c] = 0
@@ -141,8 +150,10 @@ class IslandBinding(override val target: String, private val method: Method, ove
             val fns = facade.kmPackage.functions.filter { it.name == fnName }
             if (fns.size != 1) throw Contradicted("$className has ${fns.size} functions named $fnName (need exactly one)")
             val params = fns[0].valueParameters.map { Param(it.name, it.type, it.declaresDefaultValue) }
+            // The COMPILED name: a parameter of a value class (`padding: Dp`) has the compiler add a hash to it.
+            val compiled = fns[0].signature?.name ?: fnName
             val method = cls.declaredMethods
-                .filter { it.name == fnName }
+                .filter { it.name == compiled }
                 .firstOrNull { it.asComposableMethod()?.parameterCount == params.size }
                 ?: throw Contradicted("$target is not a @Composable function with ${params.size} parameters")
             IslandBinding(target, method, params)

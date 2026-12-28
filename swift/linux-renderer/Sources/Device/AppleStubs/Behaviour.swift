@@ -20,8 +20,25 @@ public enum Arguments {
 public enum Callback {
     /// After the call returns, on the main queue: a completion handler, as iOS delivers it.
     public static func later(_ body: @escaping @Sendable () -> Void) {
+        #if os(WASI)
+        pending.append(body)
+        #else
         DispatchQueue.main.async(execute: body)
+        #endif
     }
+
+    #if os(WASI)
+    /// WASI has no Dispatch: what was called back waits here until the host drains it, between frames.
+    nonisolated(unsafe) private static var pending: [@Sendable () -> Void] = []
+
+    /// Runs what waits; whether there was anything. What a callback adds waits for the next drain.
+    public static func drain() -> Bool {
+        let work = pending
+        pending = []
+        for body in work { body() }
+        return !work.isEmpty
+    }
+    #endif
 }
 
 /// An authorization a knob holds: `permissions.<name>`, "granted", "denied", or "notDetermined"

@@ -35,9 +35,24 @@ import org.robolectric.util.reflector.Reflector.reflector
  * `performDrawFinished()` then makes its own `draw()` punch the hole. [drawUnder] / [drawOver] put the
  * queue's latest buffer where the compositor would, scaled to the view as a fixed-size buffer is.
  * Detaching or hiding goes through the view's own `notifySurfaceDestroyed()` and `releaseSurfaces()`.
+ *
+ * A page that composites layers itself ([PageHost.layers]) is the compositor: each buffer goes to it as it is
+ * posted, on the producer's thread, and the window's frames keep the hole. A producer's frames then reach the
+ * page without waiting for a frame of the app's views, as on a device, where a game's GL thread never waits
+ * for the UI thread; the window is drawn again only when its views change. [placed] says where each layer goes.
  */
 object SurfaceLayers {
-    private class Layer(val view: SurfaceView, val reader: ImageReader) {
+    /** The page the renderer runs in, when there is one (set by the renderer before it composes a window). */
+    @Volatile var page: PageHost? = null
+    /** Whether [page] composites layers: asked once, when the first layer is made with a page. */
+    private var composites: Boolean? = null
+    private fun pageComposites(): Boolean {
+        val p = page ?: return false
+        return composites ?: p.layers().also { composites = it }
+    }
+    private var ids = 0
+
+    private class Layer(val view: SurfaceView, val reader: ImageReader, val id: Int, val direct: Boolean) {
         /** The latest buffer. Never written again while it is this, or [drawn]. */
         var bitmap: Bitmap? = null
         /** What the last recorded frame shows: rastered after [draw] has returned, so its pixels must stay. */
@@ -108,7 +123,7 @@ object SurfaceLayers {
         // A new queue: the view's own Surface object now produces into it (what copyFrom(BLAST) does).
         val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 3)
         transferFrom.invoke(surface, reader.surface)
-        val next = Layer(view, reader)
+        val next = Layer(view, reader, synchronized(layers) { ++ids }, pageComposites())
         reader.setOnImageAvailableListener({ take(next) }, handler)
         synchronized(layers) { layers.put(view, next)?.close() }
         mSurfaceWidth.setInt(view, w)
@@ -149,10 +164,49 @@ object SurfaceLayers {
     /** The SurfaceViews with a queue in the window whose root view is [root]. */
     private fun of(root: View): List<Layer> = synchronized(layers) { layers.values.filter { it.view.rootView === root } }
 
+    /**
+     * A native producer's whole frame for [surface] (ANativeWindow_unlockAndPost, an EGL window's swap), in a Bitmap's own byte
+     * order and the queue's size: queued as [take] queues a buffer, without a canvas, hwui and the reader in between. False
+     * when [surface] is no queue of this renderer's, or another size: the caller draws it through the Surface then.
+     */
+    fun post(surface: Surface, pixels: java.nio.ByteBuffer, width: Int, height: Int): Boolean {
+        val layer = synchronized(layers) { layers.values.firstOrNull { surfaceOf(it.view) === surface } } ?: return false
+        if (layer.reader.width != width || layer.reader.height != height || !surface.isValid) return false
+        if (layer.direct) { page?.layer(layer.id, width, height, pixels.duplicate(), opaque(layer.view)); return true }
+        val next = layer.spare(width, height)
+        next.copyPixelsFromBuffer(pixels)
+        synchronized(layer) { layer.bitmap = next }
+        layer.fresh.set(true)
+        return true
+    }
+
+    /** Whether [view]'s queue has no alpha: its format (`setFormat`, PixelFormat.OPAQUE by default) is one without. */
+    private fun opaque(view: SurfaceView): Boolean = when (mFormat.getInt(view)) {
+        PixelFormat.OPAQUE, PixelFormat.RGBX_8888, PixelFormat.RGB_888, PixelFormat.RGB_565 -> true
+        else -> false
+    }
+
     /** The last buffer latched from [view]'s queue. */
     fun latest(view: SurfaceView): Bitmap? = synchronized(layers) { layers[view] }?.bitmap
 
     fun any(root: View): Boolean = of(root).isNotEmpty()
+
+    /**
+     * The layers the page composites, for a tick's reply: each one's id, its place in the window (x, y, width, height, in
+     * the window's pixels) and whether it goes over the window (`setZOrderOnTop`) or under it, in its hole. Null when none.
+     */
+    fun placed(root: View): org.json.JSONArray? {
+        val direct = of(root).filter { it.direct }
+        if (direct.isEmpty()) return null
+        val at = IntArray(2)
+        val out = org.json.JSONArray()
+        for (layer in direct) {
+            layer.view.getLocationInWindow(at)
+            out.put(org.json.JSONObject().put("id", layer.id).put("x", at[0]).put("y", at[1])
+                .put("width", layer.view.width).put("height", layer.view.height).put("above", isAboveParent.invoke(layer.view) as Boolean))
+        }
+        return out
+    }
 
     /**
      * Whether a queue of [root]'s window received a buffer since the last call (the screen changed).
@@ -177,6 +231,7 @@ object SurfaceLayers {
                 for (y in 0 until h) { buffer.position(y * plane.rowStride); buffer.get(bytes, y * w * 4, w * 4) }
                 ByteBuffer.wrap(bytes)
             }
+            if (layer.direct) { page?.layer(layer.id, w, h, packed.duplicate().also { it.rewind() }, opaque(layer.view)); return }
             val next = layer.spare(w, h)
             next.copyPixelsFromBuffer(packed)
             synchronized(layer) { layer.bitmap = next }
@@ -195,7 +250,7 @@ object SurfaceLayers {
     private fun draw(root: View, canvas: Canvas, above: Boolean) {
         val at = IntArray(2)
         for (layer in of(root)) {
-            if ((isAboveParent.invoke(layer.view) as Boolean) != above) continue
+            if (layer.direct || (isAboveParent.invoke(layer.view) as Boolean) != above) continue
             layer.view.getLocationInWindow(at)
             val dst = Rect(at[0], at[1], at[0] + layer.view.width, at[1] + layer.view.height)
             synchronized(layer) { layer.bitmap?.let { layer.drawn = it; canvas.drawBitmap(it, null, dst, null) } }

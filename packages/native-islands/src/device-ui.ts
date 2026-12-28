@@ -52,7 +52,9 @@ export interface DeviceState {
 
 export interface DeviceNotification { key: string; title: string | null; text: string | null; channel: string | null; tappable: boolean; actions: string[] }
 
-export type DeviceAnswer = (m: Record<string, unknown>) => void;
+/** Answers what is on screen. A picked file goes as itself (`{ name, type, size, blob }` in `files`): the page sends
+ * it to the renderer in pieces before the answer (see MotuScreen), telling `progress` how far it is. */
+export type DeviceAnswer = (m: Record<string, unknown>, progress?: (sent: number, total: number) => void) => void;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -126,10 +128,17 @@ function sharingLabel(streams: ShareStream[]): string {
   return n === 1 ? 'Sharing file' : `Sharing ${n} files`;
 }
 
+/** What the system shows over the app, as one key: a request first, then another app, then the home screen. */
+export function systemKey(pending: DevicePending | null | undefined, outside: DeviceOutside | null | undefined, left: boolean): string {
+  if (pending) return `p${pending.id}`;
+  if (outside) return `o${outside.id}:${JSON.stringify(outside.intent).length}`;
+  return left ? 'home' : '';
+}
+
 export class SystemUi {
   #shown = '';
   #stop: (() => void) | null = null;
-  constructor(private layer: HTMLElement, private answer: DeviceAnswer, private back: () => void) {
+  constructor(private layer: HTMLElement, private answer: DeviceAnswer, private back: () => void, private open: () => void) {
     // The system's UI takes every touch: none reaches the app under it.
     for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'touchstart', 'contextmenu'] as const) {
       layer.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
@@ -140,8 +149,13 @@ export class SystemUi {
     return this.#shown !== '';
   }
 
-  show(pending: DevicePending | null | undefined, outside: DeviceOutside | null | undefined, appLabel: string) {
-    const key = pending ? `p${pending.id}` : outside ? `o${outside.id}:${JSON.stringify(outside.intent).length}` : '';
+  /** The person left the app (Back on its first screen): the phone's home screen is in front. */
+  get home(): boolean {
+    return this.#shown === 'home';
+  }
+
+  show(pending: DevicePending | null | undefined, outside: DeviceOutside | null | undefined, appLabel: string, left = false) {
+    const key = systemKey(pending, outside, left);
     if (key === this.#shown) return;
     this.#shown = key;
     this.#stop?.();
@@ -150,7 +164,7 @@ export class SystemUi {
     this.layer.hidden = !key;
     if (!key) return;
     if (pending) {
-      const a = (m: Record<string, unknown>) => this.answer({ id: pending.id, ...m });
+      const a: DeviceAnswer = (m, progress) => this.answer({ id: pending.id, ...m }, progress);
       if (pending.kind === 'permission') this.#permission(pending, a);
       else if (pending.kind === 'share') this.#share(pending, a);
       else if (pending.kind === 'resolver') this.#resolver(pending, a);
@@ -158,6 +172,7 @@ export class SystemUi {
       else if (pending.kind === 'pick') this.#pick(pending, a);
       else this.#unknown(pending, a);
     } else if (outside) this.#outside(outside, appLabel);
+    else this.#home(appLabel);
   }
 
   #scrim(dismiss: () => void) {
@@ -169,7 +184,7 @@ export class SystemUi {
   // ---- a runtime permission: Android's dialog, one group at a time
 
   #permission(p: DevicePending, answer: DeviceAnswer) {
-    this.#scrim(() => answer({ choice: 'dismiss' }));
+    this.#scrim(() => {}); // a touch beside the dialog is no answer, as on a device
     const d = el('section', 'sys-dialog');
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-modal', 'true');
@@ -427,27 +442,28 @@ export class SystemUi {
       el('span', 'sys-pick-title', p.multiple ? 'Select items' : 'Select an item'));
     c.append(top, el('p', 'sys-pick-types', `${p.app} · ${(p.types as string[] ?? []).join(', ')}`));
     const list = el('ul', 'sys-pick-list');
-    const chosen: { name: string; type: string; data: string }[] = [];
+    const chosen: { name: string; type: string; size: number; blob: Blob }[] = [];
     const file = el('input');
     file.type = 'file';
     file.multiple = !!p.multiple;
     const accept = (p.types as string[] ?? []).filter((t) => t !== '*/*').join(',');
     if (accept) file.accept = accept;
     file.hidden = true;
-    const ok = button('sys-option', 'Select', () => answer({ choice: 'pick', files: chosen }));
+    // The files themselves, not their contents: a game's archive is hundreds of MB, which no message can carry.
+    const ok = button('sys-option', 'Select', () => {
+      ok.disabled = true;
+      const total = chosen.reduce((n, f) => n + f.size, 0);
+      answer({ choice: 'pick', files: chosen }, (sent) => { ok.textContent = `Copying… ${total ? Math.floor((100 * sent) / total) : 100}%`; });
+    });
     ok.disabled = true;
     file.addEventListener('change', () => {
+      if (!p.multiple) { chosen.length = 0; list.replaceChildren(); }
       for (const f of file.files ?? []) {
-        const r = new FileReader();
-        r.onload = () => {
-          if (!p.multiple) { chosen.length = 0; list.replaceChildren(); }
-          chosen.push({ name: f.name, type: f.type, data: String(r.result) });
-          const li = el('li', '', `${f.name} · ${bytes(f.size)}`);
-          if (f.type.startsWith('image/')) { const i = el('img', 'sys-thumb'); i.src = String(r.result); i.alt = ''; li.prepend(i); }
-          list.append(li);
-          ok.disabled = false;
-        };
-        r.readAsDataURL(f);
+        chosen.push({ name: f.name, type: f.type, size: f.size, blob: f });
+        const li = el('li', '', `${f.name} · ${bytes(f.size)}`);
+        if (f.type.startsWith('image/')) { const i = el('img', 'sys-thumb'); i.src = URL.createObjectURL(f); i.alt = ''; li.prepend(i); }
+        list.append(li);
+        ok.disabled = false;
       }
     });
     c.append(list, button('sys-cam-source', 'From this computer…', () => file.click()), file, ok);
@@ -462,6 +478,20 @@ export class SystemUi {
   }
 
   // ---- another app, opened by the person: what it received, and the way back
+
+  // ---- no app in front: the home screen, with the app to open again (its data kept, as a phone does)
+
+  #home(appLabel: string) {
+    const name = appLabel || 'The app';
+    const h = el('section', 'sys-home');
+    h.setAttribute('role', 'region');
+    h.setAttribute('aria-label', 'Home screen');
+    const b = button('sys-target', name, () => { b.disabled = true; this.open(); });
+    b.setAttribute('aria-label', `Open ${name}`);
+    b.prepend(avatar(name, name));
+    h.append(el('p', 'sys-home-note', `${name} is closed. Tap it to open it again: its data is kept.`), b);
+    this.layer.append(h);
+  }
 
   #outside(o: DeviceOutside, appLabel: string) {
     const c = el('section', 'sys-other');
@@ -594,7 +624,7 @@ export function headsUp(screen: HTMLElement, n: DeviceNotification, app: string,
 /** Android 13+'s clipboard confirmation, bottom-left. */
 export function copied(screen: HTMLElement, text: string | null) {
   screen.querySelector('.sys-copied')?.remove();
-  const c = el('div', 'sys-copied', text == null ? 'Copied' : `Copied: ${text.slice(0, 60)}`);
+  const c = el('div', 'sys-copied', text == null ? 'Copied' : `Copied: ${text.replace(/^Copied to the clipboard: /, '').slice(0, 60)}`);
   c.setAttribute('aria-hidden', 'true');
   screen.append(c);
   setTimeout(() => c.remove(), 2500);
@@ -615,7 +645,8 @@ export class DevicePanel {
   #state: DeviceState = {};
   #inputs = new Map<string, HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>();
 
-  constructor(private set: Set, private tapNotification: (key: string) => void) {
+  /** [graphics]: how the in-browser renderer draws, and the person's choice. Absent: not a choice here. */
+  constructor(private set: Set, private tapNotification: (key: string) => void, graphics?: { gpu: boolean; choose(on: boolean): void }) {
     const root = el('div', 'dev');
     this.el = root;
     const section = (id: string, title: string) => {
@@ -635,6 +666,18 @@ export class DevicePanel {
     this.#clipboard(section('clipboard', 'Clipboard'));
     section('notifications', 'Notifications');
     section('apps', 'Other apps');
+    if (graphics) this.#graphics(section('graphics', 'Graphics'), graphics);
+  }
+
+  #graphics(b: HTMLElement, g: { gpu: boolean; choose(on: boolean): void }) {
+    const on = el('input') as HTMLInputElement;
+    on.type = 'checkbox';
+    on.checked = g.gpu;
+    on.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    on.addEventListener('change', () => g.choose(on.checked));
+    const l = el('label', 'dev-check');
+    l.append(on, ' Draw on the GPU');
+    b.append(l, el('p', 'dev-witness', 'Turn it off if the screen looks wrong: the processor draws instead, more slowly. Changing it restarts the app.'));
   }
 
   #input(key: string, e: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
@@ -905,6 +948,11 @@ export class DevicePanel {
 export const DEVICE_CSS = `
 .system { position: absolute; inset: 0; z-index: 3; line-height: normal; font: 14px/1.4 system-ui, sans-serif; color: #1f1f1f; }
 .system[hidden] { display: none; }
+.sys-home { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px; padding: 24px 24px 56px;
+  background: linear-gradient(160deg, #24405e, #4a5d92 55%, #8a6f9e); color: #fff; }
+.sys-home .sys-target { color: #fff; }
+.sys-home .sys-target:disabled { opacity: .5; }
+.sys-home-note { margin: 0; text-align: center; font: 13px/1.4 system-ui, sans-serif; color: rgba(255,255,255,.85); }
 .sys-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.42); }
 .sys-dialog { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); padding: 24px 20px 18px;
   border-radius: 28px; background: #f3f1f8; display: grid; gap: 12px; justify-items: center; box-shadow: 0 8px 28px rgba(0,0,0,.3); }

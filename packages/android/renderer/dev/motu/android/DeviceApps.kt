@@ -45,6 +45,9 @@ import org.robolectric.shadows.ShadowAudioTrack
 import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowVibrator
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import dev.motu.android.Device.Answer
 import dev.motu.android.Device.Pending
@@ -451,6 +454,24 @@ internal class DeviceApps(private val scope: DeviceScope, private val permission
 
     private val pickActions = setOf(Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT, Intent.ACTION_PICK, MediaStore.ACTION_PICK_IMAGES)
 
+    // A picked file comes in pieces (`app upload`: `upload` its id, `offset`, `data` in base64), each appended to a file of
+    // the renderer's own, outside the app's storage; the pick's answer then names it. A game's archive is hundreds of MB:
+    // as one base64 string in one message it took the in-browser renderer's whole memory.
+    private val uploads: File by lazy { java.nio.file.Files.createTempDirectory("motu-picked").toFile() }
+
+    private fun uploaded(id: String): File {
+        if (!id.matches(Regex("[A-Za-z0-9_-]{1,64}"))) throw Contradicted("upload id '$id': letters, digits, - and _ only")
+        return File(uploads, id)
+    }
+
+    fun upload(m: JSONObject) {
+        val file = uploaded(m.getString("upload"))
+        val offset = m.getLong("offset")
+        if (offset == 0L) file.delete()
+        if (file.length() != offset) throw Contradicted("upload ${file.name}: piece at $offset, ${file.length()} bytes so far")
+        FileOutputStream(file, true).use { it.write(Base64.decode(m.optString("data"), Base64.DEFAULT)) }
+    }
+
     private fun pick(intent: Intent, requestCode: Int?, started: Intent = intent): Pending {
         val multiple = intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false) ||
             (intent.action == MediaStore.ACTION_PICK_IMAGES && intent.getIntExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 1) > 1)
@@ -465,11 +486,23 @@ internal class DeviceApps(private val scope: DeviceScope, private val permission
                 witness("pick", "Nothing picked")
                 return@Pending Answer(deliver = returnResult(requestCode, started, Activity.RESULT_CANCELED, null))
             }
+            // Uploads no answer names any more: an earlier pick's, done with.
+            val named = (0 until files.length()).mapNotNull { files.getJSONObject(it).optString("upload").ifEmpty { null } }.toSet()
+            uploads.listFiles()?.filter { it.name !in named }?.forEach { it.delete() }
             val uris = (0 until files.length()).map { i ->
                 val f = files.getJSONObject(i)
-                val bytes = Base64.decode(f.getString("data").substringAfter("base64,"), Base64.DEFAULT)
                 val uri = Uri.parse("content://dev.motu.device.media/picked/${++picked}/${Uri.encode(f.optString("name", "file"))}")
-                shadowOf(context.contentResolver).registerInputStreamSupplier(uri) { bytes.inputStream() }
+                val upload = f.optString("upload").ifEmpty { null }
+                if (upload != null) {
+                    // Sent in pieces (upload()): read from its file, never held whole.
+                    val file = uploaded(upload)
+                    if (f.has("size") && file.length() != f.getLong("size"))
+                        throw Contradicted("picked ${f.optString("name")}: ${file.length()} bytes arrived of ${f.getLong("size")}")
+                    shadowOf(context.contentResolver).registerInputStreamSupplier(uri) { FileInputStream(file) }
+                } else {
+                    val bytes = Base64.decode(f.getString("data").substringAfter("base64,"), Base64.DEFAULT)
+                    shadowOf(context.contentResolver).registerInputStreamSupplier(uri) { bytes.inputStream() }
+                }
                 uri
             }
             val data = Intent().setData(uris.first()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine in WebAssembly: frame benchmark</title>
+<style>body { font: 14px system-ui, sans-serif; margin: 12px; } pre { font-size: 12px; white-space: pre-wrap; }</style></head>
+<body>
+<p>Runs OpenSwiftUI's HeadlessWasmBench (scroll, push-pop, springs at 30 FPS on the renderer's clock) in a worker and posts
+every frame's timings to the server. URL parameters: <code>passes</code> (2), <code>cull</code> (1).</p>
+<button id="go">Run</button>
+<pre id="log"></pre>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+async function run() {
+  document.getElementById('go').disabled = true;
+  const passes = Number(q.get('passes') ?? 2), cull = q.get('cull') !== '0';
+  log(`${navigator.userAgent}\ncores ${navigator.hardwareConcurrency}, crossOriginIsolated ${crossOriginIsolated}`);
+  const worker = new Worker('engine-worker.js', { type: 'module' });
+  const result = await new Promise((resolve) => {
+    worker.onmessage = ({ data }) => { if (data.done) resolve(data); else if (data.log) log(data.log); };
+    worker.onerror = (e) => resolve({ done: true, code: e.message, lines: [] });
+    worker.postMessage({ passes, cull });
+  });
+  worker.terminate();
+  log(`exit ${result.code}; compiled in ${result.compiled?.toFixed(0)} ms, ran ${result.ran?.toFixed(0)} ms, ${result.lines.length} frames`);
+  await fetch('result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+    engine: true, at: new Date().toISOString(), ua: navigator.userAgent, cores: navigator.hardwareConcurrency, cull, passes,
+    code: result.code, compiled: result.compiled, ran: result.ran, log: result.log, lines: result.lines.map((l) => JSON.parse(l)) }) });
+  log('DONE');
+}
+document.getElementById('go').onclick = run;
+if (q.has('auto')) run();
+</script>
+</body>
+</html>

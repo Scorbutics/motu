@@ -9,10 +9,17 @@
 //   browser-jvm/web/…      the JDK host it loads
 //   site/…                 java.wasm, java.js, the JDK bundle (+ .br copies)
 //   snap/app.snap.<i>      the snapshot in parts (+ .br; SNAP_PART), and app.files its host-file pack
+//   snap/ahead.json        with AHEAD: the pages somebody is likely to need next, snap/ahead.<i> their bytes in
+//                          parts of 1 MB, fetched in the background once the app runs (WjASM's snap/web/ahead.js)
 //   host.json              what the page asked /host-mounts and /host-stat/ for, answered ahead
 //   host/<absolute path>   every host file the snapshot may read (symbolic links: motu publishes
 //                          what they point at); the page reads the 4 KB pages its pack lacks from
 //                          here, by byte range, as it reads them from serve.js's /host/
+//
+// AHEAD=<reads.json,...>: what longer sessions of the same snapshot read (JVM_READS, as robo/pack-reads.js takes it);
+// robo/tour.js makes them from steps. What only happens in a page (a permission, the camera, a share) is not in
+// those: there, a renderer opened with &misskb=4 lists each page it lacked in `window.__spike.missed` ([path, page]).
+// The first sessions come first; a page in several is taken once.
 //
 // Files are hard links into out/ where they can be (same disk), copies otherwise.
 "use strict";
@@ -31,8 +38,12 @@ const snapFile = path.resolve(snapArg);
 const site = (() => {
   // The site the snapshot was taken on: the one whose SHA256SUMS hashes to the header's siteId
   // (snap/integrity.js). A snapshot restores only on its own java.wasm.
-  const b = fs.readFileSync(snapFile).subarray(0, 1 << 20);
-  const h = JSON.parse(b.toString("utf8", 8, 8 + b.readUInt32LE(4)));
+  // (the header at its own length: one that keeps modules, as sowasm's JIT does, is tens of megabytes)
+  const fd = fs.openSync(snapFile, "r"), head = Buffer.alloc(8);
+  fs.readSync(fd, head, 0, 8, 0);
+  const b = Buffer.alloc(head.readUInt32LE(4));
+  fs.readSync(fd, b, 0, b.length, 8); fs.closeSync(fd);
+  const h = JSON.parse(b.toString("utf8"));
   const { siteSums } = require(path.join(require("./wjasm.js").root, "snap/integrity.js"));
   const sites = fs.readdirSync(path.join(ROOT, "out"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(ROOT, "out", d.name));
   const found = sites.filter((d) => fs.existsSync(path.join(d, "java.wasm")) && siteSums(d)?.id === h.siteId);
@@ -61,12 +72,19 @@ const withBr = (from, to) => {
 
 fs.mkdirSync(out, { recursive: true });
 const encoded = [];
-for (const f of ["index.html", "snap-web.js"]) place(path.join(ROOT, "snap/web", f), `snap/web/${f}`);
+for (const f of ["index.html", "pipes.js", "ahead.js", "snap-web.js"]) place(path.join(ROOT, "snap/web", f), `snap/web/${f}`);
 // motu's protocol, the page's plugin (page/: the lagoon bridge, the frames), beside it.
 for (const f of ["motu.js", "frames-device.js"]) place(path.join(__dirname, "page", f), `snap/web/motu/${f}`);
 place(path.join(ROOT, "browser-jvm/web/jvm-host.js"), "browser-jvm/web/jvm-host.js");
 for (const f of ["java.wasm", "java.js"]) encoded.push(...withBr(path.join(site, f), `site/${f}`));
 place(path.join(site, "jdk.bundle.gz"), "site/jdk.bundle.gz");
+// The GPU pipeline (aosp-wasm/gl), when this engine has it in the runtime's own library: the page reaches it
+// through the glue's snapSymbol. Without that the live view falls back to the CPU and nothing says so.
+{
+  const so = path.join(site, "libandroid_runtime.so");
+  if (fs.existsSync(so) && fs.readFileSync(so).includes("motu_webgl_arm") && !/Module\["snapSymbol"\]/.test(fs.readFileSync(path.join(site, "java.js"), "utf8")))
+    throw new Error(`${site}: its Android runtime draws on the GPU, but its java.js cannot reach it (no snapSymbol): run WjASM's snap/patch-glue.js on java.js (package.sh does), and take the snapshot again`);
+}
 if (fs.existsSync(path.join(site, "SHA256SUMS"))) place(path.join(site, "SHA256SUMS"), "site/SHA256SUMS");
 // The snapshot in parts of SNAP_PART bytes (default 16 MB; 0: one file), each compressed apart: a browser
 // keeps pieces of a few MB in its cache where it would not keep one file of 70 MB, and a host shares each
@@ -169,19 +187,65 @@ fs.writeFileSync(path.join(out, "host.json"), JSON.stringify({ mounts, stats }))
   fs.writeFileSync(dest, Buffer.concat([pre, head, pack.subarray(8 + pack.readUInt32LE(4)), ...data]));
 }
 
+// What the sessions in AHEAD read beyond the pack, in that order: parts of their own, so that several come at once
+// (a browser asks for ranges of one file one after the other) and stay in the browser's cache.
+let aheadQuery = "";
+for (const f of fs.readdirSync(path.join(out, "snap"))) if (/^ahead\./.test(f)) fs.rmSync(path.join(out, "snap", f));
+if (process.env.AHEAD) {
+  const PG = 4096, PART = 256, inPack = new Map(packed.map((f) => [f.path, new Set(f.pages)])), files = [], at = new Map(), pages = [], taken = new Set();
+  for (const f of loose) inPack.set(f.path, null); // whole
+  for (const list of process.env.AHEAD.split(",").filter(Boolean)) for (const f of JSON.parse(fs.readFileSync(list, "utf8"))) for (const page of f.pages) {
+    const p = f.path;
+    const key = `${p}\n${page}`;
+    if (taken.has(key) || inPack.get(p) === null || inPack.get(p)?.has(page)) continue;
+    taken.add(key);
+    if (!at.has(p)) { at.set(p, files.length); files.push({ path: p, size: fs.statSync(p).size }); }
+    pages.push([at.get(p), page]);
+  }
+  const parts = [];
+  for (let i = 0; i < pages.length; i += PART) {
+    // Within a part the order says nothing: sorted, it makes long runs.
+    const mine = pages.slice(i, i + PART).sort((a, b) => a[0] - b[0] || a[1] - b[1]), runs = [], bytes = Buffer.alloc(mine.length * PG);
+    mine.forEach(([f, page], k) => {
+      const last = runs[runs.length - 1];
+      if (last && last[0] === f && last[1] + last[2] === page) last[2]++; else runs.push([f, page, 1]);
+      const fd = fs.openSync(files[f].path, "r");
+      fs.readSync(fd, bytes, k * PG, PG, page * PG);
+      fs.closeSync(fd);
+    });
+    const url = `ahead.${parts.length}`;
+    fs.writeFileSync(path.join(out, "snap", url), bytes);
+    parts.push({ url, runs });
+  }
+  if (parts.length) { fs.writeFileSync(path.join(out, "snap/ahead.json"), JSON.stringify({ files, parts })); aheadQuery = "&ahead=../ahead.json"; }
+  console.log(`ahead: ${pages.length} pages of ${files.length} files, ${(pages.length * PG / 1048576).toFixed(1)} MB in ${parts.length} parts`);
+}
+
 // The host files themselves, under host/: the pack has only the pages a replay read, and a class the
 // replay never loaded (a tap on something it never touched, another screen) is read from these.
 fs.rmSync(path.join(out, "host"), { recursive: true, force: true });
 let hostBytes = 0;
+// A class file of a classpath folder that the pack holds whole is not linked: a host may refuse its name (A$B.class),
+// and the page never asks the host for it.
+const inFolder = (f) => classpath.some((e) => f.path.startsWith(e + "/") && fs.statSync(e).isDirectory());
+const packedWhole = (f) => f.pages && f.pages.length >= Math.ceil(fs.statSync(f.path).size / 4096);
 for (const f of new Map([...packed, ...jars].map((f) => [f.path, f])).values()) {
   if (!fs.existsSync(f.path)) throw new Error(`${f.path}: in the pack, not on this machine`);
+  if (inFolder(f) && !/^[\w.@+-]+$/.test(path.basename(f.path))) {
+    if (packedWhole(f)) continue;
+    throw new Error(`${f.path}: a name a host may refuse, and the pack holds only part of it`);
+  }
   const dest = path.join(out, "host", f.path);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.symlinkSync(fs.realpathSync(f.path), dest);
   hostBytes += fs.statSync(f.path).size;
 }
 
-const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}&files=../app.files&hoststat=../../host.json&host=../../host&plugin=motu/motu.js&bridge`;
+// The snapshot's and the JDK bundle's content hashes: the page keeps what they decode to under them
+// (snap-web.js, &snaphash, &jdkhash) and reads it back instead of decoding the same bytes on every load.
+const sha = (f) => require("crypto").createHash("sha256").update(fs.readFileSync(f)).digest("hex").slice(0, 32);
+const hashQuery = `&snaphash=${sha(snapFile)}&jdkhash=${sha(path.join(site, "jdk.bundle.gz"))}`;
+const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}${hashQuery}&files=../app.files&hoststat=../../host.json&host=../../host${aheadQuery}&plugin=motu/motu.js&bridge`;
 fs.writeFileSync(path.join(out, "motu-web.json"), JSON.stringify({
   motu: "native-web-tree/1",
   renderer,

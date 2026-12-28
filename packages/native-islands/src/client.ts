@@ -2,9 +2,9 @@
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { RecordedSocket } from './recorded.js';
-import { BROWSER_BOOT, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
-import { type NativeRequest, STUCK_STEP_MS } from './drawing.js';
-import { FELL_BACK, LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, serverByDefault, store, watchForLocal, pageDisplay } from './renderers.js';
+import { BROWSER_BOOT, IOS_BROWSER_BOOT, JAVA_KEPT_LABEL, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
+import { browserHealth, type NativeRequest } from './drawing.js';
+import { LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, watchForLocal, pageDisplay } from './renderers.js';
 
 const OPEN = 1;
 /** No heartbeat (every 3 s) for this long: the link is gone. */
@@ -14,9 +14,10 @@ const STUCK_MS = 30_000;
 interface AliveNotice { type: 'alive'; busy?: string; ms?: number }
 /**
  * The renderer's health: `lost` (a process: closed or silent — reconnecting), `stuck` on one request, or
- * `stopped` (one in this browser ended: `busy` says why).
+ * `stopped` (one in this browser ended: `busy` says why). `loading`: its request waits for files of the app
+ * this page did not have yet.
  */
-export interface NativeHealth { state: 'ok' | 'lost' | 'stuck' | 'resting' | 'stopped'; busy?: string; ms?: number }
+export interface NativeHealth { state: 'ok' | 'lost' | 'stuck' | 'loading' | 'resting' | 'stopped'; busy?: string; ms?: number }
 
 /**
  * How long a HIDDEN page keeps its renderer connection. A renderer serves the pages connected to it, and
@@ -38,12 +39,16 @@ export class FrameSocket implements NrpSocket {
   onclose: (() => void) | null = null;
   /** An answer, and its picture already decoded when the page sends one (see the ready message). */
   onmessage: ((e: { data: unknown; bitmap?: ImageBitmap }) => void) | null = null;
-  onprogress: ((step: string) => void) | null = null;
+  onprogress: ((step: string, label?: string) => void) | null = null;
   onbytes: ((bytes: number) => void) | null = null;
+  /** Files of the app fetched while the renderer waited for them. */
+  onfetched: (() => void) | null = null;
   oncredit: ((credit: NativeCredit) => void) | null = null;
   onload: ((load: { cpu: number; heap?: number }) => void) | null = null;
   /** A tick's picture, sent after its answer (`frame: "follows"`) once the renderer has drawn it. */
   onpicture: ((p: LivePicture) => void) | null = null;
+  /** A SurfaceView layer's new buffer, from its producer, apart from any answer (see `LiveLayer`). */
+  onlayer: ((l: LiveLayer) => void) | null = null;
   failure?: string;
   #frame: HTMLIFrameElement;
   #origin: string;
@@ -57,14 +62,15 @@ export class FrameSocket implements NrpSocket {
     if (self.crossOriginIsolated && at.origin === location.origin) at.searchParams.set('motu-coi', '1');
     const frame = (this.#frame = document.createElement('iframe'));
     frame.src = at.href;
-    frame.title = 'Android renderer (runs in this browser)';
+    frame.title = `${/[?&]platform=ios\b/.test(url) ? 'iOS' : 'Android'} renderer (runs in this browser)`;
     frame.setAttribute('aria-hidden', 'true');
     frame.tabIndex = -1;
     // Off screen but rendered: a display:none frame may be throttled, and this one does the work.
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;opacity:0;pointer-events:none';
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
-      const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpPicture?: { seq?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown };
+      const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpPicture?: { seq?: unknown; width?: unknown; height?: unknown };
+        motuNrpLayer?: { id?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown; fetched?: unknown; kept?: unknown };
         motuNrpCredit?: { text?: unknown; href?: unknown } };
       if (d?.motuNrpCredit) {
         const { text, href } = d.motuNrpCredit;
@@ -73,8 +79,9 @@ export class FrameSocket implements NrpSocket {
           this.oncredit?.({ text: text.slice(0, 80), ...(typeof href === 'string' && /^https:\/\//.test(href) ? { href } : {}) });
         }
       } else if (d?.motuNrpProgress) {
-        if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step);
+        if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step, d.motuNrpProgress.kept === true ? JAVA_KEPT_LABEL : undefined);
         if (typeof d.motuNrpProgress.bytes === 'number') this.onbytes?.(d.motuNrpProgress.bytes);
+        if (typeof d.motuNrpProgress.fetched === 'number') this.onfetched?.();
         const { cpu, heap } = d.motuNrpProgress;
         if (typeof cpu === 'number') this.onload?.({ cpu, ...(typeof heap === 'number' ? { heap } : {}) });
       } else if (d?.motuNrpReady) {
@@ -83,7 +90,9 @@ export class FrameSocket implements NrpSocket {
         // A page that does not know this message keeps sending PNG.
         // And a tick's picture apart from its answer: the answer comes as soon as the app has made the
         // frame, and the next request goes while the renderer still draws this one (see `onpicture`).
-        frame.contentWindow?.postMessage({ motuNrpBitmaps: true, motuNrpPictures: true }, this.#origin);
+        // And the SurfaceView layers composited here, as a device's compositor does: their buffers come as
+        // their producers post them (`onlayer`), and the window's pictures leave their holes.
+        frame.contentWindow?.postMessage({ motuNrpBitmaps: true, motuNrpPictures: true, motuNrpLayers: true }, this.#origin);
         this.readyState = OPEN;
         this.onopen?.();
       } else if (d?.motuNrpFailed) {
@@ -93,6 +102,10 @@ export class FrameSocket implements NrpSocket {
         removeEventListener('message', onMessage);
         this.onerror?.();
         this.onclose?.();
+      } else if (d?.motuNrpLayer && d.motuNrpBitmap instanceof ImageBitmap) {
+        const { id, width, height } = d.motuNrpLayer;
+        if (typeof id === 'number' && typeof width === 'number' && typeof height === 'number' && this.onlayer) this.onlayer({ id, width, height, bitmap: d.motuNrpBitmap });
+        else d.motuNrpBitmap.close();
       } else if (d?.motuNrpPicture && d.motuNrpBitmap instanceof ImageBitmap) {
         const { seq, width, height } = d.motuNrpPicture;
         if (typeof seq === 'number' && typeof width === 'number' && typeof height === 'number') this.onpicture?.({ seq, width, height, bitmap: d.motuNrpBitmap });
@@ -126,6 +139,15 @@ function openSocket(url: string): NrpSocket {
  */
 /** A live tick's picture, decoded, that came after its answer (an in-browser renderer: FrameSocket). */
 export interface LivePicture { seq: number; width: number; height: number; bitmap: ImageBitmap }
+
+/**
+ * A SurfaceView layer's latest buffer ([id] as a tick's `layers` name it), composited by the page under or over
+ * the window's picture, at the place the tick gives: what a device's compositor does with a game's frames.
+ */
+export interface LiveLayer { id: number; width: number; height: number; bitmap: ImageBitmap }
+
+/** Where a tick puts a layer: in the window's pixels, and over the window or under it (in its hole). */
+export interface LayerPlace { id: number; x: number; y: number; width: number; height: number; above: boolean }
 
 export interface StreamFrame {
   frame: number;
@@ -257,11 +279,13 @@ export class NrpClient {
   constructor(public url: string) {
     this.recorded = url.startsWith('recorded:');
     const inBrowser = !/^wss?:/i.test(url) && !this.recorded;
+    const system = /[?&]platform=ios\b/.test(url) ? 'iOS' as const : 'Android' as const;
     if (!inBrowser && !this.recorded) this.#releaseWhenHidden();
     const now = typeof performance === 'undefined' ? 0 : performance.now();
     this.boot = {
       inBrowser,
-      steps: (inBrowser ? BROWSER_BOOT : PROCESS_BOOT).map(([id, label, weight]) => ({ id, label, weight })),
+      system,
+      steps: (inBrowser ? (system === 'iOS' ? IOS_BROWSER_BOOT : BROWSER_BOOT) : PROCESS_BOOT).map(([id, label, weight]) => ({ id, label, weight })),
       current: 0,
       started: now,
       since: now,
@@ -309,9 +333,13 @@ export class NrpClient {
       const oldest = this.requests.find((r) => r.ms == null);
       // One request at a time: it is under way since the last answer, not since it was sent.
       const ms = oldest ? performance.now() - Math.max(oldest.at, ...this.requests.map((r) => (r.ms != null ? r.at + r.ms : 0))) : 0;
-      if (oldest && ms > STUCK_STEP_MS) this.#setHealth({ state: 'stuck', busy: oldest.action ?? oldest.type, ms });
-      else if (this.health.state === 'stuck') this.#setHealth({ state: 'ok' });
+      this.#setBrowserHealth(oldest && browserHealth(ms, performance.now() - this.#fetchedAt), oldest?.action ?? oldest?.type, ms);
     }, 1000);
+  }
+
+  #setBrowserHealth(state: 'ok' | 'stuck' | 'loading' | undefined, busy: string | undefined, ms: number) {
+    if (state === 'stuck' || state === 'loading') this.#setHealth({ state, busy, ms });
+    else if (this.health.state === 'stuck' || this.health.state === 'loading') this.#setHealth({ state: 'ok' });
   }
 
   // ---- HEALTH. A renderer process's heartbeat (`alive`, every 3 s, from its socket thread) tells a
@@ -321,6 +349,8 @@ export class NrpClient {
   /** When this connection last heard anything; heartbeats are only expected once one has come. */
   #heard = 0;
   #beats = false;
+  /** When a renderer in this browser last fetched files its request waited for. */
+  #fetchedAt = -Infinity;
   #watch: ReturnType<typeof setInterval> | undefined;
 
   /** The connection's health (called at once with where it is). Returns the unsubscribe. */
@@ -368,6 +398,11 @@ export class NrpClient {
   #onPicture: ((p: LivePicture) => void) | null = null;
   onPicture(paint: ((p: LivePicture) => void) | null): void {
     this.#onPicture = paint;
+  }
+  /** Who paints a SurfaceView layer's buffers (a renderer in this browser that composites them here). */
+  #onLayer: ((l: LiveLayer) => void) | null = null;
+  onLayer(paint: ((l: LiveLayer) => void) | null): void {
+    this.#onLayer = paint;
   }
 
   #opened = false;
@@ -572,8 +607,9 @@ export class NrpClient {
     if (this.#open) return this.#open;
     this.#open = new Promise<NrpSocket>((resolve, reject) => {
       const ws = openSocket(this.url);
-      ws.onprogress = (step) => this.#bootStep(step);
+      ws.onprogress = (step, label) => this.#bootStep(step, label);
       ws.onbytes = (bytes) => this.#bootBytes(bytes);
+      ws.onfetched = () => { this.#fetchedAt = performance.now(); };
       ws.onload = ({ cpu, heap }) => {
         this.boot.cpu = cpu;
         if (heap != null) this.boot.heap = heap;
@@ -634,15 +670,6 @@ export class NrpClient {
       };
       ws.onerror = () => {
         const message = ws.failure ?? `the native renderer is not reachable at ${this.url}`;
-        if (!this.boot.ready && serverByDefault()) {
-          // Nobody chose the server and it is not there: this tab runs Android in the browser instead.
-          const tab = store('sessionStorage');
-          tab?.setItem(FELL_BACK, '1');
-          if (tab?.getItem(FELL_BACK)) {
-            console.warn(`motu: ${message} — running the native islands in this browser instead`);
-            (globalThis as { location?: Location }).location?.reload();
-          }
-        }
         if (!this.boot.ready) {
           this.boot.failed = local && !this.#opened
             ? `No renderer is running on this computer. In the project, run: ${LOCAL_RENDERER_COMMAND} — this page connects as soon as it starts.`
@@ -673,6 +700,7 @@ export class NrpClient {
       };
       const framed: FrameSocket | null = ws instanceof FrameSocket ? ws : null;
       if (framed) framed.onpicture = (p) => { if (this.#onPicture) this.#onPicture(p); else p.bitmap.close(); };
+      if (framed) framed.onlayer = (l) => { if (this.#onLayer) this.#onLayer(l); else l.bitmap.close(); };
       ws.onmessage = (e) => {
         this.#heard = Date.now();
         if (e.data instanceof ArrayBuffer) {

@@ -13,6 +13,9 @@ public struct MotuIsland {
     public let outputs: [String]
     /// The island is a whole app: drawn on the whole screen, safe areas included, as its window is.
     public let fillsScreen: Bool
+    /// The states the app can START in besides a fresh install, by name (a screen's `nativeApp({ state })`):
+    /// each fills the app's data through the app's own code, once its delegate has launched.
+    public var states: [String: @MainActor () -> Void] = [:]
     let make: (Seed, @escaping MotuEmit) throws -> AnyView
 
     public init(inputs: [String], outputs: [String], make: @escaping (Seed, @escaping MotuEmit) throws -> AnyView) {
@@ -28,7 +31,8 @@ public struct MotuIsland {
         outputs = []
         fillsScreen = true
         make = { _, _ in
-            // Its window is there when its content is made: UIKit code looks for it.
+            // Its window is there when its content is made, and its delegate has launched: UIKit code looks for it.
+            let app = app()
             let root = MainActor.assumeIsolated {
                 SymbolNames.exists = _HeadlessSymbolNames.exists
                 NamedImages.exists = _HeadlessNamedImages.exists
@@ -43,13 +47,16 @@ public struct MotuIsland {
                     return .init(titleColor: look.title.map { Color(uiColor: $0) }, largeTitleColor: look.largeTitle.map { Color(uiColor: $0) },
                                  background: look.background.map { Color(uiColor: $0) })
                 }
-                return UIKitWindow.open()
+                let root = UIKitWindow.open()
+                MotuApp.launch(app)
+                return root
             }
             let delegates = AppDelegates()
-            let content = _HeadlessAppRoot(app: app()) { scenes in
+            let content = _HeadlessAppRoot(app: app) { scenes in
                 if let window = MotuApp.windowContent(of: scenes) { return delegates.around(window) }
-                FileHandle.standardError.write(Data("\(A.self)'s body has no window whose content is a view\n".utf8))
-                return AnyView(EmptyView())
+                let problem = "\(A.self)'s body has no window whose content is a view"
+                Log.say("motu-linux: \(problem)")
+                return AnyView(Text(verbatim: problem))
             }
             return AnyView(UIKitPresenter(controller: root, content: AnyView(content)))
         }
@@ -139,6 +146,13 @@ struct MotuAppError: Error, CustomStringConvertible {
 /// built, its state and environment included. (The engine evaluates that body, so the app's own state
 /// objects are kept and a change to one updates the window: _HeadlessAppRoot.)
 enum MotuApp {
+    /// The app's delegate, if it declares one (`@UIApplicationDelegateAdaptor`), made and told the app
+    /// launched before its body is read: apps set up there what their views use.
+    @MainActor
+    static func launch<A: App>(_ app: A) {
+        for child in Mirror(reflecting: app).children { (child.value as? any _LaunchesApp)?._launch() }
+    }
+
     static func windowContent(of scenes: some Scene) -> AnyView? {
         find(scenes, depth: 0)
     }

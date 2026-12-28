@@ -56,6 +56,8 @@ import { setupLagoonAngularHost } from './angular-host.js';
 // island styles still win.
 import './ocean.css';
 
+// What a check's server was first booted for ('' otherwise) — passed on, as the scaffolded entry does.
+declare const __MOTU_TARGET__: string;
 // Build default for the transport, injected by vite.config from the MOTU_TRANSPORT env var. Empty
 // string means "unset" → mock, which is every build a person opens; `motu fixtures record --transport
 // http` is the only one that sets it, and it writes fixtures rather than showing anyone a page.
@@ -89,6 +91,7 @@ const frames = import.meta.glob('./frames/*.css', {
 }) as Record<string, string>;
 
 startLagoon({
+  target: __MOTU_TARGET__,
   elements: ELEMENT_REGISTRY,
   screens: SCREENS,
   archipelagos: ARCHIPELAGOS,

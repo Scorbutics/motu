@@ -1,4 +1,6 @@
+#if !os(WASI)
 import Dispatch
+#endif
 
 extension BGTaskScheduler {
     /// Taken, and never called: nothing launches the app in the background here.

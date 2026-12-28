@@ -11,6 +11,7 @@ typedef int32_t (*MotuAudioPull)(void *context, void *buffer, int32_t frames);
 typedef struct MotuAudio {
     jobject track;                       // the app's AudioTrack (global ref)
     int32_t rate, channels, frameBytes, burst, capacity;
+    int32_t encoding;                    // Android's AudioFormat encoding of what is written
     MotuAudioPull pull; void *context;   // NULL pull: a pushed stream
     pthread_mutex_t lock;
     pthread_cond_t wake, changed;
@@ -37,6 +38,13 @@ int64_t motu_audio_push(MotuAudio *a, const void *data, int32_t frames, int64_t 
 void motu_audio_volume(MotuAudio *a, float left, float right);
 void motu_audio_position(MotuAudio *a, int64_t *played, int64_t *written, int64_t *atNs, int32_t *xruns);
 void motu_audio_close(MotuAudio *a);
+/**
+ * Where else a stream's PCM goes, as it is handed to the AudioTrack: for a platform that plays it itself (a browser page,
+ * whose renderer has no sound device). [frames] 0 with no data: the stream is closing. Nonzero: it played the samples, and the
+ * AudioTrack is not given them (its Java side would hold the stream's thread at each of the JVM's collections). NULL (the
+ * default): nowhere else.
+ */
+extern int (*motu_audio_sink)(const MotuAudio *a, const void *data, int32_t frames);
 /** What a native audio API asked for that motu does not answer: on the app's log and in motu's audio witness. */
 void motu_audio_refused(const char *api, const char *what);
 

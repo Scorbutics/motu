@@ -8,7 +8,7 @@
 // - what a view of the app's own draws in draw(_:), and the layers of any, over its background: recorded
 //   and drawn in a Canvas (UIKitCanvas.swift).
 import Foundation
-import OpenSwiftUI
+@_spi(Headless) import OpenSwiftUI
 @_spi(Headless) import OpenSwiftUICore
 import UIKit
 
@@ -170,9 +170,13 @@ struct UIKitHost: View {
         return UIKitDrawn(object: object, fits: fits, updates: made.updates)
             .onAppear {
                 if edits { isShown = true }
-                if let controller = object as? UIViewController { Self.appeared(controller, true) }
+                guard let controller = object as? UIViewController else { return }
+                tabs(of: controller, environment._headlessTabBar) { Self.appeared(controller, true) }
             }
-            .onDisappear { if let controller = object as? UIViewController { Self.appeared(controller, false) } }
+            .onDisappear {
+                guard let controller = object as? UIViewController else { return }
+                tabs(of: controller, environment._headlessTabBar) { Self.appeared(controller, false) }
+            }
     }
 
     /// A controller is told that it is on the screen, or no more, and those in it: apps begin there.
@@ -181,6 +185,20 @@ struct UIKitHost: View {
         if isOn { controller.viewWillAppear(false) } else { controller.viewWillDisappear(false) }
         for child in controller.children { appeared(child, isOn) }
         if isOn { controller.viewDidAppear(false) } else { controller.viewDidDisappear(false) }
+    }
+
+    /// What a controller says as it comes and goes, with the tab bar it is over: hidden there, SwiftUI's is.
+    private func tabs(of controller: UIViewController, _ bar: _HeadlessTabBarHold?, _ say: () -> Void) {
+        guard let bar else { return say() }
+        let tabs = controller.tabBarController ?? {
+            let made = UITabBarController()
+            made._stubValues.set("UITabBarController.tabBar", UITabBar())
+            controller._stubValues.set("UIViewController.tabBarController", made as UITabBarController?)
+            return made
+        }()
+        tabs.tabBar.isHidden = bar.isHidden
+        say()
+        bar.isHidden = tabs.tabBar.isHidden
     }
 }
 
@@ -347,14 +365,6 @@ enum UIKitColors {
         "blue": [0, 0, 1, 1], "cyan": [0, 1, 1, 1], "yellow": [1, 1, 0, 1], "magenta": [1, 0, 1, 1],
         "orange": [1, 0.5, 0, 1], "purple": [0.5, 0, 0.5, 1], "brown": [0.6, 0.4, 0.2, 1], "clear": [0, 0, 0, 0],
     ]
-    /// UIKit's system colours that SwiftUI names too (SwiftUI's `.red` is UIKit's `systemRed`).
-    static let system: [String: Color] = [
-        "systemRed": .red, "systemOrange": .orange, "systemYellow": .yellow, "systemGreen": .green,
-        "systemMint": .mint, "systemTeal": .teal, "systemCyan": .cyan, "systemBlue": .blue,
-        "systemIndigo": .indigo, "systemPurple": .purple, "systemPink": .pink, "systemBrown": .brown,
-        "systemGray": .gray, "label": .primary, "secondaryLabel": .secondary, "tintColor": .accentColor,
-    ]
-
     static func color(of uiColor: UIColor) -> Color {
         let values = uiColor._stubValues
         // withAlphaComponent(_:) replaces the alpha: of components, else of the colour named.
@@ -373,7 +383,8 @@ enum UIKitColors {
             color = Color(name, bundle: nil)
         } else if let name = values.stored("UIColor.system") as? String {
             if let c = fixed[name] { color = Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: c[3]) }
-            else { color = system[name] ?? Color(platformSystemName: name) ?? .clear }
+            // The engine's own, by UIKit's name for it (SwiftUI's `.red` is UIKit's `systemRed`).
+            else { color = name == "tintColor" ? .accentColor : Color(_headlessSystem: name) ?? Color(platformSystemName: name) ?? .clear }
         } else {
             color = .clear
         }

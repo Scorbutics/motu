@@ -11,13 +11,19 @@ import org.robolectric.shadows.ShadowLinux
  *
  * An app hands its native code settings through it (`Os.setenv("X", …)`, then a library's `getenv("X")`).
  * The sandbox binds none of libcore's natives for it, so a set went nowhere. With motu's native bridge
- * built (native libraries run), they are libc's own; without it the sandbox's behaviour stays.
+ * built (native libraries run), or in the browser once WjASM's runtime binds them ([builtin]), they are libc's own;
+ * without either the sandbox's behaviour stays.
  */
 object ProcessEnv {
     private val bridge = System.getProperty("motu.nativeBridge")?.takeIf { it.isNotEmpty() }?.let { File(it, "libmotu_native.so") }
 
-    /** Whether the calls reach libc: the bridge is built, and loaded (once, by [NativeLibs] or here). */
-    val real: Boolean by lazy { bridge?.isFile == true && NativeLibs.loadBridge(bridge) }
+    /** Set by a JVM whose own runtime binds these calls (WjASM's libandroid extension, in the browser): no bridge needed. */
+    @JvmField @Volatile var builtin = false
+
+    private val bridged: Boolean by lazy { bridge?.isFile == true && NativeLibs.loadBridge(bridge) }
+
+    /** Whether the calls reach libc: bound by the JVM's runtime, or the bridge is built and loaded (once, by [NativeLibs] or here). */
+    val real: Boolean get() = builtin || bridged
 
     @JvmStatic external fun set(name: String, value: String, overwrite: Boolean): Int
     @JvmStatic external fun unset(name: String): Int

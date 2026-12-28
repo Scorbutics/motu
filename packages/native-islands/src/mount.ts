@@ -100,7 +100,7 @@ export function mountNative(
       const n = b.steps.filter((st) => !st.skipped);
       line.textContent = b.failed
         ? `The renderer could not start: ${b.failed}`
-        : `${b.inBrowser ? 'Starting Android in this browser' : 'Waiting for the native renderer'} — ${step.label} (${n.indexOf(step) + 1} of ${n.length})`;
+        : `${b.inBrowser ? `Starting ${b.system} in this browser` : 'Waiting for the native renderer'} — ${step.label} (${n.indexOf(step) + 1} of ${n.length})`;
       if (!line.isConnected) frame.replaceChildren(line);
     };
     // Android runs: what is left is this island's own answer, said once it takes more than a moment.

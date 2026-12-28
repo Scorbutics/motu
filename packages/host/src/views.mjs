@@ -259,7 +259,18 @@ aside .motu-home .motu-mark { width: 22px; height: 22px; border-radius: 6px; }
  * `members[focus]` is the lagoon this URL names; the rest is everything else the viewer may see.
  * There is no group id and no manifest, because there is nothing curated left to pin.
  */
-export function lagoonPage({ members, live = false, focus = 0, docTitle = '' }) {
+// A shell served cross-origin isolated that the browser did not isolate: it does not know COEP
+// `credentialless` (server.mjs, COEP_COOKIE). Asked once for require-corp, then reloaded; a browser that
+// isolates neither way is left as it is (the renderer says why), not reloaded again.
+const COEP_FALLBACK = `<script>
+if (!self.crossOriginIsolated && !/(^|; )motu-coep=/.test(document.cookie)) {
+  document.cookie = 'motu-coep=require-corp; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+  location.reload();
+}
+</script>
+`;
+
+export function lagoonPage({ members, live = false, focus = 0, docTitle = '', isolated = false }) {
   const byRepo = new Map();
   members.forEach((m, i) => {
     if (!byRepo.has(m.repo)) byRepo.set(m.repo, []);
@@ -305,7 +316,7 @@ export function lagoonPage({ members, live = false, focus = 0, docTitle = '' }) 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${escapeHtml(docTitle || members[focus]?.title || members[focus]?.slug || 'lagoon')}</title>
-<style>${motuChromeCss()}${SHELL_CSS}</style>
+${isolated ? COEP_FALLBACK : ''}<style>${motuChromeCss()}${SHELL_CSS}</style>
 </head>
 <body>
 <div class="wrap">

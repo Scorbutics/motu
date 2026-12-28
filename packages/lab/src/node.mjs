@@ -3,7 +3,8 @@
 
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createConnection } from 'node:net';
+import { renameSync, writeFileSync } from 'node:fs';
+import { createConnection, createServer } from 'node:net';
 import { createInterface } from 'node:readline';
 
 function fromStreams(readable, writable, onEnd, close) {
@@ -63,6 +64,28 @@ export function connectChannel(host, port, { timeoutMs = 5000 } = {}) {
  */
 export function stdioChannel() {
   return fromStreams(process.stdin, process.stdout, (finish) => process.stdin.on('end', () => finish('motu closed stdin')), () => process.stdin.pause());
+}
+
+/**
+ * The PRODUCT's end over TCP, for one whose stdout is its own (a server's logs): listens on 127.0.0.1,
+ * on `MOTU_LAB_PORT` (0: any), and announces the port in the file `MOTU_LAB_PORT_FILE` names, as the
+ * other adapters' `listen` does.
+ * @returns {Promise<{ port: number, close(): void }>}
+ */
+export function listen(lab, { port = Number(process.env.MOTU_LAB_PORT ?? 0), portFile = process.env.MOTU_LAB_PORT_FILE } = {}) {
+  return new Promise((resolve, reject) => {
+    const server = createServer((socket) => {
+      socket.on('error', () => socket.destroy()); // motu went away; `close` follows
+      lab.serve(fromStreams(socket, socket, (finish) => socket.on('close', () => finish('motu disconnected')), () => socket.end()));
+    });
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', () => {
+      const { port: got } = server.address();
+      // Renamed into place: motu reads the file as soon as it exists.
+      if (portFile) { writeFileSync(`${portFile}.tmp`, String(got)); renameSync(`${portFile}.tmp`, portFile); }
+      resolve({ port: got, close: () => server.close() });
+    });
+  });
 }
 
 /**

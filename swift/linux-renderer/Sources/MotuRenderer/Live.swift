@@ -103,8 +103,9 @@ final class LiveStream {
             if !moving, !still {
                 still = true
                 // After the frames the worker still has: the page reads its islands once they are drawn.
+                let keyboard = Keyboard.isWanted
                 worker.async { [self] in
-                    peer.send(["type": "stream", "state": "still"])
+                    peer.send(["type": "stream", "state": "still", "keyboard": keyboard])
                     lock.lock()
                     timings.report(key)
                     lock.unlock()
@@ -160,7 +161,7 @@ final class LiveStream {
         ticks += 1
         let job = Job(
             tick: ticks, items: shot.items, reaches: reaches, width: width, height: height, damage: rect, full: full,
-            animating: engine.nextFrameIn != nil, engine: engineMs, damageMs: damageMs, handed: Date()
+            animating: engine.nextFrameIn != nil, keyboard: Keyboard.isWanted, engine: engineMs, damageMs: damageMs, handed: Date()
         )
         lock.lock()
         queued += 1
@@ -179,6 +180,7 @@ final class LiveStream {
         let damage: CGRect
         let full: Bool
         let animating: Bool
+        let keyboard: Bool
         let engine: Double
         let damageMs: Double
         let handed: Date
@@ -257,7 +259,7 @@ final class LiveStream {
                 "frame": number, "tick": job.tick,
                 "x": Int(r.minX), "y": Int(r.minY), "w": Int(r.width), "h": Int(r.height),
                 "width": job.width, "height": job.height, "full": job.full && !sent,
-                "animating": job.animating, "keyboard": false,
+                "animating": job.animating, "keyboard": job.keyboard,
                 "timing": [
                     "engine": ms(job.engine), "damage": ms(job.damageMs),
                     "queue": ms(start.timeIntervalSince(job.handed)), "paint": ms(painted.timeIntervalSince(start)),
@@ -451,7 +453,7 @@ extension Renderer {
         let phase = msg["phase"] as? String ?? ""
         let streamed = slots[live.key] ?? slot
         if streamed.touches, let engine = streamed.renderer {
-            touch(msg, phase: phase, engine: engine)
+            engine.touch(msg)
             live.forceFrame(whole: false)
             return
         }
@@ -480,51 +482,5 @@ extension Renderer {
         default:
             break
         }
-    }
-
-    /// One phase of the finger as touches on the engine: `down` and `up` (and `cancel`) carry the finger,
-    /// `move` every finger that moved (`pointers`). Device pixels on the page, points in the view.
-    private func touch(_ msg: Nrp.Message, phase: String, engine: _HeadlessRenderer) {
-        func number(_ v: Any?) -> Double { v as? Double ?? Double(v as? Int ?? 0) }
-        func at(_ m: [String: Any]) -> CGPoint {
-            CGPoint(x: number(m["x"]) / Double(Device.scale), y: number(m["y"]) / Double(Device.scale))
-        }
-        if phase == "scroll" { return wheel(msg, at: at(msg), engine: engine) }
-        let fingers: [[String: Any]] = phase == "move" ? (msg["pointers"] as? [[String: Any]] ?? []) : [msg]
-        let touchPhase: _HeadlessRenderer.TouchPhase
-        switch phase {
-        case "down": touchPhase = .began
-        case "move": touchPhase = .moved
-        case "up": touchPhase = .ended
-        case "cancel": touchPhase = .cancelled
-        default: return
-        }
-        for finger in fingers {
-            engine.touch(touchPhase, id: finger["id"] as? Int ?? 0, at: at(finger))
-        }
-    }
-
-    /// How far a turn of the wheel (one notch: `vscroll` or `hscroll` 1) moves the content, in points.
-    static let pointsPerNotch: CGFloat = 50
-
-    /// The mouse wheel as an iPhone has it: a finger that drags the content under the pointer by the
-    /// wheel's turn, then holds still before it lifts (the content moves, no fling).
-    private func wheel(_ msg: Nrp.Message, at point: CGPoint, engine: _HeadlessRenderer) {
-        func number(_ v: Any?) -> CGFloat { CGFloat(v as? Double ?? Double(v as? Int ?? 0)) }
-        let by = CGSize(width: -number(msg["hscroll"]) * Self.pointsPerNotch, height: number(msg["vscroll"]) * Self.pointsPerNotch)
-        guard by != .zero else { return }
-        // A finger of its own, in the recent past: down, the turn in four steps, held, lifted now.
-        let id = 1_000_000
-        let now = engine.currentTime
-        var t = now - 0.4
-        engine.touch(.began, id: id, at: point, time: t)
-        for step in 1 ... 4 {
-            t += 0.05
-            let f = CGFloat(step) / 4
-            engine.touch(.moved, id: id, at: CGPoint(x: point.x + by.width * f, y: point.y + by.height * f), time: t)
-        }
-        let end = CGPoint(x: point.x + by.width, y: point.y + by.height)
-        engine.touch(.moved, id: id, at: end, time: now - 0.05)
-        engine.touch(.ended, id: id, at: end, time: now)
     }
 }

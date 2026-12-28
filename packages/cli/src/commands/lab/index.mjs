@@ -23,6 +23,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, formatReport, LabRefusal, createProbe, formatProbe, straceArgs } from '@motujs/lab';
 import { spawnChannel, spawnTcpChannel, connectChannel } from '@motujs/lab/node';
+import { declaredCalls, faultSweep } from '@motujs/lab/backend';
 import { color } from '../../lib/util.mjs';
 import { consoleCommand } from './console.mjs';
 
@@ -75,16 +76,22 @@ function opener(argv) {
   return null;
 }
 
-/** A lab evidence file's flows. Node strips TypeScript itself; tsx is the fallback for what it cannot. */
+/**
+ * A lab evidence file's flows. Node strips TypeScript itself; tsx is the fallback for what it cannot.
+ *
+ * `flows` may be a FUNCTION of `{ faultSweep, declaredCalls }`: evidence lives in the product's repository,
+ * where `@motujs/lab` usually does not resolve, so what builds flows is handed to it.
+ */
 async function readLabEvidence(file) {
   try {
     const mod = await import(`file://${file}?t=${Date.now()}`);
+    if (typeof mod.flows === 'function') return mod.flows({ faultSweep, declaredCalls });
     if (mod.flows) return mod.flows;
     throw new Error('exports no `flows`');
   } catch (first) {
     const res = spawnSync(
       process.execPath,
-      ['--import', 'tsx', '--input-type=module', '-e', `const m = await import(${JSON.stringify(`file://${file}`)}); process.stdout.write(JSON.stringify(m.flows ?? null));`],
+      ['--import', 'tsx', '--input-type=module', '-e', `const m = await import(${JSON.stringify(`file://${file}`)}); const { faultSweep, declaredCalls } = await import('@motujs/lab/backend'); const flows = typeof m.flows === 'function' ? m.flows({ faultSweep, declaredCalls }) : m.flows; process.stdout.write(JSON.stringify(flows ?? null));`],
       { encoding: 'utf8', cwd: CLI_PKG },
     );
     if (res.status === 0 && res.stdout && res.stdout !== 'null') return JSON.parse(res.stdout);

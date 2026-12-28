@@ -120,6 +120,8 @@ export type NativeDisplayRequest = { width: number; height: number } | { reset: 
  */
 export interface NativeBoot {
   readonly inBrowser: boolean;
+  /** What runs in the browser: 'iOS' for a renderer page that says `platform=ios`, else 'Android'. */
+  readonly system: 'Android' | 'iOS';
   /** In order. `ms` is set once a step is over; a step the boot went past without reporting is `skipped`. */
   readonly steps: ReadonlyArray<{ readonly id: string; readonly label: string; readonly weight: number; ms?: number; skipped?: boolean }>;
   /** The index of the step under way. */
@@ -153,7 +155,7 @@ export interface NativeCredit {
  */
 export const BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
   ['opening', 'Opening the renderer', 0.5],
-  ['runtime', 'Downloading the Java runtime', 1],
+  ['runtime', 'Downloading Java and the app', 1],
   ['jvm', 'Starting Java', 4],
   ['framework', 'Loading the Android framework', 5],
   ['setup', 'Setting up Android', 1],
@@ -161,6 +163,15 @@ export const BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
   ['application', 'Creating the application', 8],
   ['activity', 'Launching the activity', 9],
   ['screen', 'Drawing the first screen', 2.5],
+];
+/** Said instead of the download's label once the page knows Java was kept from another app or visit. */
+export const JAVA_KEPT_LABEL = 'Downloading the app (Java is already here)';
+/** The same for iOS apps in the browser (a renderer page that says `platform=ios`): one WebAssembly module. */
+export const IOS_BROWSER_BOOT: ReadonlyArray<readonly [string, string, number]> = [
+  ['opening', 'Opening the renderer', 0.3],
+  ['download', 'Downloading the apps', 4],
+  ['start', 'Starting the engine', 1],
+  ['screen', 'Drawing the first screen', 1],
 ];
 /**
  * A renderer PROCESS's start. A renderer hub that starts one for a page says where it is (`booting`

@@ -3,6 +3,10 @@
 // as iOS starts them, their first screen drawn, then the taps asked for.
 //
 //   node launch.mjs build <apps dir> <work dir> owner/name …      one host package, every app in it
+//   node launch.mjs page <apps dir> <work dir> owner/name …       the same apps' sources and bundles for the
+//       browser's build (examples/ios-samples/motu/linux with MOTU_WASM=1, whose PageApps/ is this <work dir>):
+//       page-apps.json, its targets. `owner/name:-Key Value …` gives an app launch arguments, as its Xcode scheme or its
+//       UI tests do (its own sample data, say). MOTU_COREDATA_CODEGEN: motu-coredata-codegen, built for this machine
 //   node launch.mjs shoot <work dir> <owner/name> <out dir> [tap text …]
 //       <out dir>/0.png, 1.png … and what each says (its readable nodes, 0.json …), one after each tap
 //       (`(drag 200,600 200,400)`: a finger from a point to another, lifted there)
@@ -34,11 +38,15 @@ const module = (app) => app.split('/')[1].replace(/\W/g, '_').replace(/^\d/, '_$
 const refuse = (apps) => { for (const a of apps) if (held.includes(a)) { console.error(`${a} is held out`); process.exit(2); } };
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'build' && rest.length >= 3) await build(...[resolve(rest[0]), resolve(rest[1])], rest.slice(2));
+else if (command === 'page' && rest.length >= 3) await build(...[resolve(rest[0]), resolve(rest[1])], rest.slice(2), true);
 else if (command === 'shoot' && rest.length >= 3) await shoot(resolve(rest[0]), rest[1], resolve(rest[2]), rest.slice(3));
 else if (command === 'walk' && rest.length >= 3) await walk(resolve(rest[0]), rest[1], resolve(rest[2]), Number(rest[3] ?? 60));
-else { console.error('usage: launch.mjs build <apps dir> <work dir> owner/name … | shoot <work dir> owner/name <out dir> [tap …] | walk <work dir> owner/name <out dir> [seconds]'); process.exit(2); }
+else { console.error('usage: launch.mjs build|page <apps dir> <work dir> owner/name … | shoot <work dir> owner/name <out dir> [tap …] | walk <work dir> owner/name <out dir> [seconds]'); process.exit(2); }
 
-async function build(appsDir, work, apps) {
+async function build(appsDir, work, apps, page = false) {
+  // `owner/name:-Key Value …`: UserDefaults' argument domain, read by the app before anything is set.
+  const launched = new Map(apps.map((a) => a.split(/:(.*)/s)).map(([a, args]) => [a, [...(args ?? '').matchAll(/-(\S+)\s+(\S+)/g)].map(([, k, v]) => [k, v])]));
+  apps = [...launched.keys()];
   refuse(apps);
   const renderer = join(repo, 'swift/linux-renderer'), host = join(repo, 'examples/ios-samples/motu/linux/.build/host/debug');
   const products = new Set([...readFileSync(join(renderer, 'Package.swift'), 'utf8').matchAll(/(?:name: |^for \(name.*|\(|\), \()"(\w+)"/gm)].flatMap((m) => [...m[0].matchAll(/"(\w+)"/g)].map((x) => x[1])));
@@ -46,12 +54,14 @@ async function build(appsDir, work, apps) {
   const by = { ...aliases, Combine: 'Combine' };
   // The modules an app finds without bringing them: motu's, the toolchain's.
   const swiftc = realpathSync(spawnSync('sh', ['-c', 'command -v swiftc'], { encoding: 'utf8' }).stdout.trim());
-  const have = new Set([...Object.keys(aliases), 'Swift', 'Glibc', 'CoreFoundation', ...[join(dirname(swiftc), '../lib/swift/linux'), join(host, 'Modules')].flatMap((d) => readdirSync(d)).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
+  const have = new Set([...Object.keys(aliases), 'Swift', 'Glibc', 'CoreFoundation', ...(page ? [] : [join(host, 'Modules')]).concat(join(dirname(swiftc), '../lib/swift/linux')).flatMap((d) => readdirSync(d)).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
+  // The browser's Foundation has no networking module of its own (AppleAdditions has it), and no Dispatch.
+  if (page) { for (const m of products) have.add(m); for (const m of ['FoundationNetworking', 'Glibc']) have.delete(m); }
   rmSync(join(work, 'Sources'), { recursive: true, force: true });
-  const targets = [], cTargets = new Set(), entries = [], models = [], hostUses = [], modules = [];
+  const targets = [], cTargets = new Set(), described = [], entries = [], models = [], hostUses = [], modules = [];
   for (const app of apps) {
     const name = module(app), scratch = join(work, 'units', name); rmSync(scratch, { recursive: true, force: true }); mkdirSync(scratch, { recursive: true });
-    const { target: t, units, missing, error } = await appUnits(app, { appsDir, work: scratch, have, codegen: join(host, 'motu-coredata-codegen-tool') });
+    const { target: t, units, missing, error } = await appUnits(app, { appsDir, work: scratch, have, codegen: page ? resolve(process.env.MOTU_COREDATA_CODEGEN) : join(host, 'motu-coredata-codegen-tool') });
     if (error) { console.error(`${app}: ${error}`); process.exit(2); }
     // Each module under a name of its own (`<App>_<Module>`): two apps bring two versions of one package, and
     // an app's Charts is not motu's. Its sources find it by alias.
@@ -91,9 +101,11 @@ async function build(appsDir, work, apps) {
       if (u.app) {
         if (!main && !scene && !delegate) { console.error(`${app}: neither an App, nor a scene delegate, nor an app delegate`); process.exit(2); }
         // Made in the app's own module, where its types need no module's name (Weather has a type Weather).
-        writeFileSync(join(dir, 'MotuEntry.swift'), `import MotuRenderer\n\n@MainActor public let ${name}_motuEntry = ${main ? `MotuIsland(app: { ${main}() })` : scene ? `MotuIsland(sceneDelegate: { ${scene}() }${delegate ? `, appDelegate: { ${delegate}() }` : ''})` : `MotuIsland(appDelegate: { ${delegate}() })`}\n`);
+        const given = launched.get(app).length ? `UserDefaults.standard.register(defaults: [${launched.get(app).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(', ')}]); return ` : '';
+        writeFileSync(join(dir, 'MotuEntry.swift'), `import Foundation\nimport MotuRenderer\n\n@MainActor public let ${name}_motuEntry = ${main ? `MotuIsland(app: { ${given}${main}() })` : scene ? `MotuIsland(sceneDelegate: { ${scene}() }${delegate ? `, appDelegate: { ${delegate}() }` : ''})` : `MotuIsland(appDelegate: { ${delegate}() })`}\n`);
         entries.push(`    "${name}": ${name}_motuEntry,`);
       }
+      described.push({ name: as, of: own, uses: [...uses], defines: u.defines, modules: [...linked].map(([m, n]) => `${m}=${n}`), regex: !!(u.app && t.bareSlashRegex), app: !!u.app, coreData: !!(u.app && t.models.length) });
       const quoted = (l) => `[${[...l].map((x) => `"${x}"`).join(', ')}]`;
       targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted((u.features ?? []).flatMap((f) => f.split(' ')))})`);
       // Its bundle: on iOS every resource is at the top of the app's folder.
@@ -106,6 +118,13 @@ async function build(appsDir, work, apps) {
     // A model is in the bundle under its compiled name, for an app that asks for it by that.
     for (const m of new Set([...t.models, ...packaged])) cpSync(m, join(bundle, `${basename(m, '.xcdatamodeld')}.momd`), { recursive: true });
     for (const m of managed) { models.push(m); const dir = join(work, 'Sources', `${m}_Accessors`); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'Accessors.swift'), ''); targets.push(`.target(name: "${m}_Accessors", dependencies: [.product(name: "CoreData", package: "linux-renderer")])`); hostUses.push(`${m}_Accessors`); }
+  }
+  if (page) {
+    const dir = join(work, 'Sources/PageApps'); mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'PageApps.swift'), `import MotuRenderer\n${apps.map((a) => `import ${module(a)}`).join('\n')}\n\n@MainActor public let pageApps: [String: MotuIsland] = [\n${entries.map((e) => e.replace(/"(\w+)"/, '"$1.App"')).join('\n')}\n]\n`);
+    writeFileSync(join(work, 'page-apps.json'), JSON.stringify(described, null, 1));
+    console.log(`for the page: ${apps.map(module).join(', ')}`);
+    return;
   }
   const host_ = join(work, 'Sources/AppsHost'); mkdirSync(host_, { recursive: true });
   writeFileSync(join(host_, 'main.swift'), `import MotuRenderer\nimport SwiftUI\n${modules.map((m) => `import ${m}`).join('\n')}\n\nMotuLagoon(registry: [\n${entries.join('\n')}\n]).run()\n`);

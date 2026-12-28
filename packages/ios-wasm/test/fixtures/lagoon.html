@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lagoon test page</title>
+</head>
+<body>
+  <!-- A lagoon on another origin, framing the iOS page as a bridge: the same messages as the Android web lagoon. -->
+  <script type="module">
+    const params = new URLSearchParams(location.search);
+    const renderer = params.get('renderer');
+    const frame = document.createElement('iframe');
+    frame.allow = 'cross-origin-isolated';
+    frame.width = 402;
+    frame.height = 874;
+    frame.src = `${renderer}/?bridge&lagoon=${encodeURIComponent(location.origin)}`;
+    const lagoon = window.lagoon = { ready: false, credit: null, progress: [], failed: null, replies: [] };
+    let seq = 0;
+    const waiting = new Map(); // seq -> resolve, on its settled or error reply
+    addEventListener('message', (e) => {
+      if (e.source !== frame.contentWindow) return;
+      const d = e.data;
+      if (d.motuNrpReady) lagoon.ready = true;
+      else if (d.motuNrpCredit) lagoon.credit = d.motuNrpCredit;
+      else if (d.motuNrpProgress) lagoon.progress.push(d.motuNrpProgress);
+      else if (d.motuNrpFailed) lagoon.failed = d.motuNrpFailed;
+      else if (typeof d.motuNrp === 'string') {
+        const reply = JSON.parse(d.motuNrp);
+        lagoon.replies.push(reply);
+        if (['settled', 'error', 'ready'].includes(reply.type)) { waiting.get(reply.seq)?.(reply); waiting.delete(reply.seq); }
+      }
+    });
+    lagoon.send = (message) => new Promise((resolve) => {
+      const m = { ...message, seq: ++seq };
+      waiting.set(m.seq, resolve);
+      frame.contentWindow.postMessage({ motuNrp: JSON.stringify(m) }, renderer);
+    });
+    document.body.append(frame);
+  </script>
+</body>
+</html>

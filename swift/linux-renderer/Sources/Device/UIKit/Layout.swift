@@ -192,6 +192,7 @@ public enum UIKitLayout {
 
 // (Left as written: optimizing `space as? UIView` here crashes the compiler, Swift 6.3.3.)
 extension UIView {
+    // (Not optimized: Swift 6.3.3 stops specializing the `any` for WebAssembly, "found verification error".)
     @_optimize(none) public func convert(_ point: CGPoint, to space: any UICoordinateSpace) -> CGPoint { convert(point, to: space as? UIView) }
     @_optimize(none) public func convert(_ point: CGPoint, from space: any UICoordinateSpace) -> CGPoint { convert(point, from: space as? UIView) }
     @_optimize(none) public func convert(_ rect: CGRect, to space: any UICoordinateSpace) -> CGRect { convert(rect, to: space as? UIView) }

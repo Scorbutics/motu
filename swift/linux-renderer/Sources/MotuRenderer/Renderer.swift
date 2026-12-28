@@ -7,66 +7,6 @@ import MotuRaster
 import SwiftUI
 import UIKit
 
-/// The device the Linux frames are drawn for: the iOS oracle's (an iPhone 16 Pro in the Simulator, as
-/// its `display` answer records), so a frame from either can be laid over the other.
-///
-/// Another device (the iPad of the environment matrix) is MOTU_DEVICE: a profile of oracle/devices.json,
-/// each value as the oracle's capture on that device answered it (`display`, `environment.safeArea`).
-enum Device {
-    /// The profile MOTU_DEVICE names (MOTU_DEVICES: the file, else oracle/devices.json beside the
-    /// repo's swift/), or nil for the phone.
-    private static let profile: [String: Any]? = {
-        guard let name = ProcessInfo.processInfo.environment["MOTU_DEVICE"], !name.isEmpty, name != "iphone" else { return nil }
-        let path = ProcessInfo.processInfo.environment["MOTU_DEVICES"]
-            ?? URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../oracle/devices.json").path
-        guard let data = FileManager.default.contents(atPath: path),
-              let all = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-              let devices = all["devices"] as? [String: Any], let profile = devices[name] as? [String: Any] else {
-            fatalError("MOTU_DEVICE=\(name): no such device in \(path)")
-        }
-        // Measured, never guessed: a profile the oracle has not answered for yet cannot be drawn.
-        for key in ["width", "height", "density", "safeArea", "statusBarHeight", "sizeClass"] where profile[key] == nil {
-            fatalError("MOTU_DEVICE=\(name): \(key) is not measured yet (\(path): from the device's capture)")
-        }
-        return profile
-    }()
-    private static func value(_ key: String, _ phone: CGFloat) -> CGFloat {
-        (profile?[key] as? Double).map { CGFloat($0) } ?? phone
-    }
-    static let name = (profile?["name"] as? String) ?? "iPhone 16 Pro"
-    static let width: CGFloat = value("width", 402)
-    static let height: CGFloat = value("height", 874)
-    static let scale: CGFloat = value("density", 3)
-    /// What the status bar and the home indicator keep clear on that phone.
-    static let safeArea: EdgeInsets = {
-        guard let a = profile?["safeArea"] as? [Double], a.count == 4 else { return EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0) }
-        return EdgeInsets(top: a[0], leading: a[1], bottom: a[2], trailing: a[3])
-    }()
-    /// Where the status bar ends: where a navigation bar begins (the oracle: a navigation stack's bar
-    /// at 56.33 in the window, whether the stack fills the screen or begins lower).
-    static let statusBarHeight: CGFloat = value("statusBarHeight", 56 + 1.0 / 3)
-    /// Horizontal and vertical size classes, as the oracle's traits say (a phone in portrait: compact, regular).
-    static let sizeClasses: (UserInterfaceSizeClass, UserInterfaceSizeClass) = {
-        let named = (profile?["sizeClass"] as? [String]) ?? ["compact", "regular"]
-        let of = { (s: String) -> UserInterfaceSizeClass in s == "regular" ? .regular : .compact }
-        return (of(named.first ?? "compact"), of(named.last ?? "regular"))
-    }()
-    /// The window every view is drawn in, an island in its own frame too: the iOS host puts that
-    /// frame at the window's top and gives its content no safe area, but a navigation stack inside
-    /// still lays out its bar and content in the window (as UIKit's navigation controller does).
-    static let window = _HeadlessWindow(size: CGSize(width: width, height: height), safeArea: safeArea, statusBarHeight: statusBarHeight)
-    /// The phone's region, as the oracle's simulator records it (its `locale`). Not the process's:
-    /// Foundation on Linux reads no locale from the environment (`Locale.current` is en_001).
-    /// An app that is not in English is in its own language on that phone, its dates too (motu's recording of
-    /// Racoon-Account-Book, run 51936490132: 2026年12月26日).
-    static let locale: Locale = {
-        guard let own = Bundle.main.object(forInfoDictionaryKey: "CFBundleDevelopmentRegion") as? String, own != "en",
-              let language = Locale(identifier: own).language.languageCode?.identifier, language != "en",
-              !Bundle.main.localizations.contains(where: { $0 == "en" || $0.hasPrefix("en-") || $0.hasPrefix("en_") }) else { return Locale(identifier: "en_US") }
-        return Locale(identifier: "\(language)_US")
-    }()
-}
-
 /// The renderer: the lagoon's requests, one at a time, on the main thread. The same protocol and the
 /// same answers as the iOS renderer (../../Sources/MotuRenderer/Renderer.swift), drawn differently:
 /// each arrangement is an OpenSwiftUI view graph with no window (`_HeadlessRenderer`); what it draws
@@ -201,10 +141,18 @@ final class Renderer {
                 try pointer(msg, slot: slot, live: live)
                 return ["type": "settled", "seq": seq, "slot": name, "live": true]
             }
-            guard action == "tap" else {
-                throw Contradicted("the Linux renderer answers settled taps only, not '\(action)', as the iOS renderer does")
+            if action == "key" || action == "text" {
+                try MainActor.assumeIsolated { try Keyboard.type(msg, action: action) }
+                if let live, live.conn == conn {
+                    live.forceFrame(whole: false)
+                    return ["type": "settled", "seq": seq, "slot": name, "live": true]
+                }
+                return settled(slot, seq: seq)
             }
-            try tap(slot, node: msg["node"] as? Int, text: msg["text"] as? String)
+            guard action == "tap" else {
+                throw Contradicted("the Linux renderer answers taps and typing, not '\(action)', as the iOS renderer does")
+            }
+            try tap(slot, msg)
             return settled(slot, seq: seq)
         case "app":
             return try app(msg, conn: conn, seq: seq)
@@ -330,54 +278,13 @@ final class Renderer {
             out["at"] = rect(at)
             out["places"] = places.mapValues(rect)
         }
-        // What the app asked its device's services since the last answer, and the knobs they answered by
-        // (Android's `happened` device events and `device`): the What-happened panel's lines.
-        let happened = Witnesses.take()
-        if !happened.isEmpty { out["happened"] = happened }
-        let knobs = Knobs.state
-        if !knobs.isEmpty { out["device"] = knobs }
+        Phone.services(in: &out)
         return out
     }
 
-    /// A tap, as VoiceOver's double tap: the node's own action. By the node's index in the tree last
-    /// answered, or by its text (exact first, then contained).
-    func tap(_ slot: Slot, node: Int?, text: String?) throws {
-        // `@x,y`: a finger at that point, for a control whose words say too little.
-        if let point = text.flatMap(Self.point), node == nil {
-            guard let renderer = slot.screen?.renderer ?? slot.renderer else { throw Contradicted("\(slot.target) is not drawn yet") }
-            let taken = renderer.touch(.began, id: 0, at: point)
-            _ = renderer.renderFrame(after: 0.05)
-            renderer.touch(.ended, id: 0, at: point)
-            guard taken else { throw Contradicted("nothing takes a touch at \(text ?? "")") }
-            return
-        }
-        let (target, renderer) = try find(slot, node: node, text: text, "tap")
-        // On an app's screen a button is touched at its middle, as XCTest's `tap()` does: a gesture in its label goes before
-        // it (WaterMe's plants). A toggle is not: there the middle is beside the switch.
-        if slot.touches, target.role == "button", !target.isToggle, target.bounds.count == 4, touch(target, renderer) { return }
-        if renderer.performAccessibilityAction(on: target.engineID) { return }
-        // An element with no action of its own: VoiceOver touches the screen at its middle, which an app
-        // that takes the finger has gestures for (a row with `onTapGesture`).
-        guard slot.touches, target.bounds.count == 4 else {
-            throw Contradicted("'\(target.text)' did not act when activated: it is not a control VoiceOver could use either")
-        }
-        guard touch(target, renderer) else { throw Contradicted("'\(target.text)' has no action, and nothing takes a touch at its middle") }
-    }
-
-    /// A finger on an element's middle, where that is on the screen; whether anything took it.
-    private func touch(_ target: Semantics.Node, _ renderer: _HeadlessRenderer) -> Bool {
-        let b = target.bounds.map { CGFloat($0) / Device.scale }
-        let middle = CGPoint(x: b[0] + b[2] / 2, y: b[1] + b[3] / 2)
-        guard CGRect(x: 0, y: 0, width: Device.width, height: Device.height).contains(middle),
-              renderer.touch(.began, id: 0, at: middle) else { return false }
-        _ = renderer.renderFrame(after: 0.05)
-        renderer.touch(.ended, id: 0, at: middle)
-        return true
-    }
-
-    private static func point(_ text: String) -> CGPoint? {
-        let parts = text.dropFirst().split(separator: ",").compactMap { Double($0) }
-        return text.hasPrefix("@") && parts.count == 2 ? CGPoint(x: parts[0], y: parts[1]) : nil
+    /// A tap on an island's node: its own action, in its region's arrangement when it is in one.
+    func tap(_ slot: Slot, _ msg: Nrp.Message) throws {
+        try _HeadlessRenderer.tap(msg, among: slot.nodes, of: slot.target, on: slot.screen?.renderer ?? slot.renderer, touches: slot.touches)
     }
 
     /// A finger that goes down most of the screen in half a second.
@@ -398,26 +305,11 @@ final class Renderer {
     /// Types into a field, named as a tap names a control, or into the only one there is.
     func type(_ typed: String, _ slot: Slot, node: Int?, into: String?) throws {
         let fields = slot.nodes.filter(\.editable)
-        let (target, renderer) = try find(slot, node: node ?? (into == nil && fields.count == 1 ? fields[0].id : nil), text: into, "type into")
+        let (target, renderer) = try _HeadlessRenderer.find(
+            node ?? (into == nil && fields.count == 1 ? fields[0].id : nil), into, "type into",
+            among: slot.nodes, of: slot.target, on: slot.screen?.renderer ?? slot.renderer
+        )
         guard renderer.type(typed, into: target.engineID) else { throw Contradicted("'\(target.text)' is not a field") }
-    }
-
-    private func find(_ slot: Slot, node: Int?, text: String?, _ what: String) throws -> (Semantics.Node, _HeadlessRenderer) {
-        let nodes = slot.nodes
-        let target: Semantics.Node?
-        if let node {
-            target = nodes.first { $0.id == node }
-        } else if let text {
-            target = nodes.first { $0.text == text } ?? nodes.first { $0.text.contains(text) }
-        } else {
-            throw Contradicted("a \(what == "tap" ? "tap" : "text") names a node or a text")
-        }
-        guard let target else {
-            throw Contradicted("nothing to \(what) at \(node.map { "node \($0)" } ?? "'\(text ?? "")'") in \(slot.target); it shows: \(nodes.map(\.text).joined(separator: " | "))")
-        }
-        if target.disabled { throw Contradicted("'\(target.text)' is disabled") }
-        guard let renderer = slot.screen?.renderer ?? slot.renderer else { throw Contradicted("\(slot.target) is not drawn yet") }
-        return (target, renderer)
     }
 
     func px(_ v: CGFloat) -> Int { Int((v * Device.scale).rounded()) }
@@ -458,40 +350,8 @@ struct Frame {
     var places: [String: CGRect] = [:]
 }
 
-/// The view with the phone's settings, as a platform host puts them in its environment: the root a
-/// renderer is made with, and every root it is updated to (a root without them is another view, and
-/// would lose the phone's locale and window at its first update).
-func onPhone(_ view: AnyView) -> AnyView {
-    let phone = view.environment(\.locale, Device.locale).environment(\._headlessWindow, Device.window)
-    // The engine's own default is regular in both, an iPad's: a phone in portrait is compact in width
-    // (the oracle's traits), or an app that adapts shows its iPad layout and its sheets an iPad's form.
-    return AnyView(phone.environment(\.horizontalSizeClass, Device.sizeClasses.0).environment(\.verticalSizeClass, Device.sizeClasses.1))
-}
-
-/// A renderer that builds its accessibility tree: what the lagoon reads, and what a tap acts on.
-/// `touches`: the finger reaches the view's gestures (the app on the phone screen, used live).
-private func makeRenderer(_ view: AnyView, width: CGFloat, height: CGFloat? = nil, safeArea: EdgeInsets = EdgeInsets(), touches: Bool = false) -> _HeadlessRenderer {
-    let renderer = _HeadlessRenderer(rootView: onPhone(view), width: width, height: height, scale: Device.scale, safeArea: safeArea, touches: touches)
-    renderer.enableAccessibility()
-    return renderer
-}
-
-/// Renders until two passes draw the same thing (a state set while drawing, as a navigation title,
-/// takes a pass to show): five at most. An app's animation that never ends draws something else at each
-/// pass: `app` stops where it is after the pass that has been through ten seconds of it.
-private func settle(_ renderer: _HeadlessRenderer, app: Bool = false) -> _HeadlessSnapshot {
-    let encoder = JSONEncoder()
-    var last = renderer.render()
-    var lastData = try? encoder.encode(last)
-    for _ in 0..<4 {
-        if app, renderer.isEndless { return last }
-        let next = renderer.render()
-        let data = try? encoder.encode(next)
-        if data == lastData { return next }
-        (last, lastData) = (next, data)
-    }
-    return last
-}
+/// What two passes are compared by, until they draw the same.
+private func encoded(_ snapshot: _HeadlessSnapshot) -> Data? { try? JSONEncoder().encode(snapshot) }
 
 /// A region's root, composed for one page: the app's arrangement at the device's size, every placed
 /// island in its place.
@@ -520,7 +380,7 @@ final class Screen {
             return frame(renderer.renderFrame(after: live), places: places, nodes: [])
         }
         compose()
-        return frame(settle(renderer!), places: places, nodes: renderer!.accessibilityNodes())
+        return frame(renderer!.settle(encoded), places: places, nodes: renderer!.accessibilityNodes())
     }
 
     /// The arrangement as it is now, every island in its place, handed to the engine (made the first
@@ -540,7 +400,7 @@ final class Screen {
         if let renderer {
             renderer.update(rootView: onPhone(view))
         } else {
-            renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea)
+            renderer = .onDevice(view, fillsScreen: true)
         }
     }
 
@@ -615,18 +475,16 @@ final class Slot {
             return fitted(snapshot, nodes: { [] })
         }
         compose()
-        return fitted(settle(renderer!, app: island.fillsScreen), nodes: { self.renderer!.accessibilityNodes() })
+        return fitted(renderer!.settle(app: island.fillsScreen, encoded), nodes: { self.renderer!.accessibilityNodes() })
     }
 
     /// The view as it is now, handed to the engine (made the first time): rendered by whoever renders next.
     func compose() {
         if let renderer {
             renderer.update(rootView: onPhone(view))
-        } else if island.fillsScreen {
-            renderer = makeRenderer(view, width: Device.width, height: Device.height, safeArea: Device.safeArea, touches: touches)
         } else {
-            renderer = makeRenderer(view, width: Device.width)
-            renderer?.roundsFittingHeightUp = true
+            renderer = .onDevice(view, fillsScreen: island.fillsScreen, touches: touches)
+            renderer?.roundsFittingHeightUp = !island.fillsScreen
         }
     }
 

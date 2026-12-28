@@ -54,6 +54,15 @@ export function absolute(d) {
         out.push(['C', ...c1, ...c2, x, y]); lastC = c2;
         break;
       }
+      case 'A': {
+        // Its two flags may be packed with what follows them ("0 01.6").
+        const [rx, ry, turn] = [num(), num(), num()];
+        const flag = () => { const f = tokens[i][0]; tokens[i] = tokens[i].slice(1); if (!tokens[i]) i++; return f === '1'; };
+        const large = flag(), sweep = flag(), tx = ox + num(), ty = oy + num();
+        for (const c of arc(x, y, rx, ry, turn, large, sweep, tx, ty)) { out.push(['C', ...c]); lastC = null; }
+        x = tx; y = ty;
+        break;
+      }
       case 'Q': case 'T': {
         const q = cmd.toUpperCase() === 'Q' ? [ox + num(), oy + num()] : lastQ ? [2 * x - lastQ[0], 2 * y - lastQ[1]] : [x, y];
         x = ox + num(); y = oy + num();

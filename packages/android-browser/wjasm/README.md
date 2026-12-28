@@ -10,6 +10,7 @@ only the JVM: everything that makes it run motu's Android renderer is here.
 | `robo/` | Robolectric with motu's renderer on WjASM: `run-node.sh` (run, snapshot, restore; `nrp-node.js`, its plugin of WjASM's Node runner), its patches (`build-patches.sh`, `build-direct.sh`, `build-page.sh`), the recorded tours (`*.nrp`), `pack-reads.js` |
 | `stage-web.js` | A lagoon's build as one directory, for `motu lagoon publish --native-web` |
 | `bench/`, `aot-lists/` | Benches of the example apps, and the hot lists of the ahead-of-time stopgap |
+| `bench/gl-check.js` | Fails unless a lagoon's live view draws on the GPU: run it on every build before publishing (the CPU fallback shows the same screen) |
 | `page/` | motu's protocol on WjASM's page, as its plugin (`&plugin=`): `motu.js` answers the lagoon (`&bridge`) or plays a script (`&script`); `frames-device.js` is `/dev/motu-frames` and `/dev/motu-gl` |
 | `wjasm.js`, `app.js`, `env.sh` | Where WjASM is, and the app (`APP`, `CLASSPATH_FILE`, `WEBN`, `JVM_MOUNTS`: the environment, then `local.env` here, not committed) |
 
@@ -83,12 +84,30 @@ VITE_MOTU_NATIVE_URL='http://127.0.0.1:8870/snap/web/index.html?mode=restore&sit
 
 android-hello's snapshot is about 325 MB stored and 74 MB with brotli; the legacy example's, 455 MB.
 To publish it with the lagoon, stage it as one directory and hand that to motu. motu reads it as a
-`native-web-tree/1` build (`packages/cli/src/lib/native-web.mjs`).
+`native-web-tree/1` build (`packages/cli/src/lib/native-web.mjs`). `build/lagoon-web` is where the examples'
+`lagoon.config.json` (`native.web`) looks, so a plain publish carries it, beside the server renderer when one is
+declared: ONE lagoon per app, whose viewer picks where it runs. Not a second slug for the WASM build.
 
 ```sh
-node $M/stage-web.js out/web-lagoon out/aot/snaps/lagoon.snap out/aot/lagoon.files
-motu lagoon publish --remote <host> --native-web $WJASM/out/web-lagoon   # from the app's motu folder
+node $M/stage-web.js $APP/motu/android/build/lagoon-web out/aot/snaps/lagoon.snap out/aot/lagoon.files
+motu lagoon publish --remote <host>   # from the app's motu folder
 ```
+
+What an app does for the first time after the snapshot reads its code file by file while the page waits: a first
+tap on a text field, a menu. So the tour should use the app as a person would, and what is left comes in the
+background once the app runs:
+
+```sh
+# steps (tap, text, back, …: robo/tour.js) added before the tour's last launch; then the snapshot and replay above
+node $M/robo/tour.js warm.nrp steps.txt > longer.nrp
+# AHEAD: what longer sessions read (JVM_READS), in parts of 1 MB beside the pack
+AHEAD=out/aot/more-reads.json node $M/stage-web.js $APP/motu/android/build/lagoon-web out/aot/snaps/lagoon.snap out/aot/lagoon.files
+```
+
+`window.__spike.info.missFetches` in the renderer's page counts what still made it wait: 0 is the aim.
+
+An app whose motu project is not inside its Gradle root (`motuHome` in motu.gradle) names it: `MOTU_HOME`,
+its `motu/android` folder, for these scripts and for `stage.mjs`.
 
 The staged directory holds:
 - the page, the runtime, the snapshot and its pack, at the paths the page uses;

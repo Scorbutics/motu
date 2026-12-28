@@ -25,6 +25,16 @@ export interface Drawing {
 export const SLOW_STEP_MS = 20_000;
 /** And for this long: most likely it never will. */
 export const STUCK_STEP_MS = 45_000;
+/** A renderer in the browser that fetched files this recently is loading, however long its request takes. */
+const LOADING_MS = 5_000;
+/** A request that has loaded files for this long says so. */
+const LOADING_SHOWN_MS = 2_000;
+
+/** What a renderer in this browser is at: `ms` on its request, files last fetched for it `sinceFetch` ms ago. */
+export function browserHealth(ms: number, sinceFetch: number): 'ok' | 'stuck' | 'loading' {
+  if (sinceFetch < Math.min(ms, LOADING_MS)) return ms > LOADING_SHOWN_MS ? 'loading' : 'ok';
+  return ms > STUCK_STEP_MS ? 'stuck' : 'ok';
+}
 
 /** `dev.example.hello.BalanceListKt.BalanceList` -> `balance list`; `com.example:layout/row_item` -> `row item`. */
 export function partName(target: string): string {

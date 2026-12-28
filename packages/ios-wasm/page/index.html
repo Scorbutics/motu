@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iOS engine in the browser</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; padding: 16px; font: 14px system-ui, sans-serif; background: #f4f4f6; color: #111; }
+    @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+    #screen { display: block; background: white; outline: none; touch-action: none; max-width: 100%; }
+    #status { margin-top: 8px; opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="1206" height="600" aria-label="The island, drawn by the iOS engine"></canvas>
+  <div id="status">loading…</div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

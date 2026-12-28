@@ -131,11 +131,16 @@ let stubbed: [Stubbed] = [
 // END generated stubs
 ]
 
+// MOTU_WASM=1: the browser's renderer (packages/ios-wasm). MotuRenderer is then the registry's
+// API and Browser/, the module a page calls: no socket, no raster, no threads, which WASI does not have.
+let wasm = ProcessInfo.processInfo.environment["MOTU_WASM"] == "1"
+
 let package = Package(
     name: "MotuLinux",
     products: [
         .library(name: "SwiftUI", targets: ["SwiftUI"]),
         .library(name: "Combine", targets: ["MotuCombine"]),
+        .library(name: "Dispatch", targets: ["MotuDispatch"]),
         .library(name: "Observation", targets: ["Observation"]),
         .library(name: "MotuOS", targets: ["MotuOS"]),
         .library(name: "MotuOSLog", targets: ["MotuOS", "MotuOSLog"]),
@@ -153,11 +158,13 @@ let package = Package(
     ],
     targets: [
         .target(name: "MotuProtocol"),
+        .target(name: "MotuDispatch", dependencies: ["MotuCombine"]),
         .target(name: "MotuCombine", dependencies: [
             "AppleAdditions",
             .product(name: "OpenCombine", package: "OpenCombine"),
-            .product(name: "OpenCombineFoundation", package: "OpenCombine"),
-            .product(name: "OpenCombineDispatch", package: "OpenCombine"),
+            // Neither builds for WASI: it has no Dispatch and no run loop.
+            .product(name: "OpenCombineFoundation", package: "OpenCombine", condition: .when(platforms: [.linux, .macOS])),
+            .product(name: "OpenCombineDispatch", package: "OpenCombine", condition: .when(platforms: [.linux, .macOS])),
         ]),
         // `os` and `OSLog`, by alias (`-module-alias os=MotuOS`, `OSLog=MotuOSLog`), as Combine is: a module named os would
         // turn on the engine's own `#if canImport(os)` parts.
@@ -166,7 +173,8 @@ let package = Package(
         .target(name: "Observation", dependencies: [.product(name: "OpenObservation", package: "OpenObservation")]),
         // With UIKit (the generated stub): UIViewRepresentable and UIViewControllerRepresentable, as
         // SwiftUI declares them (Sources/SwiftUI/UIKitHosting.swift).
-        .target(name: "SwiftUI", dependencies: ["MotuCombine", "Observation", "UIKit", "MotuQuartzCore", "MotuCoreText", "UniformTypeIdentifiers", "AppleAdditions", "AppleStubs", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
+        .target(name: "CMotuInit"),
+        .target(name: "SwiftUI", dependencies: ["CMotuInit", "MotuCombine", "Observation", "UIKit", "MotuQuartzCore", "MotuCoreText", "UniformTypeIdentifiers", "AppleAdditions", "AppleStubs", .product(name: "OpenSwiftUI", package: "OpenSwiftUI")]),
         .systemLibrary(
             name: "CMotuText",
             pkgConfig: "harfbuzz",
@@ -178,7 +186,21 @@ let package = Package(
         .target(name: "MotuRaster", dependencies: ["CMotuText"], swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]),
         // The lab's determinism: Swift's random stream, fixed (shared with the iOS lab build).
         .target(name: "MotuLab"),
-        .target(name: "MotuRenderer", dependencies: [
+        wasm ? .target(name: "MotuRenderer", dependencies: [
+            "MotuProtocol",
+            "AppleStubs",
+            "SwiftUI",
+            "UIKit",
+            .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
+        ], sources: ["MotuIsland.swift", "Device.swift", "Keyboard.swift", "Log.swift", "Phone.swift", "Semantics.swift", "Browser"], linkerSettings:
+            ["signal", "mman", "process-clocks", "getpid"].map { .linkedLibrary("wasi-emulated-\($0)") } + [
+                // A WASI reactor: the page calls its exports, nothing runs at start. The stack: 8 MB. The linker's
+                // own 64 kB is overrun by a nested layout, over the app's data. First in memory, so an overrun
+                // stops there. The table: what a second module calls back (packages/ios-kmp's Kotlin). Foundation is linked statically: where AppleAdditions has a
+                // function by one of its symbols (Files.swift), the first, ours, is the one.
+                .unsafeFlags(["-Xclang-linker", "-mexec-model=reactor", "-Xlinker", "--strip-debug", "-Xlinker", "--export-table", "-Xlinker", "--allow-multiple-definition",
+                              "-Xlinker", "-z", "-Xlinker", "stack-size=8388608", "-Xlinker", "--stack-first", "-Xlinker", "--global-base=8388608"]),
+            ]) : .target(name: "MotuRenderer", dependencies: [
             "MotuProtocol",
             "MotuRaster",
             "MotuLab",
@@ -186,7 +208,7 @@ let package = Package(
             "SwiftUI",
             "UIKit",
             .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
-        ]),
+        ], exclude: ["Browser"]),
         .testTarget(name: "MotuRasterTests", dependencies: ["MotuRaster"]),
     ],
     cxxLanguageStandard: .cxx20
@@ -195,10 +217,11 @@ let package = Package(
 package.targets.append(.target(name: "AppleStubs", path: "Sources/Device/AppleStubs"))
 // What iOS's Foundation has and Linux's does not (ListFormatter…), done for real: app files import it
 // implicitly, as they get it from Foundation on iOS (the hosts' `-import-module AppleAdditions`).
-package.targets.append(.target(name: "AppleAdditions", path: "Sources/Device/AppleAdditions"))
+// (With MotuCombine for a page: the queues its timers and operations run on.)
+package.targets.append(.target(name: "AppleAdditions", dependencies: wasm ? ["MotuCombine"] : [], path: "Sources/Device/AppleAdditions"))
 package.products.append(.library(name: "AppleAdditions", targets: ["AppleAdditions"]))
 // CoreGraphics by another name, as QuartzCore below: the engine's, and what else apps name of it.
-package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))
+package.targets.append(.target(name: "MotuCoreGraphics", dependencies: ["AppleAdditions", "CMotuInit", .product(name: "OpenCoreGraphicsShims", package: "OpenCoreGraphics")], path: "Sources/Device/CoreGraphics"))
 package.products.append(.library(name: "MotuCoreGraphics", targets: ["MotuCoreGraphics"]))
 // CoreText too: the engine asks `canImport(CoreText)`.
 package.targets.append(.target(name: "MotuCoreText", dependencies: ["AppleAdditions", "MotuCoreGraphics"], path: "Sources/Device/CoreText"))

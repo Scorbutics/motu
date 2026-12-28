@@ -12,25 +12,26 @@ public import UniformTypeIdentifiers
 
 // MARK: - UIApplicationDelegateAdaptor
 
-/// The app's delegate, made with the app and told that it launched, as iOS does. It gets no other
-/// callback: there is no push, no background, no other scene.
+/// The app's delegate, made with the app and told that it launched, as iOS does (AppDelegate.swift). It
+/// gets no other callback: there is no push, no background, no other scene.
 @MainActor
 @preconcurrency
 @propertyWrapper
 public struct UIApplicationDelegateAdaptor<DelegateType: NSObject & UIApplicationDelegate>: DynamicProperty {
-    public let wrappedValue: DelegateType
+    private let made: DelegateType?
 
-    /// `make`: Linux's NSObject cannot be made from its type alone. An app writes only the type
-    /// (`@UIApplicationDelegateAdaptor(AppDelegate.self)`); objc-free.mjs writes the rest.
+    public var wrappedValue: DelegateType { made ?? AppDelegates.delegate(DelegateType.self) }
+
+    /// The type alone, as an app writes it: the delegate is made from it when first asked for (at the
+    /// latest when the app launches, before its body is read).
+    public init(_ delegateType: DelegateType.Type = DelegateType.self) {
+        made = nil
+    }
+
+    /// `make`: what objc-free.mjs writes for an app whose delegate is a Swift class, which Linux's NSObject
+    /// cannot make from its type alone.
     public init(_ delegateType: DelegateType.Type = DelegateType.self, make: () -> DelegateType) {
-        // One delegate an app, however often its App value is made again.
-        if let made = UIApplication.shared.delegate as? DelegateType { wrappedValue = made; return }
-        let delegate = make()
-        wrappedValue = delegate
-        UIApplication.shared.delegate = delegate
-        let app: any UIApplicationDelegate = delegate
-        _ = app.application(UIApplication.shared, willFinishLaunchingWithOptions: nil)
-        _ = app.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
+        made = withoutActuallyEscaping(make) { AppDelegates.delegate(DelegateType.self, make: $0) }
     }
 }
 

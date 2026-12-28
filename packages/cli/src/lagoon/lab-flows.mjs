@@ -17,6 +17,7 @@
 import { LabClient, LabRefusal, LabUnreachable, judgeExpect } from '@motujs/lab';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { expectCallsMismatches } from '../lib/expect-calls.mjs';
+import { wireEvidence } from '../lib/evidence-json.mjs';
 import { ENVIRONMENTAL } from '../commands/verify/report.mjs';
 
 /**
@@ -110,7 +111,7 @@ export async function driveRegionFlows(page, { id, scenarios = [], chartWith = n
     try {
       await client.enter('region', {
         id,
-        ...(scenario.seed ? { seed: scenario.seed } : {}),
+        ...(scenario.seed ? { seed: wireEvidence(scenario.seed) } : {}),
         ...(scenario.world ? { world: scenario.world } : {}),
         ...(scenario.dock ? { dock: scenario.dock } : {}),
         ...(scenario.__nullIsland ? { nullIsland: { slot: scenario.__nullIsland.slot, mode: scenario.__nullIsland.mode ?? null } } : {}),
@@ -183,8 +184,8 @@ export async function driveRegionFlows(page, { id, scenarios = [], chartWith = n
     const settleStarted = Date.now();
     try {
       await client.fire('step', {
-        ...(st.__seedNow ? { seedNow: seed } : {}),
-        ...(st.emit ? { emit: { slot: st.emit.slot, event: st.emit.event, ...(st.emit.detail !== undefined ? { detail: st.emit.detail } : {}) } } : st.provide ? { provide: st.provide } : st.click ? { click: String(st.click) } : {}),
+        ...(st.__seedNow ? { seedNow: wireEvidence(seed) } : {}),
+        ...(st.emit ? { emit: { slot: st.emit.slot, event: st.emit.event, ...(st.emit.detail !== undefined ? { detail: wireEvidence(st.emit.detail) } : {}) } } : st.provide ? { provide: wireEvidence(st.provide) } : st.click ? { click: String(st.click) } : {}),
         budgetMs,
       });
     } catch (e) {

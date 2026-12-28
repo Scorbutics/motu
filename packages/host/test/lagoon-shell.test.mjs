@@ -50,6 +50,27 @@ t('a manifest URL is gone', (await fetch(`${base}/m/abc/`)).status === 404);
 t('the group API is gone', (await fetch(`${base}/api/group?name=x`, { method: 'POST', headers: { authorization: 'Bearer T' }, body: '[]' })).status === 404);
 t('the groups API is gone', (await fetch(`${base}/api/groups`)).status === 404);
 
+// A browser without COEP credentialless (Safari, Firefox for Android) is not isolated by the default: the shell asks
+// for require-corp with a cookie, and the shell and its frames answer by it.
+{
+  const coep = (r) => r.headers.get('cross-origin-embedder-policy');
+  const plain = await fetch(`${base}/acme/one/latest/all/__motu_frame`);
+  const asked = await fetch(`${base}/acme/one/latest/all/__motu_frame`, { headers: { cookie: 'motu-coep=require-corp' } });
+  t('a frame says credentialless by default', coep(plain) === 'credentialless' && /cookie/i.test(plain.headers.get('vary') ?? ''));
+  t('...and require-corp to a browser that asked for it', coep(asked) === 'require-corp', coep(asked));
+}
+{
+  await pub('acme/native', 'app', 'Native', '<script>window.__MOTU_NATIVE_URL__="x"</script><h1>APP</h1>');
+  const plain = await fetch(`${base}/acme/native/latest/app`);
+  const page = await plain.text();
+  const asked = await fetch(`${base}/acme/native/latest/app`, { headers: { cookie: 'a=b; motu-coep=require-corp' } });
+  t('a shell that runs its app in the browser is isolated, credentialless by default',
+    plain.headers.get('cross-origin-opener-policy') === 'same-origin' && plain.headers.get('cross-origin-embedder-policy') === 'credentialless', JSON.stringify(Object.fromEntries(plain.headers)));
+  t('...asks for require-corp when the browser did not isolate it', page.includes('motu-coep=require-corp') && page.includes('crossOriginIsolated'));
+  t('...and is isolated by require-corp once asked', asked.headers.get('cross-origin-embedder-policy') === 'require-corp');
+  t('a shell that runs nothing in the browser asks nothing', !shell.includes('motu-coep'));
+}
+
 const imm = await (await fetch(`${base}/acme/one/latest/all`)).text();
 t('the shell says which axis it is on', imm.includes('today') || imm.includes('this build, forever'));
 

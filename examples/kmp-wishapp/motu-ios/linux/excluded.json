@@ -1,0 +1,7 @@
+{
+  "about": "The app's files not compiled on Linux, and why. Paths under iosApp/WishApp.",
+  "files": {
+    "ui/MainScreen/MainView.swift": "not in the app's Xcode project either: a leftover, declaring MainView a second time",
+    "ui/MainScreen/MainViewModel.swift": "the same"
+  }
+}

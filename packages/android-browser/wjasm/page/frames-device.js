@@ -6,7 +6,9 @@
 // A record: "MFRM" kind seq width height length (little-endian 32-bit ints), then `length` bytes of
 // pixels, 4 per pixel, B G R A in memory. Kind 1: a picture a reply names (unpremultiplied); 2 and 3: a
 // live frame (premultiplied, the window is opaque). Kind 4: a picture a reply names as its bitmap holds
-// it, B G R A, premultiplied (one copy in the JVM; `pictureRgba` swizzles and unpremultiplies). A record may come in
+// it, B G R A, premultiplied (one copy in the JVM; `pictureRgba` swizzles and unpremultiplies). 8 and 9: a
+// SurfaceView layer's buffer, its id in place of the sequence number (written by its producer's thread,
+// whenever it posts one), 8 when its queue is opaque (its alpha means nothing). A record may come in
 // several writes: its head, then its pixels, as PageBridge writes kind 4.
 (function (root) {
   "use strict";
@@ -86,6 +88,23 @@
     if (!FS.analyzePath("/dev/motu-gl").exists) FS.mkdev("/dev/motu-gl", dev);
   }
 
+  // /dev/motu-layers: asked by the renderer (PageBridge.layers) when it makes its first SurfaceView layer. "1" when
+  // the page composites layers itself (their buffers then come as records of kind 4), else "0".
+  function layersDevice(FS, ask) {
+    const dev = FS.makedev(64, 9);
+    FS.registerDevice(dev, {
+      read(stream, buffer, offset, length) {
+        if (stream.motuAnswered || length < 1) return 0;
+        stream.motuAnswered = true;
+        buffer[offset] = ask() ? 0x31 : 0x30;
+        return 1;
+      },
+      write: () => 0,
+    });
+    if (!FS.analyzePath("/dev").exists) FS.mkdir("/dev");
+    if (!FS.analyzePath("/dev/motu-layers").exists) FS.mkdev("/dev/motu-layers", dev);
+  }
+
   // B G R A in memory -> R G B A, for ImageData.
   function toRgba(pixels) {
     const words = pixels.byteOffset % 4 === 0 ? new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.length / 4)
@@ -118,7 +137,7 @@
     return f.kind === 4 ? unpremultiply(rgba) : rgba;
   }
 
-  const api = { frameDevice, glDevice, toRgba, unpremultiply, pictureRgba };
+  const api = { frameDevice, glDevice, layersDevice, toRgba, unpremultiply, pictureRgba };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.WjasmFrames = api;
 })(typeof self !== "undefined" ? self : this);

@@ -31,6 +31,7 @@ public final class PageBridge {
 
     private static final Path FRAMES = Paths.get("/dev/motu-frames");
     private static final Path GL = Paths.get("/dev/motu-gl");
+    private static final Path LAYERS = Paths.get("/dev/motu-layers");
     private static final int MAGIC = 0x4D52464D; // "MFRM"
     private static final BufferedReader IN = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
     private static ByteBuffer out = ByteBuffer.allocateDirect(0);
@@ -106,6 +107,39 @@ public final class PageBridge {
             while (pixels.hasRemaining()) c.write(pixels);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Whether the page composites SurfaceView layers itself: asked of the page (/dev/motu-layers,
+     * frames-device.js), which says yes when the lagoon page showing it does. No device: no.
+     */
+    public static boolean layers() {
+        try (java.io.InputStream in = java.nio.file.Files.newInputStream(LAYERS)) {
+            return in.read() == '1';
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * A layer's new buffer (record kind 8 when its queue is opaque, 9 when it has alpha; its id where a frame has
+     * its sequence number), written from the producer's thread: [pixels] from its position, width x height x 4
+     * bytes, in the live frames' order.
+     */
+    public static void layer(int id, int width, int height, ByteBuffer pixels, boolean opaque) {
+        int n = width * height * 4;
+        ByteBuffer head = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN);
+        head.putInt(MAGIC).putInt(opaque ? 8 : 9).putInt(id).putInt(width).putInt(height).putInt(n).flip();
+        ByteBuffer body = pixels.duplicate();
+        body.limit(body.position() + n);
+        synchronized (PageBridge.class) { // not between the pieces of another record
+            try (FileChannel c = FileChannel.open(FRAMES, StandardOpenOption.WRITE)) {
+                while (head.hasRemaining()) c.write(head);
+                while (body.hasRemaining()) c.write(body);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         }
     }
 

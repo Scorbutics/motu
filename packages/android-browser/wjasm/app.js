@@ -1,6 +1,7 @@
 // The Android app these scripts run on WjASM: the environment, then local.env here (KEY=VALUE lines, not
 // committed), which the environment wins over. Used by the Node scripts, and by env.sh (node app.js <key>).
 //   APP             the Android app (its unit-test classpath: $APP/motu/android/build/classpath.txt, or CLASSPATH_FILE)
+//   MOTU_HOME       the app's motu side, when it is not $APP/motu/android (motuHome in motu.gradle)
 //   CLASSPATH_FILE  that classpath, one entry per line (motu's motuClasspath task)
 //   WEBN            fonts and ICU data for native graphics (default: $APP/motu/android/build/web/native, motu's stage)
 //   JVM_MOUNTS      host directories the JVM sees, comma-separated (default: computed, see mounts())
@@ -32,9 +33,10 @@ function need(key) {
   return v;
 }
 
-const classpathFile = () => load().CLASSPATH_FILE || path.join(need("APP"), "motu/android/build/classpath.txt");
+const motuHome = () => load().MOTU_HOME || path.join(need("APP"), "motu/android");
+const classpathFile = () => load().CLASSPATH_FILE || path.join(motuHome(), "build/classpath.txt");
 const classpath = () => fs.readFileSync(classpathFile(), "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
-const webn = () => load().WEBN || path.join(need("APP"), "motu/android/build/web/native");
+const webn = () => load().WEBN || path.join(motuHome(), "build/web/native");
 
 // The host directories mounted into the JVM, at the same paths (the classpath and Robolectric's config use
 // absolute ones): WjASM's (its checkout, ~/.gradle, ~/.m2), the app's repository, and the directory of any
@@ -45,6 +47,8 @@ function mounts() {
   let appRoot = app;
   try { appRoot = execFileSync("git", ["-C", app, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim(); } catch { /* not a repository */ }
   const roots = [...wjasm.env.mounts(), appRoot];
+  // Its motu side when that is not in its repository: the fonts and ICU data are read from there.
+  if (!roots.some((r) => webn().startsWith(r + "/"))) roots.push(webn());
   for (const e of fs.existsSync(classpathFile()) ? classpath() : []) {
     if (!roots.some((r) => e === r || e.startsWith(r + "/"))) roots.push(path.dirname(e));
   }

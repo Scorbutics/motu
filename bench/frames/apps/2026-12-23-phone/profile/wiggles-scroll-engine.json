@@ -1,0 +1,3835 @@
+{
+ "whole": {
+  "busy": 2592.9,
+  "self": [
+   {
+    "ms": 109.1,
+    "share": 4.2,
+    "f": "wasm-function[1046]"
+   },
+   {
+    "ms": 89.6,
+    "share": 3.5,
+    "f": "wasm-function[920]"
+   },
+   {
+    "ms": 76.2,
+    "share": 2.9,
+    "f": "wasm-function[50723]"
+   },
+   {
+    "ms": 68.3,
+    "share": 2.6,
+    "f": "postMessage"
+   },
+   {
+    "ms": 54.1,
+    "share": 2.1,
+    "f": "request"
+   },
+   {
+    "ms": 53.7,
+    "share": 2.1,
+    "f": "wasm-function[50710]"
+   },
+   {
+    "ms": 52.6,
+    "share": 2,
+    "f": "wasm-function[933]"
+   },
+   {
+    "ms": 50,
+    "share": 1.9,
+    "f": "wasm-function[50851]"
+   },
+   {
+    "ms": 48.9,
+    "share": 1.9,
+    "f": "wasm-function[28422]"
+   },
+   {
+    "ms": 41.9,
+    "share": 1.6,
+    "f": "wasm-function[896]"
+   },
+   {
+    "ms": 39.7,
+    "share": 1.5,
+    "f": "wasm-function[1065]"
+   },
+   {
+    "ms": 36,
+    "share": 1.4,
+    "f": "wasm-function[3089]"
+   },
+   {
+    "ms": 32.3,
+    "share": 1.2,
+    "f": "wasm-function[50844]"
+   },
+   {
+    "ms": 30.5,
+    "share": 1.2,
+    "f": "wasm-function[34032]"
+   },
+   {
+    "ms": 27,
+    "share": 1,
+    "f": "wasm-function[835]"
+   },
+   {
+    "ms": 26.2,
+    "share": 1,
+    "f": "wasm-function[50730]"
+   },
+   {
+    "ms": 25.6,
+    "share": 1,
+    "f": "wasm-function[74953]"
+   },
+   {
+    "ms": 23.3,
+    "share": 0.9,
+    "f": "clock_time_get"
+   },
+   {
+    "ms": 22.8,
+    "share": 0.9,
+    "f": "wasm-function[21317]"
+   },
+   {
+    "ms": 21.7,
+    "share": 0.8,
+    "f": "wasm-function[21296]"
+   },
+   {
+    "ms": 19.8,
+    "share": 0.8,
+    "f": "wasm-function[29479]"
+   },
+   {
+    "ms": 19.6,
+    "share": 0.8,
+    "f": "wasm-function[33852]"
+   },
+   {
+    "ms": 18.6,
+    "share": 0.7,
+    "f": "wasm-function[43307]"
+   },
+   {
+    "ms": 18.4,
+    "share": 0.7,
+    "f": "wasm-function[960]"
+   },
+   {
+    "ms": 17.7,
+    "share": 0.7,
+    "f": "wasm-function[51083]"
+   },
+   {
+    "ms": 16.9,
+    "share": 0.7,
+    "f": "wasm-function[59599]"
+   },
+   {
+    "ms": 16.7,
+    "share": 0.6,
+    "f": "wasm-function[895]"
+   },
+   {
+    "ms": 15.8,
+    "share": 0.6,
+    "f": "wasm-function[70302]"
+   },
+   {
+    "ms": 15.3,
+    "share": 0.6,
+    "f": "wasm-function[28352]"
+   },
+   {
+    "ms": 15.2,
+    "share": 0.6,
+    "f": "wasm-function[44238]"
+   },
+   {
+    "ms": 14.7,
+    "share": 0.6,
+    "f": "wasm-function[74954]"
+   },
+   {
+    "ms": 12.9,
+    "share": 0.5,
+    "f": "wasm-function[37622]"
+   },
+   {
+    "ms": 12.9,
+    "share": 0.5,
+    "f": "wasm-function[1648]"
+   },
+   {
+    "ms": 12.4,
+    "share": 0.5,
+    "f": "wasm-function[37660]"
+   },
+   {
+    "ms": 12.1,
+    "share": 0.5,
+    "f": "wasm-function[911]"
+   },
+   {
+    "ms": 12,
+    "share": 0.5,
+    "f": "wasm-function[43267]"
+   },
+   {
+    "ms": 12,
+    "share": 0.5,
+    "f": "wasm-function[28548]"
+   },
+   {
+    "ms": 11.9,
+    "share": 0.5,
+    "f": "wasm-function[50648]"
+   },
+   {
+    "ms": 11.8,
+    "share": 0.5,
+    "f": "wasm-function[21298]"
+   },
+   {
+    "ms": 11.5,
+    "share": 0.4,
+    "f": "wasm-function[31244]"
+   }
+  ],
+  "inclusive": [
+   {
+    "ms": 2590.5,
+    "share": 99.9,
+    "f": "onmessage"
+   },
+   {
+    "ms": 2581.5,
+    "share": 99.6,
+    "f": "request"
+   },
+   {
+    "ms": 2434.7,
+    "share": 93.9,
+    "f": "js-to-wasm::"
+   },
+   {
+    "ms": 2423.4,
+    "share": 93.5,
+    "f": "wasm-function[3089]"
+   },
+   {
+    "ms": 1597.6,
+    "share": 61.6,
+    "f": "wasm-function[928]"
+   },
+   {
+    "ms": 1586.6,
+    "share": 61.2,
+    "f": "wasm-function[1046]"
+   },
+   {
+    "ms": 1552.2,
+    "share": 59.9,
+    "f": "wasm-function[28498]"
+   },
+   {
+    "ms": 1552.2,
+    "share": 59.9,
+    "f": "wasm-function[28497]"
+   },
+   {
+    "ms": 1414.8,
+    "share": 54.6,
+    "f": "wasm-function[28499]"
+   },
+   {
+    "ms": 1413.5,
+    "share": 54.5,
+    "f": "wasm-function[28509]"
+   },
+   {
+    "ms": 1233.4,
+    "share": 47.6,
+    "f": "wasm-function[1065]"
+   },
+   {
+    "ms": 840.8,
+    "share": 32.4,
+    "f": "wasm-function[27456]"
+   },
+   {
+    "ms": 837.2,
+    "share": 32.3,
+    "f": "wasm-function[27457]"
+   },
+   {
+    "ms": 481.5,
+    "share": 18.6,
+    "f": "wasm-function[960]"
+   },
+   {
+    "ms": 472.6,
+    "share": 18.2,
+    "f": "wasm-function[3026]"
+   },
+   {
+    "ms": 464.4,
+    "share": 17.9,
+    "f": "wasm-function[583]"
+   },
+   {
+    "ms": 458.1,
+    "share": 17.7,
+    "f": "wasm-function[931]"
+   },
+   {
+    "ms": 453.8,
+    "share": 17.5,
+    "f": "wasm-function[11777]"
+   },
+   {
+    "ms": 452,
+    "share": 17.4,
+    "f": "wasm-function[26093]"
+   },
+   {
+    "ms": 384.7,
+    "share": 14.8,
+    "f": "wasm-function[807]"
+   },
+   {
+    "ms": 382.3,
+    "share": 14.7,
+    "f": "wasm-function[39319]"
+   },
+   {
+    "ms": 331.6,
+    "share": 12.8,
+    "f": "wasm-function[611]"
+   },
+   {
+    "ms": 280.8,
+    "share": 10.8,
+    "f": "wasm-function[717]"
+   },
+   {
+    "ms": 273.1,
+    "share": 10.5,
+    "f": "wasm-function[933]"
+   },
+   {
+    "ms": 273.1,
+    "share": 10.5,
+    "f": "wasm-function[5215]"
+   },
+   {
+    "ms": 268.8,
+    "share": 10.4,
+    "f": "wasm-function[34032]"
+   },
+   {
+    "ms": 259.8,
+    "share": 10,
+    "f": "wasm-function[29805]"
+   },
+   {
+    "ms": 259.4,
+    "share": 10,
+    "f": "wasm-function[29821]"
+   },
+   {
+    "ms": 233.3,
+    "share": 9,
+    "f": "wasm-function[29925]"
+   },
+   {
+    "ms": 231.6,
+    "share": 8.9,
+    "f": "wasm-function[37623]"
+   },
+   {
+    "ms": 223.4,
+    "share": 8.6,
+    "f": "wasm-function[37621]"
+   },
+   {
+    "ms": 222.7,
+    "share": 8.6,
+    "f": "wasm-function[37622]"
+   },
+   {
+    "ms": 222,
+    "share": 8.6,
+    "f": "wasm-function[26776]"
+   },
+   {
+    "ms": 220.3,
+    "share": 8.5,
+    "f": "wasm-function[22144]"
+   },
+   {
+    "ms": 209.7,
+    "share": 8.1,
+    "f": "wasm-function[30338]"
+   },
+   {
+    "ms": 195.8,
+    "share": 7.6,
+    "f": "wasm-function[29829]"
+   },
+   {
+    "ms": 189.3,
+    "share": 7.3,
+    "f": "wasm-function[895]"
+   },
+   {
+    "ms": 188.4,
+    "share": 7.3,
+    "f": "wasm-function[26194]"
+   },
+   {
+    "ms": 188.4,
+    "share": 7.3,
+    "f": "wasm-function[26201]"
+   },
+   {
+    "ms": 182.2,
+    "share": 7,
+    "f": "wasm-function[29826]"
+   },
+   {
+    "ms": 182,
+    "share": 7,
+    "f": "wasm-function[37660]"
+   },
+   {
+    "ms": 181.9,
+    "share": 7,
+    "f": "wasm-function[29727]"
+   },
+   {
+    "ms": 180.3,
+    "share": 7,
+    "f": "wasm-function[29980]"
+   },
+   {
+    "ms": 180,
+    "share": 6.9,
+    "f": "wasm-function[30070]"
+   },
+   {
+    "ms": 180,
+    "share": 6.9,
+    "f": "wasm-function[39771]"
+   },
+   {
+    "ms": 179.7,
+    "share": 6.9,
+    "f": "wasm-function[31244]"
+   },
+   {
+    "ms": 179.7,
+    "share": 6.9,
+    "f": "wasm-function[31248]"
+   },
+   {
+    "ms": 179.7,
+    "share": 6.9,
+    "f": "wasm-function[26783]"
+   },
+   {
+    "ms": 177.9,
+    "share": 6.9,
+    "f": "wasm-function[29748]"
+   },
+   {
+    "ms": 177.2,
+    "share": 6.8,
+    "f": "wasm-function[15521]"
+   },
+   {
+    "ms": 176.9,
+    "share": 6.8,
+    "f": "wasm-function[28350]"
+   },
+   {
+    "ms": 176.9,
+    "share": 6.8,
+    "f": "wasm-function[28365]"
+   },
+   {
+    "ms": 176.6,
+    "share": 6.8,
+    "f": "wasm-function[34530]"
+   },
+   {
+    "ms": 174.9,
+    "share": 6.7,
+    "f": "wasm-function[37631]"
+   },
+   {
+    "ms": 172.4,
+    "share": 6.6,
+    "f": "wasm-function[971]"
+   },
+   {
+    "ms": 172.3,
+    "share": 6.6,
+    "f": "wasm-function[29729]"
+   },
+   {
+    "ms": 171.2,
+    "share": 6.6,
+    "f": "wasm-function[29723]"
+   },
+   {
+    "ms": 161.5,
+    "share": 6.2,
+    "f": "wasm-function[21298]"
+   },
+   {
+    "ms": 159.9,
+    "share": 6.2,
+    "f": "wasm-function[28352]"
+   },
+   {
+    "ms": 150.9,
+    "share": 5.8,
+    "f": "wasm-function[33852]"
+   },
+   {
+    "ms": 140.8,
+    "share": 5.4,
+    "f": "wasm-function[771]"
+   },
+   {
+    "ms": 140.1,
+    "share": 5.4,
+    "f": "wasm-function[50723]"
+   },
+   {
+    "ms": 136.7,
+    "share": 5.3,
+    "f": "wasm-function[28548]"
+   },
+   {
+    "ms": 136.7,
+    "share": 5.3,
+    "f": "wasm-function[28500]"
+   },
+   {
+    "ms": 108.6,
+    "share": 4.2,
+    "f": "wasm-function[34537]"
+   },
+   {
+    "ms": 107.3,
+    "share": 4.1,
+    "f": "wasm-function[34528]"
+   },
+   {
+    "ms": 105,
+    "share": 4,
+    "f": "wasm-function[21296]"
+   },
+   {
+    "ms": 104.3,
+    "share": 4,
+    "f": "wasm-function[60884]"
+   },
+   {
+    "ms": 99.6,
+    "share": 3.8,
+    "f": "wasm-function[21621]"
+   },
+   {
+    "ms": 92.2,
+    "share": 3.6,
+    "f": "wasm-function[50851]"
+   },
+   {
+    "ms": 91.2,
+    "share": 3.5,
+    "f": "wasm-function[21618]"
+   },
+   {
+    "ms": 89.6,
+    "share": 3.5,
+    "f": "wasm-function[920]"
+   },
+   {
+    "ms": 89,
+    "share": 3.4,
+    "f": "wasm-function[959]"
+   },
+   {
+    "ms": 87.8,
+    "share": 3.4,
+    "f": "wasm-function[750]"
+   },
+   {
+    "ms": 87.3,
+    "share": 3.4,
+    "f": "wasm-function[50660]"
+   },
+   {
+    "ms": 87.2,
+    "share": 3.4,
+    "f": "wasm-function[21614]"
+   },
+   {
+    "ms": 86.7,
+    "share": 3.3,
+    "f": "wasm-function[50659]"
+   },
+   {
+    "ms": 84.2,
+    "share": 3.2,
+    "f": "wasm-function[27042]"
+   },
+   {
+    "ms": 84.2,
+    "share": 3.2,
+    "f": "wasm-function[27047]"
+   },
+   {
+    "ms": 83.9,
+    "share": 3.2,
+    "f": "wasm-function[29479]"
+   },
+   {
+    "ms": 82.8,
+    "share": 3.2,
+    "f": "wasm-function[27187]"
+   },
+   {
+    "ms": 82.5,
+    "share": 3.2,
+    "f": "wasm-function[27044]"
+   },
+   {
+    "ms": 82.4,
+    "share": 3.2,
+    "f": "wasm-function[609]"
+   },
+   {
+    "ms": 82,
+    "share": 3.2,
+    "f": "wasm-function[3034]"
+   },
+   {
+    "ms": 80.4,
+    "share": 3.1,
+    "f": "wasm-function[28370]"
+   },
+   {
+    "ms": 79.9,
+    "share": 3.1,
+    "f": "wasm-function[22781]"
+   },
+   {
+    "ms": 79.6,
+    "share": 3.1,
+    "f": "wasm-function[759]"
+   },
+   {
+    "ms": 78.4,
+    "share": 3,
+    "f": "wasm-function[26867]"
+   },
+   {
+    "ms": 77.8,
+    "share": 3,
+    "f": "wasm-function[29722]"
+   },
+   {
+    "ms": 75.1,
+    "share": 2.9,
+    "f": "wasm-function[29983]"
+   },
+   {
+    "ms": 73.2,
+    "share": 2.8,
+    "f": "wasm-function[27028]"
+   },
+   {
+    "ms": 73.1,
+    "share": 2.8,
+    "f": "wasm-function[61228]"
+   },
+   {
+    "ms": 72.9,
+    "share": 2.8,
+    "f": "wasm-function[590]"
+   },
+   {
+    "ms": 71.5,
+    "share": 2.8,
+    "f": "wasm-function[9502]"
+   },
+   {
+    "ms": 70.7,
+    "share": 2.7,
+    "f": "wasm-function[22820]"
+   },
+   {
+    "ms": 70.5,
+    "share": 2.7,
+    "f": "wasm-function[743]"
+   },
+   {
+    "ms": 70.2,
+    "share": 2.7,
+    "f": "wasm-function[28420]"
+   },
+   {
+    "ms": 68.6,
+    "share": 2.6,
+    "f": "wasm-function[744]"
+   },
+   {
+    "ms": 68.3,
+    "share": 2.6,
+    "f": "postMessage"
+   },
+   {
+    "ms": 67.5,
+    "share": 2.6,
+    "f": "wasm-function[25233]"
+   },
+   {
+    "ms": 67.3,
+    "share": 2.6,
+    "f": "wasm-function[27185]"
+   },
+   {
+    "ms": 67.1,
+    "share": 2.6,
+    "f": "wasm-function[612]"
+   },
+   {
+    "ms": 66.4,
+    "share": 2.6,
+    "f": "wasm-function[605]"
+   },
+   {
+    "ms": 66.4,
+    "share": 2.6,
+    "f": "wasm-function[603]"
+   },
+   {
+    "ms": 66.4,
+    "share": 2.6,
+    "f": "wasm-function[604]"
+   },
+   {
+    "ms": 62.7,
+    "share": 2.4,
+    "f": "wasm-function[835]"
+   },
+   {
+    "ms": 62.4,
+    "share": 2.4,
+    "f": "wasm-function[61453]"
+   },
+   {
+    "ms": 61.4,
+    "share": 2.4,
+    "f": "wasm-function[34827]"
+   },
+   {
+    "ms": 61.4,
+    "share": 2.4,
+    "f": "wasm-function[27503]"
+   },
+   {
+    "ms": 61.2,
+    "share": 2.4,
+    "f": "wasm-function[33857]"
+   },
+   {
+    "ms": 59.7,
+    "share": 2.3,
+    "f": "wasm-function[30043]"
+   },
+   {
+    "ms": 59.4,
+    "share": 2.3,
+    "f": "wasm-function[896]"
+   },
+   {
+    "ms": 59.3,
+    "share": 2.3,
+    "f": "wasm-function[28422]"
+   },
+   {
+    "ms": 59,
+    "share": 2.3,
+    "f": "wasm-function[29804]"
+   },
+   {
+    "ms": 58.8,
+    "share": 2.3,
+    "f": "wasm-function[606]"
+   },
+   {
+    "ms": 57.6,
+    "share": 2.2,
+    "f": "wasm-function[34783]"
+   },
+   {
+    "ms": 54.2,
+    "share": 2.1,
+    "f": "wasm-function[44003]"
+   },
+   {
+    "ms": 53.8,
+    "share": 2.1,
+    "f": "wasm-function[60885]"
+   },
+   {
+    "ms": 53.7,
+    "share": 2.1,
+    "f": "wasm-function[50710]"
+   },
+   {
+    "ms": 53.4,
+    "share": 2.1,
+    "f": "wasm-function[29919]"
+   },
+   {
+    "ms": 52.3,
+    "share": 2,
+    "f": "wasm-function[60933]"
+   },
+   {
+    "ms": 52.3,
+    "share": 2,
+    "f": "wasm-function[30332]"
+   },
+   {
+    "ms": 51.4,
+    "share": 2,
+    "f": "wasm-function[26862]"
+   },
+   {
+    "ms": 51.4,
+    "share": 2,
+    "f": "wasm-function[9497]"
+   },
+   {
+    "ms": 50.8,
+    "share": 2,
+    "f": "wasm-function[33871]"
+   },
+   {
+    "ms": 50,
+    "share": 1.9,
+    "f": "wasm-function[30323]"
+   },
+   {
+    "ms": 49.4,
+    "share": 1.9,
+    "f": "wasm-function[16166]"
+   },
+   {
+    "ms": 48.9,
+    "share": 1.9,
+    "f": "wasm-function[25172]"
+   },
+   {
+    "ms": 48.8,
+    "share": 1.9,
+    "f": "wasm-function[687]"
+   },
+   {
+    "ms": 48.7,
+    "share": 1.9,
+    "f": "wasm-function[28367]"
+   },
+   {
+    "ms": 48.1,
+    "share": 1.9,
+    "f": "wasm-function[29713]"
+   },
+   {
+    "ms": 47.7,
+    "share": 1.8,
+    "f": "wasm-function[34849]"
+   },
+   {
+    "ms": 47.6,
+    "share": 1.8,
+    "f": "wasm-function[30330]"
+   },
+   {
+    "ms": 47.4,
+    "share": 1.8,
+    "f": "wasm-function[962]"
+   },
+   {
+    "ms": 45.8,
+    "share": 1.8,
+    "f": "wasm-function[9619]"
+   },
+   {
+    "ms": 44,
+    "share": 1.7,
+    "f": "wasm-function[27177]"
+   },
+   {
+    "ms": 43,
+    "share": 1.7,
+    "f": "wasm-function[51011]"
+   },
+   {
+    "ms": 42.1,
+    "share": 1.6,
+    "f": "wasm-function[50678]"
+   },
+   {
+    "ms": 41.7,
+    "share": 1.6,
+    "f": "wasm-function[29724]"
+   },
+   {
+    "ms": 41.7,
+    "share": 1.6,
+    "f": "wasm-function[29711]"
+   },
+   {
+    "ms": 41.7,
+    "share": 1.6,
+    "f": "wasm-function[29794]"
+   },
+   {
+    "ms": 41.1,
+    "share": 1.6,
+    "f": "wasm-function[30071]"
+   },
+   {
+    "ms": 40.1,
+    "share": 1.5,
+    "f": "wasm-function[60887]"
+   },
+   {
+    "ms": 39.9,
+    "share": 1.5,
+    "f": "wasm-function[55306]"
+   },
+   {
+    "ms": 39.8,
+    "share": 1.5,
+    "f": "wasm-function[29902]"
+   },
+   {
+    "ms": 39.1,
+    "share": 1.5,
+    "f": "wasm-function[61457]"
+   },
+   {
+    "ms": 38.9,
+    "share": 1.5,
+    "f": "wasm-function[760]"
+   },
+   {
+    "ms": 38.7,
+    "share": 1.5,
+    "f": "wasm-function[38406]"
+   },
+   {
+    "ms": 38.6,
+    "share": 1.5,
+    "f": "wasm-function[30050]"
+   },
+   {
+    "ms": 38.6,
+    "share": 1.5,
+    "f": "wasm-function[28348]"
+   }
+  ]
+ },
+ "slowest": [
+  {
+   "ms": 66.8,
+   "busy": 66.8,
+   "self": [
+    {
+     "ms": 11.8,
+     "share": 17.7,
+     "f": "wasm-function[51083]"
+    },
+    {
+     "ms": 4.9,
+     "share": 7.3,
+     "f": "wasm-function[1046]"
+    },
+    {
+     "ms": 2.7,
+     "share": 4.1,
+     "f": "wasm-function[51044]"
+    },
+    {
+     "ms": 1.7,
+     "share": 2.6,
+     "f": "wasm-function[27042]"
+    },
+    {
+     "ms": 1.6,
+     "share": 2.4,
+     "f": "wasm-function[51062]"
+    },
+    {
+     "ms": 1.4,
+     "share": 2,
+     "f": "wasm-function[51065]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[51011]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[51078]"
+    },
+    {
+     "ms": 1.2,
+     "share": 1.8,
+     "f": "wasm-function[50851]"
+    },
+    {
+     "ms": 1.1,
+     "share": 1.7,
+     "f": "wasm-function[30108]"
+    },
+    {
+     "ms": 1,
+     "share": 1.5,
+     "f": "wasm-function[10580]"
+    },
+    {
+     "ms": 1,
+     "share": 1.5,
+     "f": "wasm-function[22820]"
+    },
+    {
+     "ms": 1,
+     "share": 1.5,
+     "f": "wasm-function[26093]"
+    },
+    {
+     "ms": 1,
+     "share": 1.4,
+     "f": "wasm-function[29919]"
+    },
+    {
+     "ms": 1,
+     "share": 1.4,
+     "f": "wasm-function[28827]"
+    },
+    {
+     "ms": 0.9,
+     "share": 1.3,
+     "f": "wasm-function[30097]"
+    },
+    {
+     "ms": 0.8,
+     "share": 1.2,
+     "f": "wasm-function[51139]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.1,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.1,
+     "f": "wasm-function[50731]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1,
+     "f": "wasm-function[30338]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1,
+     "f": "wasm-function[32250]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1,
+     "f": "wasm-function[893]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1,
+     "f": "wasm-function[26880]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1,
+     "f": "wasm-function[771]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1,
+     "f": "wasm-function[51022]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1,
+     "f": "wasm-function[50925]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1,
+     "f": "wasm-function[51008]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1,
+     "f": "wasm-function[27044]"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.9,
+     "f": "wasm-function[59902]"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.9,
+     "f": "wasm-function[59897]"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.9,
+     "f": "wasm-function[10081]"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.9,
+     "f": "wasm-function[27126]"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.9,
+     "f": "wasm-function[724]"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.9,
+     "f": "wasm-function[50723]"
+    },
+    {
+     "ms": 0.6,
+     "share": 0.9,
+     "f": "wasm-function[29925]"
+    },
+    {
+     "ms": 0.5,
+     "share": 0.7,
+     "f": "wasm-function[50874]"
+    },
+    {
+     "ms": 0.4,
+     "share": 0.5,
+     "f": "wasm-function[26125]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.5,
+     "f": "wasm-function[31111]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.5,
+     "f": "wasm-function[21606]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.5,
+     "f": "wasm-function[30323]"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 66.4,
+     "share": 99.5,
+     "f": "wasm-function[3026]"
+    },
+    {
+     "ms": 66.4,
+     "share": 99.5,
+     "f": "wasm-function[3089]"
+    },
+    {
+     "ms": 66.4,
+     "share": 99.5,
+     "f": "js-to-wasm::"
+    },
+    {
+     "ms": 66.4,
+     "share": 99.5,
+     "f": "request"
+    },
+    {
+     "ms": 66.4,
+     "share": 99.5,
+     "f": "onmessage"
+    },
+    {
+     "ms": 62.1,
+     "share": 93,
+     "f": "wasm-function[26093]"
+    },
+    {
+     "ms": 62.1,
+     "share": 93,
+     "f": "wasm-function[11777]"
+    },
+    {
+     "ms": 45.1,
+     "share": 67.6,
+     "f": "wasm-function[39319]"
+    },
+    {
+     "ms": 41.9,
+     "share": 62.7,
+     "f": "wasm-function[1046]"
+    },
+    {
+     "ms": 41.9,
+     "share": 62.7,
+     "f": "wasm-function[928]"
+    },
+    {
+     "ms": 37.8,
+     "share": 56.6,
+     "f": "wasm-function[960]"
+    },
+    {
+     "ms": 37.8,
+     "share": 56.6,
+     "f": "wasm-function[959]"
+    },
+    {
+     "ms": 37.8,
+     "share": 56.6,
+     "f": "wasm-function[611]"
+    },
+    {
+     "ms": 37.8,
+     "share": 56.6,
+     "f": "wasm-function[931]"
+    },
+    {
+     "ms": 37.5,
+     "share": 56.2,
+     "f": "wasm-function[717]"
+    },
+    {
+     "ms": 37.5,
+     "share": 56.2,
+     "f": "wasm-function[933]"
+    },
+    {
+     "ms": 37.5,
+     "share": 56.2,
+     "f": "wasm-function[807]"
+    },
+    {
+     "ms": 37.2,
+     "share": 55.7,
+     "f": "wasm-function[29925]"
+    },
+    {
+     "ms": 37.2,
+     "share": 55.7,
+     "f": "wasm-function[22144]"
+    },
+    {
+     "ms": 31.3,
+     "share": 46.9,
+     "f": "wasm-function[30338]"
+    },
+    {
+     "ms": 28.6,
+     "share": 42.8,
+     "f": "wasm-function[26194]"
+    },
+    {
+     "ms": 28.6,
+     "share": 42.8,
+     "f": "wasm-function[26201]"
+    },
+    {
+     "ms": 18.7,
+     "share": 28.1,
+     "f": "wasm-function[51011]"
+    },
+    {
+     "ms": 18.3,
+     "share": 27.4,
+     "f": "wasm-function[771]"
+    },
+    {
+     "ms": 16.6,
+     "share": 24.9,
+     "f": "wasm-function[51015]"
+    },
+    {
+     "ms": 13.7,
+     "share": 20.4,
+     "f": "wasm-function[51044]"
+    },
+    {
+     "ms": 13.6,
+     "share": 20.4,
+     "f": "wasm-function[21621]"
+    },
+    {
+     "ms": 13.1,
+     "share": 19.7,
+     "f": "wasm-function[51078]"
+    },
+    {
+     "ms": 13.1,
+     "share": 19.6,
+     "f": "wasm-function[27042]"
+    },
+    {
+     "ms": 13.1,
+     "share": 19.6,
+     "f": "wasm-function[27047]"
+    },
+    {
+     "ms": 13.1,
+     "share": 19.6,
+     "f": "wasm-function[21614]"
+    },
+    {
+     "ms": 13.1,
+     "share": 19.6,
+     "f": "wasm-function[21618]"
+    },
+    {
+     "ms": 13,
+     "share": 19.4,
+     "f": "wasm-function[50920]"
+    },
+    {
+     "ms": 12.8,
+     "share": 19.2,
+     "f": "wasm-function[27177]"
+    },
+    {
+     "ms": 12.8,
+     "share": 19.1,
+     "f": "wasm-function[27044]"
+    },
+    {
+     "ms": 12.8,
+     "share": 19.1,
+     "f": "wasm-function[27187]"
+    },
+    {
+     "ms": 12.2,
+     "share": 18.2,
+     "f": "wasm-function[51083]"
+    },
+    {
+     "ms": 11.8,
+     "share": 17.6,
+     "f": "wasm-function[22781]"
+    },
+    {
+     "ms": 11.8,
+     "share": 17.6,
+     "f": "wasm-function[27185]"
+    },
+    {
+     "ms": 11.5,
+     "share": 17.1,
+     "f": "wasm-function[26867]"
+    },
+    {
+     "ms": 11.1,
+     "share": 16.7,
+     "f": "wasm-function[22820]"
+    },
+    {
+     "ms": 10.6,
+     "share": 15.9,
+     "f": "wasm-function[51022]"
+    },
+    {
+     "ms": 10.5,
+     "share": 15.7,
+     "f": "wasm-function[609]"
+    },
+    {
+     "ms": 10.3,
+     "share": 15.4,
+     "f": "wasm-function[51065]"
+    },
+    {
+     "ms": 9.2,
+     "share": 13.7,
+     "f": "wasm-function[26862]"
+    },
+    {
+     "ms": 9.2,
+     "share": 13.7,
+     "f": "wasm-function[9497]"
+    },
+    {
+     "ms": 7.1,
+     "share": 10.7,
+     "f": "wasm-function[28827]"
+    },
+    {
+     "ms": 7,
+     "share": 10.5,
+     "f": "wasm-function[51062]"
+    },
+    {
+     "ms": 6.9,
+     "share": 10.3,
+     "f": "wasm-function[34732]"
+    },
+    {
+     "ms": 6.8,
+     "share": 10.2,
+     "f": "wasm-function[26936]"
+    },
+    {
+     "ms": 6.8,
+     "share": 10.2,
+     "f": "wasm-function[22800]"
+    },
+    {
+     "ms": 6.7,
+     "share": 10,
+     "f": "wasm-function[26107]"
+    },
+    {
+     "ms": 6.2,
+     "share": 9.3,
+     "f": "wasm-function[22803]"
+    },
+    {
+     "ms": 5.9,
+     "share": 8.8,
+     "f": "wasm-function[10578]"
+    },
+    {
+     "ms": 5.6,
+     "share": 8.4,
+     "f": "wasm-function[29919]"
+    },
+    {
+     "ms": 5.6,
+     "share": 8.3,
+     "f": "wasm-function[9502]"
+    },
+    {
+     "ms": 5.6,
+     "share": 8.3,
+     "f": "wasm-function[27028]"
+    },
+    {
+     "ms": 5.6,
+     "share": 8.3,
+     "f": "wasm-function[50660]"
+    },
+    {
+     "ms": 5.6,
+     "share": 8.3,
+     "f": "wasm-function[50659]"
+    },
+    {
+     "ms": 5.5,
+     "share": 8.3,
+     "f": "wasm-function[28825]"
+    },
+    {
+     "ms": 5.2,
+     "share": 7.8,
+     "f": "wasm-function[30846]"
+    },
+    {
+     "ms": 5.2,
+     "share": 7.8,
+     "f": "wasm-function[26121]"
+    },
+    {
+     "ms": 5,
+     "share": 7.5,
+     "f": "wasm-function[51045]"
+    },
+    {
+     "ms": 5,
+     "share": 7.5,
+     "f": "wasm-function[1065]"
+    },
+    {
+     "ms": 4.9,
+     "share": 7.3,
+     "f": "wasm-function[22971]"
+    },
+    {
+     "ms": 4.8,
+     "share": 7.1,
+     "f": "wasm-function[51012]"
+    },
+    {
+     "ms": 4.6,
+     "share": 6.9,
+     "f": "wasm-function[9619]"
+    },
+    {
+     "ms": 4.6,
+     "share": 6.9,
+     "f": "wasm-function[34783]"
+    },
+    {
+     "ms": 4.6,
+     "share": 6.9,
+     "f": "wasm-function[22970]"
+    },
+    {
+     "ms": 4.6,
+     "share": 6.9,
+     "f": "wasm-function[22968]"
+    },
+    {
+     "ms": 4.6,
+     "share": 6.9,
+     "f": "wasm-function[22972]"
+    },
+    {
+     "ms": 4.6,
+     "share": 6.8,
+     "f": "wasm-function[25218]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[895]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[50505]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[44738]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[62869]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[62868]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[62870]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[62873]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[50678]"
+    },
+    {
+     "ms": 4.3,
+     "share": 6.5,
+     "f": "wasm-function[583]"
+    },
+    {
+     "ms": 4.1,
+     "share": 6.2,
+     "f": "wasm-function[65045]"
+    },
+    {
+     "ms": 4.1,
+     "share": 6.2,
+     "f": "wasm-function[65048]"
+    },
+    {
+     "ms": 4,
+     "share": 6,
+     "f": "wasm-function[44717]"
+    },
+    {
+     "ms": 3.7,
+     "share": 5.5,
+     "f": "wasm-function[971]"
+    },
+    {
+     "ms": 3.6,
+     "share": 5.5,
+     "f": "wasm-function[30323]"
+    },
+    {
+     "ms": 3.6,
+     "share": 5.5,
+     "f": "wasm-function[30332]"
+    },
+    {
+     "ms": 3.6,
+     "share": 5.4,
+     "f": "wasm-function[35]"
+    },
+    {
+     "ms": 3.5,
+     "share": 5.3,
+     "f": "wasm-function[839]"
+    },
+    {
+     "ms": 3.5,
+     "share": 5.3,
+     "f": "wasm-function[838]"
+    },
+    {
+     "ms": 3.5,
+     "share": 5.2,
+     "f": "wasm-function[1124]"
+    },
+    {
+     "ms": 3.4,
+     "share": 5,
+     "f": "wasm-function[759]"
+    },
+    {
+     "ms": 3.3,
+     "share": 5,
+     "f": "wasm-function[30330]"
+    },
+    {
+     "ms": 3.3,
+     "share": 4.9,
+     "f": "wasm-function[27128]"
+    },
+    {
+     "ms": 3.3,
+     "share": 4.9,
+     "f": "wasm-function[29902]"
+    },
+    {
+     "ms": 3.2,
+     "share": 4.8,
+     "f": "wasm-function[31111]"
+    },
+    {
+     "ms": 3.2,
+     "share": 4.8,
+     "f": "wasm-function[8630]"
+    },
+    {
+     "ms": 3,
+     "share": 4.5,
+     "f": "wasm-function[750]"
+    },
+    {
+     "ms": 3,
+     "share": 4.5,
+     "f": "wasm-function[747]"
+    },
+    {
+     "ms": 3,
+     "share": 4.5,
+     "f": "wasm-function[760]"
+    },
+    {
+     "ms": 3,
+     "share": 4.5,
+     "f": "wasm-function[26154]"
+    },
+    {
+     "ms": 3,
+     "share": 4.5,
+     "f": "wasm-function[30097]"
+    },
+    {
+     "ms": 3,
+     "share": 4.4,
+     "f": "wasm-function[27114]"
+    },
+    {
+     "ms": 2.9,
+     "share": 4.3,
+     "f": "wasm-function[27126]"
+    },
+    {
+     "ms": 2.7,
+     "share": 4,
+     "f": "wasm-function[30096]"
+    },
+    {
+     "ms": 2.6,
+     "share": 3.9,
+     "f": "wasm-function[27129]"
+    },
+    {
+     "ms": 2.5,
+     "share": 3.8,
+     "f": "wasm-function[59902]"
+    },
+    {
+     "ms": 2.3,
+     "share": 3.5,
+     "f": "wasm-function[31741]"
+    },
+    {
+     "ms": 2.3,
+     "share": 3.5,
+     "f": "wasm-function[51077]"
+    },
+    {
+     "ms": 2.3,
+     "share": 3.4,
+     "f": "wasm-function[26125]"
+    },
+    {
+     "ms": 2.3,
+     "share": 3.4,
+     "f": "wasm-function[26933]"
+    },
+    {
+     "ms": 2.2,
+     "share": 3.4,
+     "f": "wasm-function[65037]"
+    },
+    {
+     "ms": 2.2,
+     "share": 3.4,
+     "f": "wasm-function[65036]"
+    },
+    {
+     "ms": 2.2,
+     "share": 3.4,
+     "f": "wasm-function[65041]"
+    },
+    {
+     "ms": 2.2,
+     "share": 3.2,
+     "f": "wasm-function[1134]"
+    },
+    {
+     "ms": 2.1,
+     "share": 3.1,
+     "f": "wasm-function[30107]"
+    },
+    {
+     "ms": 2,
+     "share": 2.9,
+     "f": "wasm-function[687]"
+    },
+    {
+     "ms": 1.9,
+     "share": 2.8,
+     "f": "wasm-function[10081]"
+    },
+    {
+     "ms": 1.8,
+     "share": 2.7,
+     "f": "wasm-function[39507]"
+    },
+    {
+     "ms": 1.6,
+     "share": 2.4,
+     "f": "wasm-function[25226]"
+    },
+    {
+     "ms": 1.6,
+     "share": 2.4,
+     "f": "wasm-function[34728]"
+    },
+    {
+     "ms": 1.6,
+     "share": 2.4,
+     "f": "wasm-function[24386]"
+    },
+    {
+     "ms": 1.6,
+     "share": 2.4,
+     "f": "wasm-function[38484]"
+    },
+    {
+     "ms": 1.6,
+     "share": 2.4,
+     "f": "wasm-function[27167]"
+    },
+    {
+     "ms": 1.5,
+     "share": 2.2,
+     "f": "wasm-function[1121]"
+    },
+    {
+     "ms": 1.5,
+     "share": 2.2,
+     "f": "wasm-function[39516]"
+    },
+    {
+     "ms": 1.5,
+     "share": 2.2,
+     "f": "wasm-function[39571]"
+    },
+    {
+     "ms": 1.5,
+     "share": 2.2,
+     "f": "wasm-function[39535]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[849]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[10580]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[32250]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[50925]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[50924]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[25240]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[710]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[1113]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[709]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[25214]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[1120]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[1119]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[25233]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[26880]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2,
+     "f": "wasm-function[26869]"
+    },
+    {
+     "ms": 1.3,
+     "share": 1.9,
+     "f": "wasm-function[51064]"
+    },
+    {
+     "ms": 1.3,
+     "share": 1.9,
+     "f": "wasm-function[65073]"
+    },
+    {
+     "ms": 1.3,
+     "share": 1.9,
+     "f": "wasm-function[59897]"
+    },
+    {
+     "ms": 1.2,
+     "share": 1.9,
+     "f": "wasm-function[51079]"
+    },
+    {
+     "ms": 1.2,
+     "share": 1.9,
+     "f": "wasm-function[50639]"
+    },
+    {
+     "ms": 1.2,
+     "share": 1.9,
+     "f": "wasm-function[50669]"
+    },
+    {
+     "ms": 1.2,
+     "share": 1.8,
+     "f": "wasm-function[50851]"
+    }
+   ]
+  },
+  {
+   "ms": 48.1,
+   "busy": 48.1,
+   "self": [
+    {
+     "ms": 5.5,
+     "share": 11.5,
+     "f": "wasm-function[51083]"
+    },
+    {
+     "ms": 5.1,
+     "share": 10.6,
+     "f": "wasm-function[51078]"
+    },
+    {
+     "ms": 3.5,
+     "share": 7.3,
+     "f": "wasm-function[965]"
+    },
+    {
+     "ms": 3.1,
+     "share": 6.4,
+     "f": "wasm-function[24351]"
+    },
+    {
+     "ms": 1.7,
+     "share": 3.6,
+     "f": "wasm-function[50928]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.7,
+     "f": "wasm-function[21291]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.6,
+     "f": "wasm-function[50710]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.5,
+     "f": "wasm-function[8210]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.4,
+     "f": "wasm-function[1648]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[50906]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.4,
+     "f": "wasm-function[50723]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.4,
+     "f": "wasm-function[846]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.4,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.4,
+     "f": "wasm-function[48921]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.4,
+     "f": "wasm-function[74953]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.4,
+     "f": "wasm-function[1046]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.4,
+     "f": "wasm-function[687]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.4,
+     "f": "wasm-function[29729]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.3,
+     "f": "wasm-function[29826]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.3,
+     "f": "clock_time_get"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.3,
+     "f": "wasm-function[8612]"
+    },
+    {
+     "ms": 0.5,
+     "share": 1.1,
+     "f": "wasm-function[895]"
+    },
+    {
+     "ms": 0.5,
+     "share": 1.1,
+     "f": "wasm-function[51044]"
+    },
+    {
+     "ms": 0.5,
+     "share": 1,
+     "f": "wasm-function[50944]"
+    },
+    {
+     "ms": 0.4,
+     "share": 0.9,
+     "f": "postMessage"
+    },
+    {
+     "ms": 0.4,
+     "share": 0.8,
+     "f": "wasm-function[8095]"
+    },
+    {
+     "ms": 0.4,
+     "share": 0.7,
+     "f": "wasm-function[22780]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[767]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[19522]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[43090]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[51164]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[7406]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[51138]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[32250]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[50738]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[44740]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[928]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[483]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[38406]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.7,
+     "f": "wasm-function[3920]"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 48.1,
+     "share": 100,
+     "f": "request"
+    },
+    {
+     "ms": 48.1,
+     "share": 100,
+     "f": "onmessage"
+    },
+    {
+     "ms": 47.6,
+     "share": 99.1,
+     "f": "js-to-wasm::"
+    },
+    {
+     "ms": 47.3,
+     "share": 98.4,
+     "f": "wasm-function[3089]"
+    },
+    {
+     "ms": 41.6,
+     "share": 86.5,
+     "f": "wasm-function[928]"
+    },
+    {
+     "ms": 41.2,
+     "share": 85.8,
+     "f": "wasm-function[1046]"
+    },
+    {
+     "ms": 36.6,
+     "share": 76.1,
+     "f": "wasm-function[1065]"
+    },
+    {
+     "ms": 36.2,
+     "share": 75.3,
+     "f": "wasm-function[28498]"
+    },
+    {
+     "ms": 36.2,
+     "share": 75.3,
+     "f": "wasm-function[28497]"
+    },
+    {
+     "ms": 35.5,
+     "share": 73.8,
+     "f": "wasm-function[28509]"
+    },
+    {
+     "ms": 35.5,
+     "share": 73.8,
+     "f": "wasm-function[28499]"
+    },
+    {
+     "ms": 34.3,
+     "share": 71.3,
+     "f": "wasm-function[27457]"
+    },
+    {
+     "ms": 34.3,
+     "share": 71.3,
+     "f": "wasm-function[27456]"
+    },
+    {
+     "ms": 20.2,
+     "share": 42,
+     "f": "wasm-function[583]"
+    },
+    {
+     "ms": 13.9,
+     "share": 28.9,
+     "f": "wasm-function[25233]"
+    },
+    {
+     "ms": 13.2,
+     "share": 27.5,
+     "f": "wasm-function[895]"
+    },
+    {
+     "ms": 13.2,
+     "share": 27.5,
+     "f": "wasm-function[971]"
+    },
+    {
+     "ms": 12.4,
+     "share": 25.7,
+     "f": "wasm-function[51078]"
+    },
+    {
+     "ms": 10.7,
+     "share": 22.3,
+     "f": "wasm-function[839]"
+    },
+    {
+     "ms": 10.7,
+     "share": 22.3,
+     "f": "wasm-function[838]"
+    },
+    {
+     "ms": 10.7,
+     "share": 22.2,
+     "f": "wasm-function[51011]"
+    },
+    {
+     "ms": 10.4,
+     "share": 21.6,
+     "f": "wasm-function[1134]"
+    },
+    {
+     "ms": 10.4,
+     "share": 21.6,
+     "f": "wasm-function[1124]"
+    },
+    {
+     "ms": 10.4,
+     "share": 21.6,
+     "f": "wasm-function[51012]"
+    },
+    {
+     "ms": 10,
+     "share": 20.9,
+     "f": "wasm-function[849]"
+    },
+    {
+     "ms": 10,
+     "share": 20.9,
+     "f": "wasm-function[850]"
+    },
+    {
+     "ms": 9.7,
+     "share": 20.2,
+     "f": "wasm-function[51044]"
+    },
+    {
+     "ms": 9.7,
+     "share": 20.2,
+     "f": "wasm-function[51015]"
+    },
+    {
+     "ms": 9.3,
+     "share": 19.4,
+     "f": "wasm-function[25223]"
+    },
+    {
+     "ms": 9.3,
+     "share": 19.4,
+     "f": "wasm-function[9685]"
+    },
+    {
+     "ms": 9.3,
+     "share": 19.3,
+     "f": "wasm-function[26093]"
+    },
+    {
+     "ms": 9.3,
+     "share": 19.3,
+     "f": "wasm-function[11777]"
+    },
+    {
+     "ms": 9.3,
+     "share": 19.3,
+     "f": "wasm-function[3026]"
+    },
+    {
+     "ms": 9.2,
+     "share": 19.1,
+     "f": "wasm-function[35]"
+    },
+    {
+     "ms": 7.9,
+     "share": 16.5,
+     "f": "wasm-function[51083]"
+    },
+    {
+     "ms": 7.4,
+     "share": 15.4,
+     "f": "wasm-function[5215]"
+    },
+    {
+     "ms": 7.4,
+     "share": 15.4,
+     "f": "wasm-function[29821]"
+    },
+    {
+     "ms": 7.4,
+     "share": 15.4,
+     "f": "wasm-function[29805]"
+    },
+    {
+     "ms": 7.4,
+     "share": 15.4,
+     "f": "wasm-function[51065]"
+    },
+    {
+     "ms": 7.3,
+     "share": 15.1,
+     "f": "wasm-function[1119]"
+    },
+    {
+     "ms": 7.2,
+     "share": 15.1,
+     "f": "wasm-function[51077]"
+    },
+    {
+     "ms": 6.9,
+     "share": 14.4,
+     "f": "wasm-function[1120]"
+    },
+    {
+     "ms": 6.4,
+     "share": 13.4,
+     "f": "wasm-function[39319]"
+    },
+    {
+     "ms": 6.1,
+     "share": 12.7,
+     "f": "wasm-function[51022]"
+    },
+    {
+     "ms": 6,
+     "share": 12.5,
+     "f": "wasm-function[21291]"
+    },
+    {
+     "ms": 6,
+     "share": 12.5,
+     "f": "wasm-function[931]"
+    },
+    {
+     "ms": 6,
+     "share": 12.5,
+     "f": "wasm-function[960]"
+    },
+    {
+     "ms": 5.8,
+     "share": 12,
+     "f": "wasm-function[26776]"
+    },
+    {
+     "ms": 5.8,
+     "share": 12,
+     "f": "wasm-function[37622]"
+    },
+    {
+     "ms": 5.8,
+     "share": 12,
+     "f": "wasm-function[37621]"
+    },
+    {
+     "ms": 5.8,
+     "share": 12,
+     "f": "wasm-function[37623]"
+    },
+    {
+     "ms": 5.5,
+     "share": 11.4,
+     "f": "wasm-function[25224]"
+    },
+    {
+     "ms": 5.4,
+     "share": 11.3,
+     "f": "wasm-function[29829]"
+    },
+    {
+     "ms": 5.2,
+     "share": 10.7,
+     "f": "wasm-function[687]"
+    },
+    {
+     "ms": 5.2,
+     "share": 10.7,
+     "f": "wasm-function[851]"
+    },
+    {
+     "ms": 5.1,
+     "share": 10.7,
+     "f": "wasm-function[29826]"
+    },
+    {
+     "ms": 4.8,
+     "share": 10,
+     "f": "wasm-function[29983]"
+    },
+    {
+     "ms": 4.8,
+     "share": 10,
+     "f": "wasm-function[29723]"
+    },
+    {
+     "ms": 4.8,
+     "share": 10,
+     "f": "wasm-function[29729]"
+    },
+    {
+     "ms": 4.6,
+     "share": 9.5,
+     "f": "wasm-function[23393]"
+    },
+    {
+     "ms": 4.6,
+     "share": 9.5,
+     "f": "wasm-function[24256]"
+    },
+    {
+     "ms": 4.6,
+     "share": 9.5,
+     "f": "wasm-function[37660]"
+    },
+    {
+     "ms": 4.5,
+     "share": 9.3,
+     "f": "wasm-function[37631]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[34530]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[28350]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[28365]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[29727]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[29980]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[31244]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[31248]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[29748]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[15521]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[30070]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[39771]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.8,
+     "f": "wasm-function[26783]"
+    },
+    {
+     "ms": 4.2,
+     "share": 8.6,
+     "f": "wasm-function[28352]"
+    },
+    {
+     "ms": 4.1,
+     "share": 8.6,
+     "f": "wasm-function[18841]"
+    },
+    {
+     "ms": 4.1,
+     "share": 8.6,
+     "f": "wasm-function[18912]"
+    },
+    {
+     "ms": 4.1,
+     "share": 8.6,
+     "f": "wasm-function[21296]"
+    },
+    {
+     "ms": 4.1,
+     "share": 8.6,
+     "f": "wasm-function[21298]"
+    },
+    {
+     "ms": 4.1,
+     "share": 8.6,
+     "f": "wasm-function[959]"
+    },
+    {
+     "ms": 4.1,
+     "share": 8.6,
+     "f": "wasm-function[611]"
+    },
+    {
+     "ms": 3.8,
+     "share": 7.9,
+     "f": "wasm-function[717]"
+    },
+    {
+     "ms": 3.6,
+     "share": 7.4,
+     "f": "wasm-function[34537]"
+    },
+    {
+     "ms": 3.5,
+     "share": 7.3,
+     "f": "wasm-function[965]"
+    },
+    {
+     "ms": 3.2,
+     "share": 6.8,
+     "f": "wasm-function[29985]"
+    },
+    {
+     "ms": 3.2,
+     "share": 6.8,
+     "f": "wasm-function[34528]"
+    },
+    {
+     "ms": 3.2,
+     "share": 6.8,
+     "f": "wasm-function[8609]"
+    },
+    {
+     "ms": 3.2,
+     "share": 6.8,
+     "f": "wasm-function[29850]"
+    },
+    {
+     "ms": 3.2,
+     "share": 6.8,
+     "f": "wasm-function[29827]"
+    },
+    {
+     "ms": 3.1,
+     "share": 6.4,
+     "f": "wasm-function[24351]"
+    },
+    {
+     "ms": 3.1,
+     "share": 6.4,
+     "f": "wasm-function[21326]"
+    },
+    {
+     "ms": 2.9,
+     "share": 6.1,
+     "f": "wasm-function[34532]"
+    },
+    {
+     "ms": 2.9,
+     "share": 6,
+     "f": "wasm-function[807]"
+    },
+    {
+     "ms": 2.7,
+     "share": 5.6,
+     "f": "wasm-function[50928]"
+    },
+    {
+     "ms": 2.5,
+     "share": 5.3,
+     "f": "wasm-function[38406]"
+    },
+    {
+     "ms": 2.5,
+     "share": 5.1,
+     "f": "wasm-function[750]"
+    },
+    {
+     "ms": 2.5,
+     "share": 5.1,
+     "f": "wasm-function[747]"
+    },
+    {
+     "ms": 2.5,
+     "share": 5.1,
+     "f": "wasm-function[760]"
+    },
+    {
+     "ms": 2.5,
+     "share": 5.1,
+     "f": "wasm-function[759]"
+    },
+    {
+     "ms": 2.4,
+     "share": 5,
+     "f": "wasm-function[50927]"
+    },
+    {
+     "ms": 2.2,
+     "share": 4.6,
+     "f": "wasm-function[126]"
+    },
+    {
+     "ms": 2.2,
+     "share": 4.6,
+     "f": "wasm-function[37764]"
+    },
+    {
+     "ms": 1.9,
+     "share": 3.9,
+     "f": "wasm-function[22855]"
+    },
+    {
+     "ms": 1.9,
+     "share": 3.9,
+     "f": "wasm-function[22786]"
+    },
+    {
+     "ms": 1.7,
+     "share": 3.5,
+     "f": "wasm-function[29925]"
+    },
+    {
+     "ms": 1.6,
+     "share": 3.4,
+     "f": "wasm-function[29713]"
+    },
+    {
+     "ms": 1.6,
+     "share": 3.4,
+     "f": "wasm-function[16166]"
+    },
+    {
+     "ms": 1.6,
+     "share": 3.4,
+     "f": "wasm-function[29804]"
+    },
+    {
+     "ms": 1.6,
+     "share": 3.4,
+     "f": "wasm-function[30043]"
+    },
+    {
+     "ms": 1.6,
+     "share": 3.2,
+     "f": "wasm-function[15483]"
+    },
+    {
+     "ms": 1.6,
+     "share": 3.2,
+     "f": "wasm-function[15506]"
+    },
+    {
+     "ms": 1.6,
+     "share": 3.2,
+     "f": "wasm-function[15481]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.2,
+     "f": "wasm-function[29724]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.2,
+     "f": "wasm-function[29711]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.2,
+     "f": "wasm-function[30071]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.2,
+     "f": "wasm-function[29722]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.2,
+     "f": "wasm-function[29794]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.7,
+     "f": "wasm-function[34529]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.7,
+     "f": "wasm-function[28348]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.7,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.7,
+     "f": "wasm-function[74987]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.7,
+     "f": "wasm-function[74975]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.7,
+     "f": "wasm-function[1137]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.7,
+     "f": "wasm-function[51064]"
+    },
+    {
+     "ms": 1.3,
+     "share": 2.6,
+     "f": "wasm-function[50710]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.6,
+     "f": "wasm-function[846]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.6,
+     "f": "wasm-function[835]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.5,
+     "f": "wasm-function[28367]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.5,
+     "f": "wasm-function[8210]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.5,
+     "f": "wasm-function[24525]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.5,
+     "f": "wasm-function[25100]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.4,
+     "f": "wasm-function[1121]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.4,
+     "f": "wasm-function[1648]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.4,
+     "f": "wasm-function[28370]"
+    },
+    {
+     "ms": 1.2,
+     "share": 2.4,
+     "f": "wasm-function[3034]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[30338]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[933]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[19522]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[31247]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[37630]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[29825]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[28357]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[25172]"
+    },
+    {
+     "ms": 1,
+     "share": 2.1,
+     "f": "wasm-function[50906]"
+    },
+    {
+     "ms": 1,
+     "share": 2,
+     "f": "wasm-function[22149]"
+    },
+    {
+     "ms": 1,
+     "share": 2,
+     "f": "wasm-function[773]"
+    },
+    {
+     "ms": 1,
+     "share": 2,
+     "f": "wasm-function[772]"
+    },
+    {
+     "ms": 1,
+     "share": 2,
+     "f": "wasm-function[27177]"
+    },
+    {
+     "ms": 1,
+     "share": 2,
+     "f": "wasm-function[26782]"
+    }
+   ]
+  },
+  {
+   "ms": 41.5,
+   "busy": 41.5,
+   "self": [
+    {
+     "ms": 12.6,
+     "share": 30.4,
+     "f": "clock_time_get"
+    },
+    {
+     "ms": 5.2,
+     "share": 12.5,
+     "f": "wasm-function[21296]"
+    },
+    {
+     "ms": 2.5,
+     "share": 6.1,
+     "f": "wasm-function[50844]"
+    },
+    {
+     "ms": 2.1,
+     "share": 5.1,
+     "f": "wasm-function[50710]"
+    },
+    {
+     "ms": 1.2,
+     "share": 3,
+     "f": "wasm-function[51011]"
+    },
+    {
+     "ms": 0.9,
+     "share": 2.1,
+     "f": "wasm-function[50730]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.6,
+     "f": "wasm-function[32884]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[1046]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[50719]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[835]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[50966]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[59560]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.4,
+     "f": "wasm-function[31492]"
+    },
+    {
+     "ms": 0.4,
+     "share": 0.9,
+     "f": "postMessage"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[50731]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[33885]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[75153]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[29727]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[18420]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[744]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[22795]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[35059]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[42929]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[28422]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[37609]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[931]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[145]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[897]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[29827]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[32883]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[1065]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[583]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[24505]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[28548]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[51062]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[63748]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[829]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[18841]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[50906]"
+    },
+    {
+     "ms": 0.3,
+     "share": 0.8,
+     "f": "wasm-function[718]"
+    }
+   ],
+   "inclusive": [
+    {
+     "ms": 41.5,
+     "share": 100,
+     "f": "request"
+    },
+    {
+     "ms": 41.5,
+     "share": 100,
+     "f": "onmessage"
+    },
+    {
+     "ms": 41.1,
+     "share": 99.1,
+     "f": "wasm-function[3089]"
+    },
+    {
+     "ms": 41.1,
+     "share": 99.1,
+     "f": "js-to-wasm::"
+    },
+    {
+     "ms": 26.9,
+     "share": 64.9,
+     "f": "wasm-function[1046]"
+    },
+    {
+     "ms": 26.9,
+     "share": 64.9,
+     "f": "wasm-function[928]"
+    },
+    {
+     "ms": 24.4,
+     "share": 58.8,
+     "f": "wasm-function[28498]"
+    },
+    {
+     "ms": 24.4,
+     "share": 58.8,
+     "f": "wasm-function[28497]"
+    },
+    {
+     "ms": 23.8,
+     "share": 57.3,
+     "f": "wasm-function[1065]"
+    },
+    {
+     "ms": 23.8,
+     "share": 57.3,
+     "f": "wasm-function[28509]"
+    },
+    {
+     "ms": 23.8,
+     "share": 57.3,
+     "f": "wasm-function[28499]"
+    },
+    {
+     "ms": 22.2,
+     "share": 53.5,
+     "f": "wasm-function[27457]"
+    },
+    {
+     "ms": 22.2,
+     "share": 53.5,
+     "f": "wasm-function[27456]"
+    },
+    {
+     "ms": 12.6,
+     "share": 30.4,
+     "f": "clock_time_get"
+    },
+    {
+     "ms": 12.6,
+     "share": 30.4,
+     "f": "wasm-to-js"
+    },
+    {
+     "ms": 12.6,
+     "share": 30.4,
+     "f": "wasm-function[74987]"
+    },
+    {
+     "ms": 12.6,
+     "share": 30.4,
+     "f": "wasm-function[74975]"
+    },
+    {
+     "ms": 12.6,
+     "share": 30.4,
+     "f": "wasm-function[69390]"
+    },
+    {
+     "ms": 12.6,
+     "share": 30.4,
+     "f": "wasm-function[28504]"
+    },
+    {
+     "ms": 7.1,
+     "share": 17.2,
+     "f": "wasm-function[583]"
+    },
+    {
+     "ms": 7.1,
+     "share": 17.1,
+     "f": "wasm-function[21298]"
+    },
+    {
+     "ms": 6.8,
+     "share": 16.4,
+     "f": "wasm-function[29821]"
+    },
+    {
+     "ms": 6.8,
+     "share": 16.4,
+     "f": "wasm-function[29805]"
+    },
+    {
+     "ms": 6.8,
+     "share": 16.3,
+     "f": "wasm-function[21296]"
+    },
+    {
+     "ms": 6.5,
+     "share": 15.7,
+     "f": "wasm-function[5215]"
+    },
+    {
+     "ms": 5.5,
+     "share": 13.4,
+     "f": "wasm-function[26776]"
+    },
+    {
+     "ms": 5.5,
+     "share": 13.4,
+     "f": "wasm-function[37622]"
+    },
+    {
+     "ms": 5.5,
+     "share": 13.4,
+     "f": "wasm-function[37621]"
+    },
+    {
+     "ms": 5.5,
+     "share": 13.4,
+     "f": "wasm-function[37623]"
+    },
+    {
+     "ms": 4.7,
+     "share": 11.4,
+     "f": "wasm-function[29980]"
+    },
+    {
+     "ms": 4.7,
+     "share": 11.4,
+     "f": "wasm-function[29826]"
+    },
+    {
+     "ms": 4.7,
+     "share": 11.4,
+     "f": "wasm-function[29748]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[31244]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[31248]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[37660]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[34530]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[28350]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[28365]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[29727]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[15521]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[30070]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[39771]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[26783]"
+    },
+    {
+     "ms": 4.4,
+     "share": 10.6,
+     "f": "wasm-function[29983]"
+    },
+    {
+     "ms": 4.1,
+     "share": 9.9,
+     "f": "wasm-function[931]"
+    },
+    {
+     "ms": 4.1,
+     "share": 9.9,
+     "f": "wasm-function[960]"
+    },
+    {
+     "ms": 3.7,
+     "share": 8.9,
+     "f": "wasm-function[29829]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.4,
+     "f": "wasm-function[687]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.4,
+     "f": "wasm-function[8609]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.4,
+     "f": "wasm-function[29850]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.4,
+     "f": "wasm-function[29827]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.4,
+     "f": "wasm-function[29985]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.4,
+     "f": "wasm-function[34528]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.4,
+     "f": "wasm-function[34537]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.3,
+     "f": "wasm-function[26093]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.3,
+     "f": "wasm-function[11777]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.3,
+     "f": "wasm-function[3026]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.3,
+     "f": "wasm-function[959]"
+    },
+    {
+     "ms": 3.5,
+     "share": 8.3,
+     "f": "wasm-function[611]"
+    },
+    {
+     "ms": 3.4,
+     "share": 8.1,
+     "f": "wasm-function[37631]"
+    },
+    {
+     "ms": 3.1,
+     "share": 7.6,
+     "f": "wasm-function[39319]"
+    },
+    {
+     "ms": 3.1,
+     "share": 7.4,
+     "f": "wasm-function[29723]"
+    },
+    {
+     "ms": 3.1,
+     "share": 7.4,
+     "f": "wasm-function[29729]"
+    },
+    {
+     "ms": 2.9,
+     "share": 6.9,
+     "f": "wasm-function[34032]"
+    },
+    {
+     "ms": 2.8,
+     "share": 6.9,
+     "f": "wasm-function[24267]"
+    },
+    {
+     "ms": 2.8,
+     "share": 6.9,
+     "f": "wasm-function[24256]"
+    },
+    {
+     "ms": 2.8,
+     "share": 6.9,
+     "f": "wasm-function[25233]"
+    },
+    {
+     "ms": 2.8,
+     "share": 6.8,
+     "f": "wasm-function[50851]"
+    },
+    {
+     "ms": 2.8,
+     "share": 6.8,
+     "f": "wasm-function[590]"
+    },
+    {
+     "ms": 2.8,
+     "share": 6.8,
+     "f": "wasm-function[717]"
+    },
+    {
+     "ms": 2.5,
+     "share": 6.1,
+     "f": "wasm-function[28352]"
+    },
+    {
+     "ms": 2.5,
+     "share": 6.1,
+     "f": "wasm-function[50844]"
+    },
+    {
+     "ms": 2.5,
+     "share": 6.1,
+     "f": "wasm-function[39105]"
+    },
+    {
+     "ms": 2.5,
+     "share": 6.1,
+     "f": "wasm-function[9697]"
+    },
+    {
+     "ms": 2.2,
+     "share": 5.3,
+     "f": "wasm-function[807]"
+    },
+    {
+     "ms": 2.2,
+     "share": 5.2,
+     "f": "wasm-function[29925]"
+    },
+    {
+     "ms": 2.1,
+     "share": 5.1,
+     "f": "wasm-function[50710]"
+    },
+    {
+     "ms": 2.1,
+     "share": 5,
+     "f": "wasm-function[29722]"
+    },
+    {
+     "ms": 1.9,
+     "share": 4.5,
+     "f": "wasm-function[771]"
+    },
+    {
+     "ms": 1.6,
+     "share": 3.8,
+     "f": "wasm-function[33852]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[51011]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[44932]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[44930]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[26867]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[9502]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[27044]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[22781]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[27042]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[27047]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[27028]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[27187]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[21614]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[21618]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[21621]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[933]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[26194]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[26201]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[30338]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.7,
+     "f": "wasm-function[22144]"
+    },
+    {
+     "ms": 1.5,
+     "share": 3.5,
+     "f": "wasm-function[38406]"
+    },
+    {
+     "ms": 1.3,
+     "share": 3.1,
+     "f": "wasm-function[29804]"
+    },
+    {
+     "ms": 1.1,
+     "share": 2.7,
+     "f": "wasm-function[29724]"
+    },
+    {
+     "ms": 1.1,
+     "share": 2.7,
+     "f": "wasm-function[29711]"
+    },
+    {
+     "ms": 1.1,
+     "share": 2.7,
+     "f": "wasm-function[30071]"
+    },
+    {
+     "ms": 1.1,
+     "share": 2.7,
+     "f": "wasm-function[29794]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[29479]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[31247]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[37630]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[29825]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[34529]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[28348]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[28357]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[29713]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[16166]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[30043]"
+    },
+    {
+     "ms": 1,
+     "share": 2.3,
+     "f": "wasm-function[25172]"
+    },
+    {
+     "ms": 0.9,
+     "share": 2.3,
+     "f": "wasm-function[28367]"
+    },
+    {
+     "ms": 0.9,
+     "share": 2.3,
+     "f": "wasm-function[29728]"
+    },
+    {
+     "ms": 0.9,
+     "share": 2.3,
+     "f": "wasm-function[29828]"
+    },
+    {
+     "ms": 0.9,
+     "share": 2.3,
+     "f": "wasm-function[30050]"
+    },
+    {
+     "ms": 0.9,
+     "share": 2.2,
+     "f": "wasm-function[50723]"
+    },
+    {
+     "ms": 0.9,
+     "share": 2.1,
+     "f": "wasm-function[50730]"
+    },
+    {
+     "ms": 0.8,
+     "share": 2,
+     "f": "wasm-function[26782]"
+    },
+    {
+     "ms": 0.7,
+     "share": 1.6,
+     "f": "wasm-function[29919]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.6,
+     "f": "wasm-function[32884]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.6,
+     "f": "wasm-function[36467]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.6,
+     "f": "wasm-function[744]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.6,
+     "f": "wasm-function[743]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[28548]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[28500]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[50719]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[60167]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[61453]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[61457]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[55306]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[61228]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[21320]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[835]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[895]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[971]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[50966]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[28370]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[3034]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[59560]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[63870]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.5,
+     "f": "wasm-function[29932]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.4,
+     "f": "wasm-function[31492]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.4,
+     "f": "wasm-function[31494]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.4,
+     "f": "wasm-function[48849]"
+    },
+    {
+     "ms": 0.6,
+     "share": 1.4,
+     "f": "wasm-function[738]"
+    }
+   ]
+  }
+ ]
+}

@@ -185,6 +185,16 @@ ssh ubuntu@<ip> sudo /tmp/provision.sh lagoon.example.com    # plus any other na
 To change the password, edit `/etc/motu-stats.env` and re-run `provision.sh`. To reset the
 counts: `sudo rm -rf /var/lib/motu-stats/db/*`.
 
+## Updating the host
+
+`update.sh` pulls `main`, rebuilds and restarts the host; the store is not touched. From GitHub, run the
+`host-update` workflow (Actions → host-update → Run workflow); its header lists the one-time setup. Or
+from a computer with the key:
+
+```bash
+ssh ubuntu@<ip> sudo bash /opt/motu/deploy/oracle/update.sh
+```
+
 ## A renderer for the lagoon
 
 A published lagoon's native islands can run in the viewer's browser (`--native-web`), which is slow to
@@ -193,11 +203,11 @@ run one, so another machine lends it through an SSH reverse tunnel:
 
     examples/android-hello/motu/android/run-renderer.sh -Pmotu.renderer.public=true   # on that machine
     deploy/oracle/renderer-tunnel.sh ubuntu@<host>                                     # same machine
-    motu lagoon publish --remote --native-web motu/android/build/web --native-server /__motu_renderer
+    motu lagoon publish --remote --native-web motu/android/build/lagoon-web --native-server /__motu_renderer
 
-The Caddyfile forwards `/__motu_renderer` to the tunnel's end (127.0.0.1:8788). The phone's bezel then
-offers "Server" and "In this browser"; the server is the default, and a lagoon whose tunnel is down
-falls back to the browser by itself. One person can hold the live phone at a time (a second is told it
+The Caddyfile forwards `/__motu_renderer` to the tunnel's end (127.0.0.1:8788). The strip above the phone
+then offers "Server" and "In this browser"; the browser is the default. On the server, one person can hold
+the live phone at a time (a second is told it
 is busy; a phone left idle for two minutes may be taken). A public renderer refuses `shutdown`,
 `bench` and `frames`: stop it on its own machine.
 
@@ -215,9 +225,7 @@ own. A page from before the hub names none and goes to `--default`:
 
 `--public` starts every renderer with `-Pmotu.renderer.public=true`. An app the hub does not know is
 answered 404 with the ones it serves; a lagoon published as `?app=<slug>` reaches its app by its
-`publishAs.slug`. The old Android example is published this way, and
-without `--native-web`: its database (SQLite) does not run in the browser JVM, whose native runtime
-leaves the database natives out.
+`publishAs.slug`.
 
 With `ffmpeg` (libvpx-vp9) on the renderer's machine, live frames go to a page that can decode them
 (WebCodecs) as VP9: 10–35x fewer bytes than the PNG rectangles, which is what a phone's link waits for.

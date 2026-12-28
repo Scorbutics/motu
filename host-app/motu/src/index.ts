@@ -14,3 +14,4 @@ export { indexArchipelago } from './archipelagos/index/index.archipelago';
 export { reviewArchipelago } from './archipelagos/review/review.archipelago';
 export { harbourArchipelago } from './archipelagos/harbour/harbour.archipelago';
 export { quayArchipelago } from './archipelagos/quay/quay.archipelago';
+export { shareLinksArchipelago } from './archipelagos/share-links/share-links.archipelago';

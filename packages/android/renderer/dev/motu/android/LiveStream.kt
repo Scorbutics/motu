@@ -38,6 +38,8 @@ class LiveStream(val conn: Client, var window: Int, maxFps: Int, codec: String? 
     var sentAtStill = -1
     /** Frames in a row with nothing moving: the stream rests after a few, until something changes. */
     var still = 0
+    /** Frames in a row the renderer said were idle: nothing to come without new input. */
+    var quiet = 0
     var lastTickNs = 0L
     /** When this page last touched or typed (or turned the stream on). */
     var lastInputNs = System.nanoTime()

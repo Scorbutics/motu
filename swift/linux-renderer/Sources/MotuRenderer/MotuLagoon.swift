@@ -24,6 +24,9 @@ public struct MotuLagoon {
     public func run() -> Never {
         PrintTree.start()
         let env = ProcessInfo.processInfo.environment
+        if let out = env["MOTU_BENCH"], !out.isEmpty {
+            Bench.run(out: out, registry: registry)
+        }
         let port = UInt16(env["MOTU_RENDERER_PORT"] ?? "") ?? 8787
         let origins = (env["MOTU_RENDERER_ORIGINS"] ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let recorder = Recorder(path: env["MOTU_RECORD"])

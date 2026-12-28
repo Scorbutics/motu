@@ -1,0 +1,3551 @@
+{
+ "classes": {
+  "swift": "Swift source",
+  "c_cpp": "C or C++ source",
+  "objc": "Objective-C source",
+  "binary_sdk": "closed binary SDK with a public interface",
+  "binary_compute": "closed pure-computation binary",
+  "build": "build or test time only",
+  "none": "no code"
+ },
+ "apps": {
+  "Dimillian/IceCubesApp": {
+   "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
+   "dependencies": [
+    "dean151/buttonkit",
+    "dimillian/emojitext",
+    "dkk/wrappinghstack",
+    "evgenyneu/keychain-swift",
+    "kaishin/gifu",
+    "kean/nuke",
+    "mergesort/bodega",
+    "nicklockwood/lrucache",
+    "revenuecat/purchases-ios-spm",
+    "scinfu/swiftsoup",
+    "sfsafesymbols/sfsafesymbols",
+    "siteline/swiftui-introspect",
+    "stephencelis/sqlite.swift",
+    "swiftlang/swift-cmark",
+    "swiftlang/swift-markdown",
+    "telemetrydeck/swiftsdk",
+    "wishkit/wishkit-ios",
+    "wishkit/wishkit-ios-shared"
+   ],
+   "package_resolved": true,
+   "hardest": "c_cpp",
+   "by_class": {
+    "swift": [
+     "dean151/buttonkit",
+     "dimillian/emojitext",
+     "dkk/wrappinghstack",
+     "evgenyneu/keychain-swift",
+     "kaishin/gifu",
+     "kean/nuke",
+     "mergesort/bodega",
+     "nicklockwood/lrucache",
+     "revenuecat/purchases-ios-spm",
+     "scinfu/swiftsoup",
+     "sfsafesymbols/sfsafesymbols",
+     "siteline/swiftui-introspect",
+     "stephencelis/sqlite.swift",
+     "telemetrydeck/swiftsdk",
+     "wishkit/wishkit-ios",
+     "wishkit/wishkit-ios-shared"
+    ],
+    "c_cpp": [
+     "swiftlang/swift-cmark",
+     "swiftlang/swift-markdown"
+    ],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "Dimillian/MovieSwiftUI": {
+   "commit": "72eb4ae7117fbf893be533c9a277c47a7287d87e",
+   "dependencies": [
+    "dimillian/swiftuiflux"
+   ],
+   "package_resolved": true,
+   "hardest": "swift",
+   "by_class": {
+    "swift": [
+     "dimillian/swiftuiflux"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "Dimillian/ACHNBrowserUI": {
+   "commit": "7bcb4e383a740fd81ae3ef6498a3f1757de24460",
+   "dependencies": [
+    "dimillian/date-acnhevents",
+    "dimillian/swiftuikit",
+    "ericlewis/date-acnhevents",
+    "jathu/uiimagecolors",
+    "revenuecat/purchases-ios",
+    "sdwebimage/sdwebimage",
+    "sdwebimage/sdwebimageswiftui"
+   ],
+   "package_resolved": true,
+   "hardest": "objc",
+   "by_class": {
+    "swift": [
+     "dimillian/date-acnhevents",
+     "dimillian/swiftuikit",
+     "ericlewis/date-acnhevents",
+     "jathu/uiimagecolors",
+     "sdwebimage/sdwebimageswiftui"
+    ],
+    "c_cpp": [],
+    "objc": [
+     "revenuecat/purchases-ios",
+     "sdwebimage/sdwebimage"
+    ],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "aheze/OpenFind": {
+   "commit": "db1eede9cf4d9fa54d1e01972ea9388faf2842e6",
+   "dependencies": [
+    "aheze/popovers",
+    "aheze/supportdocs",
+    "mtynior/colorizeswift",
+    "siteline/swiftui-introspect",
+    "thoughtbot/curry",
+    "vendored:realm.xcframework",
+    "vendored:realmswift.xcframework",
+    "yusukehosonuma/flatten",
+    "yusukehosonuma/shlist",
+    "yusukehosonuma/swiftparamtest",
+    "yusukehosonuma/swiftprettyprint"
+   ],
+   "package_resolved": true,
+   "hardest": "binary_compute",
+   "by_class": {
+    "swift": [
+     "aheze/popovers",
+     "aheze/supportdocs",
+     "mtynior/colorizeswift",
+     "siteline/swiftui-introspect",
+     "thoughtbot/curry",
+     "yusukehosonuma/flatten",
+     "yusukehosonuma/shlist",
+     "yusukehosonuma/swiftprettyprint"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [
+     "vendored:realm.xcframework",
+     "vendored:realmswift.xcframework"
+    ],
+    "build": [
+     "yusukehosonuma/swiftparamtest"
+    ],
+    "none": []
+   }
+  },
+  "pencilresearch/OpenScanner": {
+   "commit": "6336c2cba1cac759f3f14bc306b4569ac6bfe494",
+   "dependencies": [],
+   "package_resolved": false,
+   "hardest": "none",
+   "by_class": {
+    "swift": [],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "foqos-community/foqos": {
+   "commit": "c31de2d614809a8abb1888497ef3612df3496c6b",
+   "dependencies": [
+    "sparkle-project/sparkle",
+    "twostraws/codescanner"
+   ],
+   "package_resolved": true,
+   "hardest": "objc",
+   "by_class": {
+    "swift": [
+     "twostraws/codescanner"
+    ],
+    "c_cpp": [],
+    "objc": [
+     "sparkle-project/sparkle"
+    ],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "sameersyd/Expenso-iOS": {
+   "commit": "3117e0457355ee18f5ec1ccec8f22760b29e144b",
+   "dependencies": [
+    "pod:Charts",
+    "pod:lottie-ios"
+   ],
+   "package_resolved": false,
+   "hardest": "swift",
+   "by_class": {
+    "swift": [
+     "pod:Charts",
+     "pod:lottie-ios"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "latelunchapps/github-contributions-ios": {
+   "commit": "2d80e9485ffbf359d13d8678b7cacf5e4d6d3605",
+   "dependencies": [
+    "onevcat/kingfisher",
+    "scinfu/swiftsoup"
+   ],
+   "package_resolved": true,
+   "hardest": "swift",
+   "by_class": {
+    "swift": [
+     "onevcat/kingfisher",
+     "scinfu/swiftsoup"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "alfianlosari/CoronaVirusTrackerSwiftUI": {
+   "commit": "ed5e688aff6e23f182470709b2e4204d7f3dc396",
+   "dependencies": [],
+   "package_resolved": false,
+   "hardest": "none",
+   "by_class": {
+    "swift": [],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "mikaelacaron/Basic-Car-Maintenance": {
+   "commit": "f42a49b6196122337f9f9469f4cebe2f66f74d76",
+   "dependencies": [
+    "apple/swift-protobuf",
+    "firebase/firebase-ios-sdk",
+    "firebase/leveldb",
+    "firebase/nanopb",
+    "google/abseil-cpp-binary",
+    "google/app-check",
+    "google/googleappmeasurement",
+    "google/googledatatransport",
+    "google/googleutilities",
+    "google/grpc-binary",
+    "google/gtm-session-fetcher",
+    "google/interop-ios-for-google-sdks",
+    "google/promises",
+    "googleads/google-ads-on-device-conversion-ios-sdk",
+    "simplydanny/swiftlintplugins"
+   ],
+   "package_resolved": true,
+   "hardest": "binary_sdk",
+   "by_class": {
+    "swift": [
+     "apple/swift-protobuf"
+    ],
+    "c_cpp": [
+     "firebase/leveldb",
+     "firebase/nanopb"
+    ],
+    "objc": [
+     "firebase/firebase-ios-sdk",
+     "google/app-check",
+     "google/googledatatransport",
+     "google/googleutilities",
+     "google/gtm-session-fetcher",
+     "google/interop-ios-for-google-sdks",
+     "google/promises"
+    ],
+    "binary_sdk": [
+     "google/googleappmeasurement",
+     "googleads/google-ads-on-device-conversion-ios-sdk"
+    ],
+    "binary_compute": [
+     "google/abseil-cpp-binary",
+     "google/grpc-binary"
+    ],
+    "build": [
+     "simplydanny/swiftlintplugins"
+    ],
+    "none": []
+   }
+  },
+  "TheCodeMonks/NYTimes-iOS": {
+   "commit": "7a60237c47a744133b28a225c53b66cff37952fa",
+   "dependencies": [
+    "ashleymills/reachability.swift",
+    "onevcat/kingfisher",
+    "scinfu/swiftsoup"
+   ],
+   "package_resolved": true,
+   "hardest": "swift",
+   "by_class": {
+    "swift": [
+     "ashleymills/reachability.swift",
+     "onevcat/kingfisher",
+     "scinfu/swiftsoup"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "mouredev/Twitimer-iOS": {
+   "commit": "acda28aed36565cfe3eed74c5b8acf0b3642fac8",
+   "dependencies": [
+    "alamofire/alamofire",
+    "firebase/firebase-ios-sdk",
+    "google/googleappmeasurement",
+    "hackiftekhar/iqkeyboardmanager",
+    "onevcat/kingfisher",
+    "timbersoftware/swiftuirefresh"
+   ],
+   "package_resolved": false,
+   "hardest": "binary_sdk",
+   "by_class": {
+    "swift": [
+     "alamofire/alamofire",
+     "hackiftekhar/iqkeyboardmanager",
+     "onevcat/kingfisher",
+     "timbersoftware/swiftuirefresh"
+    ],
+    "c_cpp": [],
+    "objc": [
+     "firebase/firebase-ios-sdk"
+    ],
+    "binary_sdk": [
+     "google/googleappmeasurement"
+    ],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "bpisano/Weather": {
+   "commit": "d43e6545491a16d893942971d7826f017ef6a902",
+   "dependencies": [],
+   "package_resolved": false,
+   "hardest": "none",
+   "by_class": {
+    "swift": [],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "sameersyd/Wiggles-iOS": {
+   "commit": "351cdd2030296ba731a7d94a81a022b891e8ea6f",
+   "dependencies": [],
+   "package_resolved": false,
+   "hardest": "none",
+   "by_class": {
+    "swift": [],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "eggerco/cronica": {
+   "commit": "e6ec943383c7e1d41567eff03f4a960cc12b0990",
+   "dependencies": [
+    "emergetools/pow",
+    "getsentry/sentry-cocoa",
+    "kean/nuke",
+    "sventiigi/youtubeplayerkit"
+   ],
+   "package_resolved": true,
+   "hardest": "objc",
+   "by_class": {
+    "swift": [
+     "emergetools/pow",
+     "kean/nuke",
+     "sventiigi/youtubeplayerkit"
+    ],
+    "c_cpp": [],
+    "objc": [
+     "getsentry/sentry-cocoa"
+    ],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "AnthonyH93/GoCycling": {
+   "commit": "afab26fa50227d75b883fce90df30fc24db2c279",
+   "dependencies": [
+    "telemetrydeck/swiftsdk"
+   ],
+   "package_resolved": true,
+   "hardest": "swift",
+   "by_class": {
+    "swift": [
+     "telemetrydeck/swiftsdk"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "sameersyd/Skailer": {
+   "commit": "4620b28d17ac53506e09cefd7dced8fc32b6105d",
+   "dependencies": [],
+   "package_resolved": false,
+   "hardest": "none",
+   "by_class": {
+    "swift": [],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "leathalman/Jotify": {
+   "commit": "219ed7ee020558cf505494a345ef7c82d3f1f441",
+   "dependencies": [
+    "pod:Blueprints",
+    "pod:BoringSSL-GRPC",
+    "pod:Firebase",
+    "pod:FirebaseAnalytics",
+    "pod:FirebaseAuth",
+    "pod:FirebaseCore",
+    "pod:FirebaseCoreDiagnostics",
+    "pod:FirebaseDynamicLinks",
+    "pod:FirebaseFirestore",
+    "pod:FirebaseFirestoreSwift",
+    "pod:FirebaseInstallations",
+    "pod:GTMSessionFetcher",
+    "pod:GoogleAppMeasurement",
+    "pod:GoogleDataTransport",
+    "pod:GoogleUtilities",
+    "pod:Pageboy",
+    "pod:PromisesObjC",
+    "pod:SPIndicator",
+    "pod:SPPermissions",
+    "pod:SQRichTextEditor",
+    "pod:SwiftMessages",
+    "pod:ViewAnimator",
+    "pod:abseil",
+    "pod:gRPC-C++",
+    "pod:gRPC-Core",
+    "pod:leveldb-library",
+    "pod:nanopb"
+   ],
+   "package_resolved": false,
+   "hardest": "binary_sdk",
+   "by_class": {
+    "swift": [
+     "pod:Blueprints",
+     "pod:FirebaseFirestoreSwift",
+     "pod:Pageboy",
+     "pod:SPIndicator",
+     "pod:SPPermissions",
+     "pod:SQRichTextEditor",
+     "pod:SwiftMessages",
+     "pod:ViewAnimator"
+    ],
+    "c_cpp": [
+     "pod:BoringSSL-GRPC",
+     "pod:abseil",
+     "pod:gRPC-C++",
+     "pod:gRPC-Core",
+     "pod:leveldb-library",
+     "pod:nanopb"
+    ],
+    "objc": [
+     "pod:FirebaseAuth",
+     "pod:FirebaseCore",
+     "pod:FirebaseCoreDiagnostics",
+     "pod:FirebaseDynamicLinks",
+     "pod:FirebaseFirestore",
+     "pod:FirebaseInstallations",
+     "pod:GTMSessionFetcher",
+     "pod:GoogleDataTransport",
+     "pod:GoogleUtilities",
+     "pod:PromisesObjC"
+    ],
+    "binary_sdk": [
+     "pod:FirebaseAnalytics",
+     "pod:GoogleAppMeasurement"
+    ],
+    "binary_compute": [],
+    "build": [],
+    "none": [
+     "pod:Firebase"
+    ]
+   }
+  },
+  "mouredev/Pokemon-SwiftUI": {
+   "commit": "87a28481659f207be42828756c884f4b1b9942a0",
+   "dependencies": [
+    "alamofire/alamofire"
+   ],
+   "package_resolved": true,
+   "hardest": "swift",
+   "by_class": {
+    "swift": [
+     "alamofire/alamofire"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "tnantoka/edhita": {
+   "commit": "7a56507585544f9fc787b2bc905d9a5175c64772",
+   "dependencies": [
+    "googleads/swift-package-manager-google-mobile-ads",
+    "googleads/swift-package-manager-google-user-messaging-platform",
+    "johnsundell/ink",
+    "siteline/swiftui-introspect"
+   ],
+   "package_resolved": true,
+   "hardest": "binary_sdk",
+   "by_class": {
+    "swift": [
+     "johnsundell/ink",
+     "siteline/swiftui-introspect"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [
+     "googleads/swift-package-manager-google-mobile-ads",
+     "googleads/swift-package-manager-google-user-messaging-platform"
+    ],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "rafsoh/dimeApp": {
+   "commit": "735df241958fdcbae080025692145341ae1a50a8",
+   "dependencies": [
+    "aheze/popovers",
+    "alamofire/alamofire",
+    "duemunk/crookedtext",
+    "fatbobman/isscrolling",
+    "getsentry/sentry-cocoa",
+    "ggruen/cloudkitsyncmonitor",
+    "simibac/confettiswiftui",
+    "siteline/swiftui-introspect"
+   ],
+   "package_resolved": true,
+   "hardest": "objc",
+   "by_class": {
+    "swift": [
+     "aheze/popovers",
+     "alamofire/alamofire",
+     "duemunk/crookedtext",
+     "fatbobman/isscrolling",
+     "ggruen/cloudkitsyncmonitor",
+     "simibac/confettiswiftui",
+     "siteline/swiftui-introspect"
+    ],
+    "c_cpp": [],
+    "objc": [
+     "getsentry/sentry-cocoa"
+    ],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "rrroyal/Harbour": {
+   "commit": "e56c10cb376baaa3ada49b29b8396e1ab9293942",
+   "dependencies": [
+    "lukepistrol/swiftlintplugin",
+    "rrroyal/commonskit",
+    "rrroyal/indicatorskit",
+    "rrroyal/keychainkit",
+    "rrroyal/networkkit",
+    "rrroyal/portainerkit"
+   ],
+   "package_resolved": true,
+   "hardest": "swift",
+   "by_class": {
+    "swift": [
+     "rrroyal/commonskit",
+     "rrroyal/indicatorskit",
+     "rrroyal/keychainkit",
+     "rrroyal/networkkit",
+     "rrroyal/portainerkit"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [
+     "lukepistrol/swiftlintplugin"
+    ],
+    "none": []
+   }
+  },
+  "xiaoyouxinqing/PostDemo": {
+   "commit": "392dc6e0c7b5d54a7432bf49e9458c58fbc9f547",
+   "dependencies": [],
+   "package_resolved": false,
+   "hardest": "none",
+   "by_class": {
+    "swift": [],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "ResistanceTo/MiniWatts": {
+   "commit": "f39623f3bc4c7dc6ea436c2392499ee51a4d657e",
+   "dependencies": [],
+   "package_resolved": false,
+   "hardest": "none",
+   "by_class": {
+    "swift": [],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "CodeEditApp/CodeEdit": {
+   "commit": "fa2aebd86373211c78626074b53ab75010767575",
+   "dependencies": [
+    "apple/swift-async-algorithms",
+    "apple/swift-collections",
+    "apple/swift-syntax",
+    "chimehq/concurrencyplus",
+    "chimehq/jsonrpc",
+    "chimehq/languageclient",
+    "chimehq/languageserverprotocol",
+    "chimehq/processenv",
+    "chimehq/rearrange",
+    "chimehq/swifttreesitter",
+    "chimehq/textformation",
+    "chimehq/textstory",
+    "codeeditapp/aboutwindow",
+    "codeeditapp/codeeditkit",
+    "codeeditapp/codeeditlanguages",
+    "codeeditapp/codeeditsourceeditor",
+    "codeeditapp/codeeditsymbols",
+    "codeeditapp/codeedittextview",
+    "codeeditapp/welcomewindow",
+    "davbeck/swift-glob",
+    "flight-school/anycodable",
+    "frizlab/fseventswrapper",
+    "groue/grdb.swift",
+    "groue/semaphore",
+    "johnsundell/collectionconcurrencykit",
+    "lukepistrol/swiftlintplugin",
+    "mattmassicotte/queue",
+    "pointfreeco/swift-snapshot-testing",
+    "siteline/swiftui-introspect",
+    "sparkle-project/sparkle",
+    "thecoolwinter/swiftterm",
+    "tree-sitter/tree-sitter",
+    "weichsel/zipfoundation",
+    "wouter01/logstream"
+   ],
+   "package_resolved": true,
+   "hardest": "binary_compute",
+   "by_class": {
+    "swift": [
+     "apple/swift-async-algorithms",
+     "apple/swift-collections",
+     "chimehq/concurrencyplus",
+     "chimehq/jsonrpc",
+     "chimehq/languageclient",
+     "chimehq/languageserverprotocol",
+     "chimehq/processenv",
+     "chimehq/rearrange",
+     "chimehq/swifttreesitter",
+     "chimehq/textformation",
+     "codeeditapp/aboutwindow",
+     "codeeditapp/codeeditkit",
+     "codeeditapp/codeeditsourceeditor",
+     "codeeditapp/codeeditsymbols",
+     "codeeditapp/welcomewindow",
+     "flight-school/anycodable",
+     "frizlab/fseventswrapper",
+     "groue/grdb.swift",
+     "groue/semaphore",
+     "johnsundell/collectionconcurrencykit",
+     "mattmassicotte/queue",
+     "siteline/swiftui-introspect",
+     "thecoolwinter/swiftterm",
+     "weichsel/zipfoundation"
+    ],
+    "c_cpp": [
+     "davbeck/swift-glob",
+     "tree-sitter/tree-sitter",
+     "wouter01/logstream"
+    ],
+    "objc": [
+     "chimehq/textstory",
+     "codeeditapp/codeedittextview",
+     "sparkle-project/sparkle"
+    ],
+    "binary_sdk": [],
+    "binary_compute": [
+     "codeeditapp/codeeditlanguages"
+    ],
+    "build": [
+     "apple/swift-syntax",
+     "lukepistrol/swiftlintplugin",
+     "pointfreeco/swift-snapshot-testing"
+    ],
+    "none": []
+   }
+  },
+  "sindresorhus/Gifski": {
+   "commit": "e184b284886929b9401e2442629a57650d3231f4",
+   "dependencies": [
+    "getsentry/sentry-cocoa",
+    "sindresorhus/defaults",
+    "sindresorhus/dockprogress",
+    "sindresorhus/extendedattributes",
+    "swiftlang/swift-syntax"
+   ],
+   "package_resolved": true,
+   "hardest": "objc",
+   "by_class": {
+    "swift": [
+     "sindresorhus/defaults",
+     "sindresorhus/dockprogress",
+     "sindresorhus/extendedattributes"
+    ],
+    "c_cpp": [],
+    "objc": [
+     "getsentry/sentry-cocoa"
+    ],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [
+     "swiftlang/swift-syntax"
+    ],
+    "none": []
+   }
+  },
+  "alyssaxuu/later": {
+   "commit": "26e79369c3caed72cfe91869751de4063f4098d7",
+   "dependencies": [
+    "sindresorhus/launchatlogin",
+    "soffes/hotkey"
+   ],
+   "package_resolved": true,
+   "hardest": "swift",
+   "by_class": {
+    "swift": [
+     "sindresorhus/launchatlogin",
+     "soffes/hotkey"
+    ],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "Renset/macai": {
+   "commit": "99300f753172e82bae0d70919c16897b2fea9a5b",
+   "dependencies": [
+    "gonzalezreal/attributedtext",
+    "kishikawakatsumi/keychainaccess",
+    "mgriebling/swiftmath",
+    "raspu/highlightr",
+    "sparkle-project/sparkle"
+   ],
+   "package_resolved": true,
+   "hardest": "objc",
+   "by_class": {
+    "swift": [
+     "gonzalezreal/attributedtext",
+     "kishikawakatsumi/keychainaccess",
+     "mgriebling/swiftmath",
+     "raspu/highlightr"
+    ],
+    "c_cpp": [],
+    "objc": [
+     "sparkle-project/sparkle"
+    ],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "oblador/hush": {
+   "commit": "255cb1df7707557f51765dd2861b759dc6f3c7ba",
+   "dependencies": [],
+   "package_resolved": false,
+   "hardest": "none",
+   "by_class": {
+    "swift": [],
+    "c_cpp": [],
+    "objc": [],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  },
+  "superhighfives/pika": {
+   "commit": "180651dc22f50aeb5d8cffe673b7a1885ec327aa",
+   "dependencies": [
+    "sindresorhus/defaults",
+    "sindresorhus/keyboardshortcuts",
+    "sindresorhus/launchatlogin",
+    "sparkle-project/sparkle"
+   ],
+   "package_resolved": true,
+   "hardest": "objc",
+   "by_class": {
+    "swift": [
+     "sindresorhus/defaults",
+     "sindresorhus/keyboardshortcuts",
+     "sindresorhus/launchatlogin"
+    ],
+    "c_cpp": [],
+    "objc": [
+     "sparkle-project/sparkle"
+    ],
+    "binary_sdk": [],
+    "binary_compute": [],
+    "build": [],
+    "none": []
+   }
+  }
+ },
+ "dependencies": {
+  "aheze/popovers": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "main",
+   "files": {
+    "swift": 29,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind",
+    "rafsoh/dimeApp"
+   ],
+   "declared_by": [
+    "aheze/OpenFind",
+    "rafsoh/dimeApp"
+   ]
+  },
+  "aheze/supportdocs": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "main",
+   "files": {
+    "swift": 18,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": [
+    "aheze/OpenFind"
+   ]
+  },
+  "alamofire/alamofire": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 48,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mouredev/Twitimer-iOS",
+    "mouredev/Pokemon-SwiftUI",
+    "rafsoh/dimeApp"
+   ],
+   "declared_by": [
+    "mouredev/Twitimer-iOS",
+    "mouredev/Pokemon-SwiftUI",
+    "rafsoh/dimeApp"
+   ]
+  },
+  "apple/swift-async-algorithms": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.0.1",
+   "files": {
+    "swift": 63,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "apple/swift-collections": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.1.3",
+   "files": {
+    "swift": 322,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "apple/swift-protobuf": {
+   "class": "swift",
+   "source_public": true,
+   "note": "its .cc files are a performance harness",
+   "ref": "1.29.0",
+   "files": {
+    "swift": 250,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "apple/swift-syntax": {
+   "class": "build",
+   "source_public": true,
+   "note": "compiler-side: macros, run on the build machine",
+   "ref": "509.1.1",
+   "files": {
+    "swift": 300,
+    "objc": 0,
+    "c_cpp": 1,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "ashleymills/reachability.swift": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "v5.1.0",
+   "files": {
+    "swift": 7,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "TheCodeMonks/NYTimes-iOS"
+   ],
+   "declared_by": [
+    "TheCodeMonks/NYTimes-iOS"
+   ]
+  },
+  "chimehq/concurrencyplus": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.4.2",
+   "files": {
+    "swift": 9,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "chimehq/jsonrpc": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.9.0",
+   "files": {
+    "swift": 11,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "chimehq/languageclient": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.8.2",
+   "files": {
+    "swift": 9,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "chimehq/languageserverprotocol": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.14.0",
+   "files": {
+    "swift": 63,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "chimehq/processenv": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.0.0",
+   "files": {
+    "swift": 3,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "chimehq/rearrange": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "2.0.0",
+   "files": {
+    "swift": 9,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "chimehq/swifttreesitter": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 58,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "chimehq/textformation": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.9.0",
+   "files": {
+    "swift": 20,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "chimehq/textstory": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "0.9.1",
+   "files": {
+    "swift": 13,
+    "objc": 1,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "codeeditapp/aboutwindow": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "v1.0.1",
+   "files": {
+    "swift": 22,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "codeeditapp/codeeditkit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "v0.1.2",
+   "files": {
+    "swift": 26,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "codeeditapp/codeeditlanguages": {
+   "class": "binary_compute",
+   "source_public": true,
+   "note": "CodeLanguagesContainer: prebuilt tree-sitter grammars, open C upstream",
+   "ref": "0.1.20",
+   "files": {
+    "swift": 5,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 1,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "codeeditapp/codeeditsourceeditor": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.15.1",
+   "files": {
+    "swift": 157,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "codeeditapp/codeeditsymbols": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "v0.2.3",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "codeeditapp/codeedittextview": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "0.12.1",
+   "files": {
+    "swift": 92,
+    "objc": 1,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "codeeditapp/welcomewindow": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "v1.1.0",
+   "files": {
+    "swift": 21,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "davbeck/swift-glob": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "0.2.0",
+   "files": {
+    "swift": 8,
+    "objc": 0,
+    "c_cpp": 1,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "dean151/buttonkit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.8.1",
+   "files": {
+    "swift": 26,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "dimillian/date-acnhevents": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/ACHNBrowserUI"
+   ],
+   "declared_by": [
+    "Dimillian/ACHNBrowserUI"
+   ]
+  },
+  "dimillian/emojitext": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "fix-ios26",
+   "files": {
+    "swift": 44,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "dimillian/swiftuiflux": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.5.1",
+   "files": {
+    "swift": 10,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/MovieSwiftUI"
+   ],
+   "declared_by": [
+    "Dimillian/MovieSwiftUI"
+   ]
+  },
+  "dimillian/swiftuikit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 7,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/ACHNBrowserUI"
+   ],
+   "declared_by": [
+    "Dimillian/ACHNBrowserUI"
+   ]
+  },
+  "dkk/wrappinghstack": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "2.2.11",
+   "files": {
+    "swift": 9,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "duemunk/crookedtext": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.0.1",
+   "files": {
+    "swift": 5,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rafsoh/dimeApp"
+   ],
+   "declared_by": [
+    "rafsoh/dimeApp"
+   ]
+  },
+  "emergetools/pow": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.0.6",
+   "files": {
+    "swift": 61,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "eggerco/cronica"
+   ],
+   "declared_by": [
+    "eggerco/cronica"
+   ]
+  },
+  "ericlewis/date-acnhevents": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/ACHNBrowserUI"
+   ],
+   "declared_by": [
+    "Dimillian/ACHNBrowserUI"
+   ]
+  },
+  "evgenyneu/keychain-swift": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "24.0.0",
+   "files": {
+    "swift": 6,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "fatbobman/isscrolling": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.1.2",
+   "files": {
+    "swift": 2,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rafsoh/dimeApp"
+   ],
+   "declared_by": [
+    "rafsoh/dimeApp"
+   ]
+  },
+  "firebase/firebase-ios-sdk": {
+   "class": "objc",
+   "source_public": true,
+   "note": "Objective-C, C++ and Swift; its closed part, FirebaseAnalytics, is GoogleAppMeasurement (listed on its own); FirebaseFirestoreInternal is a prebuilt of open C++",
+   "ref": "12.3.0",
+   "files": {
+    "swift": 407,
+    "objc": 450,
+    "c_cpp": 243,
+    "binary": 0
+   },
+   "binary_targets": 3,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance",
+    "mouredev/Twitimer-iOS"
+   ],
+   "declared_by": [
+    "mikaelacaron/Basic-Car-Maintenance",
+    "mouredev/Twitimer-iOS"
+   ]
+  },
+  "firebase/leveldb": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "1.22.5",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 73,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "firebase/nanopb": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "its .m files are SwiftPM tests",
+   "ref": "2.30910.0",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 3,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "flight-school/anycodable": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.6.7",
+   "files": {
+    "swift": 4,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "frizlab/fseventswrapper": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "2.1.0",
+   "files": {
+    "swift": 3,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "getsentry/sentry-cocoa": {
+   "class": "objc",
+   "source_public": true,
+   "note": "SwiftPM takes prebuilt xcframeworks of its own open Objective-C/C source",
+   "ref": "9.32.0",
+   "files": {
+    "swift": 777,
+    "objc": 182,
+    "c_cpp": 58,
+    "binary": 0
+   },
+   "binary_targets": 7,
+   "apps": [
+    "eggerco/cronica",
+    "rafsoh/dimeApp",
+    "sindresorhus/Gifski"
+   ],
+   "declared_by": [
+    "eggerco/cronica",
+    "rafsoh/dimeApp",
+    "sindresorhus/Gifski"
+   ]
+  },
+  "ggruen/cloudkitsyncmonitor": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.2.1",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rafsoh/dimeApp"
+   ],
+   "declared_by": [
+    "rafsoh/dimeApp"
+   ]
+  },
+  "gonzalezreal/attributedtext": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.0.1",
+   "files": {
+    "swift": 7,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Renset/macai"
+   ],
+   "declared_by": [
+    "Renset/macai"
+   ]
+  },
+  "google/abseil-cpp-binary": {
+   "class": "binary_compute",
+   "source_public": true,
+   "note": "prebuilt of open abseil-cpp",
+   "ref": "1.2024072200.0",
+   "files": {
+    "swift": 0,
+    "objc": 1,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 1,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "google/app-check": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "11.2.0",
+   "files": {
+    "swift": 0,
+    "objc": 34,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "google/googleappmeasurement": {
+   "class": "binary_sdk",
+   "source_public": false,
+   "note": "Google Analytics for Firebase: binary only",
+   "ref": "12.3.0",
+   "files": {
+    "swift": 0,
+    "objc": 3,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 2,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance",
+    "mouredev/Twitimer-iOS"
+   ],
+   "declared_by": []
+  },
+  "google/googledatatransport": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "10.1.0",
+   "files": {
+    "swift": 24,
+    "objc": 31,
+    "c_cpp": 5,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "google/googleutilities": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "8.1.0",
+   "files": {
+    "swift": 1,
+    "objc": 23,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "google/grpc-binary": {
+   "class": "binary_compute",
+   "source_public": true,
+   "note": "prebuilt of open gRPC and its BoringSSL",
+   "ref": "1.69.0",
+   "files": {
+    "swift": 0,
+    "objc": 3,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 3,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "google/gtm-session-fetcher": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "v4.4.0",
+   "files": {
+    "swift": 0,
+    "objc": 12,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "google/interop-ios-for-google-sdks": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "101.0.0",
+   "files": {
+    "swift": 0,
+    "objc": 1,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "google/promises": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "2.4.0",
+   "files": {
+    "swift": 22,
+    "objc": 20,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "googleads/google-ads-on-device-conversion-ios-sdk": {
+   "class": "binary_sdk",
+   "source_public": false,
+   "note": "binary only",
+   "ref": "3.0.0",
+   "files": {
+    "swift": 0,
+    "objc": 1,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 1,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": []
+  },
+  "googleads/swift-package-manager-google-mobile-ads": {
+   "class": "binary_sdk",
+   "source_public": false,
+   "note": "Google Mobile Ads: binary only",
+   "ref": "12.14.0",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 1,
+   "apps": [
+    "tnantoka/edhita"
+   ],
+   "declared_by": [
+    "tnantoka/edhita"
+   ]
+  },
+  "googleads/swift-package-manager-google-user-messaging-platform": {
+   "class": "binary_sdk",
+   "source_public": false,
+   "note": "UMP consent: binary only",
+   "ref": "3.1.0",
+   "files": {
+    "swift": 0,
+    "objc": 1,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 1,
+   "apps": [
+    "tnantoka/edhita"
+   ],
+   "declared_by": []
+  },
+  "groue/grdb.swift": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "v6.29.3",
+   "files": {
+    "swift": 164,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "groue/semaphore": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.1.0",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "hackiftekhar/iqkeyboardmanager": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 31,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mouredev/Twitimer-iOS"
+   ],
+   "declared_by": [
+    "mouredev/Twitimer-iOS"
+   ]
+  },
+  "jathu/uiimagecolors": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "2.2.0",
+   "files": {
+    "swift": 5,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/ACHNBrowserUI"
+   ],
+   "declared_by": [
+    "Dimillian/ACHNBrowserUI"
+   ]
+  },
+  "johnsundell/collectionconcurrencykit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.2.0",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "johnsundell/ink": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "master",
+   "files": {
+    "swift": 36,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "tnantoka/edhita"
+   ],
+   "declared_by": [
+    "tnantoka/edhita"
+   ]
+  },
+  "kaishin/gifu": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "v4.0.1",
+   "files": {
+    "swift": 10,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "kean/nuke": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "13.2.0",
+   "files": {
+    "swift": 65,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp",
+    "eggerco/cronica"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp",
+    "eggerco/cronica"
+   ]
+  },
+  "kishikawakatsumi/keychainaccess": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "master",
+   "files": {
+    "swift": 9,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Renset/macai"
+   ],
+   "declared_by": [
+    "Renset/macai"
+   ]
+  },
+  "lukepistrol/swiftlintplugin": {
+   "class": "build",
+   "source_public": true,
+   "note": "SwiftLint build-tool plugin (binary tool)",
+   "ref": "0.63.1",
+   "files": {
+    "swift": 2,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 1,
+   "apps": [
+    "rrroyal/Harbour",
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "rrroyal/Harbour",
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "mattmassicotte/queue": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.1.4",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "mergesort/bodega": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "2.1.3",
+   "files": {
+    "swift": 8,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "mgriebling/swiftmath": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.7.1",
+   "files": {
+    "swift": 21,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Renset/macai"
+   ],
+   "declared_by": [
+    "Renset/macai"
+   ]
+  },
+  "mtynior/colorizeswift": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.6.0",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": []
+  },
+  "nicklockwood/lrucache": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.3.0",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "onevcat/kingfisher": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "8.8.1",
+   "files": {
+    "swift": 98,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "latelunchapps/github-contributions-ios",
+    "TheCodeMonks/NYTimes-iOS",
+    "mouredev/Twitimer-iOS"
+   ],
+   "declared_by": [
+    "latelunchapps/github-contributions-ios",
+    "TheCodeMonks/NYTimes-iOS",
+    "mouredev/Twitimer-iOS"
+   ]
+  },
+  "pod:Blueprints": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 20,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": [
+    "leathalman/Jotify"
+   ]
+  },
+  "pod:BoringSSL-GRPC": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 333,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:Charts": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 140,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "sameersyd/Expenso-iOS"
+   ],
+   "declared_by": [
+    "sameersyd/Expenso-iOS"
+   ]
+  },
+  "pod:Firebase": {
+   "class": "none",
+   "source_public": true,
+   "note": "umbrella pod, no code of its own",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": [
+    "leathalman/Jotify"
+   ]
+  },
+  "pod:FirebaseAnalytics": {
+   "class": "binary_sdk",
+   "source_public": false,
+   "note": "binary only (vendored frameworks in Pods/)",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 12
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:FirebaseAuth": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 110,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:FirebaseCore": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 16,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:FirebaseCoreDiagnostics": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 1,
+    "c_cpp": 1,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:FirebaseDynamicLinks": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 14,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:FirebaseFirestore": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 30,
+    "c_cpp": 169,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:FirebaseFirestoreSwift": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 16,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": [
+    "leathalman/Jotify"
+   ]
+  },
+  "pod:FirebaseInstallations": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 18,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:GTMSessionFetcher": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 4,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:GoogleAppMeasurement": {
+   "class": "binary_sdk",
+   "source_public": false,
+   "note": "binary only (vendored frameworks in Pods/)",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 3
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:GoogleDataTransport": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 18,
+    "c_cpp": 1,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:GoogleUtilities": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 16,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:Pageboy": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 25,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": [
+    "leathalman/Jotify"
+   ]
+  },
+  "pod:PromisesObjC": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 19,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:SPIndicator": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 13,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": [
+    "leathalman/Jotify"
+   ]
+  },
+  "pod:SPPermissions": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 32,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": [
+    "leathalman/Jotify"
+   ]
+  },
+  "pod:SQRichTextEditor": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 5,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:SwiftMessages": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 31,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": [
+    "leathalman/Jotify"
+   ]
+  },
+  "pod:ViewAnimator": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 7,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": [
+    "leathalman/Jotify"
+   ]
+  },
+  "pod:abseil": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 54,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:gRPC-C++": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 46,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:gRPC-Core": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 445,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:leveldb-library": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 39,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pod:lottie-ios": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 130,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "sameersyd/Expenso-iOS"
+   ],
+   "declared_by": [
+    "sameersyd/Expenso-iOS"
+   ]
+  },
+  "pod:nanopb": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "Pods/",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 3,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "leathalman/Jotify"
+   ],
+   "declared_by": []
+  },
+  "pointfreeco/swift-snapshot-testing": {
+   "class": "build",
+   "source_public": true,
+   "note": "test library",
+   "ref": "1.14.2",
+   "files": {
+    "swift": 33,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "raspu/highlightr": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "master",
+   "files": {
+    "swift": 5,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Renset/macai"
+   ],
+   "declared_by": [
+    "Renset/macai"
+   ]
+  },
+  "revenuecat/purchases-ios": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "3.2.2",
+   "files": {
+    "swift": 0,
+    "objc": 30,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/ACHNBrowserUI"
+   ],
+   "declared_by": [
+    "Dimillian/ACHNBrowserUI"
+   ]
+  },
+  "revenuecat/purchases-ios-spm": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "5.89.0",
+   "files": {
+    "swift": 928,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "rrroyal/commonskit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "main",
+   "files": {
+    "swift": 13,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rrroyal/Harbour"
+   ],
+   "declared_by": [
+    "rrroyal/Harbour"
+   ]
+  },
+  "rrroyal/indicatorskit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "develop",
+   "files": {
+    "swift": 7,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rrroyal/Harbour"
+   ],
+   "declared_by": [
+    "rrroyal/Harbour"
+   ]
+  },
+  "rrroyal/keychainkit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "main",
+   "files": {
+    "swift": 2,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rrroyal/Harbour"
+   ],
+   "declared_by": [
+    "rrroyal/Harbour"
+   ]
+  },
+  "rrroyal/networkkit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "main",
+   "files": {
+    "swift": 4,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rrroyal/Harbour"
+   ],
+   "declared_by": []
+  },
+  "rrroyal/portainerkit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 54,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rrroyal/Harbour"
+   ],
+   "declared_by": [
+    "rrroyal/Harbour"
+   ]
+  },
+  "scinfu/swiftsoup": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "2.13.9",
+   "files": {
+    "swift": 62,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp",
+    "latelunchapps/github-contributions-ios",
+    "TheCodeMonks/NYTimes-iOS"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp",
+    "latelunchapps/github-contributions-ios",
+    "TheCodeMonks/NYTimes-iOS"
+   ]
+  },
+  "sdwebimage/sdwebimage": {
+   "class": "objc",
+   "source_public": true,
+   "note": "",
+   "ref": "5.7.3",
+   "files": {
+    "swift": 0,
+    "objc": 68,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/ACHNBrowserUI"
+   ],
+   "declared_by": []
+  },
+  "sdwebimage/sdwebimageswiftui": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.3.4",
+   "files": {
+    "swift": 10,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/ACHNBrowserUI"
+   ],
+   "declared_by": [
+    "Dimillian/ACHNBrowserUI"
+   ]
+  },
+  "sfsafesymbols/sfsafesymbols": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "7.0.0",
+   "files": {
+    "swift": 72,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "simibac/confettiswiftui": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.0.1",
+   "files": {
+    "swift": 5,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "rafsoh/dimeApp"
+   ],
+   "declared_by": [
+    "rafsoh/dimeApp"
+   ]
+  },
+  "simplydanny/swiftlintplugins": {
+   "class": "build",
+   "source_public": true,
+   "note": "SwiftLint build-tool plugin (binary tool)",
+   "ref": "0.58.2",
+   "files": {
+    "swift": 5,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 1,
+   "apps": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ],
+   "declared_by": [
+    "mikaelacaron/Basic-Car-Maintenance"
+   ]
+  },
+  "sindresorhus/defaults": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "9.0.9",
+   "files": {
+    "swift": 15,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "sindresorhus/Gifski",
+    "superhighfives/pika"
+   ],
+   "declared_by": [
+    "sindresorhus/Gifski",
+    "superhighfives/pika"
+   ]
+  },
+  "sindresorhus/dockprogress": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "5.1.0",
+   "files": {
+    "swift": 2,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "sindresorhus/Gifski"
+   ],
+   "declared_by": [
+    "sindresorhus/Gifski"
+   ]
+  },
+  "sindresorhus/extendedattributes": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.1.0",
+   "files": {
+    "swift": 8,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "sindresorhus/Gifski"
+   ],
+   "declared_by": [
+    "sindresorhus/Gifski"
+   ]
+  },
+  "sindresorhus/keyboardshortcuts": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "3.1.0",
+   "files": {
+    "swift": 11,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "superhighfives/pika"
+   ],
+   "declared_by": [
+    "superhighfives/pika"
+   ]
+  },
+  "sindresorhus/launchatlogin": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "main",
+   "files": {
+    "swift": 3,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "alyssaxuu/later",
+    "superhighfives/pika"
+   ],
+   "declared_by": [
+    "alyssaxuu/later",
+    "superhighfives/pika"
+   ]
+  },
+  "siteline/swiftui-introspect": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "26.0.2",
+   "files": {
+    "swift": 61,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp",
+    "aheze/OpenFind",
+    "tnantoka/edhita",
+    "rafsoh/dimeApp",
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp",
+    "aheze/OpenFind",
+    "tnantoka/edhita",
+    "rafsoh/dimeApp",
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "soffes/hotkey": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 6,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "alyssaxuu/later"
+   ],
+   "declared_by": [
+    "alyssaxuu/later"
+   ]
+  },
+  "sparkle-project/sparkle": {
+   "class": "objc",
+   "source_public": true,
+   "note": "prebuilt of its own open Objective-C source; a macOS updater",
+   "ref": "2.9.5",
+   "files": {
+    "swift": 12,
+    "objc": 108,
+    "c_cpp": 14,
+    "binary": 0
+   },
+   "binary_targets": 1,
+   "apps": [
+    "foqos-community/foqos",
+    "CodeEditApp/CodeEdit",
+    "Renset/macai",
+    "superhighfives/pika"
+   ],
+   "declared_by": [
+    "foqos-community/foqos",
+    "CodeEditApp/CodeEdit",
+    "Renset/macai",
+    "superhighfives/pika"
+   ]
+  },
+  "stephencelis/sqlite.swift": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.16.0",
+   "files": {
+    "swift": 37,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": []
+  },
+  "sventiigi/youtubeplayerkit": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.9.0",
+   "files": {
+    "swift": 44,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "eggerco/cronica"
+   ],
+   "declared_by": [
+    "eggerco/cronica"
+   ]
+  },
+  "swiftlang/swift-cmark": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "0.8.0",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 39,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": []
+  },
+  "swiftlang/swift-markdown": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "0.8.0",
+   "files": {
+    "swift": 91,
+    "objc": 0,
+    "c_cpp": 1,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": []
+  },
+  "swiftlang/swift-syntax": {
+   "class": "build",
+   "source_public": true,
+   "note": "compiler-side: macros, run on the build machine",
+   "ref": "603.0.2",
+   "files": {
+    "swift": 419,
+    "objc": 0,
+    "c_cpp": 4,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "sindresorhus/Gifski"
+   ],
+   "declared_by": []
+  },
+  "telemetrydeck/swiftsdk": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "2.14.2",
+   "files": {
+    "swift": 29,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp",
+    "AnthonyH93/GoCycling"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp",
+    "AnthonyH93/GoCycling"
+   ]
+  },
+  "thecoolwinter/swiftterm": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "codeedit",
+   "files": {
+    "swift": 49,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "thoughtbot/curry": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "v4.0.2",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": []
+  },
+  "timbersoftware/swiftuirefresh": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "HEAD",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "mouredev/Twitimer-iOS"
+   ],
+   "declared_by": [
+    "mouredev/Twitimer-iOS"
+   ]
+  },
+  "tree-sitter/tree-sitter": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "v0.25.8",
+   "files": {
+    "swift": 1,
+    "objc": 0,
+    "c_cpp": 17,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": []
+  },
+  "twostraws/codescanner": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "2.5.2",
+   "files": {
+    "swift": 3,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "foqos-community/foqos"
+   ],
+   "declared_by": [
+    "foqos-community/foqos"
+   ]
+  },
+  "vendored:realm.xcframework": {
+   "class": "binary_compute",
+   "source_public": true,
+   "note": "Realm database core, prebuilt of open C++/Objective-C (realm-swift)",
+   "ref": "vendored",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 1
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": [
+    "aheze/OpenFind"
+   ]
+  },
+  "vendored:realmswift.xcframework": {
+   "class": "binary_compute",
+   "source_public": true,
+   "note": "RealmSwift, prebuilt of open Swift",
+   "ref": "vendored",
+   "files": {
+    "swift": 0,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 1
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": [
+    "aheze/OpenFind"
+   ]
+  },
+  "weichsel/zipfoundation": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.9.20",
+   "files": {
+    "swift": 21,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "wishkit/wishkit-ios": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "5.2.1",
+   "files": {
+    "swift": 99,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": [
+    "Dimillian/IceCubesApp"
+   ]
+  },
+  "wishkit/wishkit-ios-shared": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.5.0",
+   "files": {
+    "swift": 12,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "Dimillian/IceCubesApp"
+   ],
+   "declared_by": []
+  },
+  "wouter01/logstream": {
+   "class": "c_cpp",
+   "source_public": true,
+   "note": "",
+   "ref": "1.3.0",
+   "files": {
+    "swift": 4,
+    "objc": 0,
+    "c_cpp": 1,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "CodeEditApp/CodeEdit"
+   ],
+   "declared_by": [
+    "CodeEditApp/CodeEdit"
+   ]
+  },
+  "yusukehosonuma/flatten": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.1.0",
+   "files": {
+    "swift": 3,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": []
+  },
+  "yusukehosonuma/shlist": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "0.1.0",
+   "files": {
+    "swift": 3,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": []
+  },
+  "yusukehosonuma/swiftparamtest": {
+   "class": "build",
+   "source_public": true,
+   "note": "test library",
+   "ref": "2.2.1",
+   "files": {
+    "swift": 10,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": []
+  },
+  "yusukehosonuma/swiftprettyprint": {
+   "class": "swift",
+   "source_public": true,
+   "note": "",
+   "ref": "1.3.0",
+   "files": {
+    "swift": 15,
+    "objc": 0,
+    "c_cpp": 0,
+    "binary": 0
+   },
+   "binary_targets": 0,
+   "apps": [
+    "aheze/OpenFind"
+   ],
+   "declared_by": [
+    "aheze/OpenFind"
+   ]
+  }
+ }
+}

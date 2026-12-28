@@ -31,3 +31,4 @@ packages/cli/bundled/
 
 # WjASM (packages/android-browser/wjasm/app.js): this machine's app settings
 packages/android-browser/wjasm/local.env
+__pycache__/

@@ -274,7 +274,7 @@ async function walk(work, app, out, seconds) {
   rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
   const deadline = Date.now() + seconds * 1000;
   let host = await start(work, app);
-  const report = { app, screens: [], crashes: [], still: [], refused: [], slow: [], said: {}, left: 0 };
+  const report = { app, screens: [], crashes: [], still: [], untyped: [], refused: [], slow: [], said: {}, left: 0 };
   const seen = new Map(); const queue = [];
   const plain = (t) => (t ?? '').replace(/\d+/g, '0').replace(/\s+/g, ' ').slice(0, 60);
   const key = (a) => [...new Set(a.semantics.nodes.filter((n) => n.clickable || n.role === 'heading').map((n) => plain(n.text)))].sort().join('|') || plain(a.semantics.nodes.map((n) => n.text).join('|'));
@@ -287,7 +287,9 @@ async function walk(work, app, out, seconds) {
   const swipe = { text: '(swipes down)', nth: 0, swipe: true };
   const fields = (a) => a.semantics.nodes.filter((n) => n.editable && !n.disabled);
   const tap = async (a, c, play) => {
-    if (c.fill) { let last = { missing: true }; for (const { id } of fields(a)) { last = await host.ask({ action: 'type', node: id, text: '12', picture: true, play: 0.1 }, 60000); if (!last?.semantics) return last; } return last; }
+    if (c.fill) { let last = { missing: true }; for (const [i, { id, text }] of fields(a).entries()) { last = await host.ask({ action: 'type', node: id, text: '12', picture: true, play: 0.1 }, 60000); if (!last?.semantics) return last;
+      // What was typed is in the field, or something is (a password's dots, an amount's format): not what was there.
+      const now = fields(last)[i]; if (now && now.text === text && !/1|•/.test(now.text)) report.untyped.push(plain(text) || `field ${i + 1}`); } return last; }
     if (c.swipe) return await host.ask({ action: 'swipe', picture: true, play }, 60000);
     const n = a.semantics.nodes.filter((n) => n.clickable && n.text === c.text)[c.nth];
     return n ? await host.ask({ action: 'tap', node: n.id, picture: true, play }, 60000) : { missing: true }; };
@@ -328,7 +330,8 @@ async function walk(work, app, out, seconds) {
       if (next.missing) { at = null; continue; }
       if (next.ms > 1000) report.slow.push({ path: said([...path, c]), ms: next.ms, engine: Math.round(next.timing?.engine ?? 0) });
       if (!next.png) { report.refused.push(`${said([...path, c])}: ${(next.message ?? next.error ?? '').slice(0, 160)}`); continue; }
-      if (next.png === at.png && !c.swipe) report.still.push(said([...path, c]));
+      // (What is already chosen, a tab or a segment, is left as it is.)
+      if (next.png === at.png && !c.swipe && !c.fill && !at.semantics.nodes.filter((n) => n.clickable && n.text === c.text)[c.nth]?.selected) report.still.push(said([...path, c]));
       if (c.fill || key(next) !== here) { if (path.length < 5) add(next, [...path, c]); at = null; } else at = next;
     }
     report.left += todo.length;

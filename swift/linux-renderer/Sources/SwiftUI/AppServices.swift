@@ -57,36 +57,51 @@ extension View {
 // MARK: - Files
 
 extension View {
-    /// The files the `files.picked` knob names (paths) are picked at once; without it the user cancels.
-    /// The browser iOS presents is not drawn.
+    /// The files the `files.picked` knob names (paths) are picked at once; without it a browser of what is there opens
+    /// (FileBrowser.swift).
     nonisolated public func fileImporter(isPresented: Binding<Bool>, allowedContentTypes: [UTType], allowsMultipleSelection: Bool, onCompletion: @escaping (Result<[URL], any Error>) -> Void) -> some View {
-        modifier(FilePicking(isPresented: isPresented, multiple: allowsMultipleSelection, done: onCompletion, cancelled: {}))
+        modifier(FilePicking(isPresented: isPresented, types: allowedContentTypes, multiple: allowsMultipleSelection, done: onCompletion, cancelled: {}))
     }
 
     nonisolated public func fileImporter(isPresented: Binding<Bool>, allowedContentTypes: [UTType], allowsMultipleSelection: Bool, onCompletion: @escaping (Result<[URL], any Error>) -> Void, onCancellation: @escaping () -> Void) -> some View {
-        modifier(FilePicking(isPresented: isPresented, multiple: allowsMultipleSelection, done: onCompletion, cancelled: onCancellation))
+        modifier(FilePicking(isPresented: isPresented, types: allowedContentTypes, multiple: allowsMultipleSelection, done: onCompletion, cancelled: onCancellation))
     }
 
     nonisolated public func fileImporter(isPresented: Binding<Bool>, allowedContentTypes: [UTType], onCompletion: @escaping (Result<URL, any Error>) -> Void) -> some View {
-        modifier(FilePicking(isPresented: isPresented, multiple: false, done: { onCompletion($0.map { $0[0] }) }, cancelled: {}))
+        modifier(FilePicking(isPresented: isPresented, types: allowedContentTypes, multiple: false, done: { onCompletion($0.map { $0[0] }) }, cancelled: {}))
     }
 }
 
 private struct FilePicking: ViewModifier {
     @Binding var isPresented: Bool
+    var types: [UTType]
     var multiple: Bool
     var done: (Result<[URL], any Error>) -> Void
     var cancelled: () -> Void
+    @State private var isBrowsing = false
+    /// Said once the browser is closed, as an app may present something else then.
+    @State private var picked: [URL] = []
 
     func body(content: Content) -> some View {
         content
             .onChange(of: isPresented) { _, presented in if presented { pick() } }
             .onAppear { if isPresented { pick() } }
+            .sheet(isPresented: $isBrowsing, onDismiss: { give(picked) }) {
+                MotuFileBrowser(types: types, isMany: multiple) { urls in
+                    picked = urls
+                    isBrowsing = false
+                }
+            }
     }
 
     private func pick() {
-        let picked = Knobs.value("files.picked", default: [String]()).map { URL(fileURLWithPath: $0) }
-        let urls = multiple ? picked : Array(picked.prefix(1))
+        let known = Knobs.value("files.picked", default: [String]()).map { URL(fileURLWithPath: $0) }
+        picked = []
+        guard known.isEmpty else { return give(multiple ? known : Array(known.prefix(1))) }
+        isBrowsing = true
+    }
+
+    private func give(_ urls: [URL]) {
         Witnesses.record("files", urls.isEmpty ? "asked for a file: cancelled" : "picked \(urls.map(\.lastPathComponent).joined(separator: ", "))")
         isPresented = false
         if urls.isEmpty { cancelled() } else { done(.success(urls)) }

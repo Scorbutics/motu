@@ -225,7 +225,7 @@ async function shoot(work, app, out, taps) {
   mkdirSync(out, { recursive: true });
   const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0, last = [];
-  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); const drag = /^\(drag (\d+),(\d+) (\d+),(\d+)\)$/.exec(text); if (drag) return { action: 'drag', path: drag.slice(1).map(Number) }; const finger = FINGER.exec(text); if (finger) return { action: 'finger', finger, text }; return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); const drag = /^\((drag|carry) (\d+),(\d+) (\d+),(\d+)\)$/.exec(text); if (drag) return { action: 'drag', path: drag.slice(2).map(Number), wait: drag[1] === 'carry' ? 1200 : undefined }; const finger = FINGER.exec(text); if (finger) return { action: 'finger', finger, text }; return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
     // `[n]`: the n-th control of the last screen, for one that says nothing.
     const nth = msg.action === 'tap' && /^\[(\d+)\]$/.exec(msg.text);
     if (nth) msg = { action: 'tap', node: last.filter((n) => n.clickable)[nth[1]]?.id };
@@ -235,7 +235,7 @@ async function shoot(work, app, out, taps) {
       await drag(host, found.path, found.held, 100);
       msg = { action: 'state', text: msg.text };
     }
-    if (msg.action === 'drag') { await drag(host, msg.path); msg = { action: 'state', text: msg.path.join(',') }; }
+    if (msg.action === 'drag') { await drag(host, msg.path, msg.wait); msg = { action: 'state', text: msg.path.join(',') }; }
     const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
@@ -275,6 +275,8 @@ async function walk(work, app, out, seconds) {
   // From a fresh start each time: what an app keeps in its own globals outlives a relaunch in one process.
   let used = false;
   const go = async (path) => { if (used) { heard(); await host.stop(); host = await start(work, app); } used = true; let a = await host.ask({ action: 'launch', activity: host.name, picture: true, play: 1.2 }, 60000);
+    // What can be touched nowhere is a splash, or waits for something: it is given two seconds more, twice.
+    for (let more = 0; more < 2 && a?.semantics && !controls(a).length && !fields(a).length; more++) { await new Promise((r) => setTimeout(r, 1000)); a = await host.ask({ action: 'state', picture: true, play: 1 }, 60000) ?? null; }
     for (const c of path) { if (!a?.semantics) return a; a = await tap(a, c, 0.5); } return a; };
   const said = (path) => path.map((c) => c.text.replace(/\n/g, ' ').slice(0, 40) + (c.nth ? `#${c.nth + 1}` : '')).join(' > ');
   const add = (a, path) => { const filled = path.at(-1)?.fill; const k = (filled ? 'filled|' : '') + key(a); if (seen.has(k)) return; seen.set(k, true);

@@ -1162,17 +1162,20 @@ screen, so none of the earlier rounds ranked these.
 | --- | --- | --- |
 | the share sheet (`ShareLink`, `UIActivityViewController`) | some 200 | opens; copies, saves, closes |
 | `contextMenu` | 163 | a long press opens it |
-| `fileImporter` | 121 | hands over the file of a knob; its browser is not drawn |
+| `fileImporter` | 121 | opens a browser of the app's documents, or hands over a knob's file; iOS's tab bar and its … are not drawn |
+| a long press inside a scroll view | 77 use one | made while the finger is down; it was not before the finger left |
+| `@AppStorage` in an `ObservableObject` | 46 | tells the object's views |
 | `swipeActions` | 119 | a swipe shows them, a long one does the first |
 | `symbolEffect` | 97 | still: only the motion is missing |
 | the compact `DatePicker` | 92 | opens its calendar and its wheels |
 | `List(selection:)` | 91 | selects |
 | symbols in two or three styles, or a palette | 77 and 50 | drawn, where the parts can be told from the drawing |
-| `onMove` | 75 | rows move |
+| `onMove` | 75 | rows move, by their handles or held |
 | the photo pickers (`PhotosPicker`, `PHPicker`, `UIImagePicker`) | 72 for the first | open on a knob's photos, or on six drawn here |
 | `ColorPicker` | 56 | opens its sheet |
 | `badge` | 57 | drawn |
 
 They follow iOS recordings of two probes, `oracle/apps/record/Presses` (runs
 [52182320451](https://github.com/Scorbutics/motu/actions/runs/52182320451) and [52184047455](https://github.com/Scorbutics/motu/actions/runs/52184047455)) and
-`oracle/apps/record/Paints` ([52186709496](https://github.com/Scorbutics/motu/actions/runs/52186709496)), not any app.
+`oracle/apps/record/Paints` ([52186709496](https://github.com/Scorbutics/motu/actions/runs/52186709496)), and `Files` ([52195068758](https://github.com/Scorbutics/motu/actions/runs/52195068758);
+the simulator had no file, so how one stands in the browser is not measured), not any app.

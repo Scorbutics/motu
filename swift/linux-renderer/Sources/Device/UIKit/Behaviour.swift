@@ -305,6 +305,12 @@ enum Behaviour {
             }
         case "UIKit.UIActivityViewController.init(activityItems:applicationActivities:)":
             Arguments.get(arguments, 0, UIActivityViewController.self)?._stubValues.set("UIActivityViewController.items", Arguments.get(arguments, 1, [Any].self) ?? [])
+        case "UIKit.UIDocumentPickerViewController.init(documentTypes:in:)":
+            Arguments.get(arguments, 0, UIDocumentPickerViewController.self)?._stubValues.set("UIDocumentPickerViewController.types", Arguments.get(arguments, 1, [String].self) ?? [])
+        case "UIKit.UIDocumentPickerViewController.init(forExporting:asCopy:)", "UIKit.UIDocumentPickerViewController.init(forExporting:)", "UIKit.UIDocumentPickerViewController.init(urls:in:)":
+            Arguments.get(arguments, 0, UIDocumentPickerViewController.self)?._stubValues.set("UIDocumentPickerViewController.files", Arguments.get(arguments, 1, [URL].self) ?? [])
+        case "UIKit.UIDocumentPickerViewController.init(url:in:)":
+            Arguments.get(arguments, 0, UIDocumentPickerViewController.self)?._stubValues.set("UIDocumentPickerViewController.files", Arguments.get(arguments, 1, URL.self).map { [$0] } ?? [])
         case "UIKit.UIPasteboard.string=":
             let text = Arguments.get(arguments, 1, String.self)
             Knobs.set(["clipboard": text as Any])

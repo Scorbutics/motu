@@ -278,9 +278,9 @@ function image(sk, item) {
   const [x, y, w, h] = item.frame;
   paint.setColor(CK.Color4f(0, 0, 0, item.opacity));
   // A template image: its shape in the tint's colour.
-  const filter = item.color ? CK.ColorFilter.MakeBlend(color(item.color), CK.BlendMode.SrcIn) : null;
+  const filter = item.tone ? CK.ColorFilter.MakeMatrix(item.tone) : item.color ? CK.ColorFilter.MakeBlend(color(item.color), CK.BlendMode.SrcIn) : null;
   if (filter) paint.setColorFilter(filter);
-  sk.drawImageRectOptions(picture, CK.XYWHRect(0, 0, picture.width(), picture.height()), CK.XYWHRect(x, y, w, h), CK.FilterMode.Linear, CK.MipmapMode.Linear, paint);
+  sk.drawImageRectOptions(picture, CK.XYWHRect(0, 0, picture.width(), picture.height()), CK.XYWHRect(x, y, w, h), item.isUnsmoothed ? CK.FilterMode.Nearest : CK.FilterMode.Linear, item.isUnsmoothed ? CK.MipmapMode.None : CK.MipmapMode.Linear, paint);
   if (filter) { paint.setColorFilter(null); filter.delete(); }
 }
 
@@ -327,6 +327,16 @@ function castByLayer(sk, item) {
   filter.delete();
 }
 
+/** Each brightness made what a cubic Bézier's four values make of it (a dark material's), colours kept. */
+const CURVE = `uniform shader under; uniform float4 v;
+half4 main(float2 p) {
+  half4 c = under.eval(p);
+  float grey = dot(float3(c.rgb), float3(0.2126, 0.7152, 0.0722)), t = min(1.0, grey), u = 1.0 - t;
+  float shown = u*u*u*v.x + 3.0*u*u*t*v.y + 3.0*u*t*t*v.z + t*t*t*v.w;
+  return half4(clamp(c.rgb + half(shown - grey), 0.0, 1.0), c.a);
+}`;
+let curved;
+
 /** What is drawn so far where the item is, blurred by what is there alone (mirrored at its edges): a bar's
  * background, over what scrolls under it. */
 function backdrop(sk, item) {
@@ -337,7 +347,12 @@ function backdrop(sk, item) {
   const under = surface.makeImageSnapshot([l, t, r, b]);
   if (!under) return;
   const { Mirror, Decal } = CK.TileMode, reach = 3 * blur;
-  const seen = under.makeShaderOptions(Mirror, Mirror, CK.FilterMode.Linear, CK.MipmapMode.None, [1 / k, 0, l / k, 0, 1 / k, t / k, 0, 0, 1]);
+  let seen = under.makeShaderOptions(Mirror, Mirror, CK.FilterMode.Linear, CK.MipmapMode.None, [1 / k, 0, l / k, 0, 1 / k, t / k, 0, 0, 1]);
+  if (item.backdrop.curve?.length === 4 && (curved ??= CK.RuntimeEffect?.Make(CURVE))) {
+    const plain = seen;
+    seen = curved.makeShaderWithChildren(item.backdrop.curve, [plain]);
+    plain.delete();
+  }
   // Colours `saturation` times as far from their grey.
   const [R, G, B] = [0.213, 0.715, 0.072].map((v) => v * (1 - saturation));
   const vivid = CK.ColorFilter.MakeMatrix([R + saturation, G, B, 0, 0, R, G + saturation, B, 0, 0, R, G, B + saturation, 0, 0, 0, 0, 0, 1, 0]);
@@ -405,6 +420,67 @@ function drawClipped(sk, item) {
   if (clips.length) sk.restore();
 }
 
+/** CGBlendMode's numbers, from the normal one, as Skia names them (the Linux renderer's list, MotuSkia.cpp). */
+const BLENDS = ['SrcOver', 'Multiply', 'Screen', 'Overlay', 'Darken', 'Lighten', 'ColorDodge', 'ColorBurn', 'SoftLight', 'HardLight', 'Difference', 'Exclusion',
+  'Hue', 'Saturation', 'Color', 'Luminosity', 'Clear', 'Src', 'SrcIn', 'SrcOut', 'SrcATop', 'DstOver', 'DstIn', 'DstOut', 'DstATop', 'Xor', 'SrcOver', 'Plus'];
+
+/** The item in a drawing whose own clips begin after the first `around`. */
+const inner = (item, around) => ({
+  ...item,
+  clips: item.clips?.slice(around),
+  ...(item.projection ? { projection: { ...item.projection, around: Math.max(0, item.projection.around - around) } } : {}),
+});
+const lessBy = (around) => (b) => ({ ...b, around: Math.max(0, b.around - around) });
+
+function clippedTo(sk, clips, draws) {
+  sk.save();
+  for (const c of clips ?? []) clip(sk, c);
+  draws();
+  sk.restore();
+}
+
+/** Items in their order. What one blend or blur holds is drawn together, in the clips inside it, then blended or
+ * blurred, in those around it (the Linux renderer's Paint.draw). */
+function drawAll(sk, items) {
+  for (let i = 0; i < items.length;) {
+    const item = items[i], blend = item.blends?.[0], blur = item.blur;
+    if (blend && (!blur || blur.id > blend.id)) {
+      let end = i;
+      while (end < items.length && items[end].blends?.[0]?.id === blend.id) end++;
+      const inside = items.slice(i, end).map((it) => ({
+        ...inner(it, blend.around),
+        blends: it.blends.length > 1 ? it.blends.slice(1).map(lessBy(blend.around)) : undefined,
+        blur: it.blur && lessBy(blend.around)(it.blur),
+      }));
+      i = end;
+      const layer = new CK.Paint();
+      layer.setBlendMode(CK.BlendMode[BLENDS[blend.mode] ?? 'SrcOver']);
+      clippedTo(sk, item.clips?.slice(0, blend.around), () => { sk.saveLayer(layer); drawAll(sk, inside); sk.restore(); });
+      layer.delete();
+    } else if (blur) {
+      let end = i;
+      while (end < items.length && items[end].blur?.id === blur.id) end++;
+      const inside = items.slice(i, end).map((it) => ({ ...inner(it, blur.around), blur: undefined, blends: it.blends?.map(lessBy(blur.around)) }));
+      i = end;
+      const layer = new CK.Paint(), filter = CK.ImageFilter.MakeBlur(blur.radius, blur.radius, CK.TileMode.Decal, null);
+      layer.setImageFilter(filter);
+      clippedTo(sk, item.clips?.slice(0, blur.around), () => { sk.saveLayer(layer); drawAll(sk, inside); sk.restore(); });
+      layer.delete();
+      filter.delete();
+    } else {
+      i++;
+      const p = item.projection;
+      if (!p) { drawClipped(sk, item); continue; }
+      // Drawn in the clips that are seen in perspective with it, in those that are not.
+      clippedTo(sk, item.clips?.slice(0, p.around), () => {
+        const m = p.matrix;
+        sk.concat([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]);
+        clippedTo(sk, item.clips?.slice(p.around), () => draw(sk, item));
+      });
+    }
+  }
+}
+
 let page = null; // the frame's own size, in points
 let drawnScale = 1; // its pixels a point
 
@@ -417,7 +493,7 @@ function frame(bytes) {
   sk.clear(CK.WHITE);
   sk.save();
   sk.scale(list.scale, list.scale);
-  for (const item of list.items) drawClipped(sk, item);
+  drawAll(sk, list.items);
   sk.restore();
   surface.flush();
   return canvas.transferToImageBitmap();
@@ -433,7 +509,7 @@ function warm(lists) {
   sk.save();
   try {
     sk.scale(scale, scale);
-    for (const item of items) drawClipped(sk, item);
+    drawAll(sk, items);
   } catch (e) { console.warn(`motu ios-wasm: not warmed: ${e.message}`); }
   sk.restore();
   surface.flush();

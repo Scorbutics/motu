@@ -176,6 +176,8 @@ the path the lagoon host proxies to a public renderer, and `native.web` is the s
 With both, ONE published lagoon offers both, above the phone, and opens in the browser unless the person
 chose the server: an app needs no second lagoon for its in-browser build.
 `native.gradle` names the app's Gradle root when the app is not above its motu project (one fetched beside it).
+`motu lagoon publish --remote --keep-native-web` publishes a new page on the build the lagoon already runs, from
+a machine that has none. A fix inside the renderer needs the build itself made again.
 
 **The app's name and icon** are what its phone opens on, and head its top bar and menu. The lagoon build reads
 them from the app's own files: the manifest's label and icon (an adaptive icon is drawn from its layers), or

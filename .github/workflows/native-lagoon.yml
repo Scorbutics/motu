@@ -13,10 +13,10 @@
 # `motu lagoon publish --native-recorded`, then crawl the PUBLISHED page with no renderer — every state
 # must replay. Any renderer that speaks NRP records the same JSON lines.
 #
-# Publishing to the lagoon host (`<example>-recorded`) happens on main when MOTU_HOST_URL and
-# MOTU_HOST_TOKEN are set; the page is always kept as an artifact.
+# On main the page is kept as an artifact only: the host's `latest` lagoons run the app itself in the browser.
 #
-# A PULL REQUEST gets its own, at /<repo>/pr-<n>/<example>-recorded (`publish --pr`): `latest` stays main's.
+# A PULL REQUEST gets its own on the lagoon host, at /<repo>/pr-<n>/<example>-recorded (`publish --pr`), when
+# MOTU_HOST_URL and MOTU_HOST_TOKEN are set.
 # Its links go in the run's summary and in one comment; pr-lagoon-cleanup.yml takes it down when the request
 # closes. A pull request from a fork has no host token, so it keeps the artifact only.
 name: native-lagoon
@@ -134,16 +134,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/lagoon"
           node ../../../packages/cli/src/cli.mjs lagoon publish --native-recorded "$RECORD" --out "$RUNNER_TEMP/lagoon/index.html"
           node ../../../packages/cli/src/cli.mjs lagoon crawl --page "$RUNNER_TEMP/lagoon/index.html" --timeout 30
-
-      - name: Publish it (<example>-recorded)
-        if: github.ref == 'refs/heads/main'
-        working-directory: examples/${{ matrix.example }}/motu
-        env:
-          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
-          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
-        run: |
-          if [ -z "$MOTU_HOST_URL" ] || [ -z "$MOTU_HOST_TOKEN" ]; then echo "no lagoon host configured: kept as an artifact only"; exit 0; fi
-          node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ${{ matrix.example }}-recorded --native-recorded "$RECORD"
 
       - name: Publish the pull request's
         if: github.event_name == 'pull_request'

@@ -99,6 +99,7 @@ ${color.bold('Usage:')}
   motu lagoon publish ... --native-recorded <file>  ...its native islands answered from what a renderer recorded
                                                     (MOTU_RECORD while checks ran; lagoon.config.json native.recorded)
   motu lagoon publish ... --slug <slug>             ...under another name (a recorded lagoon beside the live one)
+  motu lagoon publish ... --keep-native-web         ...the page anew, on the in-browser build it already runs there
   motu lagoon unpublish [<slug>] [--old|--build <sha>] [--repo <r>] [--yes]
                                                     take a lagoon (or its old builds, or one) off the host; says what
                                                     would go until --yes. No slug: what is published

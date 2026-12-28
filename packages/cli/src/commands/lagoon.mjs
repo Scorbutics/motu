@@ -27,7 +27,7 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, APP_ROOT, paths, names, color } from '../lib/util.mjs';
 import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig, prNumber, assertHostTakesPr } from '../lib/remote.mjs';
-import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
+import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, publishedNativeWeb, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
 import { gzipSync } from 'node:zlib';
 import { readChunkedBuild, manifestOf, placeAssets, contentTypeOf, sendMissingChunks, MANIFEST_TYPE } from '../lib/lagoon-bundle.mjs';
 
@@ -386,9 +386,29 @@ async function publishChunked({ argv, pr, remote, entry, target, fit, slug, titl
     || (argv['native-recorded'] !== false && typeof declaredNative.recorded === 'string' && existsSync(resolve(paths.lagoonDir, declaredNative.recorded)));
   let refs = {};
   let nativeWeb = null;
-  const nativeWebDir = recorded ? null : typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
+  // --keep-native-web: the page anew, on the in-browser build its `latest` already runs, for a machine
+  // that has no build of it. What changed inside the renderer since does not reach it.
+  const kept = argv['keep-native-web'] === true && !recorded;
+  if (kept && typeof argv['native-web'] === 'string') {
+    console.error(color.red('✗ --keep-native-web and --native-web <dir> are two different builds: pass one'));
+    process.exit(1);
+  }
+  const nativeWebDir = recorded || kept ? null : typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
     : argv['native-web'] !== false && typeof declaredNative.web === 'string' ? resolve(paths.lagoonDir, declaredNative.web)
     : null;
+  if (kept) {
+    const from = `${url.replace(/\/+$/, '')}/${id.repo}/latest/${slug}`;
+    try {
+      const build = await publishedNativeWeb(from);
+      if (!json) console.log(color.dim(`native web build: the one ${from} runs, ${(build.bytes / 1048576).toFixed(0)} MB, kept`));
+      refs = Object.fromEntries(build.hashes.map((h) => [`__native/${h}`, h]));
+      bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_URL__=${JSON.stringify(build.rendererUrl)}</script>\n${bundle.html}` };
+      nativeWeb = { sent: 0, sentBytes: 0, reused: build.hashes.length, total: build.hashes.length, bytes: build.bytes, renderer: build.rendererUrl };
+    } catch (err) {
+      console.error(color.red(`✗ --keep-native-web: ${err.message}`));
+      process.exit(1);
+    }
+  }
   const unavailable = nativeWebDir && nativeWebUnavailable(nativeWebDir);
   if (unavailable) {
     // Staged as unavailable (the app ships native libraries): the bezel shows the in-browser renderer

@@ -253,5 +253,39 @@ export async function sendNativeWeb({ base, token, blobs, onProgress }) {
   return { sent, reused: all.length - missing.length, total: all.length, sentBytes };
 }
 
+/**
+ * The in-browser build the lagoon at [url] already runs: its renderer's address and every blob a new publish must
+ * name to keep it. The host prunes what no kept lagoon names, so the address alone would break with the old build.
+ */
+export async function publishedNativeWeb(url) {
+  const page = new URL(`${url.replace(/\/+$/, '')}/__motu_frame`);
+  const get = async (at) => {
+    const res = await fetch(at);
+    if (!res.ok) throw new Error(`${at.href} answered ${res.status}`);
+    return res.text();
+  };
+  const html = await get(page);
+  const named = /__MOTU_NATIVE_URL__=("(?:[^"\\]|\\.)*")/.exec(html);
+  const manifest = /\/__motu_assets\/([0-9a-f]{64})\//.exec(html)?.[1];
+  if (!named || !manifest) throw new Error(`${url} runs no in-browser build`);
+  const rendererUrl = JSON.parse(named[1]);
+  const [, root, renderer] = /^\/__motu_tree\/([0-9a-f]{64})\/([^?]*)/.exec(rendererUrl) ?? [];
+  if (!root) throw new Error(`${url} runs a renderer the host does not hold (${rendererUrl})`);
+  const hashes = new Set([root]);
+  // The lagoon's own manifest names each of its trees, so the host serves them beside its chunks.
+  const tree = async (h) => JSON.parse(await get(new URL(`/__motu_assets/${manifest}/__native/${h}`, page)));
+  const top = await tree(root);
+  if (top.motu !== TREE_FORMAT) throw new Error(`${root.slice(0, 12)}: not ${TREE_FORMAT}`);
+  // Its other trees are named by a file inside it (classpath.json), not by the tree.
+  if (top.files['classpath.json'] && renderer === 'index.html') throw new Error(`${url} runs a build of many trees: publish it again from its directory (--native-web <dir>)`);
+  let bytes = 0;
+  for (const f of Object.values(top.files)) {
+    bytes += f.size;
+    for (const h of f.parts) hashes.add(h);
+    if (f.at) hashes.add(f.at); // a tree of this one file: its parts are the file's own
+  }
+  return { rendererUrl, hashes: [...hashes], bytes };
+}
+
 /** The relative path of a staged build, for messages. */
 export const shown = (dir, from = process.cwd()) => relative(from, dir) || '.';

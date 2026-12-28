@@ -147,6 +147,8 @@ enum Behaviour {
              "UIKit.UIScreen.coordinateSpace", "UIKit.UIScreen.fixedCoordinateSpace", "UIKit.UIWindowScene.coordinateSpace":
             return MainActor.assumeIsolated { UIKitGeometry.value(symbol.dropFirst("UIKit.".count), arguments) }
         case "UIKit.UIActivityIndicatorView.hidesWhenStopped": return true
+        // There is a photo library to choose from, and no camera.
+        case "UIKit.UIImagePickerController.isSourceTypeAvailable(_:)": return Arguments.get(arguments, 0, UIImagePickerController.SourceType.self) != .camera
         case "UIKit.UIPasteboard.string":
             return Knobs.value("clipboard") as? String
         case "UIKit.UIColor.resolvedColor(with:)":
@@ -301,6 +303,8 @@ enum Behaviour {
             if let color = Arguments.get(arguments, 0, UIColor.self), let name = Arguments.get(arguments, 1, String.self) {
                 color._stubValues.set("UIColor.named", name)
             }
+        case "UIKit.UIActivityViewController.init(activityItems:applicationActivities:)":
+            Arguments.get(arguments, 0, UIActivityViewController.self)?._stubValues.set("UIActivityViewController.items", Arguments.get(arguments, 1, [Any].self) ?? [])
         case "UIKit.UIPasteboard.string=":
             let text = Arguments.get(arguments, 1, String.self)
             Knobs.set(["clipboard": text as Any])

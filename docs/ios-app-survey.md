@@ -1140,3 +1140,39 @@ iOS's side is runs [52130954732](https://github.com/Scorbutics/motu/actions/runs
 - **24 more SF Symbols have a stand-in**, ten drawn here. They stay other drawings than Apple's.
 - **Checked on the final code**: the fork's 1,668 tests (the three known failures only), motu's own, the corpus, held out and iPad unchanged, the fourteen earlier apps at 567 of 581 within 4 points as before (548 within 1.5, from 550: dime's two buttons follow the width of the hour shown).
 - **Not mended**: Crypro's sheet after Save (sixteen small copies of what it does all close: the cause is not known); 2048-Game's slanted serif, BodyProgress's Core Data expressions, a text of one space (4⅔ wide on iOS, nothing here).
+
+## What stops the most apps (2026-12-27)
+
+**The question changed.** Nine rounds of ten unseen apps gave 6 passes in 85, and each round's faults were mostly its own. From here on the apps are
+taken all together, and what is mended first is what most of them use.
+
+- **The apps**: 351 open-source apps surveyed, from the lists above. The three held out are not among them.
+- **The boundary, stated beforehand**: an ordinary SwiftUI app. It has a SwiftUI `App`; it does not import a framework of special hardware
+  or another system (ARKit, RealityKit, SceneKit, SpriteKit, Metal, Core Bluetooth, HealthKit, Vision, Core ML, CarPlay, Family Controls… the whole list is
+  29 names); and at most 15 % of its files subclass UIKit's views and controllers. That leaves **220 of the 351** (77 start from UIKit, 52
+  need the hardware, 1 is mostly UIKit). An app that cannot be built from its public sources (keys left out, a compiled library) still counts, as a failure.
+- **Five parts, reported apart**: it compiles; it opens; its layout; its pictures; its main task.
+
+### What the apps use and this port did silently wrong
+
+Counted over the 707 surveyed or listed apps whose sources are here. A control that draws and does nothing passes a type-check and every picture of a first
+screen, so none of the earlier rounds ranked these.
+
+| What | Apps | Now |
+| --- | --- | --- |
+| the share sheet (`ShareLink`, `UIActivityViewController`) | some 200 | opens; copies, saves, closes |
+| `contextMenu` | 163 | a long press opens it |
+| `fileImporter` | 121 | hands over the file of a knob; its browser is not drawn |
+| `swipeActions` | 119 | a swipe shows them, a long one does the first |
+| `symbolEffect` | 97 | still: only the motion is missing |
+| the compact `DatePicker` | 92 | opens its calendar and its wheels |
+| `List(selection:)` | 91 | selects |
+| symbols in two or three styles, or a palette | 77 and 50 | drawn, where the parts can be told from the drawing |
+| `onMove` | 75 | rows move |
+| the photo pickers (`PhotosPicker`, `PHPicker`, `UIImagePicker`) | 72 for the first | open on a knob's photos, or on six drawn here |
+| `ColorPicker` | 56 | opens its sheet |
+| `badge` | 57 | drawn |
+
+They follow iOS recordings of two probes, `oracle/apps/record/Presses` (runs
+[52182320451](https://github.com/Scorbutics/motu/actions/runs/52182320451) and [52184047455](https://github.com/Scorbutics/motu/actions/runs/52184047455)) and
+`oracle/apps/record/Paints` ([52186709496](https://github.com/Scorbutics/motu/actions/runs/52186709496)), not any app.

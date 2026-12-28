@@ -1,5 +1,5 @@
 // What an app offers to share, and what it takes from the clipboard, in the types other frameworks
-// declare (CoreTransferable, UniformTypeIdentifiers). No share sheet opens in here.
+// declare (CoreTransferable, UniformTypeIdentifiers).
 public import AppleAdditions
 public import CoreTransferable
 public import Foundation
@@ -90,9 +90,12 @@ public struct PasteButton: View {
     public var body: some View { Button(action: paste) { Label("Paste", systemImage: "doc.on.clipboard") } }
 }
 
-/// An image can be offered; it is not drawn to be sent.
+/// An image can be offered, though it is not drawn to be sent, and made of a picture's bytes.
 extension Image: @retroactive Transferable {
     public static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .png) { (_: Image) -> Data in throw CocoaError(.featureUnsupported) }
+        DataRepresentation(contentType: .image, exporting: { (_: Image) -> Data in throw CocoaError(.featureUnsupported) }, importing: { data in
+            guard let image = UIImage(data: data) else { throw CocoaError(.coderReadCorrupt) }
+            return Image(uiImage: image)
+        })
     }
 }

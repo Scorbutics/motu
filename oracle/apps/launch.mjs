@@ -6,6 +6,7 @@
 //   node launch.mjs shoot <work dir> <owner/name> <out dir> [tap text …]
 //       <out dir>/0.png, 1.png … and what each says (its readable nodes, 0.json …), one after each tap
 //       (`(drag 200,600 200,400)`: a finger from a point to another, lifted there)
+//       (`(press) Lunch`: a finger held on what says Lunch; `(swipe left) Lunch`, `(swipe right) Lunch`, `(swipe left far) Lunch`)
 //       (`Title:=Lunch` types Lunch into the field that says Title; `=Lunch` and `=\n` on the keyboard, a field tapped first)
 //   node launch.mjs walk <work dir> <owner/name> <out dir> [seconds]
 //       every control it can reach tapped, every form filled in: a picture of each screen, what crashed, what did nothing (walk.json)
@@ -22,6 +23,9 @@ import { basename, dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileCatalogs, infoPlist } from './bundle.mjs';
 import { aliases, appUnits, implicitImports } from './units.mjs';
+
+/** `(press) text`, `(swipe left) text`, `(swipe right) text`, `(swipe left far) text`: AppShots' words, on what says it. */
+const FINGER = /^\((press|swipe left|swipe right|swipe left far)\) (.+)$/;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -194,15 +198,26 @@ async function start(work, app) {
 
 function readable(nodes) { return nodes.map((n) => `${n.clickable ? '[' + n.text + ']' : n.text}`).join(' | ').replace(/\n/g, ' '); }
 
-/** A finger from one point to another in a fifth of a second, live: down, moved each frame, lifted. */
-async function drag(host, [x0, y0, x1, y1], scale = 3) {
+/** A finger from one point to another in a fifth of a second, live: down (held there for `held` ms), moved each frame, lifted. */
+async function drag(host, [x0, y0, x1, y1], held = 0, rest = 0, scale = 3) {
   const at = (i) => ({ x: (x0 + (x1 - x0) * i / 12) * scale, y: (y0 + (y1 - y0) * i / 12) * scale });
   await host.ask({ type: 'stream', slot: 'app', on: true });
   const finger = async (m) => { const a = await host.ask({ action: 'pointer', slot: 'app', ...m }, 20000); if (a?.type === 'error') throw new Error(a.message); await new Promise((ok) => setTimeout(ok, 16)); };
   await finger({ phase: 'down', id: 1, ...at(0) });
+  // It answers while it waits: a held finger is a move to where it is.
+  for (const until = Date.now() + held; Date.now() < until;) await finger({ phase: 'move', pointers: [{ id: 1, ...at(0) }] });
   for (let i = 1; i <= 12; i++) await finger({ phase: 'move', pointers: [{ id: 1, ...at(i) }] });
+  for (const until = Date.now() + rest; Date.now() < until;) await finger({ phase: 'move', pointers: [{ id: 1, ...at(12) }] });
   await finger({ phase: 'up', id: 1, ...at(12) });
   await host.ask({ type: 'stream', slot: 'app', on: false });
+}
+
+function fingerPath([, does, text], nodes) {
+  const node = nodes.find((n) => n.text === text) ?? nodes.find((n) => n.text?.startsWith(text));
+  if (!node?.bounds) return null;
+  const [left, top, width, height] = node.bounds.map((v) => v / 3), x = left + width / 2, y = top + height / 2;
+  if (does === 'swipe left far') return { path: [370, y, 40, y], held: 0 };
+  return { path: [x, y, x + { press: 0, 'swipe left': -90, 'swipe right': 90}[does], y], held: does === 'press' ? 900 : 0 };
 }
 
 async function shoot(work, app, out, taps) {
@@ -210,10 +225,16 @@ async function shoot(work, app, out, taps) {
   mkdirSync(out, { recursive: true });
   const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0, last = [];
-  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); const drag = /^\(drag (\d+),(\d+) (\d+),(\d+)\)$/.exec(text); if (drag) return { action: 'drag', path: drag.slice(1).map(Number) }; return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); const drag = /^\(drag (\d+),(\d+) (\d+),(\d+)\)$/.exec(text); if (drag) return { action: 'drag', path: drag.slice(1).map(Number) }; const finger = FINGER.exec(text); if (finger) return { action: 'finger', finger, text }; return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
     // `[n]`: the n-th control of the last screen, for one that says nothing.
     const nth = msg.action === 'tap' && /^\[(\d+)\]$/.exec(msg.text);
     if (nth) msg = { action: 'tap', node: last.filter((n) => n.clickable)[nth[1]]?.id };
+    if (msg.action === 'finger') {
+      const found = fingerPath(msg.finger, last);
+      if (!found) { console.error(`${app}: nothing says ${msg.finger[2]}`); await end(1); }
+      await drag(host, found.path, found.held, 100);
+      msg = { action: 'state', text: msg.text };
+    }
     if (msg.action === 'drag') { await drag(host, msg.path); msg = { action: 'state', text: msg.path.join(',') }; }
     const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
@@ -234,7 +255,7 @@ async function walk(work, app, out, seconds) {
   rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
   const deadline = Date.now() + seconds * 1000;
   let host = await start(work, app);
-  const report = { app, screens: [], crashes: [], still: [], refused: [], left: 0 };
+  const report = { app, screens: [], crashes: [], still: [], refused: [], slow: [], said: {}, left: 0 };
   const seen = new Map(); const queue = [];
   const plain = (t) => (t ?? '').replace(/\d+/g, '0').replace(/\s+/g, ' ').slice(0, 60);
   const key = (a) => [...new Set(a.semantics.nodes.filter((n) => n.clickable || n.role === 'heading').map((n) => plain(n.text)))].sort().join('|') || plain(a.semantics.nodes.map((n) => n.text).join('|'));
@@ -253,7 +274,7 @@ async function walk(work, app, out, seconds) {
     return n ? await host.ask({ action: 'tap', node: n.id, picture: true, play }, 60000) : { missing: true }; };
   // From a fresh start each time: what an app keeps in its own globals outlives a relaunch in one process.
   let used = false;
-  const go = async (path) => { if (used) { await host.stop(); host = await start(work, app); } used = true; let a = await host.ask({ action: 'launch', activity: host.name, picture: true, play: 1.2 }, 60000);
+  const go = async (path) => { if (used) { heard(); await host.stop(); host = await start(work, app); } used = true; let a = await host.ask({ action: 'launch', activity: host.name, picture: true, play: 1.2 }, 60000);
     for (const c of path) { if (!a?.semantics) return a; a = await tap(a, c, 0.5); } return a; };
   const said = (path) => path.map((c) => c.text.replace(/\n/g, ' ').slice(0, 40) + (c.nth ? `#${c.nth + 1}` : '')).join(' > ');
   const add = (a, path) => { const filled = path.at(-1)?.fill; const k = (filled ? 'filled|' : '') + key(a); if (seen.has(k)) return; seen.set(k, true);
@@ -266,7 +287,9 @@ async function walk(work, app, out, seconds) {
     if (fields(a).length && !path.some((c) => c.fill)) mine.unshift(fill);
     mine.push(swipe);
     queue[filled ? 'unshift' : 'push']({ path, todo: mine }); };
-  const died = async (path) => { const why = host.why(); await host.stop(); host = await start(work, app); used = false;
+  // What the host said, each line once and how often, whichever start it was.
+  const heard = () => { for (const l of host.log().split('\n')) { const s = l.replace(/^\S+T\S+ /, '').replace(/0x[0-9a-f]+|\d{4,}/g, '#').slice(0, 300); if (s.trim()) report.said[s] = (report.said[s] ?? 0) + 1; } };
+  const died = async (path) => { const why = host.why(); heard(); await host.stop(); host = await start(work, app); used = false;
     if (report.crashes.some((c) => c.why === why && why.includes('Fatal'))) return;
     const again = await go(path); const always = !again;
     report.crashes.push({ path: said(path), why: why.slice(0, 300), always });
@@ -282,6 +305,7 @@ async function walk(work, app, out, seconds) {
       const next = await tap(at, c, 0.5);
       if (next === null) { await died([...path, c]); at = null; continue; }
       if (next.missing) { at = null; continue; }
+      if (next.ms > 1000) report.slow.push({ path: said([...path, c]), ms: next.ms, engine: Math.round(next.timing?.engine ?? 0) });
       if (!next.png) { report.refused.push(`${said([...path, c])}: ${(next.message ?? next.error ?? '').slice(0, 160)}`); continue; }
       if (next.png === at.png && !c.swipe) report.still.push(said([...path, c]));
       if (c.fill || key(next) !== here) { if (path.length < 5) add(next, [...path, c]); at = null; } else at = next;
@@ -289,7 +313,7 @@ async function walk(work, app, out, seconds) {
     report.left += todo.length;
   }
   report.left += queue.reduce((n, q) => n + q.todo.length, 0);
-  await host.stop();
+  heard(); await host.stop();
   writeFileSync(join(out, 'walk.json'), JSON.stringify(report, null, 1));
   console.log(`${app}: ${report.screens.length} screens, ${report.crashes.length} crashes, ${report.still.length} taps that changed nothing, ${report.refused.length} refused, ${report.left} controls not tapped`);
   for (const c of report.crashes) console.log(`  CRASH ${c.path}${c.always ? '' : ' (not again)'}: ${c.why}`);

@@ -93,6 +93,7 @@ final class Renderer {
         DeviceScreen.scale = Device.scale
         UIKitCanvas.start(nil)
         Pictures.start(fonts: fonts)
+        MainActor.assumeIsolated { MotuSharing.start() }
         self.registry = registry
         self.roots = roots
         self.recorder = recorder

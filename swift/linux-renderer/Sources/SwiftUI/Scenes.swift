@@ -3,7 +3,6 @@
 //   DocumentGroup        iOS begins with the browser of the person's documents, which the system draws. Here there are
 //                        none and no browser: the app begins in a new document, under a bar with its name
 //   openWindow           an iPhone has one window: nothing opens
-//   badge                on a tab or a row: kept from the app's way, NOT DRAWN
 //   defersSystemGestures, accessibilityScrollAction, a rotor's content: said to the system, which is not here
 public import AppleAdditions
 public import Foundation
@@ -81,20 +80,17 @@ private struct ObjectDocument<Document: ReferenceFileDocument, Content: View>: V
     public func callAsFunction<D: Codable & Hashable>(value: D) {}
     public func callAsFunction<D: Codable & Hashable>(id: String, value: D) {}
 }
-public enum Prominence: Sendable, Hashable { case standard, increased }
 public struct TabBarPlacement: Hashable, Sendable {
     private let name: String
     public static let bottomBar = Self(name: "bottomBar"), topBar = Self(name: "topBar"), sidebar = Self(name: "sidebar"), pageIndicator = Self(name: "pageIndicator")
 }
 private struct UndoManagerKey: EnvironmentKey { nonisolated(unsafe) static let defaultValue: UndoManager? = nil }
-private struct ProminenceKey: EnvironmentKey { static let defaultValue = Prominence.standard }
 extension EnvironmentValues {
     public var openWindow: OpenWindowAction { OpenWindowAction() }
     public var dismissWindow: DismissWindowAction { DismissWindowAction() }
     public var undoManager: UndoManager? { self[UndoManagerKey.self] }
     public var supportsImagePlayground: Bool { false }
     public var tabBarPlacement: TabBarPlacement? { nil }
-    public var headerProminence: Prominence { get { self[ProminenceKey.self] } set { self[ProminenceKey.self] = newValue } }
     /// What `scrollIndicators(_:axes:)` asked for is the scroll view's own: a view that asks is told the default.
     public var verticalScrollIndicatorVisibility: ScrollIndicatorVisibility { .automatic }
     public var horizontalScrollIndicatorVisibility: ScrollIndicatorVisibility { .automatic }
@@ -104,14 +100,7 @@ extension EnvironmentValues {
 // MARK: - Modifiers
 
 extension View {
-    nonisolated public func badge(_ count: Int) -> some View { self }
-    nonisolated public func badge(_ label: Text?) -> some View { self }
-    nonisolated public func badge(_ key: LocalizedStringKey) -> some View { self }
-    @_disfavoredOverload nonisolated public func badge<S: StringProtocol>(_ label: S) -> some View { self }
     nonisolated public func badgeProminence(_ prominence: BadgeProminence) -> some View { self }
-
-    /// The header drawn larger, not drawn: the value alone is kept, for a view that reads it.
-    nonisolated public func headerProminence(_ prominence: Prominence) -> some View { environment(\.headerProminence, prominence) }
     nonisolated public func defersSystemGestures(on edges: Edge.Set) -> some View { self }
     nonisolated public func accessibilityScrollAction(_ handler: @escaping (Edge) -> Void) -> some View { self }
 

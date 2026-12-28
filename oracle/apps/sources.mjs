@@ -20,6 +20,8 @@ export function linuxSource(text, { beside = false } = {}) {
   text = text.replace(/^(\s*(?:@\w+\s+)*import\s+)Crypto\b/gm, '$1CryptoKit').replace(/(?<![\w.])Crypto\.(?=[A-Z])/g, 'CryptoKit.');
   // A sum worked out from its text: Foundation has none on Linux.
   if (/\bexpressionValue\s*\(\s*with:/.test(text)) text = text.replace(/\bNSExpression\b/g, 'MotuExpression');
+  // Its decimals are what the app asks for (AppleAdditions).
+  text = text.replace(/(?<![\w.])NumberFormatter\b(?!\s*:)/g, 'MotuNumberFormatter');
   // UIKit's font is Core Text's on iOS.
   text = text.replace(/\s+as\s+CTFont\b/g, '._ctFont');
   // Darwin's own names are AppleAdditions' (Darwin.swift); the rest of its C library is Linux's.

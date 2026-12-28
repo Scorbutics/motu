@@ -10,3 +10,7 @@ extension WKWebViewConfiguration {
     /// A setting by its name, as apps reach those that are not declared: none is known.
     public func setValue(_ value: Any?, forKey key: String) {}
 }
+
+extension WKError {
+    public var code: Code { .unknown }
+}

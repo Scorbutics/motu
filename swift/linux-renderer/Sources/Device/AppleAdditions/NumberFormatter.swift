@@ -1,10 +1,11 @@
 // NumberFormatter's numbers of decimals. Linux's Foundation says them back but does not write them where the least is not
 // 0: a currency always has the locale's (`maximumFractionDigits = 0` still writes "$1.00", 6 writes "$1.00" for
 // 0.999552), a number of at least 2 at most 3. Here its pattern says them (Crypro's prices on iOS, motu's run
-// 52137570800: "$ 0.999552").
+// 52137570800: "$ 0.999552"). A name of its own, which the hosts give an app's sources (sources.mjs): a second
+// NumberFormatter beside Foundation's is ambiguous in a file that imports Foundation.
 public import Foundation
 
-open class NumberFormatter: Foundation.NumberFormatter, @unchecked Sendable {
+open class MotuNumberFormatter: Foundation.NumberFormatter, @unchecked Sendable {
     public override init() { super.init() }
     public required init?(coder: NSCoder) { super.init(coder: coder) }
 

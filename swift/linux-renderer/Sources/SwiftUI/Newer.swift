@@ -49,3 +49,11 @@ public struct TextEditingCommands: Commands {
     public init() {}
     public var body: some Commands { EmptyCommands() }
 }
+public struct SidebarCommands: Commands {
+    public init() {}
+    public var body: some Commands { EmptyCommands() }
+}
+public struct ToolbarCommands: Commands {
+    public init() {}
+    public var body: some Commands { EmptyCommands() }
+}

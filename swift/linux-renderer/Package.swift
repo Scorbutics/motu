@@ -209,6 +209,9 @@ package.products.append(.library(name: "MotuSimd", targets: ["MotuSimd"]))
 // CommonCrypto too: the engine and swift-crypto ask `canImport(CommonCrypto)`.
 package.targets.append(.target(name: "MotuCommonCrypto", path: "Sources/Device/CommonCrypto"))
 package.products.append(.library(name: "MotuCommonCrypto", targets: ["MotuCommonCrypto"]))
+// Accessibility on its own, whose names SwiftUI brings: the engine asks `canImport(Accessibility)`.
+package.targets.append(.target(name: "MotuAccessibility", dependencies: ["SwiftUI"], path: "Sources/Device/Accessibility"))
+package.products.append(.library(name: "MotuAccessibility", targets: ["MotuAccessibility"]))
 // WatchConnectivity (no watch), by hand; SQLite, the system's own library.
 package.targets.append(.target(name: "WatchConnectivity", path: "Sources/Device/WatchConnectivity"))
 package.products.append(.library(name: "WatchConnectivity", targets: ["WatchConnectivity"]))

@@ -19,7 +19,7 @@ export const identifier = (s) => s.replace(/\W/g, '_').replace(/^(\d)/, '_$1');
 /** What every file of an app gets without asking (what Foundation, SwiftUI and UIKit bring on iOS), and the
  *  modules that go by another name on Linux. */
 export const implicitImports = ['Foundation', 'FoundationNetworking', 'FoundationXML', 'CoreData', 'Observation', 'AppleAdditions', 'MotuCombine'];
-export const aliases = { Combine: 'MotuCombine', os: 'MotuOS', OSLog: 'MotuOSLog', CryptoKit: 'Crypto', CoreGraphics: 'MotuCoreGraphics', QuartzCore: 'MotuQuartzCore', CoreText: 'MotuCoreText', ImageIO: 'MotuImageIO', simd: 'MotuSimd', CommonCrypto: 'MotuCommonCrypto' };
+export const aliases = { Combine: 'MotuCombine', os: 'MotuOS', OSLog: 'MotuOSLog', CryptoKit: 'Crypto', CoreGraphics: 'MotuCoreGraphics', QuartzCore: 'MotuQuartzCore', CoreText: 'MotuCoreText', ImageIO: 'MotuImageIO', simd: 'MotuSimd', CommonCrypto: 'MotuCommonCrypto', Accessibility: 'MotuAccessibility' };
 
 // The colours SwiftUI and UIKit name themselves: Xcode writes no extension over them.
 const systemColors = new Set(['red', 'orange', 'yellow', 'green', 'mint', 'teal', 'cyan', 'blue', 'indigo', 'purple', 'pink', 'brown', 'white', 'gray', 'black', 'clear', 'primary', 'secondary', 'accentColor', 'magenta', 'darkGray', 'lightGray', 'link', 'label', 'separator', 'tintColor']);

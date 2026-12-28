@@ -103,15 +103,6 @@ extension PHPickerConfiguration.AssetRepresentationMode: StubFirstCase { public 
 extension PHPickerConfiguration.Selection: StubFirstCase { public static var stubDefault: PHPickerConfiguration.Selection { .`default` } }
 extension PHPickerConfiguration.Update: StubDefault { public static var stubDefault: PHPickerConfiguration.Update { PHPickerConfiguration.Update() } }
 extension PHPickerConfiguration: StubDefault { public static var stubDefault: PHPickerConfiguration { PHPickerConfiguration() } }
-public struct PHPickerResult: Equatable, Hashable {
-    public init() {}
-    public var itemProvider: NSItemProvider = Stub.value("PhotosUI.PHPickerResult.itemProvider")
-    public var assetIdentifier: String? { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerResult.assetIdentifier", [self]), "PhotosUI.PHPickerResult.assetIdentifier") } }
-    public static func ==(a: PHPickerResult, b: PHPickerResult) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PHPickerResult.==(a:b:)", [a, b]), [a, b]) }
-    public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PHPickerResult.hash(into:)", [self, hasher]) }
-    public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PHPickerResult.hashValue", [self]), "PhotosUI.PHPickerResult.hashValue") } }
-}
-extension PHPickerResult: StubDefault { public static var stubDefault: PHPickerResult { PHPickerResult() } }
 @MainActor @preconcurrency public protocol PHPickerViewControllerDelegate: AnyObject {
     @MainActor @preconcurrency func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult])
 }
@@ -199,26 +190,6 @@ public class PHPickerViewController: UIViewController {
     @MainActor @preconcurrency public var delegate: (any PHPickerViewControllerDelegate)? { get { _stubValues.get("PHPickerViewController.delegate", "PhotosUI.PHPickerViewController.delegate", Behaviour.value("PhotosUI.PHPickerViewController.delegate", [self])) } set { _stubValues.set("PHPickerViewController.delegate", newValue); Behaviour.call("PhotosUI.PHPickerViewController.delegate=", [self, newValue]) } }
     @MainActor @preconcurrency public func updatePicker(using configuration: PHPickerConfiguration.Update) { Behaviour.call("PhotosUI.PHPickerViewController.updatePicker(using:)", [self, configuration]) }
 }
-public struct PhotosPickerItem: Equatable, Hashable, @unchecked Sendable {
-    public init() {}
-    public var itemIdentifier: String? { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.itemIdentifier", [self]), "PhotosUI.PhotosPickerItem.itemIdentifier") } }
-    public var supportedContentTypes: [UTType] { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.supportedContentTypes", [self]), "PhotosUI.PhotosPickerItem.supportedContentTypes") } }
-    public init(itemIdentifier: String) {}
-    public static func ==(a: PhotosPickerItem, b: PhotosPickerItem) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PhotosPickerItem.==(a:b:)", [a, b]), [a, b]) }
-    public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PhotosPickerItem.hash(into:)", [self, hasher]) }
-    public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.hashValue", [self]), "PhotosUI.PhotosPickerItem.hashValue") } }
-    public struct EncodingDisambiguationPolicy: Equatable, Hashable, Sendable {
-        public init() {}
-        public static var automatic: PhotosPickerItem.EncodingDisambiguationPolicy { get { Stub.statics.get("PhotosPickerItem.EncodingDisambiguationPolicy.automatic", "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.automatic", Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.automatic", [])) } }
-        public static var current: PhotosPickerItem.EncodingDisambiguationPolicy { get { Stub.statics.get("PhotosPickerItem.EncodingDisambiguationPolicy.current", "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.current", Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.current", [])) } }
-        public static var compatible: PhotosPickerItem.EncodingDisambiguationPolicy { get { Stub.statics.get("PhotosPickerItem.EncodingDisambiguationPolicy.compatible", "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.compatible", Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.compatible", [])) } }
-        public static func ==(a: PhotosPickerItem.EncodingDisambiguationPolicy, b: PhotosPickerItem.EncodingDisambiguationPolicy) -> Bool { Stub.equal(Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.==(a:b:)", [a, b]), [a, b]) }
-        public func hash(into hasher: inout Hasher) { Behaviour.call("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.hash(into:)", [self, hasher]) }
-        public var hashValue: Int { get { Stub.answer(Behaviour.value("PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.hashValue", [self]), "PhotosUI.PhotosPickerItem.EncodingDisambiguationPolicy.hashValue") } }
-    }
-}
-extension PhotosPickerItem.EncodingDisambiguationPolicy: StubDefault { public static var stubDefault: PhotosPickerItem.EncodingDisambiguationPolicy { PhotosPickerItem.EncodingDisambiguationPolicy() } }
-extension PhotosPickerItem: StubDefault { public static var stubDefault: PhotosPickerItem { PhotosPickerItem() } }
 public struct PhotosPickerSelectionBehavior: Equatable, Hashable, Sendable {
     public init() {}
     public static var `default`: PhotosPickerSelectionBehavior { get { Stub.statics.get("PhotosPickerSelectionBehavior.`default`", "PhotosUI.PhotosPickerSelectionBehavior.`default`", Behaviour.value("PhotosUI.PhotosPickerSelectionBehavior.`default`", [])) } }
@@ -252,10 +223,4 @@ extension View {
     nonisolated public func photosPickerStyle(_ style: PhotosPickerStyle) -> some View { self }
     nonisolated public func photosPickerAccessoryVisibility(_ visibility: Visibility, edges: Edge.Set = .all) -> some View { self }
     nonisolated public func photosPickerDisabledCapabilities(_ disabledCapabilities: PHPickerCapabilities) -> some View { self }
-}
-extension View {
-    nonisolated public func photosPicker(isPresented: Binding<Bool>, selection: Binding<PhotosPickerItem?>, matching filter: PHPickerFilter? = nil, preferredItemEncoding: PhotosPickerItem.EncodingDisambiguationPolicy = .automatic) -> some View { self }
-    nonisolated public func photosPicker(isPresented: Binding<Bool>, selection: Binding<[PhotosPickerItem]>, maxSelectionCount: Int? = nil, selectionBehavior: PhotosPickerSelectionBehavior = .default, matching filter: PHPickerFilter? = nil, preferredItemEncoding: PhotosPickerItem.EncodingDisambiguationPolicy = .automatic) -> some View { self }
-    nonisolated public func photosPicker(isPresented: Binding<Bool>, selection: Binding<PhotosPickerItem?>, matching filter: PHPickerFilter? = nil, preferredItemEncoding: PhotosPickerItem.EncodingDisambiguationPolicy = .automatic, photoLibrary: PHPhotoLibrary) -> some View { self }
-    nonisolated public func photosPicker(isPresented: Binding<Bool>, selection: Binding<[PhotosPickerItem]>, maxSelectionCount: Int? = nil, selectionBehavior: PhotosPickerSelectionBehavior = .default, matching filter: PHPickerFilter? = nil, preferredItemEncoding: PhotosPickerItem.EncodingDisambiguationPolicy = .automatic, photoLibrary: PHPhotoLibrary) -> some View { self }
 }

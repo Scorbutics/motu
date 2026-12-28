@@ -1,7 +1,7 @@
 // What a UIKit controller presents, drawn as SwiftUI draws its own: a UIAlertController as an alert or an
-// action sheet, any controller of the app's (or one that hosts a SwiftUI view) as a sheet. UIKit's own
-// sheets (sharing, the camera, the photo library) are presented, and not drawn.
-import OpenSwiftUI
+// action sheet, any controller of the app's (or one that hosts a SwiftUI view) as a sheet, sharing and the photo library
+// among them (SystemSheets.swift). UIKit's other sheets are presented, and not drawn.
+@_spi(Headless) import OpenSwiftUI
 import UIKit
 
 private final class UIKitPresentations: ObservableObject {
@@ -23,7 +23,7 @@ public struct UIKitPresenter<Content: View>: View {
     private var alert: UIAlertController? { controller.presentedViewController as? UIAlertController }
     private var sheet: UIViewController? {
         guard let shown = controller.presentedViewController, !(shown is UIAlertController) else { return nil }
-        let system = String(reflecting: type(of: shown)).hasPrefix("UIKit.") && !(shown is UINavigationController) && shown.viewIfLoaded?.subviews.isEmpty != false
+        let system = String(reflecting: type(of: shown)).hasPrefix("UIKit.") && !(shown is UINavigationController) && !(shown is any MotuViewHosting) && shown.viewIfLoaded?.subviews.isEmpty != false
         return system ? nil : shown
     }
     /// Shown while it is presented; put away by SwiftUI, it is dismissed.
@@ -36,7 +36,7 @@ public struct UIKitPresenter<Content: View>: View {
         content
             .alert(alert?.title ?? "", isPresented: shown(alert?.preferredStyle == .alert)) { buttons(alert) } message: { if let message = alert?.message { Text(message) } }
             .confirmationDialog(alert?.title ?? "", isPresented: shown(alert?.preferredStyle == .actionSheet), titleVisibility: alert?.title == nil ? .hidden : .visible) { buttons(alert) } message: { if let message = alert?.message { Text(message) } }
-            .sheet(isPresented: shown(sheet != nil)) { if let sheet { AnyView(UIKitPresenter<UIKitPresented>(controller: sheet, content: UIKitPresented(controller: sheet))) } }
+            .sheet(isPresented: shown(sheet != nil)) { if let sheet { AnyView(UIKitPresenter<UIKitPresented>(controller: sheet, content: UIKitPresented(controller: sheet))).presentationDetents(sheet is UIActivityViewController ? [.height(_HeadlessActivitySheet.height)] : [.large]) } }
     }
 
     @ViewBuilder private func buttons(_ alert: UIAlertController?) -> some View {

@@ -14,6 +14,10 @@ public let errSecItemNotFound: OSStatus = -25300
 public let errSecInteractionNotAllowed: OSStatus = -25308
 public let errSecDecode: OSStatus = -26275
 public let errSecInvalidEncoding: OSStatus = -67853
+public let errSecInvalidAccessCredentials: OSStatus = -67717
+public let errSecInvalidAccessRequest: OSStatus = -67729
+public let errSecInvalidAttributeAccessCredentials: OSStatus = -67799
+public let errSecMissingAttributeAccessCredentials: OSStatus = -67800
 
 // The keys' and values' own names: what they are on a device is no matter, an app only passes them back.
 public let kSecClass: CFString = "class"

@@ -31,14 +31,14 @@ import Testing
 
     /// Linux's Foundation keeps a currency at its own two decimals whatever is asked (Crypro on iOS, run 52137570800).
     @Test func aPriceHasTheDecimalsAskedFor() {
-        func written(_ value: Double, _ set: (AppleAdditions.NumberFormatter) -> Void) -> String? {
-            let formatter = AppleAdditions.NumberFormatter()
+        func written(_ value: Double, _ set: (AppleAdditions.MotuNumberFormatter) -> Void) -> String? {
+            let formatter = AppleAdditions.MotuNumberFormatter()
             formatter.locale = Locale(identifier: "en_US")
             formatter.numberStyle = .currency
             set(formatter)
             return formatter.string(from: NSNumber(value: value))
         }
-        let six = { (f: AppleAdditions.NumberFormatter) in f.currencySymbol = "$ "; f.minimumFractionDigits = 2; f.maximumFractionDigits = 6 }
+        let six = { (f: AppleAdditions.MotuNumberFormatter) in f.currencySymbol = "$ "; f.minimumFractionDigits = 2; f.maximumFractionDigits = 6 }
         #expect(written(0.999552, six) == "$ 0.999552")
         #expect(written(60.81, six) == "$ 60.81")
         #expect(written(1234.5) { $0.maximumFractionDigits = 0; $0.currencyCode = "EUR" } == "€1,234")

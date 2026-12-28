@@ -188,6 +188,7 @@ let package = Package(
         .target(name: "MotuLab"),
         wasm ? .target(name: "MotuRenderer", dependencies: [
             "MotuProtocol",
+            "AppleAdditions",
             "AppleStubs",
             "SwiftUI",
             "UIKit",
@@ -204,6 +205,7 @@ let package = Package(
             "MotuProtocol",
             "MotuRaster",
             "MotuLab",
+            "AppleAdditions",
             "AppleStubs",
             "SwiftUI",
             "UIKit",
@@ -239,7 +241,7 @@ package.products.append(.library(name: "MotuCommonCrypto", targets: ["MotuCommon
 package.targets.append(.target(name: "MotuAccessibility", dependencies: ["SwiftUI"], path: "Sources/Device/Accessibility"))
 package.products.append(.library(name: "MotuAccessibility", targets: ["MotuAccessibility"]))
 // WatchConnectivity (no watch), by hand; SQLite, the system's own library.
-package.targets.append(.target(name: "WatchConnectivity", path: "Sources/Device/WatchConnectivity"))
+package.targets.append(.target(name: "WatchConnectivity", dependencies: ["AppleAdditions"], path: "Sources/Device/WatchConnectivity"))
 package.products.append(.library(name: "WatchConnectivity", targets: ["WatchConnectivity"]))
 package.targets.append(.systemLibrary(name: "CMotuSQLite", providers: [.apt(["libsqlite3-dev"])]))
 package.targets.append(.target(name: "SQLite3", dependencies: ["CMotuSQLite"], path: "Sources/Device/SQLite3"))

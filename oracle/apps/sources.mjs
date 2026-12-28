@@ -22,6 +22,8 @@ export function linuxSource(text, { beside = false } = {}) {
   if (/\bexpressionValue\s*\(\s*with:/.test(text)) text = text.replace(/\bNSExpression\b/g, 'MotuExpression');
   // Its decimals are what the app asks for (AppleAdditions).
   text = text.replace(/(?<![\w.])NumberFormatter\b(?!\s*:)/g, 'MotuNumberFormatter');
+  // Its days are "Today" and "Yesterday" where the app asks for them (AppleAdditions).
+  if (/\bdoesRelativeDateFormatting\b/.test(text)) text = text.replace(/(?<![\w.])DateFormatter\(\)/g, 'MotuDateFormatter()');
   // UIKit's font is Core Text's on iOS.
   text = text.replace(/\s+as\s+CTFont\b/g, '._ctFont');
   // Darwin's own names are AppleAdditions' (Darwin.swift); the rest of its C library is Linux's.

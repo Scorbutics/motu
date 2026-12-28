@@ -7,6 +7,7 @@
 #include "include/core/SkCanvas.h"
 #include "include/core/SkColorFilter.h"
 #include "include/codec/SkCodec.h"
+#include "include/codec/SkEncodedOrigin.h"
 #ifdef MOTU_SKIA_SVG
 #include "include/core/SkStream.h"
 #include "modules/skunicode/include/SkUnicode.h"
@@ -509,6 +510,9 @@ sk_sp<SkImage> decoded(const char *path, float width, float height) {
     if (data) {
         if (auto codec = SkCodec::MakeFromData(data)) {
             SkImageInfo info = codec->getInfo();
+            // A photo stored on its side, by its Exif tag: the codec turns it upright, and is asked for it so.
+            const bool turned = SkEncodedOriginSwapsWidthHeight(codec->getOrigin());
+            if (turned) std::swap(width, height);
             for (int eighths = 1; eighths < 8; eighths++) {
                 auto size = codec->getScaledDimensions(eighths / 8.f);
                 if (size.width() >= width && size.height() >= height && size.width() < info.width()) {
@@ -517,7 +521,7 @@ sk_sp<SkImage> decoded(const char *path, float width, float height) {
                     break;
                 }
             }
-            auto [img, result] = codec->getImage(info);
+            auto [img, result] = codec->getImage(turned ? info.makeWH(info.height(), info.width()) : info);
             if (img && result == SkCodec::kSuccess) image = img->makeRasterImage(nullptr);
         }
     }

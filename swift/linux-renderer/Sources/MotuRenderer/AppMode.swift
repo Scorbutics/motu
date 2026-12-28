@@ -1,4 +1,5 @@
 import AppleStubs
+import AppleAdditions
 import Foundation
 import MotuLab
 import MotuProtocol
@@ -81,6 +82,7 @@ extension Renderer {
             throw Contradicted("app action '\(action)': one of launch, tap, type, swipe, pointer, key, text, back, answer, device, state")
         }
         let slot = try running(key)
+        MainActor.assumeIsolated { _ = KeyPathObservers.tellSettings() }
         // `play`: the app runs for that many seconds before it is answered for, as on a device (what it
         // posts to the main queue, a `.task`, a timer). Without it, until it is quiet.
         if live?.key != key {
@@ -104,7 +106,9 @@ extension Renderer {
         var moved = started, last = started
         while true {
             _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.005))
+            let isTold = MainActor.assumeIsolated { KeyPathObservers.tellSettings() }
             let now = Date()
+            if isTold { moved = now }
             if let next = engine.nextFrameIn, next <= now.timeIntervalSince(last) {
                 _ = engine.renderFrame(after: now.timeIntervalSince(last))
                 moved = now
@@ -121,6 +125,7 @@ extension Renderer {
         let end = last.addingTimeInterval(seconds)
         while last < end {
             _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 1.0 / 60))
+            MainActor.assumeIsolated { _ = KeyPathObservers.tellSettings() }
             let now = Date()
             _ = slot.render(live: now.timeIntervalSince(last))
             last = now

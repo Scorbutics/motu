@@ -88,7 +88,7 @@ public struct NSKeyValueObservingOptions: OptionSet, Sendable {
 /// Who observes what, by a property's name. Only what a stub says has changed is told (a view's frame and
 /// bounds): any other property changes unobserved.
 public enum KeyPathObservers {
-    private struct Entry { weak var observer: NSObject?; var key: String; var context: UnsafeMutableRawPointer? }
+    private struct Entry { weak var observer: NSObject?; var key: String; var options: NSKeyValueObservingOptions; var context: UnsafeMutableRawPointer? }
     nonisolated(unsafe) private static var entries: [ObjectIdentifier: [Entry]] = [:]
     nonisolated(unsafe) private static var typed: [ObjectIdentifier: [ObjectIdentifier: () -> Void]] = [:]
     private static let lock = NSLock()
@@ -96,8 +96,37 @@ public enum KeyPathObservers {
     static func unwatch(_ object: ObjectIdentifier, by observation: ObjectIdentifier) {
         lock.withLock { typed[object]?[observation] = nil; if typed[object]?.isEmpty == true { typed[object] = nil } }
     }
-    static func add(_ observer: NSObject, to object: NSObject, _ key: String, _ context: UnsafeMutableRawPointer?) {
-        lock.withLock { entries[ObjectIdentifier(object), default: []].append(Entry(observer: observer, key: key, context: context)) }
+    static func add(_ observer: NSObject, to object: NSObject, _ key: String, _ options: NSKeyValueObservingOptions, _ context: UnsafeMutableRawPointer?) {
+        lock.withLock { entries[ObjectIdentifier(object), default: []].append(Entry(observer: observer, key: key, options: options, context: context)) }
+        guard let store = object as? UserDefaults else { return }
+        settings.withLock { if !$0.contains(where: { $0.store === store && $0.key == key }) { $0.append(Setting(store: store, key: key)) } }
+        // Told at once, when it asks.
+        guard options.contains(.initial), let observer = observer as? any KeyPathObserving else { return }
+        observer.observeValue(forKeyPath: key, of: object, change: [.kindKey: NSKeyValueChange.setting.rawValue, .newKey: store.object(forKey: key) ?? NSNull()], context: context)
+    }
+
+    // A setting: Foundation tells of none it stores, so the renderer asks, after what the app has just done, whether one that is
+    // observed is another (LifeProgress' Defaults, motu's run 52295524309: its first page goes once a setting says so).
+    private struct Setting {
+        weak var store: UserDefaults?
+        var key: String, last: NSObject?
+        init(store: UserDefaults, key: String) { (self.store, self.key) = (store, key); last = store.object(forKey: key) as? NSObject }
+    }
+    private static let settings = Mutex<[Setting]>([])
+    /// Tells of the observed settings that changed since it last did. Whether any had.
+    @MainActor @discardableResult public static func tellSettings() -> Bool {
+        let changed = settings.withLock { settings in
+            settings.removeAll { $0.store == nil }
+            return settings.indices.compactMap { i -> (UserDefaults, String, Any)? in
+                guard let store = settings[i].store else { return nil }
+                let now = store.object(forKey: settings[i].key), object = now as? NSObject
+                if object == settings[i].last { return nil }
+                settings[i].last = object
+                return (store, settings[i].key, now ?? NSNull())
+            }
+        }
+        for (store, key, value) in changed { Self.changed(store, key, to: value) }
+        return !changed.isEmpty
     }
     static func remove(_ observer: NSObject, from object: NSObject, _ key: String) {
         lock.withLock {
@@ -107,13 +136,17 @@ public enum KeyPathObservers {
     }
     @MainActor public static func changed(_ object: NSObject, _ key: String, to value: Any) {
         for entry in lock.withLock({ entries[ObjectIdentifier(object)] ?? [] }) where entry.key == key {
-            (entry.observer as? any KeyPathObserving)?.observeValue(forKeyPath: key, of: object, change: [.newKey: value], context: entry.context)
+            guard let observer = entry.observer as? any KeyPathObserving else { continue }
+            let kind = NSKeyValueChange.setting.rawValue
+            // Asked to be told before too: at the same time here, the value being already there.
+            if entry.options.contains(.prior) { observer.observeValue(forKeyPath: key, of: object, change: [.kindKey: kind, .notificationIsPriorKey: true], context: entry.context) }
+            observer.observeValue(forKeyPath: key, of: object, change: [.kindKey: kind, .newKey: value], context: entry.context)
         }
         for told in lock.withLock({ typed[ObjectIdentifier(object)].map { Array($0.values) } ?? [] }) { told() }
     }
 }
 extension NSObject {
-    public func addObserver(_ observer: NSObject, forKeyPath keyPath: String, options: NSKeyValueObservingOptions = [], context: UnsafeMutableRawPointer?) { KeyPathObservers.add(observer, to: self, keyPath, context) }
+    public func addObserver(_ observer: NSObject, forKeyPath keyPath: String, options: NSKeyValueObservingOptions = [], context: UnsafeMutableRawPointer?) { KeyPathObservers.add(observer, to: self, keyPath, options, context) }
     public func removeObserver(_ observer: NSObject, forKeyPath keyPath: String) { KeyPathObservers.remove(observer, from: self, keyPath) }
     public func removeObserver(_ observer: NSObject, forKeyPath keyPath: String, context: UnsafeMutableRawPointer?) { KeyPathObservers.remove(observer, from: self, keyPath) }
 }

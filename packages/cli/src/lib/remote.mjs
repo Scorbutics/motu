@@ -82,12 +82,31 @@ export function gitIdentity(cwd) {
   };
 }
 
+/** `--pr 12` as a number; null when it was not passed. Throws on anything else. */
+export function prNumber(argv) {
+  if (argv.pr === undefined || argv.pr === false) return null;
+  if (!/^[1-9][0-9]{0,9}$/.test(String(argv.pr)) || argv.pr === true) throw new Error('--pr needs a pull request number, e.g. --pr 12');
+  return Number(argv.pr);
+}
+
+/**
+ * Does this host know pull requests? Asked BEFORE anything is sent: a host from before them ignores the
+ * parameter and would move `latest` to the pull request's build.
+ */
+export async function assertHostTakesPr(url) {
+  const res = await fetch(`${String(url).replace(/\/+$/, '')}/api/health`);
+  const health = await res.json().catch(() => null);
+  if (!res.ok || !health) throw new Error(`could not ask ${url} what it supports (${res.status})`);
+  if (!health.features?.includes('pr')) throw new Error(`${url} is a host from before --pr: it would move \`latest\` to this build. Update it first`);
+}
+
 /** POST the fragment. Gzipped: ~430 kB of inlined bundle goes over the wire at roughly a quarter. */
-export async function uploadLagoon({ url, token, repo, slug, title, sha, branch, brand, body }) {
+export async function uploadLagoon({ url, token, repo, slug, title, sha, branch, brand, body, pr }) {
   const base = String(url).replace(/\/+$/, '');
   const qs = new URLSearchParams({ repo, slug, title });
   if (sha) qs.set('sha', sha);
   if (branch) qs.set('branch', branch);
+  if (pr) qs.set('pr', String(pr));
   // The project's own colour, so tools that list repositories can be the right one. Kept off the
   // record and on the repo by the host: it describes the project, not this build.
   if (brand) qs.set('brand', brand);
@@ -142,7 +161,7 @@ export async function uploadLagoon({ url, token, repo, slug, title, sha, branch,
  * Verified the same way the single file is: the host names the content it stored, and that must be
  * the manifest's own hash — which pins every chunk, because the manifest names each one by its hash.
  */
-export async function uploadManifest({ url, token, repo, slug, title, sha, branch, brand, bundle, manifest }) {
+export async function uploadManifest({ url, token, repo, slug, title, sha, branch, brand, bundle, manifest, pr }) {
   const base = String(url).replace(/\/+$/, '');
   // Only the bundle's own files: a manifest's other refs were sent by whoever added them.
   const own = Object.fromEntries(Object.entries(manifest.hashes).filter(([name]) => bundle.files.has(name)));
@@ -150,6 +169,7 @@ export async function uploadManifest({ url, token, repo, slug, title, sha, branc
   const qs = new URLSearchParams({ repo, slug, title });
   if (sha) qs.set('sha', sha);
   if (branch) qs.set('branch', branch);
+  if (pr) qs.set('pr', String(pr));
   if (brand) qs.set('brand', brand);
   const gz = gzipSync(Buffer.from(manifest.json, 'utf8'));
   const res = await fetch(`${base}/api/publish?${qs}`, {

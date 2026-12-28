@@ -78,6 +78,16 @@ export function normalizeSegment(raw, max = 128) {
   return SEGMENT.test(s) && s.length <= max ? s : null;
 }
 
+/** The ref a pull request's builds are served at: `/<repo>/pr-12/<slug>`. */
+export function prRef(pr) {
+  return `pr-${pr}`;
+}
+
+/** A pull request's number, or null. */
+export function normalizePr(raw) {
+  return /^[1-9][0-9]{0,9}$/.test(String(raw ?? '')) ? Number(raw) : null;
+}
+
 function nowIso() {
   return new Date().toISOString();
 }
@@ -142,7 +152,7 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
    * Returns `deduped: true` when the bytes were already here — the common case for a republish with
    * no UI change, and worth surfacing so the CLI can say so instead of implying work happened.
    */
-  function publish(repo, slug, bytes, { title = slug, sha = null, branch = null, brand = null, refs = null } = {}) {
+  function publish(repo, slug, bytes, { title = slug, sha = null, branch = null, brand = null, refs = null, pr = null } = {}) {
     const entry = repoEntry(repo);
     // THE PROJECT'S OWN COLOUR, on the repo rather than on the record: it is a property of the
     // project, not of one build, and a tool listing repositories should not have to fetch a record to
@@ -169,6 +179,7 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
       title,
       sha: sha || hash.slice(0, 12), // no git? the content hash IS a usable immutable ref
       branch,
+      ...(pr ? { pr } : {}),
       publishedAt: at,
       lastAccess: at,
     };
@@ -176,8 +187,14 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
 
     // Aliases always move on publish. `latest` is the bookmark; the branch alias is what a PR link
     // wants. The commit is NOT an alias — it is found in history, so it cannot be repointed later.
-    setAlias(entry, 'latest', slug, record.id);
-    if (branch && normalizeSegment(branch)) setAlias(entry, branch, slug, record.id);
+    //
+    // EXCEPT A PULL REQUEST'S BUILD, which moves its own alias and nothing else: a proposal must not
+    // become the bookmark a team opens, nor what its branch's own publishes point at.
+    if (pr) setAlias(entry, prRef(pr), slug, record.id);
+    else {
+      setAlias(entry, 'latest', slug, record.id);
+      if (branch && normalizeSegment(branch)) setAlias(entry, branch, slug, record.id);
+    }
 
     sweepRepo(repo);
     save();
@@ -352,18 +369,30 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
       if (new Set(drop.map((r) => r.hash)).size > 1) return { error: 'ambiguous', matches: drop.map((r) => r.hash.slice(0, 12)) };
       if (drop.some((r) => pinned.has(r.id))) return { error: 'served' };
     }
+    return remove(repo, drop, { dryRun, kept: mine.length - drop.length });
+  }
+
+  /** Take down every build a pull request published: of one lagoon, or of all the repo's when no slug is named. */
+  function unpublishPr(repo, pr, { slug = null, dryRun = false } = {}) {
+    const drop = index.repos[repo]?.history.filter((r) => r.pr === pr && (!slug || r.slug === slug)) ?? [];
+    return remove(repo, drop, { dryRun, kept: 0 });
+  }
+
+  /** Remove these records of one repo, their aliases, and the bytes nothing else names; or say what would go. */
+  function remove(repo, drop, { dryRun, kept }) {
+    const entry = index.repos[repo];
     const ids = new Set(drop.map((r) => r.id));
     const live = liveBlobs((of, r) => of === entry && ids.has(r.id));
     const gone = new Set(drop.flatMap((r) => [r.hash, ...(r.refs ?? [])]).filter((h) => index.blobs[h] && !live.has(h)));
     const report = {
-      removed: drop.map(({ sha, hash, branch, title, publishedAt }) => ({ sha, hash, branch, title, publishedAt })),
-      kept: mine.length - drop.length,
+      removed: drop.map(({ slug, sha, hash, branch, title, publishedAt }) => ({ slug, sha, hash, branch, title, publishedAt })),
+      kept,
       bytes: [...gone].reduce((n, h) => n + index.blobs[h].bytes, 0),
     };
     if (dryRun || !drop.length) return report;
     entry.history = entry.history.filter((r) => !ids.has(r.id));
     for (const [ref, slugs] of Object.entries(entry.aliases)) {
-      if (ids.has(slugs[slug])) delete slugs[slug];
+      for (const [slug, id] of Object.entries(slugs)) if (ids.has(id)) delete slugs[slug];
       if (!Object.keys(slugs).length) delete entry.aliases[ref];
     }
     if (!entry.history.length) delete index.repos[repo];
@@ -733,7 +762,7 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
     acceptCoverage,
     forgetCoverage,
     publish,
-    unpublish,
+    unpublish, unpublishPr,
     resolveRef,
     read,
     readHash,

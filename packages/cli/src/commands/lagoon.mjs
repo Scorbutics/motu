@@ -26,7 +26,7 @@ import { networkInterfaces } from 'node:os';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, APP_ROOT, paths, names, color } from '../lib/util.mjs';
-import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig } from '../lib/remote.mjs';
+import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig, prNumber, assertHostTakesPr } from '../lib/remote.mjs';
 import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
 import { gzipSync } from 'node:zlib';
 import { readChunkedBuild, manifestOf, placeAssets, contentTypeOf, sendMissingChunks, MANIFEST_TYPE } from '../lib/lagoon-bundle.mjs';
@@ -211,8 +211,19 @@ export async function lagoonPublishCommand(argv) {
   // keeps the one-file upload, for a host older than the chunk protocol.
   const hostCfgEarly = loadHostConfig();
   const remoteEarly = argv.remote === true ? process.env.MOTU_HOST_URL || hostCfgEarly.url : argv.remote;
+  // --pr <n>: a pull request's build, at its own address, `latest` left where it is.
+  let pr;
+  try {
+    pr = prNumber(argv);
+    if (pr && !remoteEarly) throw new Error('--pr is a place on a lagoon host: pass --remote too');
+    if (pr) await assertHostTakesPr(remoteEarly);
+  } catch (err) {
+    if (json) console.log(JSON.stringify({ ok: false, error: err.message }, null, 2));
+    else console.error(color.red(`✗ ${err.message}`));
+    process.exit(1);
+  }
   if (remoteEarly && argv.single !== true) {
-    return publishChunked({ argv, remote: remoteEarly, entry, target, fit, slug, title, json });
+    return publishChunked({ argv, pr, remote: remoteEarly, entry, target, fit, slug, title, json });
   }
 
   if (!json) console.log(color.dim(`building ${target || 'all archipelagos'} (mock fixtures, one chunk)…`));
@@ -236,7 +247,7 @@ export async function lagoonPublishCommand(argv) {
   // happened. uploadPublished owns the json shape for its own leg.
   const hostCfg = loadHostConfig();
   const remote = argv.remote === true ? process.env.MOTU_HOST_URL || hostCfg.url : argv.remote;
-  if (remote) return uploadPublished({ remote, token: typeof argv.token === 'string' ? argv.token : null, page, slug, title, out, bytes, json });
+  if (remote) return uploadPublished({ pr, remote, token: typeof argv.token === 'string' ? argv.token : null, page, slug, title, out, bytes, json });
 
   if (json) {
     console.log(JSON.stringify({ ok: true, file: out, title, target: target || null, fit: fit || null, bytes }, null, 2));
@@ -338,7 +349,7 @@ function declaredBrand() {
  * The manifest is also written beside the single-file artifact's stable path, so what was published
  * can be read back without the host.
  */
-async function publishChunked({ argv, remote, entry, target, fit, slug, title, json }) {
+async function publishChunked({ argv, pr, remote, entry, target, fit, slug, title, json }) {
   const url = remote === true ? null : String(remote);
   if (!url || !/^https?:\/\//.test(url)) {
     console.error(color.red('✗ --remote needs a host URL — pass one, set MOTU_HOST_URL, or put {"url","token"} in ~/.config/motu/host.json'));
@@ -429,7 +440,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
 
   let res;
   try {
-    res = await uploadManifest({ url, token, repo: id.repo, slug, title, sha: id.sha, branch: id.branch, brand: declaredBrand(), bundle, manifest });
+    res = await uploadManifest({ url, token, repo: id.repo, slug, title, sha: id.sha, branch: id.branch, brand: declaredBrand(), bundle, manifest, pr });
   } catch (err) {
     if (json) {
       console.log(JSON.stringify({ ok: false, file: out, bytes, error: err.message }, null, 2));
@@ -438,11 +449,12 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
     console.error(color.red(`✗ ${err.message}`));
     return 1;
   }
-  const latest = `${res.base}${res.urls.latest}`;
+  // Where this publish is found again: the pull request's address, or the bookmark.
+  const stable = `${res.base}${pr ? res.urls.pr : res.urls.latest}`;
   const immutable = `${res.base}${res.urls.immutable}`;
   const chunks = res.chunks;
   if (json) {
-    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), ...(nativeServer ? { nativeServer } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
+    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), ...(nativeServer ? { nativeServer } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { [pr ? 'pr' : 'latest']: stable, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
     return 0;
   }
   console.log('');
@@ -451,9 +463,9 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   if (nativeWeb)
     console.log(color.dim(`  native islands run in the viewer's browser: ${(nativeWeb.bytes / 1048576).toFixed(0)} MB build, sent ${nativeWeb.sent} part(s) (${(nativeWeb.sentBytes / 1048576).toFixed(0)} MB gzipped), ${nativeWeb.reused} already on the host`));
   if (nativeServer) console.log(color.dim(`  native islands can also run on a renderer process: ${nativeServer}${nativeWeb ? ' — the viewer picks on the bezel' : ''}`));
-  console.log(`  ${latest}   ${color.dim('(the bookmark — always current)')}`);
+  console.log(`  ${stable}   ${color.dim(pr ? `(pull request ${pr} — its newest build; \`latest\` did not move)` : '(the bookmark — always current)')}`);
   console.log(`  ${immutable}   ${color.dim('(this build, forever)')}`);
-  if (res.live)
+  if (res.live && !pr)
     console.log(color.yellow('  a live lagoon is registered for this slug — it is what the `latest` URL serves right now.\n') +
       color.yellow('  stop it (`motu lagoon serve --stop`) to see THIS build there, or use the immutable URL above.'));
   if (id.dirty) console.log(color.yellow('  working tree is dirty — the immutable URL is keyed by content, not by HEAD'));
@@ -462,7 +474,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   return 0;
 }
 
-async function uploadPublished({ remote, token: flagToken, page, slug, title, out, bytes, json }) {
+async function uploadPublished({ pr, remote, token: flagToken, page, slug, title, out, bytes, json }) {
   const url = remote === true ? null : String(remote);
   if (!url || !/^https?:\/\//.test(url)) {
     console.error(color.red('✗ --remote needs a host URL — pass one, set MOTU_HOST_URL, or put {"url","token"} in ~/.config/motu/host.json'));
@@ -480,7 +492,7 @@ async function uploadPublished({ remote, token: flagToken, page, slug, title, ou
 
   let res;
   try {
-    res = await uploadLagoon({ url, token, repo: id.repo, slug, title, sha: id.sha, branch: id.branch, brand: declaredBrand(), body: page, });
+    res = await uploadLagoon({ url, token, repo: id.repo, slug, title, sha: id.sha, branch: id.branch, brand: declaredBrand(), body: page, pr });
   } catch (err) {
     if (json) {
       console.log(JSON.stringify({ ok: false, file: out, bytes, error: err.message }, null, 2));
@@ -491,22 +503,23 @@ async function uploadPublished({ remote, token: flagToken, page, slug, title, ou
     return 1;
   }
 
-  const latest = `${res.base}${res.urls.latest}`;
+  // Where this publish is found again: the pull request's address, or the bookmark.
+  const stable = `${res.base}${pr ? res.urls.pr : res.urls.latest}`;
   const immutable = `${res.base}${res.urls.immutable}`;
   if (json) {
-    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
+    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { [pr ? 'pr' : 'latest']: stable, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
     return 0;
   }
   console.log('');
   console.log(`${color.green('✓')} ${color.bold(title)} — ${(bytes / 1024).toFixed(0)} kB` +
     color.dim(` (${(res.sentBytes / 1024).toFixed(0)} kB gzipped)${res.deduped ? ' · unchanged, deduped' : ''}`));
-  console.log(`  ${latest}   ${color.dim('(the bookmark — always current)')}`);
+  console.log(`  ${stable}   ${color.dim(pr ? `(pull request ${pr} — its newest build; \`latest\` did not move)` : '(the bookmark — always current)')}`);
   console.log(`  ${immutable}   ${color.dim('(this build, forever)')}`);
   // A LIVE LAGOON IS SERVING THAT FIRST URL, not this build. The host proxies a registered
   // `lagoon serve --watch` ahead of the store for `latest` — deliberately — so publishing mid-session
   // hands back a bookmark that shows the watcher's build. Indistinguishable from a publish that never
   // landed, until you stop it. The immutable URL is never shadowed, so point at it.
-  if (res.live)
+  if (res.live && !pr)
     console.log(color.yellow('  a live lagoon is registered for this slug — it is what the `latest` URL serves right now.\n') +
       color.yellow('  stop it (`motu lagoon serve --stop`) to see THIS build there, or use the immutable URL above.'));
   if (res.verified === null)

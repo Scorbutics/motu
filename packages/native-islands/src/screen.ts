@@ -1,5 +1,6 @@
 // @motujs/native-islands — The phone SCREEN: the app's own screens on a device bezel, its knobs and the system's UI over it.
 import { defineIsland, elementRoot, ROOT_SLOT_ATTRIBUTE, type ElementRoot, type IslandInstance, type MotuTheme } from '@motujs/core';
+import { keyboardAfterLift } from './keyboard.js';
 import { LAB_CSS, LabPanel, type LabAnswer, type LabRecipe } from './lab-ui.js';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { type NativeBoot, type NativePlatform, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
@@ -1361,7 +1362,18 @@ function defineScreen(): void {
         kbd.className = 'kbd';
         screen.append(kbd);
         this.#kbd = kbd;
-        screen.addEventListener('pointerup', () => { if (this.#live && this.#keyboardWanted) kbd.focus({ preventScroll: true }); });
+        const downAt = new Map<number, { x: number; y: number }>();
+        screen.addEventListener('pointerdown', (e) => downAt.set(e.pointerId, { x: e.clientX, y: e.clientY }));
+        screen.addEventListener('pointercancel', (e) => downAt.delete(e.pointerId));
+        screen.addEventListener('pointerup', (e) => {
+          const down = downAt.get(e.pointerId);
+          downAt.delete(e.pointerId);
+          if (!this.#live || !this.#keyboardWanted) return;
+          const fields = [...this.querySelectorAll('.motu-native__node[data-motu-editable]')].map((n) => n.getBoundingClientRect());
+          const then = keyboardAfterLift(e.pointerType, down, { x: e.clientX, y: e.clientY }, fields);
+          if (then === 'show') kbd.focus({ preventScroll: true });
+          else if (then === 'hide') kbd.blur();
+        });
         kbd.addEventListener('keydown', (e) => {
           if (!this.#live || e.isComposing || e.keyCode === 229) return; // the input method has it
           const shortcut = (e.ctrlKey || e.metaKey || e.altKey) && /^(Key[A-Z]|Digit\d)$/.test(e.code);
@@ -2126,6 +2138,7 @@ function defineScreen(): void {
         el.textContent = n.text;
         el.dataset.motuNode = String(n.id);
         if (n.role) el.dataset.motuRole = n.role;
+        if (n.editable || n.role === 'TextField') el.dataset.motuEditable = '';
         if (n.selected != null) el.setAttribute('aria-selected', String(n.selected));
         if (n.checked != null) el.setAttribute('aria-checked', n.checked === 'indeterminate' ? 'mixed' : String(n.checked === 'on'));
         const [l, t, w, h] = n.bounds.map((v) => v / density);

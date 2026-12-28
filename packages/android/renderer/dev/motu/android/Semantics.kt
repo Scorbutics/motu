@@ -40,7 +40,8 @@ object Semantics {
                     .put("clickable", clickable).put("disabled", disabled)
                     .put("selected", selected ?: JSONObject.NULL)
                     .put("checked", when (toggle) { null -> JSONObject.NULL; ToggleableState.On -> "on"; ToggleableState.Off -> "off"; else -> "indeterminate" })
-                    .put("bounds", JSONArray().put(b.left - origin.left).put(b.top - origin.top).put(b.width).put(b.height)))
+                    .put("bounds", JSONArray().put(b.left - origin.left).put(b.top - origin.top).put(b.width).put(b.height))
+                    .apply { if (c.contains(SemanticsActions.SetText) && !disabled) put("editable", true) })
             }
             n.children.forEach { walk(it, if (shown) depth + 1 else depth) }
         }

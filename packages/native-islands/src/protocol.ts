@@ -14,6 +14,8 @@ export interface SemanticsNode {
   selected?: boolean | null;
   /** A toggle's state (a checkbox, a switch), when it has one: Compose's `ToggleableState`. */
   checked?: 'on' | 'off' | 'indeterminate' | null;
+  /** A text field a person can type in, when the renderer says so (a View one has the role `TextField`). */
+  editable?: boolean;
   /** [left, top, width, height] in device pixels, relative to the slot. */
   bounds: [number, number, number, number];
 }

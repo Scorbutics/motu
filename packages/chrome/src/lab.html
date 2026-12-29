@@ -28,25 +28,28 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
 
 /* What the product says. */
 #page { min-width: 0; padding: 28px 32px 40px; }
-#says, #page { display: flex; flex-direction: column; gap: 18px; }
-#says { gap: 14px; }
+#says, #page { display: flex; flex-direction: column; gap: 18px; max-width: 1100px; }
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 .top > div { flex: 1 1 260px; min-width: 0; }
 .top h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--broken); }
 .notice > div { flex: 1 1 200px; min-width: 0; }
 .notice.waiting { background: #fbf3e0; border-color: var(--sand); }
-#facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
-.fact { min-width: 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
-.fact strong, .fact code, .fact del { display: block; }
-.fact strong { margin-bottom: 4px; overflow-wrap: anywhere; }
-.fact code, .fact del { max-height: 260px; overflow: auto; }
-.fact.moved { background: #fbf3e0; border-color: var(--sand); }
-.fact del { font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #665431; }
-#world { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 0 28px; margin-top: 8px; }
-.part { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.part > div { min-width: 0; }
-.kind { flex: 0 0 66px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+#facts, #world { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+#world { margin-top: 10px; }
+.fact, .group { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 20px; padding: 11px 16px; border-left: 4px solid transparent; }
+.fact + .fact, .group + .group { border-top: 1px solid var(--line); }
+.fact strong { overflow-wrap: anywhere; }
+.value { max-height: 260px; overflow: auto; }
+.value > * { display: block; width: fit-content; max-width: 100%; }
+.value a { font: 600 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+.value del { color: #665431; }
+.value mark { padding: 0 5px; margin-left: -5px; border-radius: 5px; background: var(--sand); color: var(--on-sand); } .value mark a { color: inherit; }
+.fact.moved { background: #fbf3e0; border-left-color: var(--sand); }
+.chip { display: block; width: fit-content; margin-top: 3px; padding: 0 8px; border-radius: 999px; background: var(--sand); color: var(--on-sand); font-size: 12px; font-weight: 700; }
+#moved.some { color: var(--ink); font-weight: 600; }
+.part { padding: 1px 0; }
+.kind { display: block; font-weight: 700; color: var(--ink-muted); }
 .kind[data-is=real] { color: var(--motu-primary-deep); } .kind[data-is=replaced] { color: var(--warn); } .kind[data-is=mocked] { color: var(--abyss); }
 
 /* The dock. */
@@ -102,6 +105,7 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
   #bay { order: 1; } #tabs { order: 2; } #voyage { order: 3; } #lost, #waiting, #stray { order: 4; margin: 14px 16px 0; } #panel { order: 5; overflow: visible; flex: none; }
   #says { order: 5; padding: 18px 16px 32px; }
   #tabs [data-to=says] { display: inline-flex; }
+  .fact, .group { grid-template-columns: minmax(0, 1fr); }
   body[data-tab=says] #panel, body:not([data-tab=says]) #says { display: none; }
 }
 </style>
@@ -111,23 +115,22 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
   <div class="notice waiting" id="waiting" role="status" hidden></div>
   <div class="notice" id="stray" role="status" hidden></div>
   <div id="says">
-    <div class="top"><div><h2 id="title">Opening the lab…</h2><p class="note">What your last step moved is lit in sand, with its old value struck out.</p></div><button id="copy" type="button" disabled>Copy as a flow</button></div>
+    <div class="top"><div><h2 id="title">Opening the lab…</h2><p class="note" id="moved"></p></div><button id="copy" type="button" hidden>Copy as a flow</button></div>
     <div id="facts"></div>
-    <p class="note" id="quiet" hidden></p>
-    <section id="world-box" hidden><h2>What is real around it</h2><div id="world"></div></section>
+    <section id="world-box" hidden><h2>What is real, and what is not</h2><div id="world"></div></section>
   </div>
 </main>
 <aside id="dock" aria-label="Lab controls">
   <header id="bay"><!--__MOTU_MARK__--><div><h1 id="product">Lab</h1><div id="band"></div><div id="health"></div></div><span id="left" hidden></span></header>
-  <nav id="tabs" aria-label="Lab"><button type="button" data-to="says">Says</button><button type="button" data-to="states">States</button><button type="button" data-to="actions">Actions</button><button type="button" data-to="outside" hidden>Outside calls</button></nav>
+  <nav id="tabs" aria-label="Lab"><button type="button" data-to="says">Says</button><button type="button" data-to="states">Start</button><button type="button" data-to="actions">Actions</button><button type="button" data-to="outside" hidden>Outside calls</button></nav>
   <section id="voyage" aria-label="Voyage">
-    <div id="where">In harbour</div><h2 id="step">Choose a state to start from</h2><p id="said" role="status"></p>
-    <div id="sea"><svg aria-hidden="true"><defs><pattern id="waves" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 5q6-6 12 0t12 0" fill="none" stroke="#8fd3ca" stroke-width="2"/></pattern></defs><rect width="100%" height="10" fill="url(#waves)"/></svg><div id="buoys"></div>
+    <div id="where">No step yet</div><h2 id="step">Start from a state below</h2><p id="said" role="status"></p>
+    <div id="sea" hidden><svg aria-hidden="true"><defs><pattern id="waves" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 5q6-6 12 0t12 0" fill="none" stroke="#8fd3ca" stroke-width="2"/></pattern></defs><rect width="100%" height="10" fill="url(#waves)"/></svg><div id="buoys"></div>
       <svg id="boat" aria-hidden="true" width="34" height="31" viewBox="0 0 26 24"><path d="M14 3l8 12h-8z" fill="#fff"/><path d="M12 6l-6 9h6z" fill="#fff" opacity=".7"/><path d="M2 17h22l-4 5H6z" fill="#e3c893"/></svg></div>
-    <div class="helm"><button type="button" class="round" id="prev" aria-label="Previous step">‹</button><button type="button" class="sand" id="again">Sail again</button><button type="button" class="round" id="next" aria-label="Next step">›</button></div>
+    <div class="helm" id="helm" hidden><button type="button" class="round" id="prev" aria-label="Previous step">‹</button><button type="button" class="sand" id="again">Run again</button><button type="button" class="round" id="next" aria-label="Next step">›</button></div>
   </section>
   <div id="panel">
-    <section data-tab="states"><h3>Start clean from a state</h3><div id="states"></div><div id="flows-box" hidden><h3>Flows, checked at every step</h3><div id="flows"></div></div></section>
+    <section data-tab="states"><h3>Start clean from a state</h3><div id="states"></div><div id="flows-box" hidden><h3>Saved flows, checked at every step</h3><div id="flows"></div></div></section>
     <section data-tab="actions" hidden><div id="actions"></div></section>
     <section data-tab="outside" hidden><div class="picks" id="picks"></div><div id="doors"></div><div id="release"></div></section>
   </div>
@@ -146,9 +149,10 @@ const ask = async (path, body) => {
 };
 // The generic knobs of a backend's stand-ins: shown beside the call they act on, not among the actions.
 const KNOBS = ['fail', 'hold', 'release'];
+const KINDS = { mocked: 'a stand-in answers', replaced: 'real, not production\'s', off: 'nothing there', real: 'as in production' };
 const SHOWN = ['calls.received', 'held', 'faults.unmet'];
 /** `steps`: the voyage, each `{ step, label, before, after, error, said }`, the facts as text. `look`: the one shown, or null for the last. */
-let drawn = null, busy = false, steps = [], look = null, latest = {}, doors = [], picked = null, chosen = false;
+let drawn = null, busy = false, steps = [], look = null, first = null, latest = {}, doors = [], picked = null, chosen = false;
 
 const optional = (t) => (typeof t === 'string' && t.endsWith('?')) || (t && typeof t === 'object' && 'optional' in t);
 const json = (i) => {
@@ -216,12 +220,12 @@ function form(verb, name, params, text, { fixed = {}, title = name } = {}) {
   }).setAttribute('aria-label', title ? `${text} ${title}` : text);
   return row;
 }
+/** Of the computer the product runs on, seen from a page that may be open on another. */
 const away = (url) => UNTIL && /^https?:\/\/(localhost|127\.|\[::1\])/.test(url);
-/** An address of the product's: a link, unless it is of a computer this page is not on. */
 const link = (url, text) => {
-  if (away(url)) return el('span', '', text);
   const a = el('a', '', text);
   a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  if (away(url)) a.title = `Opens on ${drawn.machine} only`;
   return a;
 };
 /** A declared call (`GET host/orders/{id}`) as a pattern on the real one. */
@@ -240,7 +244,9 @@ const labelOf = ({ play, verb, name, params = {} }) => {
   if (verb === 'fire' && params.call && name === 'hold') return `Hold ${partOf(params.call)}`;
   return [verb === 'fire' ? name : verb, ...told.map(([, v]) => v)].join(' ');
 };
-const movedIn = (s) => (s?.before && s.after ? Object.keys(s.after).filter((n) => !hides(n) && n in s.before && s.before[n].text !== s.after[n].text) : []);
+/** What the facts shown are compared with: those before the step looked at, or the first this page read. */
+const beforeOf = (s) => (s ? s.before : first);
+const movedIn = (s, after = s?.after) => (after ? Object.keys(after).filter((n) => !hides(n) && n in beforeOf(s) && beforeOf(s)[n].text !== after[n].text) : []);
 /** Shown elsewhere, beside the calls themselves. One that cannot be read says so among the facts. */
 const hides = (name) => doors.length > 0 && SHOWN.includes(name) && !latest[name]?.bad;
 
@@ -248,7 +254,7 @@ const hides = (name) => doors.length > 0 && SHOWN.includes(name) && !latest[name
 async function act(step) {
   if (busy) return false;
   busy = true;
-  const s = { step, label: labelOf(step), before: step.verb === 'enter' ? null : latest, after: null };
+  const s = { step, label: labelOf(step), before: latest, after: null };
   // Entering starts again; so does an action after a replay, whose steps are not this page's to copy.
   if (step.verb === 'enter' || step.play !== undefined) steps = [];
   steps.push(s);
@@ -274,7 +280,8 @@ function drawVoyage() {
   $('prev').disabled = !(i > 0);
   $('next').disabled = i >= end;
   $('again').disabled = busy || !steps.some((x) => !x.error || x.step.play !== undefined);
-  $('copy').disabled = !copyable().length;
+  $('copy').hidden = !copyable().length;
+  $('sea').hidden = $('helm').hidden = !steps.length;
   $('copy').textContent = 'Copy as a flow';
   $('boat').style.left = (end > 0 ? (i / end) * 100 : 0) + '%';
   // Past a dozen they would touch: the arrows still reach every step.
@@ -293,7 +300,7 @@ function drawVoyage() {
   $('where').textContent = `${back ? 'Looking back at step' : 'Step'} ${i + 1} of ${steps.length}`;
   $('step').textContent = s.label;
   $('said').className = s.error ? 'bad' : '';
-  const text = running ? 'Under way…' : s.error ?? [s.said, s.step.verb === 'enter' && !names.length ? 'A clean start.' : s.step.name === 'hold' && s.step.params.call && !names.length ? 'Its next call will wait until you let it go.' : s.step.name === 'fail' && s.step.params.call && !names.length ? 'Its next call breaks.' : names.length ? `${many(names.length, 'fact', 'facts')} moved: ${names.slice(0, 4).join(', ')}${names.length > 4 ? '…' : ''}` : 'Nothing it says has moved.'].filter(Boolean).join(' ');
+  const text = running ? 'Under way…' : s.error ?? [s.said, s.step.verb === 'enter' && !names.length ? 'A clean start.' : s.step.name === 'hold' && s.step.params.call && !names.length ? 'Its next call will wait until you let it go.' : s.step.name === 'fail' && s.step.params.call && !names.length ? 'Its next call breaks.' : names.length ? `${names.length} changed: ${names.slice(0, 4).join(', ')}${names.length > 4 ? '…' : ''}` : 'Nothing changed.'].filter(Boolean).join(' ');
   // Announced when it changes, not at every reading.
   if ($('said').textContent !== text) $('said').textContent = text;
 }
@@ -313,9 +320,8 @@ function draw(v) {
   const m = v.manifest, world = Object.entries(m.world ?? {});
   document.title = m.product + ' lab';
   $('product').textContent = m.product;
-  $('title').textContent = `What ${m.product} says now`;
   const verb = (row, name) => { const box = el('div', 'verb'); box.dataset.name = name; box.append(row); return box; };
-  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => verb(form('enter', name, d.params, 'Enter'), name)));
+  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => verb(form('enter', name, d.params, 'Start'), name)));
 
   // Every call that can be seen or broken: those of a part of the world, then those only a knob names.
   const named = [m.actions.fail, m.actions.hold].flatMap((a) => (Array.isArray(a?.params?.call) ? a.params.call : []));
@@ -343,30 +349,34 @@ function draw(v) {
   $('release').replaceChildren(...(m.actions.release && doors.length ? [el('h3', '', 'Calls held back'), lets()] : []));
   $('waiting').replaceChildren(...(m.actions.release ? [el('div'), lets()] : []));
 
-  const actions = Object.entries(m.actions).filter(([a]) => !(doors.length && KNOBS.includes(a))).map(([name, d]) => verb(form('fire', name, d.params, 'Fire'), name));
+  const actions = Object.entries(m.actions).filter(([a]) => !(doors.length && KNOBS.includes(a))).map(([name, d]) => verb(form('fire', name, d.params, 'Run'), name));
   if (m.capabilities.includes('advance')) actions.push(verb(form('advance', undefined, { n: 'int' }, 'Advance', { title: 'advance' }), 'advance'));
   $('actions').replaceChildren(...(actions.length ? actions : [el('p', 'note', 'This product declares no action.')]));
 
   $('flows-box').hidden = !v.flows.length;
   $('flows').replaceChildren(...v.flows.map((f) => {
-    const box = el('div', 'flow'), b = el('button', 'sand', 'Set sail'), about = el('div');
+    const box = el('div', 'flow'), b = el('button', 'sand', 'Replay'), about = el('div');
     b.type = 'button';
     b.dataset.act = '';
-    b.setAttribute('aria-label', 'Set sail: ' + f.name);
+    b.setAttribute('aria-label', 'Replay: ' + f.name);
     b.addEventListener('click', () => act({ play: f.name }));
     about.append(el('div', '', f.name), el('div', 'note', [f.enter.state, ...f.steps.map((s) => s.fire?.action ?? 'advance ' + s.advance)].join(' → ')));
     box.append(about, b);
     return box;
   }));
 
-  const order = ['mocked', 'replaced', 'off', 'real'];
   $('world-box').hidden = !world.length;
-  $('world').replaceChildren(...world.sort((a, b) => order.indexOf(a[1].is) - order.indexOf(b[1].is)).map(([name, w]) => {
-    const part = el('div', 'part'), kind = el('span', 'kind', w.is), about = el('div');
-    kind.dataset.is = w.is;
-    about.append(el('strong', '', name), el('div', 'note', w.note ?? ''));
-    part.append(kind, about);
-    return part;
+  $('world').replaceChildren(...Object.entries(KINDS).filter(([is]) => world.some(([, w]) => w.is === is)).map(([is, means]) => {
+    const group = el('div', 'group'), kind = el('div'), parts = el('div'), name = el('span', 'kind', is);
+    name.dataset.is = is;
+    kind.append(name, el('span', 'note', means));
+    parts.append(...world.filter(([, w]) => w.is === is).map(([title, w]) => {
+      const part = el('div', 'part');
+      part.append(el('strong', '', title), el('span', 'note', w.note ? ' — ' + w.note : ''));
+      return part;
+    }));
+    group.append(kind, parts);
+    return group;
   }));
   if (!doors.length && document.body.dataset.tab === 'outside') tab('actions');
   drawVoyage();
@@ -403,27 +413,37 @@ function drawCalls(facts) {
 
 const line = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' && !Array.isArray(x) ? Object.entries(x).map(([k, y]) => `${k}: ${typeof y === 'string' ? y : JSON.stringify(y)}`).join(', ') : JSON.stringify(x));
 const textOf = (f) => f.error ?? (f.value === null || f.value === undefined ? 'nothing yet' : Array.isArray(f.value) ? f.value.map(line).join('\n') || 'none' : line(f.value));
-/** The facts of the step looked at: what it moved first, and what has nothing to say in one line. */
+/** A fact's value, by line: those gone struck out, those new lit, the others as they are. */
+function linesOf(text, old) {
+  const left = old === undefined ? [] : old.split('\n'), kept = [];
+  for (const t of text.split('\n')) { const at = left.indexOf(t); kept.push([t, old !== undefined && at < 0]); if (at >= 0) left.splice(at, 1); }
+  return [...left.map((t) => el('del', 'mono', t)), ...kept.map(([t, anew]) => {
+    const e = el(anew ? 'mark' : 'span', 'mono');
+    e.append(/^https?:\/\/\S+$/.test(t) ? link(t, t + ' ↗') : t);
+    return e;
+  })];
+}
+/** The facts of the step looked at, each always in its place, what changed lit. */
 let shown = '';
 function drawFacts() {
-  const s = steps[look ?? steps.length - 1], facts = s?.after ?? latest, moved = movedIn(s);
-  // Unchanged facts keep their card, so a value being selected is not taken from under the pointer.
-  const now = JSON.stringify([facts, moved.map((n) => [n, s.before[n].text])]);
-  if (now === shown) return;
+  const i = look ?? steps.length - 1, s = steps[i], facts = s?.after ?? latest, old = beforeOf(s) ?? {}, moved = movedIn(s, facts);
+  // Unchanged facts keep their row, so a value being selected is not taken from under the pointer.
+  const now = JSON.stringify([look, facts, moved.map((n) => [n, old[n].text])]);
+  if (!drawn || now === shown) return;
   shown = now;
-  const names = Object.keys(facts).filter((n) => !hides(n)), empty = names.filter((n) => facts[n].empty && !moved.includes(n));
-  $('facts').replaceChildren(...[...moved, ...names.filter((n) => !moved.includes(n) && !empty.includes(n))].map((name) => {
-    const { text, bad } = facts[name], card = el('div', 'fact' + (moved.includes(name) ? ' moved' : ''));
-    card.append(el('strong', '', name));
-    if (moved.includes(name)) card.append(el('del', '', s.before[name].text));
-    const value = el('code', bad ? 'bad' : '');
-    value.append(!bad && /^https?:\/\//.test(text) ? link(text, text) : text);
-    card.append(value);
-    if (!bad && away(text)) card.append(el('div', 'note', `opens on ${drawn.machine} only`));
-    return card;
+  $('title').textContent = look === null ? `What ${drawn.manifest.product} says now` : `What it said after step ${i + 1}`;
+  $('moved').textContent = moved.length ? `${moved.length} changed since ${s ? 'the step before' : 'this page opened'}: ${moved.join(', ')}` : s ? 'Nothing changed since the step before.' : 'What a step changes is lit here, its old value struck out.';
+  $('moved').classList.toggle('some', moved.length > 0);
+  $('facts').replaceChildren(...Object.keys(facts).filter((n) => !hides(n)).map((name) => {
+    const { text, bad, empty } = facts[name], lit = moved.includes(name);
+    const row = el('div', 'fact' + (lit ? ' moved' : '')), title = el('div'), value = el('div', 'value' + (bad ? ' bad' : empty ? ' note' : ''));
+    title.append(el('strong', '', name));
+    if (lit) title.append(el('span', 'chip', 'changed'));
+    value.append(...linesOf(text, lit ? old[name].text : undefined));
+    if (!bad && away(text)) value.append(el('span', 'note', `opens on ${drawn.machine} only`));
+    row.append(title, value);
+    return row;
   }));
-  $('quiet').hidden = !empty.length;
-  $('quiet').replaceChildren(el('strong', '', 'Nothing yet in '), el('span', 'mono', empty.join(', ')));
 }
 
 let reading = null, seen = '', calls = '';
@@ -438,14 +458,15 @@ async function read() {
     const v = await ask('view');
     const shape = JSON.stringify([v.manifest, v.flows]);
     latest = Object.fromEntries(Object.entries(v.facts).map(([n, f]) => [n, { text: textOf(f), bad: !!f.error, empty: !f.error && (f.value === null || f.value === undefined || f.value === '' || (Array.isArray(f.value) && !f.value.length)) }]));
+    first ??= latest;
     if (shape !== seen) { drawn = v; draw(v); seen = shape; }
     // A step's facts are those up to the next one: the product's own work goes on after it.
     const last = steps.at(-1);
-    if (last && (!busy || last === during)) { last.after = latest; if (!last.before && !busy) last.before = latest; }
+    if (last && (!busy || last === during)) last.after = latest;
     $('band').textContent = UNTIL ? `Tethered to ${v.machine}` : `On ${v.machine}, for this computer only`;
     $('left').hidden = !UNTIL;
     if (UNTIL) { $('left').textContent = `${Math.max(1, Math.round((UNTIL - Date.now()) / 60000))} min left`; $('left').title = `Its own addresses open on ${v.machine} only`; }
-    $('health').replaceChildren(...v.health.map((h) => { const a = link(h.url, h.name + (h.ok ? '' : ' does not answer')); a.className = h.ok ? 'up' : 'down'; a.title = h.why ?? h.url; return a; }));
+    $('health').replaceChildren(...v.health.map((h) => { const a = link(h.url, h.name + (h.ok ? '' : ' does not answer')); a.className = h.ok ? 'up' : 'down'; a.title = h.why ?? (a.title || h.url); return a; }));
     const now = JSON.stringify(v.facts);
     if (now !== calls) { drawCalls(v.facts); calls = now; }
     drawFacts();

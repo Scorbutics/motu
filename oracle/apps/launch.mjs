@@ -56,7 +56,9 @@ async function build(appsDir, work, apps, page = false) {
   const swiftc = realpathSync(spawnSync('sh', ['-c', 'command -v swiftc'], { encoding: 'utf8' }).stdout.trim());
   const have = new Set([...Object.keys(aliases), 'Swift', 'Glibc', 'CoreFoundation', ...(page ? [] : [join(host, 'Modules')]).concat(join(dirname(swiftc), '../lib/swift/linux')).flatMap((d) => readdirSync(d)).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
   // The browser's Foundation has no networking module of its own (AppleAdditions has it), and no Dispatch.
-  if (page) { for (const m of products) have.add(m); for (const m of ['FoundationNetworking', 'Glibc']) have.delete(m); }
+  // (What motu gives, built already or not: a `#if canImport(EventKit)` holds the first time too.)
+  for (const m of products) have.add(m);
+  if (page) { for (const m of ['FoundationNetworking', 'Glibc']) have.delete(m); }
   rmSync(join(work, 'Sources'), { recursive: true, force: true });
   const targets = [], cTargets = new Set(), described = [], entries = [], models = [], hostUses = [], modules = [];
   for (const app of apps) {
@@ -197,7 +199,8 @@ async function start(work, app) {
   const text = { OPENSWIFTUI_FONT_METRICS: process.env.OPENSWIFTUI_FONT_METRICS ?? join(repo, 'oracle/metrics/system-font.json'), ...(mono.length ? { OPENSWIFTUI_FONT_MONOSPACED: process.env.OPENSWIFTUI_FONT_MONOSPACED ?? mono.join(':') } : {}) };
   // Its temporary folder is its own too (an app group's is in it here): a launch finds nothing of the last one's.
   const tmp = join(home, 'tmp'); mkdirSync(tmp, { recursive: true });
-  const child = spawn(exe, [], { cwd: bundle, env: { ...process.env, HOME: home, TMPDIR: tmp, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_CACHE_HOME: join(home, '.cache'), MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json'), ...text } });
+  // (MOTU_APP_ARGUMENTS: what an app's own UI tests launch it with, `-ui-testing --mock-data`.)
+  const child = spawn(exe, (process.env.MOTU_APP_ARGUMENTS ?? '').split(' ').filter(Boolean), { cwd: bundle, env: { ...process.env, HOME: home, TMPDIR: tmp, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_CACHE_HOME: join(home, '.cache'), MOTU_RENDERER_PORT: String(port), OPENSWIFTUI_ASSET_CATALOGS: catalogs, OPENSWIFTUI_FONTS: fonts, OPENSWIFTUI_SYMBOLS: process.env.OPENSWIFTUI_SYMBOLS ?? join(repo, 'examples/ios-samples/symbols/symbols.json'), ...text } });
   let log = ''; let gone = null; child.stdout.on('data', (d) => log += d); child.stderr.on('data', (d) => log += d);
   const exited = new Promise((ok) => child.on('exit', (code, signal) => { gone = signal ?? code; ok(); }));
   const until = async (test, ms) => { const t = Date.now(); while (!test()) { if (gone !== null || Date.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 20)); } return true; };

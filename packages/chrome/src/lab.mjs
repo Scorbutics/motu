@@ -2,6 +2,10 @@
 // computer the product runs on, or by the lagoon host at a tethered address. It asks two things of whoever
 // served it: GET `<at>view`, and POST `<at>act`.
 import { readFileSync } from 'node:fs';
+import { motuRootVars } from './css.mjs';
+import { motuKitVars } from './kit.mjs';
+import { MOTU_MARK_SVG } from './mark.mjs';
+import { MOTU_CHROME, MOTU_WATER } from './tokens.mjs';
 
 const PAGE = new URL('./lab.html', import.meta.url);
 
@@ -11,6 +15,9 @@ export const LAB_HEADERS = {
   'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 
+/** The dock's own colours, from the tokens: the page has no stylesheet of motu's to load. */
+const VARS = `${motuRootVars()}\n${motuKitVars()}\n:root { color-scheme: light; --sand: ${MOTU_CHROME.sand}; --on-sand: ${MOTU_CHROME.onSand}; --abyss: ${MOTU_WATER.mock.abyss}; }`;
+
 /**
  * @param {object} o
  * @param {string} o.at       the path the two requests are under, ending in `/`
@@ -18,4 +25,4 @@ export const LAB_HEADERS = {
  * @param {number} [o.until]  when it ends, for a page reached through a lagoon host
  */
 export const labPage = ({ at, secret, until = null }) =>
-  readFileSync(PAGE, 'utf8').replace('__MOTU_LAB__', () => JSON.stringify({ at, secret, until }).replace(/</g, '\\u003c'));
+  readFileSync(PAGE, 'utf8').replace('/*__MOTU_VARS__*/', () => VARS).replace('<!--__MOTU_MARK__-->', () => MOTU_MARK_SVG).replace('__MOTU_LAB__', () => JSON.stringify({ at, secret, until }).replace(/</g, '\\u003c'));

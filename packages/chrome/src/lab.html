@@ -4,79 +4,140 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab</title>
 <style>
-:root { color-scheme: light dark; --bg: #f6f5f2; --card: #fff; --ink: #1d1c1a; --soft: #6a665f; --line: #dedad2; --accent: #1f5f8b;
-  --real: #1e6b3c; --replaced: #8a5a00; --mocked: #7a3aa0; --off: #6a665f; --bad: #b3261e; --moved: #fff3c4; }
-@media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #201f1d; --ink: #ece9e3; --soft: #a09b92; --line: #37352f; --accent: #7db8e0;
-  --real: #7fcf9b; --replaced: #e3b25a; --mocked: #cfa0ee; --off: #a09b92; --bad: #ff8a80; --moved: #4a3f12; } }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
-.band { background: #7a3b00; color: #fff; padding: 7px 20px; font-weight: 600; font-size: 13px; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
-h1 { font-size: 18px; margin: 0; }
-h2 { font-size: 13px; margin: 0 0 10px; color: var(--soft); font-weight: 600; }
-.grow { flex: 1; }
-a { color: var(--accent); }
-.up::before, .down::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--real); }
-.down::before { background: var(--bad); }
-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 16px; padding: 16px 20px 40px; align-items: start; }
-@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
-.col { display: grid; gap: 16px; min-width: 0; }
-section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
-.part { padding: 10px 0; border-top: 1px solid var(--line); }
-.part:first-of-type { border-top: 0; padding-top: 0; }
-.head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-.kind { font-size: 12px; font-weight: 700; min-width: 62px; }
-.kind[data-is=real] { color: var(--real); } .kind[data-is=replaced] { color: var(--replaced); }
-.kind[data-is=mocked] { color: var(--mocked); } .kind[data-is=off] { color: var(--off); }
-.note { color: var(--soft); font-size: 13px; }
-.call { margin: 8px 0 0 72px; }
-@media (max-width: 600px) { .call { margin-left: 0; } }
-code, pre { font: 12px/1.45 ui-monospace, monospace; overflow-wrap: anywhere; white-space: pre-wrap; margin: 0; }
-.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; margin-top: 6px; }
-#states { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: end; }
-#states .verb { padding: 0; border: 0; }
-#states .row, .knobs .row { margin: 0; }
-.knobs { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 6px; }
-.waiting { background: var(--moved); margin: 0 -16px; padding: 10px 16px; }
-.verb { padding: 8px 0; border-top: 1px solid var(--line); }
-.verb:first-of-type { border-top: 0; }
-label { display: grid; gap: 2px; font-size: 12px; color: var(--soft); }
-input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; max-width: 220px; }
-input[type=number] { width: 76px; }
-button { font: inherit; font-weight: 600; color: var(--accent); background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 4px 11px; cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--accent); }
+/*__MOTU_VARS__*/
+*, ::before { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 380px; background: var(--surface-page); color: var(--ink); font: 14px/1.5 var(--sans); }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 16px; line-height: 1.3; }
+h3 { font-size: 13px; color: var(--ink-caption); }
+code, .mono { font: 13px/1.5 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+a { color: var(--motu-primary-deep); }
+.note { font-size: 13px; color: var(--ink-muted); }
+.bad { color: var(--broken); }
+button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 15px; border-radius: 999px; border: 1px solid rgba(11, 111, 104, .28); background: #fff; color: var(--motu-primary-deep); font: 600 13px/1.3 var(--sans); overflow-wrap: anywhere; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--motu-primary); }
 button:disabled { opacity: .5; cursor: default; }
-button.now { background: var(--accent); color: var(--card); border-color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.answers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.answer { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
-.answer.bad, .bad { color: var(--bad); } .answer.bad { border-color: var(--bad); }
-.answer.held { color: var(--replaced); border-color: var(--replaced); }
-table { width: 100%; border-collapse: collapse; }
-td { border-top: 1px solid var(--line); padding: 5px 6px 5px 0; vertical-align: top; }
-tr:first-child td { border-top: 0; }
-td:first-child { color: var(--soft); width: 38%; overflow-wrap: anywhere; }
-tr.moved td:last-child { background: var(--moved); }
-#log li { margin: 2px 0; overflow-wrap: anywhere; } #log { margin: 0; padding-left: 20px; max-height: 220px; overflow: auto; }
+button.sand { background: var(--sand); border-color: var(--sand); color: var(--on-sand); font-weight: 700; }
+button[aria-pressed=true] { background: var(--motu-primary); border-color: var(--motu-primary); color: var(--motu-on-primary); }
+:focus-visible { outline: 3px solid var(--abyss); outline-offset: 2px; }
+label { display: grid; gap: 3px; font-size: 13px; color: var(--ink-muted); min-width: 0; }
+input, select { min-height: 40px; max-width: 100%; padding: 0 10px; border: 1px solid #5f9d95; border-radius: 8px; background: #fff; color: var(--ink); font: 500 14px var(--sans); }
+input[type=number] { width: 100px; }
+input::placeholder { font-size: 13px; color: var(--ink-muted); }
+
+/* What the product says. */
+#page { min-width: 0; padding: 28px 32px 40px; }
+#says, #page { display: flex; flex-direction: column; gap: 18px; }
+#says { gap: 14px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.top > div { flex: 1 1 260px; min-width: 0; }
+.top h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--broken); }
+.notice > div { flex: 1 1 200px; min-width: 0; }
+.notice.waiting { background: #fbf3e0; border-color: var(--sand); }
+#facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.fact { min-width: 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.fact strong, .fact code, .fact del { display: block; }
+.fact strong { margin-bottom: 4px; overflow-wrap: anywhere; }
+.fact code, .fact del { max-height: 260px; overflow: auto; }
+.fact.moved { background: #fbf3e0; border-color: var(--sand); }
+.fact del { font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #665431; }
+#world { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 0 28px; margin-top: 8px; }
+.part { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.part > div { min-width: 0; }
+.kind { flex: 0 0 66px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+.kind[data-is=real] { color: var(--motu-primary-deep); } .kind[data-is=replaced] { color: var(--warn); } .kind[data-is=mocked] { color: var(--abyss); }
+
+/* The dock. */
+#dock { min-width: 0; height: 100vh; position: sticky; top: 0; display: flex; flex-direction: column; background: #f7fdfc; box-shadow: 0 14px 40px rgba(11, 111, 104, .18); }
+#bay { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 16px 18px; background: linear-gradient(140deg, var(--abyss) 0%, var(--w-deep) 60%, var(--motu-primary) 100%); color: #fff; }
+#bay > svg { flex: none; width: 36px; height: 36px; }
+#bay > div { flex: 1 1 160px; min-width: 0; font-size: 13px; }
+#bay h1 { font: 650 17px/1.3 var(--mono); overflow-wrap: anywhere; }
+#left { padding: 6px 13px; border-radius: 999px; background: var(--sand); color: var(--on-sand); font-size: 13px; font-weight: 700; white-space: nowrap; }
+#health { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+#health > * { color: #fff; }
+#health > ::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #7ff0d8; }
+#health > .down { font-weight: 700; } #health > .down::before { background: #ff9d8f; }
+#tabs { display: flex; gap: 2px; margin: 14px 16px 0; padding: 3px; border-radius: 999px; background: rgba(11, 111, 104, .1); }
+#tabs button { flex: 1 1 auto; border: 0; padding: 6px 8px; } #tabs button[aria-pressed=false] { background: transparent; }
+#tabs [data-to=says] { display: none; }
+#voyage { flex: none; margin: 14px 16px 0; padding: 14px 18px; border-radius: 14px; background: linear-gradient(165deg, var(--w-deep), var(--motu-primary-deep)); color: #fff; }
+#voyage h2 { margin: 2px 0; font-size: 17px; overflow-wrap: anywhere; }
+#voyage p { min-height: 20px; max-height: 120px; overflow: auto; font-size: 13px; color: #d5f0ec; overflow-wrap: anywhere; }
+#where { font-size: 13px; color: #d5f0ec; }
+#voyage p.bad { color: #ffd2cb; font-weight: 600; }
+#sea { position: relative; height: 50px; margin: 0 16px; }
+#sea > svg:first-child { position: absolute; left: 0; top: 30px; width: 100%; height: 10px; }
+#buoys button { position: absolute; top: 22px; width: 26px; height: 26px; min-height: 0; margin-left: -13px; padding: 6px; border: 0; background: transparent; }
+#buoys button::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--sand); background: var(--motu-primary-deep); }
+#buoys button.past::before { background: var(--sand); }
+#buoys button.failed::before { border-color: #ff9d8f; }
+#boat { position: absolute; top: -2px; left: 0; margin-left: -17px; pointer-events: none; transition: left 260ms cubic-bezier(.34, 1.4, .5, 1); }
+@media (prefers-reduced-motion: reduce) { #boat { transition: none; } }
+.helm { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.helm .round { width: 40px; padding: 0; font-size: 20px; background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
+#panel { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px 28px; }
+#panel h3 { margin: 18px 0 4px; } #panel section > h3:first-child { margin-top: 0; }
+.verb { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.verb.now { border-radius: 8px; background: rgba(11, 111, 104, .1); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.row > .name { flex: 1 1 64px; min-width: 0; font-weight: 700; }
+.row:has(label:not(.inline)) { align-items: end; }
+.row.wide > .name { flex-basis: 100%; }
+.verb label.inline { display: flex; align-items: center; gap: 8px; } .verb label.inline input[type=number] { width: 86px; padding-right: 2px; }
+.flow { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid var(--line); } .flow > div { flex: 1; min-width: 0; }
+.picks { display: grid; gap: 6px; margin-bottom: 14px; }
+.picks button { justify-content: space-between; gap: 10px; border-radius: 8px; text-align: left; } .picks span:last-child { flex: none; font-weight: 500; }
+.door { display: grid; gap: 12px; }
+.answers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.answer { padding: 1px 8px; border: 1px solid currentColor; border-radius: 6px; font: 700 13px/1.5 var(--mono); color: var(--motu-primary-deep); }
+.answer.bad { color: var(--broken); } .answer.held { color: var(--warn); }
+
+/* On a phone the dock is the page, and what the product says is its first tab. */
+@media (max-width: 900px) {
+  body { display: flex; flex-direction: column; }
+  #dock, #page { display: contents; }
+  #bay { order: 1; } #tabs { order: 2; } #voyage { order: 3; } #lost, #waiting, #stray { order: 4; margin: 14px 16px 0; } #panel { order: 5; overflow: visible; flex: none; }
+  #says { order: 5; padding: 18px 16px 32px; }
+  #tabs [data-to=says] { display: inline-flex; }
+  body[data-tab=says] #panel, body:not([data-tab=says]) #says { display: none; }
+}
 </style>
-<div class="band" id="band">Tethered lagoon: opening…</div>
-<header><h1 id="product">Lab</h1><span id="health"></span><span class="grow"></span><span id="state" class="note" role="status"></span></header>
-<main>
-  <div class="col">
-    <section><h2>Put the product in a state</h2><div id="states"></div></section>
-    <section id="world-box"><h2>What is real, and what is not</h2><div id="world"></div></section>
-    <section><h2>Actions</h2><div id="actions"></div></section>
-  </div>
-  <div class="col">
-    <section><h2>What the product says</h2><table><tbody id="facts"></tbody></table></section>
-    <section id="flows-box" hidden><h2>Saved flows</h2><div id="flows"></div></section>
-    <section><h2>Done from this page</h2><ol id="log"></ol><div class="row"><button id="copy" type="button" disabled>Copy as a flow</button></div></section>
+<body data-tab="states">
+<main id="page">
+  <div class="notice" id="lost" role="status" hidden></div>
+  <div class="notice waiting" id="waiting" role="status" hidden></div>
+  <div class="notice" id="stray" role="status" hidden></div>
+  <div id="says">
+    <div class="top"><div><h2 id="title">Opening the lab…</h2><p class="note">What your last step moved is lit in sand, with its old value struck out.</p></div><button id="copy" type="button" disabled>Copy as a flow</button></div>
+    <div id="facts"></div>
+    <p class="note" id="quiet" hidden></p>
+    <section id="world-box" hidden><h2>What is real around it</h2><div id="world"></div></section>
   </div>
 </main>
+<aside id="dock" aria-label="Lab controls">
+  <header id="bay"><!--__MOTU_MARK__--><div><h1 id="product">Lab</h1><div id="band"></div><div id="health"></div></div><span id="left" hidden></span></header>
+  <nav id="tabs" aria-label="Lab"><button type="button" data-to="says">Says</button><button type="button" data-to="states">States</button><button type="button" data-to="actions">Actions</button><button type="button" data-to="outside" hidden>Outside calls</button></nav>
+  <section id="voyage" aria-label="Voyage">
+    <div id="where">In harbour</div><h2 id="step">Choose a state to start from</h2><p id="said" role="status"></p>
+    <div id="sea"><svg aria-hidden="true"><defs><pattern id="waves" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 5q6-6 12 0t12 0" fill="none" stroke="#8fd3ca" stroke-width="2"/></pattern></defs><rect width="100%" height="10" fill="url(#waves)"/></svg><div id="buoys"></div>
+      <svg id="boat" aria-hidden="true" width="34" height="31" viewBox="0 0 26 24"><path d="M14 3l8 12h-8z" fill="#fff"/><path d="M12 6l-6 9h6z" fill="#fff" opacity=".7"/><path d="M2 17h22l-4 5H6z" fill="#e3c893"/></svg></div>
+    <div class="helm"><button type="button" class="round" id="prev" aria-label="Previous step">‹</button><button type="button" class="sand" id="again">Sail again</button><button type="button" class="round" id="next" aria-label="Next step">›</button></div>
+  </section>
+  <div id="panel">
+    <section data-tab="states"><h3>Start clean from a state</h3><div id="states"></div><div id="flows-box" hidden><h3>Flows, checked at every step</h3><div id="flows"></div></div></section>
+    <section data-tab="actions" hidden><div id="actions"></div></section>
+    <section data-tab="outside" hidden><div class="picks" id="picks"></div><div id="doors"></div><div id="release"></div></section>
+  </div>
+</aside>
 <script>
 const { at: AT, secret: SECRET, until: UNTIL } = __MOTU_LAB__;
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const press = (b, yes) => b.setAttribute('aria-pressed', yes ? 'true' : 'false');
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
 const ask = async (path, body) => {
   const r = await fetch(AT + path, { method: body ? 'POST' : 'GET', headers: { 'x-motu-lab': SECRET }, body: body && JSON.stringify(body) });
   const said = await r.json();
@@ -86,12 +147,21 @@ const ask = async (path, body) => {
 // The generic knobs of a backend's stand-ins: shown beside the call they act on, not among the actions.
 const KNOBS = ['fail', 'hold', 'release'];
 const SHOWN = ['calls.received', 'held', 'faults.unmet'];
-let drawn = null, busy = false, session = [], last = {}, answersOf = new Map(), heldBox = null;
+/** `steps`: the voyage, each `{ step, label, before, after, error, said }`, the facts as text. `look`: the one shown, or null for the last. */
+let drawn = null, busy = false, steps = [], look = null, latest = {}, doors = [], picked = null, chosen = false;
 
 const optional = (t) => (typeof t === 'string' && t.endsWith('?')) || (t && typeof t === 'object' && 'optional' in t);
+const json = (i) => {
+  try { return JSON.parse(i.value); } catch (e) {
+    i.setCustomValidity('This is not JSON');
+    i.reportValidity();
+    i.addEventListener('input', () => i.setCustomValidity(''), { once: true });
+    throw e;
+  }
+};
 /** A field for one declared param: `[element, read()]`. */
 function field(name, type) {
-  const label = el('label', '', name + (optional(type) ? ' (optional)' : ''));
+  const label = el('label', '', name);
   const inner = type && typeof type === 'object' && 'optional' in type ? type.optional : type;
   const choices = Array.isArray(inner) ? inner : /^bool\??$/.test(inner) ? [true, false] : null;
   if (choices) {
@@ -105,204 +175,309 @@ function field(name, type) {
   const number = typeof inner === 'string' && /^(int|number)\??$/.test(inner);
   i.type = number ? 'number' : 'text';
   if (number) i.step = /^int/.test(inner) ? '1' : 'any';
-  if (typeof inner !== 'string') i.placeholder = 'JSON';
+  i.placeholder = [optional(type) ? 'optional' : '', typeof inner !== 'string' ? 'JSON' : ''].filter(Boolean).join(', ');
+  if (number && !optional(type)) i.value = '1';
   label.append(i);
-  return [label, () => (i.value === '' ? undefined : number ? Number(i.value) : typeof inner === 'string' ? i.value : JSON.parse(i.value))];
+  return [label, () => (i.value === '' ? undefined : number ? Number(i.value) : typeof inner === 'string' ? i.value : json(i))];
 }
-/** Fields and a button. `fixed` params are given, not asked. */
-function form(verb, name, params, text, fixed = {}, preset = {}) {
+/**
+ * A verb as a row: its name, what it needs to be told, its button. One choice to make and nothing else is a
+ * button per choice. `fixed` params are given, not asked.
+ */
+function form(verb, name, params, text, { fixed = {}, title = name } = {}) {
   const row = el('div', 'row');
-  const reads = [];
-  for (const [p, t] of Object.entries(params ?? {})) {
-    if (p in fixed) continue;
-    const [e, read] = field(p, t);
-    if (p in preset) e.querySelector('input,select').value = preset[p];
-    row.append(e);
-    reads.push([p, read]);
+  if (title) row.append(el('code', 'name', title));
+  const asked = Object.entries(params ?? {}).filter(([p]) => !(p in fixed));
+  const button = (label, given, cls) => {
+    const b = el('button', cls, label);
+    b.type = 'button';
+    b.dataset.act = '';
+    b.addEventListener('click', () => { const all = given(); if (all) act({ verb, name, params: { ...fixed, ...all } }); });
+    row.append(b);
+    return b;
+  };
+  const only = asked.length === 1 && Array.isArray(asked[0][1]) && asked[0][1].length <= 8 ? asked[0] : null;
+  if (only) {
+    row.classList.add('wide');
+    for (const c of only[1]) button(String(c), () => ({ [only[0]]: c }));
+    return row;
   }
-  const b = el('button', '', text);
-  b.type = 'button';
-  b.addEventListener('click', () => {
-    const given = { ...fixed };
-    try { for (const [p, read] of reads) { const v = read(); if (v !== undefined) given[p] = v; } } catch { return tell('not JSON', true); }
-    act({ verb, name, params: given });
+  const reads = asked.map(([p, t]) => {
+    const [e, read] = field(p, t);
+    if (asked.length === 1 && title) e.classList.add('inline');
+    row.append(e);
+    return [p, read];
   });
-  row.append(b);
+  if (asked.length > 1 && title) row.classList.add('wide');
+  button(text, () => {
+    const given = {};
+    try { for (const [p, read] of reads) { const v = read(); if (v !== undefined) given[p] = v; } } catch { return null; }
+    return given;
+  }).setAttribute('aria-label', title ? `${text} ${title}` : text);
   return row;
 }
+const away = (url) => UNTIL && /^https?:\/\/(localhost|127\.|\[::1\])/.test(url);
 /** An address of the product's: a link, unless it is of a computer this page is not on. */
 const link = (url, text) => {
-  if (UNTIL && /^https?:\/\/(localhost|127\.|\[::1\])/.test(url)) return el('span', '', text);
+  if (away(url)) return el('span', '', text);
   const a = el('a', '', text);
   a.href = url; a.target = '_blank'; a.rel = 'noopener';
   return a;
 };
-const tell = (text, bad) => { $('state').textContent = text; $('state').classList.toggle('bad', !!bad); };
-
-async function act(step) {
-  if (busy) return;
-  busy = true;
-  document.querySelectorAll('main button').forEach((b) => { if (!b.closest('[data-free]')) b.disabled = true; });
-  const label = step.play !== undefined ? 'replay ' + step.play : step.verb + ' ' + (step.name ?? '') + (Object.keys(step.params ?? {}).length ? ' ' + JSON.stringify(step.params) : '');
-  tell(label + '…');
-  const line = el('li', '', label);
-  $('log').append(line);
-  try {
-    const said = await ask('act', step);
-    if (said.error) { line.append(el('span', 'bad', ' — ' + said.error)); tell(said.error, true); }
-    else if (said.played) { const ok = said.played === 'held'; line.append(el('span', ok ? '' : 'bad', ok ? ' — held' : ' — ' + said.played + ': ' + said.why.join('; '))); tell(ok ? 'It held' : 'It did not hold', !ok); session = []; }
-    else {
-      tell('Done');
-      if (step.verb === 'enter') { session = [step]; document.querySelectorAll('#states button').forEach((b) => b.classList.toggle('now', b.dataset.name === step.name)); }
-      else if (session.length) session.push(step);
-    }
-  } catch (e) { line.append(el('span', 'bad', ' — ' + e.message)); tell(e.message, true); }
-  busy = false;
-  document.querySelectorAll('main button').forEach((b) => { b.disabled = false; });
-  $('copy').disabled = !session.length;
-  $('log').scrollTop = 1e9;
-  refresh();
-}
-
-function draw(v) {
-  const m = v.manifest;
-  document.title = m.product + ' lab';
-  $('product').textContent = m.product;
-  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => {
-    const box = el('div', 'verb');
-    const row = form('enter', name, d.params, name);
-    row.querySelector('button').dataset.name = name;
-    box.append(row);
-    return box;
-  }));
-  const has = (a) => m.actions[a];
-  answersOf = new Map();
-  heldBox = null;
-  $('world-box').hidden = !m.world;
-  const order = ['mocked', 'replaced', 'off', 'real'];
-  $('world').replaceChildren(...Object.entries(m.world ?? {}).sort((a, b) => order.indexOf(a[1].is) - order.indexOf(b[1].is)).map(([name, w]) => {
-    const part = el('div', 'part');
-    const head = el('div', 'head');
-    const kind = el('span', 'kind', w.is);
-    kind.dataset.is = w.is;
-    head.append(kind, el('strong', '', name), el('span', 'note', w.note ?? ''));
-    part.append(head);
-    for (const call of w.calls ?? []) {
-      const c = el('div', 'call');
-      c.append(el('code', '', call));
-      const answers = el('div', 'answers');
-      answersOf.set(call, answers);
-      c.append(answers);
-      const knobs = el('div', 'knobs');
-      if (has('fail')) knobs.append(form('fire', 'fail', m.actions.fail.params, 'Break it', { call }, { times: 1 }));
-      if (has('hold')) knobs.append(form('fire', 'hold', m.actions.hold.params, 'Keep it waiting', { call }));
-      c.append(knobs);
-      part.append(c);
-    }
-    return part;
-  }));
-  if (m.facts['calls.received']) {
-    // A call nobody taught an answer to belongs to no entry: it has its own, and only when it happens.
-    const other = el('div', 'part');
-    other.hidden = true;
-    const answers = el('div', 'answers');
-    other.append(el('strong', 'bad', 'Calls nothing here answers'), answers);
-    answersOf.set(null, answers);
-    $('world').prepend(other);
-  }
-  if (has('release')) {
-    heldBox = el('div', 'part');
-    heldBox.append(el('strong', '', ''), form('fire', 'release', m.actions.release.params, 'Let them go'));
-    $('world').prepend(heldBox);
-  }
-  $('actions').replaceChildren(...Object.entries(m.actions).filter(([a]) => !(m.world && KNOBS.includes(a))).map(([name, d]) => {
-    const box = el('div', 'verb');
-    box.append(form('fire', name, d.params, name));
-    return box;
-  }));
-  if (m.capabilities.includes('advance')) { const b = el('div', 'verb'); b.append(form('advance', undefined, { n: 'int' }, 'advance', {}, { n: 1 })); $('actions').append(b); }
-  $('flows-box').hidden = !v.flows.length;
-  $('flows').replaceChildren(...v.flows.map((f) => {
-    const box = el('div', 'verb');
-    const b = el('button', '', 'Replay');
-    b.type = 'button';
-    b.addEventListener('click', () => act({ play: f.name }));
-    const row = el('div', 'row');
-    row.append(b, el('span', '', f.name));
-    box.append(row, el('div', 'note', [f.enter.state, ...f.steps.map((s) => s.fire?.action ?? 'advance ' + s.advance)].join(' → ')));
-    return box;
-  }));
-}
-
 /** A declared call (`GET host/orders/{id}`) as a pattern on the real one. */
 const matches = (declared, real) => new RegExp('^' + declared.split(/\{\w+\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]+') + '$').test(real);
 /** A call as `faults.unmet` may name it (its pattern, as Python or JS writes one) or as it is declared. */
 const plain = (call) => call.replace(/^\^|\\Z$|\$$/g, '').replace(/\{\w+\}|\[\^\\?\/\]\+/g, '*').replace(/\\/g, '');
+const same = (declared, call) => matches(declared, call) || plain(declared) === plain(call);
+/** What a call belongs to, as the product names it. */
+const partOf = (call) => doors.find((d) => same(d.call, call))?.name ?? call;
+
+const labelOf = ({ play, verb, name, params = {} }) => {
+  if (play !== undefined) return play;
+  const told = Object.entries(params).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]);
+  if (verb === 'enter') return ['Start from ' + name, ...told.map(([k, v]) => `${k} ${v}`)].join(', ');
+  if (verb === 'fire' && params.call && name === 'fail') return `Break ${partOf(params.call)}${params.outcome ? ' with ' + params.outcome : ''}`;
+  if (verb === 'fire' && params.call && name === 'hold') return `Hold ${partOf(params.call)}`;
+  return [verb === 'fire' ? name : verb, ...told.map(([, v]) => v)].join(' ');
+};
+const movedIn = (s) => (s?.before && s.after ? Object.keys(s.after).filter((n) => !hides(n) && n in s.before && s.before[n].text !== s.after[n].text) : []);
+/** Shown elsewhere, beside the calls themselves. One that cannot be read says so among the facts. */
+const hides = (name) => doors.length > 0 && SHOWN.includes(name) && !latest[name]?.bad;
+
+/** One step on the product. True when it took it. */
+async function act(step) {
+  if (busy) return false;
+  busy = true;
+  const s = { step, label: labelOf(step), before: step.verb === 'enter' ? null : latest, after: null };
+  // Entering starts again; so does an action after a replay, whose steps are not this page's to copy.
+  if (step.verb === 'enter' || step.play !== undefined) steps = [];
+  steps.push(s);
+  look = null;
+  drawVoyage();
+  try {
+    const said = await ask('act', step);
+    if (said.error) s.error = said.error;
+    else if (said.played) { s.said = said.played === 'held' ? 'It held.' : ''; if (said.played !== 'held') s.error = `${said.played === 'could-not-run' ? 'It could not run' : 'It did not hold'}: ${said.why.join('; ')}`; }
+  } catch (e) { s.error = e.message; }
+  await refresh(true);
+  busy = false;
+  if (step.verb === 'enter' && !s.error && document.body.dataset.tab === 'states') tab('actions');
+  drawVoyage();
+  drawFacts();
+  return !s.error;
+}
+
+function drawVoyage() {
+  const end = steps.length - 1, i = look ?? end, s = steps[i];
+  const back = look !== null && look < end;
+  document.querySelectorAll('[data-act]').forEach((b) => { b.disabled = busy; });
+  $('prev').disabled = !(i > 0);
+  $('next').disabled = i >= end;
+  $('again').disabled = busy || !steps.some((x) => !x.error || x.step.play !== undefined);
+  $('copy').disabled = !copyable().length;
+  $('copy').textContent = 'Copy as a flow';
+  $('boat').style.left = (end > 0 ? (i / end) * 100 : 0) + '%';
+  // Past a dozen they would touch: the arrows still reach every step.
+  $('buoys').replaceChildren(...(steps.length > 12 ? [] : steps).map((x, n) => {
+    const b = el('button', [n <= i ? 'past' : '', x.error ? 'failed' : ''].join(' ').trim());
+    b.type = 'button';
+    b.style.left = (end > 0 ? (n / end) * 100 : 0) + '%';
+    b.title = x.label;
+    b.setAttribute('aria-label', `Step ${n + 1}: ${x.label}`);
+    b.addEventListener('click', () => lookAt(n));
+    return b;
+  }));
+  document.querySelectorAll('#states .verb').forEach((b) => b.classList.toggle('now', steps[0]?.step.verb === 'enter' && !steps[0].error && steps[0].step.name === b.dataset.name));
+  if (!s) return;
+  const names = movedIn(s), running = busy && i === end;
+  $('where').textContent = `${back ? 'Looking back at step' : 'Step'} ${i + 1} of ${steps.length}`;
+  $('step').textContent = s.label;
+  $('said').className = s.error ? 'bad' : '';
+  const text = running ? 'Under way…' : s.error ?? [s.said, s.step.verb === 'enter' && !names.length ? 'A clean start.' : s.step.name === 'hold' && s.step.params.call && !names.length ? 'Its next call will wait until you let it go.' : s.step.name === 'fail' && s.step.params.call && !names.length ? 'Its next call breaks.' : names.length ? `${many(names.length, 'fact', 'facts')} moved: ${names.slice(0, 4).join(', ')}${names.length > 4 ? '…' : ''}` : 'Nothing it says has moved.'].filter(Boolean).join(' ');
+  // Announced when it changes, not at every reading.
+  if ($('said').textContent !== text) $('said').textContent = text;
+}
+function lookAt(n) {
+  look = n >= steps.length - 1 ? null : Math.max(0, n);
+  drawVoyage();
+  drawFacts();
+}
+function tab(to) {
+  document.body.dataset.tab = to;
+  $('tabs').querySelectorAll('button').forEach((b) => press(b, b.dataset.to === to));
+  if (to !== 'says') document.querySelectorAll('#panel > section').forEach((s) => { s.hidden = s.dataset.tab !== to; });
+}
+
+/** The page of this product: all of it from its manifest, once, and again when that changes. */
+function draw(v) {
+  const m = v.manifest, world = Object.entries(m.world ?? {});
+  document.title = m.product + ' lab';
+  $('product').textContent = m.product;
+  $('title').textContent = `What ${m.product} says now`;
+  const verb = (row, name) => { const box = el('div', 'verb'); box.dataset.name = name; box.append(row); return box; };
+  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => verb(form('enter', name, d.params, 'Enter'), name)));
+
+  // Every call that can be seen or broken: those of a part of the world, then those only a knob names.
+  const named = [m.actions.fail, m.actions.hold].flatMap((a) => (Array.isArray(a?.params?.call) ? a.params.call : []));
+  const told = world.flatMap(([name, w]) => (w.calls ?? []).map((call) => ({ call, name: w.calls.length > 1 ? `${name}: ${call}` : name })));
+  const loose = [...new Set(named)].filter((c) => !told.some((d) => d.call === c)).map((call) => ({ call, name: call.replace(/^[A-Z]+ /, '') }));
+  doors = [...told, ...loose].map((d) => {
+    const pick = el('button'), box = el('div', 'door'), status = el('span'), answers = el('div', 'answers');
+    pick.type = 'button';
+    pick.append(el('span', '', d.name), status);
+    box.append(el('code', 'note', d.call), answers);
+    for (const [knob, title, text] of [['hold', '', 'Hold the next call'], ['fail', 'Break it', 'Break it']]) {
+      const params = m.actions[knob]?.params;
+      if (!params || !('call' in params) || (Array.isArray(params.call) && !params.call.includes(d.call))) continue;
+      box.append(form('fire', knob, params, text, { fixed: { call: d.call }, title }));
+    }
+    const door = { ...d, pick, box, status, answers };
+    pick.addEventListener('click', () => { chosen = true; choose(door); });
+    return door;
+  });
+  $('picks').replaceChildren(...doors.map((d) => d.pick));
+  $('doors').replaceChildren(...doors.map((d) => d.box));
+  choose(doors.find((d) => d.call === picked?.call) ?? doors[0]);
+  $('tabs').querySelector('[data-to=outside]').hidden = !doors.length;
+  const lets = () => form('fire', 'release', m.actions.release.params, 'Let them go', { title: '' });
+  $('release').replaceChildren(...(m.actions.release && doors.length ? [el('h3', '', 'Calls held back'), lets()] : []));
+  $('waiting').replaceChildren(...(m.actions.release ? [el('div'), lets()] : []));
+
+  const actions = Object.entries(m.actions).filter(([a]) => !(doors.length && KNOBS.includes(a))).map(([name, d]) => verb(form('fire', name, d.params, 'Fire'), name));
+  if (m.capabilities.includes('advance')) actions.push(verb(form('advance', undefined, { n: 'int' }, 'Advance', { title: 'advance' }), 'advance'));
+  $('actions').replaceChildren(...(actions.length ? actions : [el('p', 'note', 'This product declares no action.')]));
+
+  $('flows-box').hidden = !v.flows.length;
+  $('flows').replaceChildren(...v.flows.map((f) => {
+    const box = el('div', 'flow'), b = el('button', 'sand', 'Set sail'), about = el('div');
+    b.type = 'button';
+    b.dataset.act = '';
+    b.setAttribute('aria-label', 'Set sail: ' + f.name);
+    b.addEventListener('click', () => act({ play: f.name }));
+    about.append(el('div', '', f.name), el('div', 'note', [f.enter.state, ...f.steps.map((s) => s.fire?.action ?? 'advance ' + s.advance)].join(' → ')));
+    box.append(about, b);
+    return box;
+  }));
+
+  const order = ['mocked', 'replaced', 'off', 'real'];
+  $('world-box').hidden = !world.length;
+  $('world').replaceChildren(...world.sort((a, b) => order.indexOf(a[1].is) - order.indexOf(b[1].is)).map(([name, w]) => {
+    const part = el('div', 'part'), kind = el('span', 'kind', w.is), about = el('div');
+    kind.dataset.is = w.is;
+    about.append(el('strong', '', name), el('div', 'note', w.note ?? ''));
+    part.append(kind, about);
+    return part;
+  }));
+  if (!doors.length && document.body.dataset.tab === 'outside') tab('actions');
+  drawVoyage();
+}
+function choose(door) {
+  picked = door ?? null;
+  for (const d of doors) { press(d.pick, d === door); d.box.hidden = d !== door; }
+}
+
 function drawCalls(facts) {
-  const received = facts['calls.received']?.value;
-  const held = facts.held?.value ?? [];
-  const unmet = facts['faults.unmet']?.value ?? [];
-  if (heldBox) {
-    heldBox.querySelector('strong').textContent = held.length ? `${held.length} call${held.length === 1 ? ' is' : 's are'} waiting` : 'No call is waiting';
-    heldBox.classList.toggle('waiting', held.length > 0);
-  }
-  if (!received) return;
-  const declared = [...answersOf.keys()].filter(Boolean);
-  for (const [call, box] of answersOf) {
-    const mine = received.filter((r) => (call ? matches(call, r.call) : !declared.some((d) => matches(d, r.call))));
-    box.replaceChildren();
-    if (call === null) { box.parentElement.hidden = !mine.length; mine.forEach((r) => box.append(el('span', 'answer bad', r.call))); continue; }
-    box.append(el('span', 'note', mine.length ? `${mine.length} received:` : 'none received'));
+  const received = facts['calls.received']?.value, held = facts.held?.value ?? [], unmet = facts['faults.unmet']?.value ?? [];
+  $('waiting').hidden = !held.length || !$('waiting').firstChild;
+  if (!$('waiting').hidden) $('waiting').firstChild.replaceChildren(el('strong', '', many(held.length, 'call is waiting', 'calls are waiting')), el('div', 'note', [...new Set(held.map(partOf))].join(', ')));
+  for (const d of doors) {
+    const mine = (received ?? []).filter((r) => matches(d.call, r.call)), waiting = held.filter((h) => same(d.call, h)).length, breaks = unmet.some((u) => plain(u) === plain(d.call));
+    d.waiting = waiting;
+    d.status.textContent = waiting ? `${waiting} waiting` : breaks ? 'next one breaks' : mine.length ? `${mine.length} received` : received ? 'not called yet' : '';
     // The same answer several times in a row is one mark.
     const runs = [];
     for (const r of mine) if (runs.at(-1)?.answer === r.answer) runs.at(-1).n++; else runs.push({ answer: r.answer, n: 1 });
-    if (runs.length > 12) box.append(el('span', 'note', '…'));
-    for (const r of runs.slice(-12)) box.append(el('span', 'answer' + (/^2\d\d$/.test(r.answer) ? '' : /^[45]\d\d$|un|lost|killed/.test(r.answer) ? ' bad' : ' held'), r.answer + (r.n > 1 ? ' ×' + r.n : '')));
+    d.answers.replaceChildren(...(runs.length > 12 ? [el('span', 'note', '…')] : []), ...runs.slice(-12).map((r) => el('span', 'answer' + (/^2\d\d$/.test(r.answer) ? '' : /^[45]\d\d$|un|lost|killed/.test(r.answer) ? ' bad' : ' held'), r.answer + (r.n > 1 ? ' ×' + r.n : ''))));
+    if (received && !mine.length) d.answers.append(el('span', 'note', 'Not called yet'));
+    if (breaks) d.answers.append(el('span', 'answer held', 'next one breaks'));
   }
-  if (unmet.length && answersOf.size) for (const [call, box] of answersOf) if (call && unmet.some((u) => plain(u) === plain(call))) box.append(el('span', 'answer held', 'next one breaks'));
+  // The call that waits is the one to look at, until a person picks another.
+  if (!chosen) { const d = doors.find((x) => x.waiting); if (d) choose(d); }
+  // A call nobody taught an answer to belongs to no part of the world.
+  const stray = doors.length ? (received ?? []).filter((r) => !doors.some((d) => matches(d.call, r.call))) : [];
+  $('stray').hidden = !stray.length;
+  const about = el('div');
+  about.append(el('strong', 'bad', 'Calls nothing here answers'), el('div', 'mono', [...new Set(stray.map((r) => r.call))].join('\n')));
+  $('stray').replaceChildren(about);
 }
-function drawFacts(facts) {
-  const rows = Object.entries(facts).filter(([n]) => !SHOWN.includes(n) || !drawn.manifest.world);
-  $('facts').replaceChildren(...rows.map(([name, f]) => {
-    const tr = el('tr');
-    const text = f.error ?? (Array.isArray(f.value) ? f.value.map((x) => (typeof x === 'string' ? x : x && typeof x === 'object' && !Array.isArray(x) ? Object.entries(x).map(([k, y]) => `${k}: ${typeof y === 'string' ? y : JSON.stringify(y)}`).join(', ') : JSON.stringify(x))).join('\n') || 'none' : f.value === null ? 'nothing yet' : typeof f.value === 'string' ? f.value : JSON.stringify(f.value));
-    tr.className = name in last && last[name] !== text ? 'moved' : '';
-    last[name] = text;
-    const td = el('td');
-    if (/^https?:\/\//.test(text)) td.append(link(text, text));
-    else td.append(el('code', f.error ? 'bad' : '', text));
-    tr.append(el('td', '', name), td);
-    return tr;
+
+const line = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' && !Array.isArray(x) ? Object.entries(x).map(([k, y]) => `${k}: ${typeof y === 'string' ? y : JSON.stringify(y)}`).join(', ') : JSON.stringify(x));
+const textOf = (f) => f.error ?? (f.value === null || f.value === undefined ? 'nothing yet' : Array.isArray(f.value) ? f.value.map(line).join('\n') || 'none' : line(f.value));
+/** The facts of the step looked at: what it moved first, and what has nothing to say in one line. */
+let shown = '';
+function drawFacts() {
+  const s = steps[look ?? steps.length - 1], facts = s?.after ?? latest, moved = movedIn(s);
+  // Unchanged facts keep their card, so a value being selected is not taken from under the pointer.
+  const now = JSON.stringify([facts, moved.map((n) => [n, s.before[n].text])]);
+  if (now === shown) return;
+  shown = now;
+  const names = Object.keys(facts).filter((n) => !hides(n)), empty = names.filter((n) => facts[n].empty && !moved.includes(n));
+  $('facts').replaceChildren(...[...moved, ...names.filter((n) => !moved.includes(n) && !empty.includes(n))].map((name) => {
+    const { text, bad } = facts[name], card = el('div', 'fact' + (moved.includes(name) ? ' moved' : ''));
+    card.append(el('strong', '', name));
+    if (moved.includes(name)) card.append(el('del', '', s.before[name].text));
+    const value = el('code', bad ? 'bad' : '');
+    value.append(!bad && /^https?:\/\//.test(text) ? link(text, text) : text);
+    card.append(value);
+    if (!bad && away(text)) card.append(el('div', 'note', `opens on ${drawn.machine} only`));
+    return card;
   }));
+  $('quiet').hidden = !empty.length;
+  $('quiet').replaceChildren(el('strong', '', 'Nothing yet in '), el('span', 'mono', empty.join(', ')));
 }
-let reading = false, seen = '';
-async function refresh() {
-  if (reading) return;
-  reading = true;
+
+let reading = null, seen = '', calls = '';
+/** `anew`: a reading that began before the step ended does not count as after it. */
+async function refresh(anew = false) {
+  if (reading) { await reading; if (!anew) return; }
+  await (reading = read().finally(() => { reading = null; }));
+}
+async function read() {
+  const during = busy ? steps.at(-1) : null;
   try {
     const v = await ask('view');
     const shape = JSON.stringify([v.manifest, v.flows]);
+    latest = Object.fromEntries(Object.entries(v.facts).map(([n, f]) => [n, { text: textOf(f), bad: !!f.error, empty: !f.error && (f.value === null || f.value === undefined || f.value === '' || (Array.isArray(f.value) && !f.value.length)) }]));
     if (shape !== seen) { drawn = v; draw(v); seen = shape; }
-    const left = Math.max(1, Math.round((UNTIL - Date.now()) / 60000));
-    $('band').textContent = `Tethered lagoon: this is running on ${v.machine}, ` + (UNTIL ? `for ${left} more minute${left === 1 ? '' : 's'}. Its own addresses open on that computer only` : 'and opens on that computer only');
-    $('health').replaceChildren(...v.health.flatMap((h) => { const a = link(h.url, h.name + (h.ok ? '' : ' does not answer')); a.className = h.ok ? 'up' : 'down'; a.title = h.why ?? h.url; return [a, ' ']; }));
-    // Unchanged facts keep their row, so a value being selected is not taken from under the pointer.
+    // A step's facts are those up to the next one: the product's own work goes on after it.
+    const last = steps.at(-1);
+    if (last && (!busy || last === during)) { last.after = latest; if (!last.before && !busy) last.before = latest; }
+    $('band').textContent = UNTIL ? `Tethered to ${v.machine}` : `On ${v.machine}, for this computer only`;
+    $('left').hidden = !UNTIL;
+    if (UNTIL) { $('left').textContent = `${Math.max(1, Math.round((UNTIL - Date.now()) / 60000))} min left`; $('left').title = `Its own addresses open on ${v.machine} only`; }
+    $('health').replaceChildren(...v.health.map((h) => { const a = link(h.url, h.name + (h.ok ? '' : ' does not answer')); a.className = h.ok ? 'up' : 'down'; a.title = h.why ?? h.url; return a; }));
     const now = JSON.stringify(v.facts);
-    if (now !== refresh.facts) { drawFacts(v.facts); drawCalls(v.facts); refresh.facts = now; }
-    if ($('state').dataset.lost) { delete $('state').dataset.lost; tell('It answers again'); }
+    if (now !== calls) { drawCalls(v.facts); calls = now; }
+    drawFacts();
+    if (!busy) drawVoyage();
+    $('lost').hidden = true;
   } catch (e) {
-    if (!busy) { $('state').dataset.lost = '1'; tell(e.message === 'Failed to fetch' ? 'This page\'s command has ended' : 'The product does not answer: ' + e.message, true); }
+    $('lost').textContent = e.message === 'Failed to fetch' ? 'This page\'s command has ended' : 'The product does not answer: ' + e.message;
+    $('lost').hidden = false;
   }
-  reading = false;
 }
+
+/** The steps a flow can be written from: they start by entering a state, and the product took them. */
+const copyable = () => (steps[0]?.step.verb === 'enter' && !steps[0].error ? steps.filter((s) => !s.error && s.after).map((s) => s.step) : []);
 $('copy').addEventListener('click', async () => {
-  const [enter, ...steps] = session;
+  const [enter, ...rest] = copyable();
   const one = (s) => (s.verb === 'advance' ? { advance: s.params.n ?? 1 } : { fire: { action: s.name, params: s.params } });
-  const flow = { enter: { state: enter.name, params: enter.params }, steps: steps.filter((s) => s.verb !== 'reset').map((s) => ({ ...one(s), expect: {} })) };
-  await navigator.clipboard.writeText(`'name this flow': ${JSON.stringify(flow, null, 2)},\n`);
-  tell('Copied: write what each step must show in its `expect`');
+  const flow = { enter: { state: enter.name, params: enter.params }, steps: rest.map((s) => ({ ...one(s), expect: {} })) };
+  try {
+    await navigator.clipboard.writeText(`'name this flow': ${JSON.stringify(flow, null, 2)},\n`);
+    $('copy').textContent = 'Copied: now fill each `expect`';
+  } catch { $('copy').textContent = 'This browser refused the copy'; }
 });
+$('again').addEventListener('click', async () => {
+  for (const s of steps.filter((x) => !x.error || x.step.play !== undefined).map((x) => x.step)) if (!(await act(s))) break;
+});
+$('prev').addEventListener('click', () => lookAt((look ?? steps.length - 1) - 1));
+$('next').addEventListener('click', () => lookAt((look ?? steps.length - 1) + 1));
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tab(b.dataset.to); });
+tab('states');
+drawVoyage();
 refresh();
 setInterval(refresh, UNTIL ? 2000 : 1000);
 </script>
+</body>
 </html>

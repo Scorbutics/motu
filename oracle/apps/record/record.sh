@@ -60,7 +60,7 @@ node -e 'const fs = require("fs"); for (const [f, a, b] of require(process.argv[
 node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).copies ?? {}; for (const [to, from] of Object.entries(d)) fs.copyFileSync(process.argv[3] + "/" + from, process.argv[3] + "/" + to)' "$here/screens.json" "$app" "$src"
 
 # One it asks everyone to write for themselves (`writes`: file, text): an analytics id, left empty.
-node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).writes ?? {}; for (const [f, text] of Object.entries(d)) fs.writeFileSync(process.argv[3] + "/" + f, text + "\n")' "$here/screens.json" "$app" "$src"
+node -e 'const fs = require("fs"), d = require(process.argv[1]).apps.find((a) => a.app === process.argv[2]).writes ?? {}; for (const [f, text] of Object.entries(d)) { const to = process.argv[3] + "/" + f; fs.mkdirSync(require("path").dirname(to), { recursive: true }); fs.writeFileSync(to, text + "\n"); }' "$here/screens.json" "$app" "$src"
 
 # An app that keeps its project as xcodegen's description, or its pods as their list, only.
 gen="$(get xcodegen)"; [ -z "$gen" ] || (cd "$src/$gen" && xcodegen generate --quiet)

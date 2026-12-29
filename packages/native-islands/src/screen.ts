@@ -1019,7 +1019,7 @@ function defineScreen(): void {
       #whereItRuns(setup: HTMLElement, field: (label: string, control: HTMLElement) => HTMLElement): void {
         const offered = renderers();
         const { server, local } = offered;
-        if (!local) return; // served from the project: its renderer is the only place
+        if (!local) return; // one place only: sealed (this browser), tethered (that machine), or the project's renderer
         const now = renderer();
         const up = new Map<RendererKind, boolean>(offered.browser ? [['browser', true]] : []);
         const where = document.createElement('select');

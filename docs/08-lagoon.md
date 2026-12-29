@@ -904,9 +904,8 @@ Without a token the host accepts no uploads at all — every POST is `503`
 
 **A published lagoon is sealed.** It runs with nothing behind it: its native islands play in the viewer's
 browser (`--native-web`) or from a recording, and it neither names a renderer process nor looks for one.
-That is what lets its address be handed to anybody and still mean the same thing next year. The only
-renderer a sealed page offers beyond what it carries is one the viewer starts on their OWN computer, and
-chooses. `--native-server` and `lagoon.config.json`'s `native.server` are gone for this reason.
+That is what lets its address be handed to anybody and still mean the same thing next year. It offers no
+choice of where the app runs: no server, and no renderer on the viewer's own computer. `--native-server` and `lagoon.config.json`'s `native.server` are gone for this reason.
 
 **A tethered lagoon runs on somebody's machine**, and is another address: `/<repo>/tethered/<slug>`.
 
@@ -917,6 +916,10 @@ chooses. `--native-server` and `lagoon.config.json`'s `native.server` are gone f
 
 The page is `latest`'s, under a band that names the machine and the time left. Without a machine it says
 "offline".
+
+The list beside a lagoon marks both. A sealed one carries a small seal, read from its page: one published before
+pages said it has none until it is published again. A tethered one is a row of its own, amber and first in its
+project, with the machine and the time left, for whoever can read the repo and only while the machine is there.
 
 | | Sealed | Tethered |
 | --- | --- | --- |

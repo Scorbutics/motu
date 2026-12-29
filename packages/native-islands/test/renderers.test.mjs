@@ -48,6 +48,16 @@ test('a sealed page names no renderer process and looks for none, whatever is on
   assert.equal(rendererUrl(), BROWSER);
 });
 
+test('a sealed page offers no renderer on the viewer\'s computer, even one they chose on another lagoon', () => {
+  const both = { __MOTU_NATIVE_URL__: BROWSER, __MOTU_NATIVE_SERVER__: 'wss://host.example/r' };
+  page({ ...HOST, ...both, __MOTU_SEALED__: true }, { choice: 'local' });
+  assert.equal(renderers().local, undefined);
+  assert.equal(renderer(), 'browser');
+  assert.equal(rendererUrl(), BROWSER);
+  page({ ...HOST, ...both }, { choice: 'local' }); // served from the project, it still is
+  assert.equal(renderer(), 'local');
+});
+
 test('a tethered page has the machine it is tethered to, and nothing else', () => {
   page({ ...HOST, __MOTU_SEALED__: true, __MOTU_NATIVE_URL__: BROWSER, __MOTU_TETHERED__: '/a/b/tethered/all/__motu_renderer' }, { choice: 'browser' });
   assert.equal(renderer(), 'server');

@@ -128,12 +128,17 @@ export class FrameSocket implements NrpSocket {
 /** A sealed page with nothing to run its app: says so, as a renderer that cannot be reached would. */
 class SealedSocket implements NrpSocket {
   readyState = 3;
-  readonly failure = 'this lagoon is sealed and carries nothing that runs its app here: publish it with the app\'s in-browser build or a recording, or open its tethered address';
+  readonly failure: string;
   onopen: NrpSocket['onopen'] = null;
   onerror: NrpSocket['onerror'] = null;
   onclose: NrpSocket['onclose'] = null;
   onmessage: NrpSocket['onmessage'] = null;
-  constructor() { setTimeout(() => { this.onerror?.(); this.onclose?.(); }); }
+  constructor() {
+    // Why it carries none, when the publish said (the app ships native libraries, say).
+    const why = renderers().browserUnavailable;
+    this.failure = `this lagoon is sealed and carries nothing that runs its app here${why ? ` (${why})` : ''}: publish it with the app's in-browser build or a recording, or open its tethered address`;
+    setTimeout(() => { this.onerror?.(); this.onclose?.(); });
+  }
   send(): void { /* nobody to hear it */ }
 }
 

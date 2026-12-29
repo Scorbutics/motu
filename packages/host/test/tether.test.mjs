@@ -136,6 +136,29 @@ test('one browser drives at a time; the next gets it once the first has left', a
   await gone(again);
 });
 
+test('the list marks what is sealed by what its page says, and a tethered one while its machine is there', async () => {
+  const publish = (repo, slug, body) => fetch(`${B}/api/publish?repo=${repo}&slug=${slug}&title=${slug}`, { method: 'POST', body, headers: { authorization: 'Bearer ADMIN' } });
+  await publish('acme/open', 'shut', '<script>window.__MOTU_SEALED__=true</script><h1>APP</h1>');
+  const row = (html, repo, slug, tethered = false) => html.match(/<button class="member".*?<\/button>/gs).find((b) => b.includes(`data-repo="${repo}"`) && b.includes(`data-slug="${slug}"`) && b.includes('data-open') === tethered);
+  const list = async (cookie) => (await page(cookie, '/acme/open/latest/all')).text();
+  let html = await list(READ);
+  assert.match(row(html, 'acme/open', 'shut'), /aria-label="Sealed"/);
+  assert.doesNotMatch(row(html, 'acme/open', 'all'), /Sealed/, 'published before pages said it');
+  assert.equal(row(html, 'acme/secret', 'all', true), undefined);
+
+  const t = await tether({ machine: '<b>bench</b>' });
+  html = await list(READ);
+  const tied = row(html, 'acme/secret', 'all', true);
+  assert.match(tied, /data-open="\/acme\/secret\/tethered\/all"/);
+  assert.match(tied, /Tethered to &lt;b&gt;bench&lt;\/b&gt;.*5 min left/s);
+  assert.ok(html.indexOf(tied) < html.indexOf(row(html, 'acme/secret', 'all')), 'first in its project');
+  assert.match(html, />3 lagoons</, 'not counted as one more');
+  assert.doesNotMatch(await list(''), /bench|acme\/secret/, 'a stranger to the repo sees neither');
+  assert.match(await (await page(DRIVE)).text(), /<button class="member" data-tethered data-i="0"/);
+  await gone(t);
+  assert.equal(row(await list(READ), 'acme/secret', 'all', true), undefined);
+});
+
 test('a lab\'s page: its two requests reach the lab for the one who controls it, and nothing else does', async () => {
   const { serveLab } = await import('../../cli/src/commands/lab/open.mjs');
   const { LabClient } = await import('../../lab/src/index.mjs');

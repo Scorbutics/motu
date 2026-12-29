@@ -327,6 +327,8 @@ const embeddable = (req) => ({ 'cross-origin-embedder-policy': coepOf(req), 'cro
 const isolatedShell = (req) => ({ 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': coepOf(req), vary: 'cookie' });
 const IN_TREE = { 'cross-origin-embedder-policy': 'require-corp', 'cross-origin-resource-policy': 'same-origin' };
 /** Whether a lagoon's page runs its app in the viewer's browser (the CLI names its renderer so: lagoon.mjs). */
+/** Whether a published page says it runs with nothing behind it (`motu lagoon publish` bakes it). One published before that says nothing, and is not marked. */
+const saysSealed = (page) => String(page).includes('window.__MOTU_SEALED__=true');
 const runsInBrowser = (page) => String(page).includes('window.__MOTU_NATIVE_URL__=');
 
 export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DEFAULT_MAX_BYTES, token = null, tetherTimes = {} } = {}) {
@@ -335,6 +337,16 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
   const drafts = draftRegistry();
   const reload = reloadChannels();
   const tethers = tetherRegistry(tetherTimes);
+  /** Sealed or not, by content hash: the rail asks about every lagoon each time it is drawn. */
+  const sealedByHash = new Map();
+  function isSealed(repo, rec) {
+    if (!sealedByHash.has(rec.hash)) {
+      const bytes = store.read(repo, rec.id, rec.hash);
+      if (!bytes) return false;
+      sealedByHash.set(rec.hash, saysSealed(pageOf(bytes, rec.hash)));
+    }
+    return sealedByHash.get(rec.hash);
+  }
 
   /** Who is asking, against the policy as it is now: pages and sockets are held to the same answer. */
   function readerOf(req) {
@@ -1077,7 +1089,19 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
           const members = store
             .resolveAll(live.endpointFor)
             .filter((m) => readable(m.repo))
-            .map((m) => ({ ...m, frameHref: `/${m.repo}/latest/${m.slug}/__motu_frame` }));
+            .map((m) => {
+              const latest = m.live ? null : store.resolveRef(m.repo, 'latest', m.slug);
+              return { ...m, sealed: !!latest && isSealed(m.repo, latest), frameHref: `/${m.repo}/latest/${m.slug}/__motu_frame` };
+            });
+          // THE TETHERED ONES, while their machine is there: another address, opened as a page of its own
+          // (it takes the control secret, and one browser drives it). Every reader of the repo sees the row,
+          // as that address already tells them; opening it is what the control secret is for.
+          const tethered = tethers.list()
+            .filter((t) => readable(t.repo) && !isPublic(access, t.repo))
+            .map((t) => {
+              const known = members.find((m) => m.repo === t.repo && m.slug === t.slug);
+              return { repo: t.repo, slug: t.slug, title: t.lab ? `${t.slug} (lab)` : known?.title ?? t.slug, sha: t.lab ? null : known?.sha ?? null, brand: known?.brand ?? null, tether: t, open: `/${t.repo}/tethered/${t.slug}` };
+            });
           // THIS lagoon first in its own rail, and at the exact ref that was opened — an immutable
           // build is a different page from `latest`, and framing `latest` here would quietly show
           // someone a page other than the one their URL names.
@@ -1089,6 +1113,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
             sha: rec.sha ?? null,
             live: liveUrl ?? null,
             brand: members.find((m) => m.repo === repo)?.brand ?? null,
+            sealed: !liveUrl && isSealed(repo, rec),
             // THE STATE THE URL NAMES, CARRIED INTO THE FRAME. `?target=…&scenario=…` is addressed by
             // the artifact, which only ever sees the frame's own URL — so a shell that built this
             // href bare threw the name away before anything could read it, and
@@ -1103,7 +1128,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
             frameHref: `${here}/__motu_frame${url.search}`,
           };
           const rest = members.filter((m) => !(m.repo === repo && m.slug === slug));
-          const all = [self, ...rest];
+          const all = [self, ...rest, ...tethered];
           // A lagoon that runs its app IN the viewer's browser (a native web build) gets a shell that is
           // cross-origin isolated: its renderer then runs in this page's own process. Isolated only by its
           // frame's Document-Isolation-Policy, the renderer had a process of its own, which Chrome on
@@ -1177,7 +1202,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       if (!bytes) return no(410, 'the object behind this URL has been swept');
       return html(res, 200, withTether(withRepoMeta(wrapFragment(pageOf(bytes, rec.hash), { title: rec.title }), repo), `${here}/__motu_renderer`), NO_STORE);
     }
-    const self = { repo, slug, hash: rec.hash, title: rec.title ?? slug, sha: rec.sha ?? null, live: null, brand: null, frameHref: `${here}/__motu_frame${url.search}` };
+    const self = { repo, slug, hash: rec.hash, title: rec.title ?? slug, sha: rec.sha ?? null, live: null, brand: null, tether: t, frameHref: `${here}/__motu_frame${url.search}` };
     const left = Math.max(1, Math.round((t.until - Date.now()) / 60_000));
     return html(res, 200, lagoonPage({ members: [self], focus: 0, live: true, docTitle: `${self.title} (tethered)`, notice: `Tethered: this app is running on ${t.machine}, for ${left} more minute${left === 1 ? '' : 's'}` }),
       { ...NO_STORE, ...(driver ? {} : { 'set-cookie': cookie(DRIVER_COOKIE, who) }) });

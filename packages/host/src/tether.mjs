@@ -72,6 +72,7 @@ export function tetherRegistry({ pingMs = PING_MS, holdMs = HOLD_MS, dialMs = DI
 
   return {
     get: (repo, slug) => tethers.get(keyOf(repo, slug)) ?? null,
+    list: () => [...tethers.values()].map((t) => ({ repo: t.key.slice(0, t.key.lastIndexOf('/')), slug: t.key.slice(t.key.lastIndexOf('/') + 1), machine: t.machine, until: t.until, lab: t.lab })),
     free,
 
     /** A machine offers itself. The caller has checked who it is and that the repo may have a tether. */

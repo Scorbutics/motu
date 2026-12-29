@@ -172,8 +172,8 @@ One renderer runs one app. A check whose page meets another app's lone renderer,
 all, exits 2 and names what it found. Behind a hub, the check starts this project's renderer itself.
 
 In `lagoon.config.json`, `native.renderer` points at the app's `run-renderer.sh` and `native.web` is
-the staged in-browser build a publish sends. A published lagoon is sealed and names no renderer process; the
-viewer may still choose one they started on their own computer. To let somebody drive the app running on
+the staged in-browser build a publish sends. A published lagoon is sealed: it runs what it carries and offers
+no other place to run it. To let somebody drive the app running on
 yours, see "Sealed and tethered" in docs/08-lagoon.md.
 `native.gradle` names the app's Gradle root when the app is not above its motu project (one fetched beside it).
 `motu lagoon publish --remote --keep-native-web` publishes a new page on the build the lagoon already runs, from

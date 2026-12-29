@@ -78,8 +78,8 @@ function hubApp(): string | undefined {
  *
  * - TETHERED (`__MOTU_TETHERED__`): the machine it is tethered to, and nothing else.
  * - SEALED (`__MOTU_SEALED__`, baked by every publish): the in-browser renderer it carries
- *   (`__MOTU_NATIVE_URL__`), or one the viewer starts on their own computer and chooses. It names no
- *   renderer process and looks for none, whatever else is on the page.
+ *   (`__MOTU_NATIVE_URL__`), and nothing else: no renderer process, and none on the viewer's computer,
+ *   whatever else is on the page and whatever they chose on another.
  * - Served from the project, neither: a renderer process it is told of (`__MOTU_NATIVE_SERVER__`), or
  *   port 8787 on the host that served the page. `browserUnavailable` (`__MOTU_NATIVE_BROWSER_UNAVAILABLE__`, baked by a
  * publish whose app cannot run in a browser — it ships native libraries) says why there is no in-browser
@@ -97,11 +97,11 @@ export function renderers(): { server?: string; browser?: string; local?: string
   if (!sealed && url && /^wss?:/i.test(url)) server ??= url;
   const browserUnavailable = g.__MOTU_NATIVE_BROWSER_UNAVAILABLE__ || undefined;
   const browser = url && !/^wss?:/i.test(url) && !browserUnavailable ? url : undefined;
-  // A lagoon that names a renderer is a HOSTED one: a renderer on the viewer's own computer
-  // (`motu renderer`) is offered beside it — never looked for unless chosen, because reaching localhost
-  // from a public page makes a browser ask the person first. A lagoon naming none is served from the
-  // project, and its default (port 8787 on its own host) already IS this computer's renderer.
-  let local = sealed || server || browser ? `ws://127.0.0.1:${DEFAULT_PORT}` : undefined;
+  // A page served from the project that names a renderer is offered the one on the viewer's own computer
+  // (`motu renderer`) beside it — never looked for unless chosen, because reaching localhost from another
+  // origin makes a browser ask the person first. One naming none: its default (port 8787 on its own host)
+  // already IS this computer's renderer.
+  let local = !sealed && (server || browser) ? `ws://127.0.0.1:${DEFAULT_PORT}` : undefined;
   if (!sealed && !server && !browser) server = `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
   server = forApp(server);
   local = local && forApp(local);

@@ -133,6 +133,19 @@ button.member .live-dot {
   text-transform: uppercase; color: var(--motu-on-primary);
   background: var(--tide-accent); border-radius: 999px; padding: 3px 8px;
 }
+/* SEALED AND TETHERED (docs/08-lagoon.md). Nearly every row is sealed, so the seal is small and quiet, and
+   the exception is loud: a tethered row runs on somebody's machine and will be gone. Said in words and by a
+   mark, never by colour alone. The seal is not a tick: it promises "nothing behind it", not "verified". */
+button.member .body { flex: 1; }
+.seal { display: inline-flex; flex: none; color: var(--w-mid); }
+button.member .seal { float: right; margin: 3px 0 0 8px; }
+.rail-key { display: flex; align-items: center; gap: 7px; padding: 6px 8px 0; font: 500 11px/1.4 system-ui, sans-serif; color: var(--ink-muted); }
+button.member[data-tethered] { border-color: #d9a066; background: #fff7ec; }
+button.member[data-tethered] .gauge { opacity: 1; background: repeating-linear-gradient(180deg, #b4610f 0 5px, transparent 5px 8px); }
+button.member .tether { display: flex; align-items: center; gap: 5px; font: 600 11px/1.3 system-ui, sans-serif; color: #7a3b00; }
+button.member .tether svg { flex: none; }
+button.member .tether .machine { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.member .tether .left { flex: none; }
 /* The repo caption gets the water too, so the eye groups by project before it reads a word. */
 .rail .motu-cap { display: flex; align-items: center; gap: 7px; }
 .rail .motu-cap::before {
@@ -274,8 +287,19 @@ if (!self.crossOriginIsolated && !/(^|; )motu-coep=/.test(document.cookie)) {
 </script>
 `;
 
+const SEAL = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 .8l1.700 1.300 2.100-.2.8 2 1.900 1-.3 2.100 1 1.900-1.500 1.500-.2 2.100-2.100.5-1.500 1.700L8 13.900l-1.900.8-1.500-1.700-2.100-.5-.2-2.100L.8 8.900l1-1.900-.3-2.100 1.900-1 .8-2 2.100.2z"/><circle cx="8" cy="7.800" r="3.600" fill="none" stroke="#fff" stroke-width="1.300"/><circle cx="8" cy="7.800" r="1.200" fill="#fff"/></svg>';
+const LINK = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M6.600 9.400a2.700 2.700 0 0 0 3.800 0l2.200-2.200a2.700 2.700 0 0 0-3.800-3.800l-.9.9"/><path d="M9.400 6.600a2.700 2.700 0 0 0-3.800 0L3.400 8.800a2.700 2.700 0 0 0 3.800 3.800l.9-.9"/></svg>';
+const SEALED_MEANS = 'Sealed: runs with nothing behind it';
+const minutesLeft = (until) => Math.max(1, Math.round((until - Date.now()) / 60_000));
+
+/**
+ * A member may be `sealed` (its page says so) or carry a `tether` ({ machine, until }: its app runs on that
+ * machine now). `open`: an address of its own, gone to rather than framed here.
+ */
 export function lagoonPage({ members, live = false, focus = 0, docTitle = '', isolated = false, notice = '' }) {
   const byRepo = new Map();
+  // A tethered row is another address of a lagoon, not one more.
+  const count = members.filter((m) => !m.open).length;
   members.forEach((m, i) => {
     if (!byRepo.has(m.repo)) byRepo.set(m.repo, []);
     byRepo.get(m.repo).push({ ...m, i });
@@ -285,10 +309,11 @@ export function lagoonPage({ members, live = false, focus = 0, docTitle = '', is
     .map(
       ([repo, list]) =>
         `<div class="motu-cap">${escapeHtml(repo)}</div>` +
-        list
+        // A tethered one first in its project: it is what is happening now, and it will not wait.
+        [...list].sort((a, b) => Number(!!b.tether) - Number(!!a.tether))
           .map(
             (m) =>
-              `<button class="member" data-i="${m.i}" aria-current="${m.i === focus}" data-live="${m.live ? 'true' : 'false'}"` +
+              `<button class="member"${m.tether ? ' data-tethered' : ''}${m.open ? ` data-open="${escapeHtml(m.open)}"` : ''} data-i="${m.i}" aria-current="${m.i === focus}" data-live="${m.live ? 'true' : 'false'}"` +
               // AN EXPLICIT ADDRESS, when the caller has one. A GROUP's frames are relative (`f/<i>`)
               // because a group is a named thing with its own URL to be relative to. The rail on an
               // individual lagoon is not: its members are whole lagoons with addresses of their own,
@@ -300,7 +325,9 @@ export function lagoonPage({ members, live = false, focus = 0, docTitle = '', is
               ` data-slug="${escapeHtml(m.slug)}"` +
               `>` +
               `<span class="gauge" aria-hidden="true"></span>` +
-              `<span class="body"><span class="name">${escapeHtml(m.title || m.slug)}` +
+              `<span class="body"><span class="name">` +
+              (m.sealed && !m.tether ? `<span class="seal" role="img" aria-label="Sealed" title="${SEALED_MEANS}">${SEAL}</span>` : '') +
+              escapeHtml(m.title || m.slug) +
               (m.live ? `<em class="live-dot motu-breathe" title="served live by motu lagoon serve --watch">live</em>` : '') +
               `</span><span class="tags"><em class="tag">${escapeHtml(m.slug)}</em>` +
               (m.sha
@@ -308,7 +335,11 @@ export function lagoonPage({ members, live = false, focus = 0, docTitle = '', is
                 : m.live
                   ? `<em class="tag faint">not published yet</em>`
                   : '') +
-              `</span></span></button>`,
+              `</span>` +
+              (m.tether
+                ? `<span class="tether" title="Its app runs on ${escapeHtml(m.tether.machine)}">${LINK}<span class="machine">Tethered to ${escapeHtml(m.tether.machine)}</span><span class="left" data-until="${m.tether.until}">· ${minutesLeft(m.tether.until)} min left</span></span>`
+                : '') +
+              `</span></button>`,
           )
           .join(''),
     )
@@ -328,7 +359,7 @@ ${notice ? `<div class="notice" role="status">${escapeHtml(notice)}</div>` : ''}
     <a class="motu-home" href="/" aria-label="All repositories">${motuMark()}</a>
     <div class="who">
       <strong id="tb-title">${escapeHtml(members[focus]?.title || members[focus]?.slug || 'lagoon')}</strong>
-      <span id="tb-sub">${escapeHtml(members[focus]?.repo ?? '')} · ${members.length} lagoon${members.length === 1 ? '' : 's'}</span>
+      <span id="tb-sub">${escapeHtml(members[focus]?.repo ?? '')} · ${count} lagoon${count === 1 ? '' : 's'}</span>
     </div>
     <button type="button" class="motu-btn" data-weight="water" id="tb-switch" aria-haspopup="dialog" aria-expanded="false" aria-controls="switcher">Switch</button>
   </header>
@@ -340,7 +371,7 @@ ${notice ? `<div class="notice" role="status">${escapeHtml(notice)}</div>` : ''}
       // the client swaps it for the selected lagoon anyway whenever the rail is a switcher between
       // whole lagoons (`FOLLOWS_MEMBER`), which is now always.
       title: 'Lagoons',
-      subtitle: `${members.length} lagoon${members.length === 1 ? '' : 's'}`,
+      subtitle: `${count} lagoon${count === 1 ? '' : 's'}`,
       compact: true,
       // THE SAME WATER THE INDEX OPENS WITH, at rail size. A person reaches this view FROM that page,
       // and a different gradient at the top of the sheet reads as a different place.
@@ -354,7 +385,7 @@ ${notice ? `<div class="notice" role="status">${escapeHtml(notice)}</div>` : ''}
       // is where it already is on the front page, and it goes where a mark goes.
       leading: `<a class="motu-home" href="/" aria-label="All repositories">${motuMark()}</a>`,
     })}
-    <div class="rail">${rail}</div>
+    <div class="rail">${rail}${members.some((m) => m.sealed && !m.tether) ? `<div class="rail-key"><span class="seal">${SEAL}</span> ${SEALED_MEANS}</div>` : ''}</div>
     <!-- BASELINE REVIEW, HERE AND NOT ON THE FRONT PAGE. Reviewing is something you do TO a project,
          so the way in belongs beside the project you are looking at — not in the masthead of the page
          that lists them all, where it was a link with no subject and you had to pick one again on
@@ -846,10 +877,20 @@ ${PRIMARY_DETECT_JS}
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button.member');
+    // A tethered one is a page of its own: its address asks who may drive it, and names the machine.
+    if (b && b.dataset.open) { location.href = b.dataset.open; return; }
     if (b) { show(+b.dataset.i); closeSheet(); }
   });
+  // The time a machine has left, kept true on a page left open; the host says the rest when it is opened.
+  setInterval(function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.tether .left'), function (el) {
+      var left = +el.dataset.until - Date.now();
+      el.textContent = left > 0 ? '· ' + Math.max(1, Math.round(left / 60000)) + ' min left' : '· over';
+    });
+  }, 20000);
   var initial = parseInt((location.hash || '').slice(1), 10);
-  show(Number.isInteger(initial) ? initial : FOCUS);
+  var named = Number.isInteger(initial) && document.querySelector('button.member[data-i="' + initial + '"]:not([data-open])');
+  show(named ? initial : FOCUS);
 
   // WHO IS READING THIS. Asked, not assumed: this page is bytes the node host serves identically to
   // everyone, so the only honest starting state is hidden and the only way to leave it is to ask

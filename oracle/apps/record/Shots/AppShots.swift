@@ -47,7 +47,8 @@ final class AppShots: XCTestCase {
     }
 
     /// A finger on what says `text` (a button first, then anything), or at `@x,y` points; `(swipe)`: down the
-    /// screen's middle from its top, which puts a sheet away; `(relaunch)`: the app from its start; `=text`:
+    /// screen's middle from its top, which puts a sheet away; `(relaunch)`: the app from its start, `(relaunch -a -b)`:
+    /// with launch arguments, as its own UI tests give it (its sample data, say), kept from then on; `=text`:
     /// typed into the field that has the keyboard (`\n`: its return key).
     private func tap(_ text: String, in app: XCUIApplication) -> Bool {
         if text == "(swipe)" {
@@ -64,8 +65,9 @@ final class AppShots: XCTestCase {
             screen.withOffset(CGVector(dx: n[0], dy: n[1])).press(forDuration: text.hasPrefix("(carry ") ? 1.2 : 0.4, thenDragTo: screen.withOffset(CGVector(dx: n[2], dy: n[3])), withVelocity: .slow, thenHoldForDuration: 0.2)
             return true
         }
-        if text == "(relaunch)" {
+        if text == "(relaunch)" || text.hasPrefix("(relaunch -") {
             app.terminate()
+            if text != "(relaunch)" { app.launchArguments = text.dropFirst("(relaunch ".count).dropLast().split(separator: " ").map(String.init) }
             app.launch()
             return app.wait(for: .runningForeground, timeout: 30)
         }

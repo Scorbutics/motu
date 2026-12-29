@@ -43,10 +43,11 @@ jobs:
       - run: sudo rm -f "$(command -v swiftlint || echo /nonexistent)"
       - run: xcrun simctl create motu-apps "$MOTU_IOS_DEVICE_TYPE" "$MOTU_IOS_RUNTIME"
       # `recorded` names the run that has an app at its pin: take it out to record the app again.
+      # `unbuilt` names the run in which its own project did not build here.
       - name: Each app not recorded yet, whatever became of the others
         run: |
           status=0
-          for app in $(node -p 'require("./oracle/apps/record/screens.json").apps.filter((a) => !a.recorded).map((a) => a.app).join(" ")'); do
+          for app in $(node -p 'require("./oracle/apps/record/screens.json").apps.filter((a) => !a.recorded && !a.unbuilt).map((a) => a.app).join(" ")'); do
             echo "::group::$app"
             rc=0; oracle/apps/record/record.sh "$app" motu-apps "$RUNNER_TEMP/recorded/${app#*/}" || rc=$?
             echo "::endgroup::"

@@ -805,6 +805,7 @@ public struct SKANError: Hashable, Swift.Error {
         case impressionTooShort = 11
     }
 }
+extension SKANError.Code { public static func ~= (code: SKANError.Code, error: any Swift.Error) -> Bool { (error as? SKANError)?.code == code } }
 extension SKANError: StubDefault { public static var stubDefault: SKANError { SKANError() } }
 open class SKAdImpression: NSObject {
     public let _stubValues = StubValues()
@@ -986,6 +987,7 @@ public struct SKError: Hashable, Swift.Error {
         case overlayPresentedInBackgroundScene = 20
     }
 }
+extension SKError.Code { public static func ~= (code: SKError.Code, error: any Swift.Error) -> Bool { (error as? SKError)?.code == code } }
 extension SKError: StubDefault { public static var stubDefault: SKError { SKError() } }
 public protocol SKOverlayDelegate: AnyObject {
     func storeOverlayDidFailToLoad(_ overlay: SKOverlay, error: any Error)
@@ -1322,6 +1324,10 @@ extension AutomaticProductPlaceholderIcon: StubDefault { public static var stubD
     @MainActor @preconcurrency public var body: some View { EmptyView() }
 }
 extension AutomaticSubscriptionOptionGroupLabel: StubDefault { public static var stubDefault: AutomaticSubscriptionOptionGroupLabel { AutomaticSubscriptionOptionGroupLabel() } }
+public struct AutomaticSubscriptionOptionGroupStyle: SubscriptionOptionGroupStyle {
+    public init() {}
+}
+extension AutomaticSubscriptionOptionGroupStyle: StubDefault { public static var stubDefault: AutomaticSubscriptionOptionGroupStyle { AutomaticSubscriptionOptionGroupStyle() } }
 @MainActor @preconcurrency public struct AutomaticSubscriptionStoreMarketingContent {
     public init() {}
     @MainActor @preconcurrency public var body: some View { EmptyView() }
@@ -1345,6 +1351,14 @@ public enum EntitlementTaskState<Value> {
 public struct IdentifiedStoreContent<IdentifiedView> where IdentifiedView : View {
     public init() {}
 }
+public struct LinksSubscriptionOptionGroupStyle: SubscriptionOptionGroupStyle {
+    public init() {}
+}
+extension LinksSubscriptionOptionGroupStyle: StubDefault { public static var stubDefault: LinksSubscriptionOptionGroupStyle { LinksSubscriptionOptionGroupStyle() } }
+@MainActor @preconcurrency public struct PagedProminentPickerSubscriptionStoreControlStyle {
+    @MainActor @preconcurrency public init() {}
+}
+extension PagedProminentPickerSubscriptionStoreControlStyle: StubDefault { public static var stubDefault: PagedProminentPickerSubscriptionStoreControlStyle { PagedProminentPickerSubscriptionStoreControlStyle() } }
 public enum ProductIconPhase {
     case success(Image)
     case failure(any Error)
@@ -1352,7 +1366,7 @@ public enum ProductIconPhase {
     case loading
 }
 extension ProductIconPhase: StubFirstCase { public static var stubDefault: ProductIconPhase { .unavailable } }
-@MainActor @preconcurrency public protocol ProductViewStyle: AnyObject {
+@MainActor @preconcurrency public protocol ProductViewStyle {
     typealias Configuration = ProductViewStyleConfiguration
     associatedtype Body : View
     @MainActor @preconcurrency func makeBody(configuration: Self.Configuration) -> Self.Body
@@ -1376,6 +1390,10 @@ public struct ProductViewStyleConfiguration {
 }
 extension ProductViewStyleConfiguration.Icon: StubDefault { public static var stubDefault: ProductViewStyleConfiguration.Icon { ProductViewStyleConfiguration.Icon() } }
 extension ProductViewStyleConfiguration: StubDefault { public static var stubDefault: ProductViewStyleConfiguration { ProductViewStyleConfiguration() } }
+@MainActor @preconcurrency public struct ProminentPickerSubscriptionStoreControlStyle {
+    @MainActor @preconcurrency public init() {}
+}
+extension ProminentPickerSubscriptionStoreControlStyle: StubDefault { public static var stubDefault: ProminentPickerSubscriptionStoreControlStyle { ProminentPickerSubscriptionStoreControlStyle() } }
 public struct PurchaseAction {
     public init() {}
     public func callAsFunction(_ product: Product, options: Set<Product.PurchaseOption> = []) async throws -> Product.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.PurchaseAction.callAsFunction(_:options:)", [self, product, options]), "StoreKit.PurchaseAction.callAsFunction(_:options:)") }
@@ -1395,14 +1413,14 @@ public struct StoreButtonKind {
     public static var policies: StoreButtonKind { get { Stub.statics.get("StoreButtonKind.policies", "StoreKit.StoreButtonKind.policies", Behaviour.value("StoreKit.StoreButtonKind.policies", [])) } }
 }
 extension StoreButtonKind: StubDefault { public static var stubDefault: StoreButtonKind { StoreButtonKind() } }
-@MainActor @preconcurrency public protocol StoreContent: AnyObject {
+@MainActor @preconcurrency public protocol StoreContent {
     associatedtype Body : StoreContent
     @MainActor @preconcurrency var body: Self.Body { get }
 }
 extension StoreContent {
     @MainActor @preconcurrency public var body: Self.Body { get { Stub.answer(Behaviour.value("StoreKit.StoreContent.body", [self]), "StoreKit.StoreContent.body") } }
 }
-public protocol SubscriptionOptionGroupStyle: AnyObject {
+public protocol SubscriptionOptionGroupStyle {
 }
 public struct SubscriptionOptionGroupStyleOutput {
     public init() {}
@@ -1454,7 +1472,7 @@ public struct SubscriptionStoreControlPlacementKey: Hashable, Sendable {
     public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.SubscriptionStoreControlPlacementKey.hashValue", [self]), "StoreKit.SubscriptionStoreControlPlacementKey.hashValue") } }
 }
 extension SubscriptionStoreControlPlacementKey: StubDefault { public static var stubDefault: SubscriptionStoreControlPlacementKey { SubscriptionStoreControlPlacementKey() } }
-@MainActor @preconcurrency public protocol SubscriptionStoreControlStyle: AnyObject {
+@MainActor @preconcurrency public protocol SubscriptionStoreControlStyle {
     associatedtype Body : View
     typealias Configuration = SubscriptionStoreControlStyleConfiguration
     @MainActor @preconcurrency func makeBody(configuration: Self.Configuration) -> Self.Body
@@ -1534,6 +1552,10 @@ public struct SubscriptionStorePolicyKind: Hashable {
     public var hashValue: Int { get { Stub.answer(Behaviour.value("StoreKit.SubscriptionStorePolicyKind.hashValue", [self]), "StoreKit.SubscriptionStorePolicyKind.hashValue") } }
 }
 extension SubscriptionStorePolicyKind: StubDefault { public static var stubDefault: SubscriptionStorePolicyKind { SubscriptionStorePolicyKind() } }
+public struct TabsSubscriptionOptionGroupStyle: SubscriptionOptionGroupStyle {
+    public init() {}
+}
+extension TabsSubscriptionOptionGroupStyle: StubDefault { public static var stubDefault: TabsSubscriptionOptionGroupStyle { TabsSubscriptionOptionGroupStyle() } }
 extension Foundation.Date {
     internal init(unixEpochMS: Swift.Int64) { self = Stub.answer(Behaviour.value("StoreKit.Foundation.Date.init(unixEpochMS:)", [unixEpochMS]), "StoreKit.Foundation.Date.init(unixEpochMS:)") }
 }
@@ -1708,10 +1730,6 @@ extension Transaction {
     public static func currentEntitlements(for productID: Swift.String) -> StoreKit.Transaction.Transactions { Stub.answer(Behaviour.value("StoreKit.Transaction.currentEntitlements(for:)", [productID]), "StoreKit.Transaction.currentEntitlements(for:)") }
 }
 extension Transaction {
-    public func beginRefundRequest(in scene: UIKit.UIWindowScene) async throws -> StoreKit.Transaction.RefundRequestStatus { try Stub.attempt(Behaviour.value("StoreKit.Transaction.beginRefundRequest(in:)", [self, scene]), "StoreKit.Transaction.beginRefundRequest(in:)") }
-    public static func beginRefundRequest(for transactionID: Swift.UInt64, in scene: UIKit.UIWindowScene) async throws -> StoreKit.Transaction.RefundRequestStatus { try Stub.attempt(Behaviour.value("StoreKit.Transaction.beginRefundRequest(for:in:)", [transactionID, scene]), "StoreKit.Transaction.beginRefundRequest(for:in:)") }
-}
-extension Transaction {
     public var subscriptionStatus: StoreKit.Product.SubscriptionInfo.Status? { get { Stub.answer(Behaviour.value("StoreKit.Transaction.subscriptionStatus", [self]), "StoreKit.Transaction.subscriptionStatus") } }
 }
 extension Storefront {
@@ -1722,8 +1740,6 @@ extension Product.PurchaseOption {
 }
 extension Product {
     public func purchase(options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.Product.purchase(options:)", [self, options]), "StoreKit.Product.purchase(options:)") }
-    public func purchase(confirmIn scene: some UIScene, options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.Product.purchase(confirmIn:options:)", [self, scene, options]), "StoreKit.Product.purchase(confirmIn:options:)") }
-    public func purchase(confirmIn viewController: UIKit.UIViewController, options: Swift.Set<StoreKit.Product.PurchaseOption> = []) async throws -> StoreKit.Product.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.Product.purchase(confirmIn:options:)", [self, viewController, options]), "StoreKit.Product.purchase(confirmIn:options:)") }
 }
 extension Product {
     public static func ==(lhs: StoreKit.Product, rhs: StoreKit.Product) -> Swift.Bool { Stub.equal(Behaviour.value("StoreKit.Product.==(lhs:rhs:)", [lhs, rhs]), [lhs, rhs]) }
@@ -1768,7 +1784,6 @@ extension AdvancedCommerceProduct.PurchaseOption {
 }
 extension AdvancedCommerceProduct {
     public typealias PurchaseResult = StoreKit.Product.PurchaseResult
-    public func purchase(compactJWS: Swift.String, confirmIn viewController: UIKit.UIViewController, options: Swift.Set<StoreKit.AdvancedCommerceProduct.PurchaseOption> = []) async throws -> StoreKit.AdvancedCommerceProduct.PurchaseResult { try Stub.attempt(Behaviour.value("StoreKit.AdvancedCommerceProduct.purchase(compactJWS:confirmIn:options:)", [self, compactJWS, viewController, options]), "StoreKit.AdvancedCommerceProduct.purchase(compactJWS:confirmIn:options:)") }
 }
 extension AdvancedCommerceProduct {
     public var latestTransaction: StoreKit.VerificationResult<StoreKit.Transaction>? { get { Stub.answer(Behaviour.value("StoreKit.AdvancedCommerceProduct.latestTransaction", [self]), "StoreKit.AdvancedCommerceProduct.latestTransaction") } }
@@ -1925,6 +1940,15 @@ extension EntitlementTaskState {
 extension ProductIconPhase {
     public var promotionalIcon: Image? { get { Stub.answer(Behaviour.value("StoreKit.ProductIconPhase.promotionalIcon", [self]), "StoreKit.ProductIconPhase.promotionalIcon") } }
     public var error: (any Error)? { get { Stub.answer(Behaviour.value("StoreKit.ProductIconPhase.error", [self]), "StoreKit.ProductIconPhase.error") } }
+}
+extension SubscriptionOptionGroupStyle where Self == AutomaticSubscriptionOptionGroupStyle {
+    public static var automatic: AutomaticSubscriptionOptionGroupStyle { get { Stub.statics.get("SubscriptionOptionGroupStyle.automatic", "StoreKit.SubscriptionOptionGroupStyle.automatic", Behaviour.value("StoreKit.SubscriptionOptionGroupStyle.automatic", [])) } }
+}
+extension SubscriptionOptionGroupStyle where Self == TabsSubscriptionOptionGroupStyle {
+    public static var tabs: TabsSubscriptionOptionGroupStyle { get { Stub.statics.get("SubscriptionOptionGroupStyle.tabs", "StoreKit.SubscriptionOptionGroupStyle.tabs", Behaviour.value("StoreKit.SubscriptionOptionGroupStyle.tabs", [])) } }
+}
+extension SubscriptionOptionGroupStyle where Self == LinksSubscriptionOptionGroupStyle {
+    public static var links: LinksSubscriptionOptionGroupStyle { get { Stub.statics.get("SubscriptionOptionGroupStyle.links", "StoreKit.SubscriptionOptionGroupStyle.links", Behaviour.value("StoreKit.SubscriptionOptionGroupStyle.links", [])) } }
 }
 extension SubscriptionStoreButton {
     @MainActor @preconcurrency public init(_ option: SubscriptionStoreControlStyleConfiguration.Option) { self = Stub.answer(Behaviour.value("StoreKit.SubscriptionStoreButton.init(_:)", [option]), "StoreKit.SubscriptionStoreButton.init(_:)") }

@@ -48,6 +48,7 @@ public struct MFMailComposeError: Hashable, Swift.Error {
         case sendFailed = 1
     }
 }
+extension MFMailComposeError.Code { public static func ~= (code: MFMailComposeError.Code, error: any Swift.Error) -> Bool { (error as? MFMailComposeError)?.code == code } }
 extension MFMailComposeError: StubDefault { public static var stubDefault: MFMailComposeError { MFMailComposeError() } }
 open class MFMailComposeViewController: UINavigationController {
     nonisolated open override class func _stubMake() -> Any { Stub.made { MFMailComposeViewController() } }

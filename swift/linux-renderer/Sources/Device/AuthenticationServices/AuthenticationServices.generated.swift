@@ -233,6 +233,7 @@ public struct ASAuthorizationError: Hashable, Swift.Error {
         case credentialExport = 1008
     }
 }
+extension ASAuthorizationError.Code { public static func ~= (code: ASAuthorizationError.Code, error: any Swift.Error) -> Bool { (error as? ASAuthorizationError)?.code == code } }
 extension ASAuthorizationError: StubDefault { public static var stubDefault: ASAuthorizationError { ASAuthorizationError() } }
 open class ASAuthorizationOpenIDRequest: ASAuthorizationRequest {
     nonisolated open override class func _stubMake() -> Any { Stub.made { ASAuthorizationOpenIDRequest() } }
@@ -587,6 +588,7 @@ public struct ASCredentialIdentityStoreError: Hashable, Swift.Error {
         case storeBusy = 2
     }
 }
+extension ASCredentialIdentityStoreError.Code { public static func ~= (code: ASCredentialIdentityStoreError.Code, error: any Swift.Error) -> Bool { (error as? ASCredentialIdentityStoreError)?.code == code } }
 extension ASCredentialIdentityStoreError: StubDefault { public static var stubDefault: ASCredentialIdentityStoreError { ASCredentialIdentityStoreError() } }
 open class ASCredentialIdentityStore: NSObject {
     public let _stubValues = StubValues()
@@ -703,6 +705,7 @@ public struct ASExtensionError: Hashable, Swift.Error {
         case matchedExcludedCredential = 102
     }
 }
+extension ASExtensionError.Code { public static func ~= (code: ASExtensionError.Code, error: any Swift.Error) -> Bool { (error as? ASExtensionError)?.code == code } }
 extension ASExtensionError: StubDefault { public static var stubDefault: ASExtensionError { ASExtensionError() } }
 open class ASOneTimeCodeCredential: NSObject, ASAuthorizationCredential {
     public let _stubValues = StubValues()
@@ -855,6 +858,7 @@ public struct ASWebAuthenticationSessionError: Hashable, Swift.Error {
         case presentationContextInvalid = 3
     }
 }
+extension ASWebAuthenticationSessionError.Code { public static func ~= (code: ASWebAuthenticationSessionError.Code, error: any Swift.Error) -> Bool { (error as? ASWebAuthenticationSessionError)?.code == code } }
 extension ASWebAuthenticationSessionError: StubDefault { public static var stubDefault: ASWebAuthenticationSessionError { ASWebAuthenticationSessionError() } }
 open class ASWebAuthenticationSession: NSObject {
     public let _stubValues = StubValues()

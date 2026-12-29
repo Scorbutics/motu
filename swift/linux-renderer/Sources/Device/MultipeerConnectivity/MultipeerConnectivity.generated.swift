@@ -89,6 +89,7 @@ public struct MCError: Hashable, Swift.Error {
         case unavailable = 6
     }
 }
+extension MCError.Code { public static func ~= (code: MCError.Code, error: any Swift.Error) -> Bool { (error as? MCError)?.code == code } }
 extension MCError: StubDefault { public static var stubDefault: MCError { MCError() } }
 open class MCNearbyServiceAdvertiser: NSObject {
     public let _stubValues = StubValues()

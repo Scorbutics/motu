@@ -21,6 +21,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { offline } from './macros.mjs';
 import { identifier, moduleMap, aliases, appUnits, implicitImports } from './units.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -60,7 +61,7 @@ shared.push('-I', modules, '-Xfrontend', '-load-plugin-executable', '-Xfrontend'
 // FoundationNetworking on Linux), @FetchRequest (SwiftUI's on iOS, in motu's CoreData module). OUR HOSTS
 // DO NOT GIVE THE LAST TWO: each is an implicit import to add there.
 // SQLite, the system's own: SQLite3 hands its C module on.
-shared.push('-Xcc', `-fmodule-map-file=${join(repo, 'swift/linux-renderer/Sources/CMotuSQLite/module.modulemap')}`);
+for (const c of ['CMotuSQLite', 'CMotuZ']) shared.push('-Xcc', `-fmodule-map-file=${join(repo, `swift/linux-renderer/Sources/${c}/module.modulemap`)}`);
 for (const m of implicitImports) shared.push('-Xfrontend', '-import-module', '-Xfrontend', m);
 for (const [name, module] of Object.entries(aliases)) shared.push('-module-alias', `${name}=${module}`);
 shared.push('-parse-as-library', '-suppress-warnings');
@@ -90,12 +91,13 @@ const missingName = [
 
 async function survey(app) {
   const work = join(appsDir, '../survey', app.replace('/', '__')); rmSync(work, { recursive: true, force: true }); mkdirSync(join(work, 'modules'), { recursive: true });
-  const { target, units: order, missing, rewriting, error } = await appUnits(app, { appsDir, work, have, codegen: join(build, 'debug/motu-coredata-codegen-tool') });
+  const { target, units: order, missing, rewriting, plugins, error } = await appUnits(app, { appsDir, work, have, codegen: join(build, 'debug/motu-coredata-codegen-tool'), swiftc });
   if (error) return { app, error };
   for (const m of Object.keys(missing)) missing[m].apple = appleModules.has(m);
   writeFileSync(join(work, 'empty.swift'), '');
   for (const m of Object.keys(missing)) await run(swiftc, ['-emit-module', '-parse-as-library', '-module-name', m, '-emit-module-path', join(work, 'modules', `${m}.swiftmodule`), join(work, 'empty.swift')]);
   const own = new Set(); for (const u of order) for (const f of u.files) for (const d of readFileSync(f, 'utf8').matchAll(/\b(?:class|struct|enum|protocol|typealias|func|var|let|case|actor)\s+`?(\w+)/g)) own.add(d[1]);
+  const compile = (cmd, a, options) => (plugins.length ? run(...offline(cmd, a), options) : run(cmd, a, options));
   const errors = []; const unchecked = []; let crashed = null; const t0 = Date.now();
   const cFlags = order.filter((u) => u.c).flatMap((u) => ['-Xcc', `-fmodule-map-file=${moduleMap(u, join(work, 'maps'))}`, '-Xcc', '-I', '-Xcc', u.c.include]);
   for (const u of order) {
@@ -103,19 +105,20 @@ async function survey(app) {
     // Swift 6 apps too are read as Swift 5: concurrency checks are not what stops them on Linux.
     const flags = ['-I', join(work, 'modules'), ...shared, ...cFlags, '-package-name', u.third ? identifier(u.third) : 'app', ...(u.features ?? []).flatMap((f) => f.split(' ')), '-swift-version', '5', '-module-name', u.name, ...u.defines.map((c) => `-D${c}`)];
     if (target.bareSlashRegex) flags.push('-enable-bare-slash-regex');
+    for (const p of plugins) flags.push('-load-plugin-library', p);
     // One unit, going on after errors: in batches the compiler stops at the first file that fails, and
     // the rest reads as clean.
     flags.push('-Xfrontend', '-solver-expression-time-threshold=8');
     const whole = ['-wmo', '-continue-building-after-errors'];
-    let r = u.app ? await run(swiftc, [...flags, ...whole, '-typecheck', ...u.files], { timeout: 150000 })
-      : await run(swiftc, [...flags, ...whole, '-emit-module', '-Xfrontend', '-experimental-allow-module-with-compiler-errors', '-emit-module-path', join(work, 'modules', `${u.name}.swiftmodule`), ...u.files], { timeout: 400000 });
+    let r = u.app ? await compile(swiftc, [...flags, ...whole, '-typecheck', ...u.files], { timeout: 150000 })
+      : await compile(swiftc, [...flags, ...whole, '-emit-module', '-Xfrontend', '-experimental-allow-module-with-compiler-errors', '-emit-module-path', join(work, 'modules', `${u.name}.swiftmodule`), ...u.files], { timeout: 400000 });
     // The compiler crashed, or took too long, on the whole: each file by itself, so that a file it cannot
     // finish hides no other. Those are `unchecked`, not clean.
     const failed = (x) => /Stack dump|please submit a bug report/i.test(x.stderr) || !!x.signal;
     if (failed(r)) {
       if (u.app) {
         const each = await Promise.all([0, 1].map(async (k) => { const out = []; for (let i = k; i < u.files.length; i += 2) {
-          const one = await run(swiftc.replace(/swiftc$/, 'swift-frontend'), ['-frontend', '-typecheck', ...frontend(flags), '-primary-file', u.files[i], ...u.files.filter((_, j) => j !== i)], { timeout: 60000 });
+          const one = await compile(swiftc.replace(/swiftc$/, 'swift-frontend'), ['-frontend', '-typecheck', ...frontend(flags), '-primary-file', u.files[i], ...u.files.filter((_, j) => j !== i)], { timeout: 60000 });
           if (failed(one)) unchecked.push(u.files[i].replace(work + '/', '')); out.push(one); } return out; }));
         r = { code: 1, stdout: r.stdout, stderr: [r, ...each.flat()].map((x) => x.stderr).join('\n') };
       } else crashed = `${u.name}: ${r.signal ?? 'compiler crash'}`;

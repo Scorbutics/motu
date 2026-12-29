@@ -71,6 +71,7 @@ let stubbed: [Stubbed] = [
     Stubbed(name: "AVFoundation", dependencies: ["AudioToolbox", "AVFAudio", "CoreAudioTypes", "CoreImage", "CoreMedia", "ImageIO", "QuartzCore", "UniformTypeIdentifiers"]),
     Stubbed(name: "AVKit", dependencies: ["AVFoundation", "TipKit", "UIKit", "SwiftUI"]),
     Stubbed(name: "BackgroundTasks", dependencies: []),
+    Stubbed(name: "CarPlay", dependencies: ["MapKit", "UIKit"]),
     Stubbed(name: "Charts", dependencies: ["SwiftUI"]),
     Stubbed(name: "CloudKit", dependencies: ["CoreLocation"]),
     Stubbed(name: "Contacts", dependencies: []),
@@ -88,9 +89,11 @@ let stubbed: [Stubbed] = [
     Stubbed(name: "CoreSpotlight", dependencies: ["UniformTypeIdentifiers"]),
     Stubbed(name: "CoreTelephony", dependencies: []),
     Stubbed(name: "CoreVideo", dependencies: []),
+    Stubbed(name: "DeviceActivity", dependencies: ["FamilyControls", "ManagedSettings", "SwiftUI"]),
     Stubbed(name: "DeviceCheck", dependencies: []),
     Stubbed(name: "EventKit", dependencies: ["CoreLocation"]),
     Stubbed(name: "EventKitUI", dependencies: ["EventKit", "UIKit"]),
+    Stubbed(name: "FamilyControls", dependencies: ["ManagedSettings", "UIKit", "SwiftUI"]),
     Stubbed(name: "GameController", dependencies: ["UIKit"]),
     Stubbed(name: "GameKit", dependencies: ["UIKit"]),
     Stubbed(name: "HealthKit", dependencies: ["CoreLocation"]),
@@ -99,15 +102,18 @@ let stubbed: [Stubbed] = [
     Stubbed(name: "JavaScriptCore", dependencies: []),
     Stubbed(name: "LinkPresentation", dependencies: ["UIKit", "Vision"]),
     Stubbed(name: "LocalAuthentication", dependencies: []),
+    Stubbed(name: "ManagedSettings", dependencies: []),
     Stubbed(name: "MapKit", dependencies: ["CoreLocation", "UIKit", "UniformTypeIdentifiers", "SwiftUI"]),
     Stubbed(name: "MediaPlayer", dependencies: ["AVFoundation", "UIKit"]),
     Stubbed(name: "MessageUI", dependencies: ["UIKit", "UniformTypeIdentifiers"]),
     Stubbed(name: "Metal", dependencies: []),
     Stubbed(name: "MetalKit", dependencies: ["CoreVideo", "Metal", "UIKit"]),
+    Stubbed(name: "MetricKit", dependencies: []),
     Stubbed(name: "MultipeerConnectivity", dependencies: []),
     Stubbed(name: "MusicKit", dependencies: ["SwiftUI"]),
     Stubbed(name: "NaturalLanguage", dependencies: []),
     Stubbed(name: "Network", dependencies: []),
+    Stubbed(name: "NetworkExtension", dependencies: ["Network"]),
     Stubbed(name: "PassKit", dependencies: ["Contacts", "LocalAuthentication", "UIKit", "SwiftUI"]),
     Stubbed(name: "PDFKit", dependencies: ["UIKit"]),
     Stubbed(name: "PencilKit", dependencies: ["MetalKit", "UIKit", "SwiftUI"]),
@@ -117,15 +123,18 @@ let stubbed: [Stubbed] = [
     Stubbed(name: "QuickLook", dependencies: ["UIKit", "SwiftUI"]),
     Stubbed(name: "SafariServices", dependencies: ["UIKit"]),
     Stubbed(name: "SceneKit", dependencies: ["AVFAudio", "Metal", "QuartzCore", "SpriteKit", "UIKit", "SwiftUI"]),
+    Stubbed(name: "ShazamKit", dependencies: ["AVFAudio", "MusicKit"]),
+    Stubbed(name: "SoundAnalysis", dependencies: ["AVFAudio", "CoreMedia", "CoreML"]),
     Stubbed(name: "Speech", dependencies: ["AVFAudio"]),
     Stubbed(name: "SpriteKit", dependencies: ["UIKit", "SwiftUI"]),
     Stubbed(name: "StoreKit", dependencies: ["UIKit", "SwiftUI"]),
     Stubbed(name: "TipKit", dependencies: ["SwiftUI"]),
     Stubbed(name: "Translation", dependencies: ["SwiftUI"]),
-    Stubbed(name: "UIKit", dependencies: ["QuartzCore"]),
+    Stubbed(name: "UIKit", dependencies: ["QuartzCore", "UserNotifications"]),
     Stubbed(name: "UniformTypeIdentifiers", dependencies: []),
     Stubbed(name: "UserNotifications", dependencies: []),
     Stubbed(name: "Vision", dependencies: ["AVFoundation", "CoreImage", "CoreMedia", "CoreML", "CoreVideo", "ImageIO"]),
+    Stubbed(name: "WeatherKit", dependencies: ["CoreLocation", "Network"]),
     Stubbed(name: "WebKit", dependencies: ["Network", "UIKit"]),
     Stubbed(name: "WidgetKit", dependencies: ["ActivityKit", "AppIntents", "Intents", "SwiftUI"]),
 // END generated stubs
@@ -246,8 +255,11 @@ package.products.append(.library(name: "WatchConnectivity", targets: ["WatchConn
 package.targets.append(.systemLibrary(name: "CMotuSQLite", providers: [.apt(["libsqlite3-dev"])]))
 package.targets.append(.target(name: "SQLite3", dependencies: ["CMotuSQLite"], path: "Sources/Device/SQLite3"))
 package.products.append(.library(name: "SQLite3", targets: ["SQLite3"]))
+// zlib, by its own name: iOS's SDK has the module, and Linux's library is the same one.
+package.targets.append(.target(name: "zlib", dependencies: ["CMotuZ"], path: "Sources/Device/zlib"))
+package.products.append(.library(name: "zlib", targets: ["zlib"]))
 // The small system frameworks apps and their packages reach, by hand (each says what it answers).
-for (name, dependencies) in [("CoreAudio", ["CoreAudioTypes"]), ("CoreServices", ["AppleAdditions", "UniformTypeIdentifiers"]), ("MobileCoreServices", ["CoreServices"]), ("SystemConfiguration", ["AppleAdditions", "AppleStubs"]), ("Accelerate", []), ("CoreTransferable", ["AppleAdditions", "UniformTypeIdentifiers"]), ("VisionKit", ["AppleAdditions", "UIKit", "Vision"]), ("NotificationCenter", ["AppleAdditions", "UIKit", "UserNotifications"])] as [(String, [String])] {
+for (name, dependencies) in [("CFNetwork", ["AppleAdditions"]), ("MachO", ["AppleAdditions"]), ("QuickLookThumbnailing", ["AppleAdditions", "MotuCoreGraphics", "UIKit"]), ("CoreAudio", ["CoreAudioTypes"]), ("CoreServices", ["AppleAdditions", "UniformTypeIdentifiers"]), ("MobileCoreServices", ["CoreServices"]), ("SystemConfiguration", ["AppleAdditions", "AppleStubs"]), ("Accelerate", []), ("CoreTransferable", ["AppleAdditions", "UniformTypeIdentifiers"]), ("VisionKit", ["AppleAdditions", "UIKit", "Vision"]), ("NotificationCenter", ["AppleAdditions", "UIKit", "UserNotifications"])] as [(String, [String])] {
     package.targets.append(.target(name: name, dependencies: dependencies.map { .target(name: $0) }, path: "Sources/Device/\(name)"))
     package.products.append(.library(name: name, targets: [name]))
 }
@@ -268,7 +280,7 @@ for framework in stubbed {
 // A picked photo is loaded as a Transferable; SwiftUI re-exports the module.
 for name in ["PhotosUI", "SwiftUI"] { package.targets.first { $0.name == name }?.dependencies.append("CoreTransferable") }
 // What a framework's hand-written part needs beyond its generated one: an audio session.
-for (name, other) in [("CoreHaptics", "AVFAudio"), ("Network", "Security"), ("CloudKit", "UIKit"), ("UIKit", "UserNotifications")] { package.targets.first { $0.name == name }?.dependencies.append(.target(name: other)) }
+for (name, other) in [("CoreHaptics", "AVFAudio"), ("Network", "Security"), ("CloudKit", "UIKit")] { package.targets.first { $0.name == name }?.dependencies.append(.target(name: other)) }
 // SwiftData, done for real (kind C: docs/proposals/ios-coredata-swiftdata.md): an in-memory store behind
 // SwiftData's API, its @Model a macro of its own, its views' parts (@Query, .modelContainer) over SwiftUI.
 package.targets.append(.macro(name: "SwiftDataMacros", dependencies: [

@@ -32,6 +32,16 @@ extension NSSortDescriptor {
         self.init(key: key, ascending: ascending)
     }
 
+    /// A key path to a value the compiler knows nothing of: put in order where it turns out to have one.
+    @_disfavoredOverload public convenience init<Root, Value>(keyPath: KeyPath<Root, Value>, ascending: Bool) {
+        self.init(keyPath: \NSObject.hash, ascending: ascending)
+        func order<T: Comparable>(_ x: T, _ y: Any) -> ComparisonResult { guard let y = y as? T else { return .orderedSame }; return x < y ? .orderedAscending : x > y ? .orderedDescending : .orderedSame }
+        SortKeys.comparators[ObjectIdentifier(self)] = { a, b in
+            guard let x = (a as? Root)?[keyPath: keyPath] as? any Comparable, let y = (b as? Root)?[keyPath: keyPath] else { return .orderedSame }
+            return order(x, y)
+        }
+    }
+
     /// A key path to an optional value, which Foundation's comparable key path init does not take.
     public convenience init<Root, Value: Comparable>(keyPath: KeyPath<Root, Value?>, ascending: Bool) {
         self.init(keyPath: \NSObject.hash, ascending: ascending)

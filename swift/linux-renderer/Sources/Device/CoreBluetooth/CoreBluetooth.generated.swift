@@ -198,6 +198,7 @@ public struct CBError: Hashable, Swift.Error {
         case tooManyLEPairedDevices = 16
     }
 }
+extension CBError.Code { public static func ~= (code: CBError.Code, error: any Swift.Error) -> Bool { (error as? CBError)?.code == code } }
 extension CBError: StubDefault { public static var stubDefault: CBError { CBError() } }
 public struct CBATTError: Hashable, Swift.Error {
     public let code: Code
@@ -243,6 +244,7 @@ public struct CBATTError: Hashable, Swift.Error {
         case insufficientResources = 17
     }
 }
+extension CBATTError.Code { public static func ~= (code: CBATTError.Code, error: any Swift.Error) -> Bool { (error as? CBATTError)?.code == code } }
 extension CBATTError: StubDefault { public static var stubDefault: CBATTError { CBATTError() } }
 open class CBL2CAPChannel: NSObject {
     public let _stubValues = StubValues()

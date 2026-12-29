@@ -12,6 +12,24 @@ public struct OSLogPrivacy: Sendable {
     public static func sensitive(mask: Mask) -> OSLogPrivacy { .sensitive }
 }
 
+public struct OSLogFloatFormatting: Sendable {
+    let text: String
+    public static var fixed: Self { fixed() }
+    public static func fixed(precision: @autoclosure () -> Int = 6, explicitPositiveSign: Bool = false, uppercase: Bool = false) -> Self { Self(text: "%\(explicitPositiveSign ? "+" : "").\(precision())f") }
+    public static var exponential: Self { Self(text: "%e") }
+    public static func exponential(precision: @autoclosure () -> Int) -> Self { Self(text: "%.\(precision())e") }
+    public static var hybrid: Self { Self(text: "%g") }
+}
+public struct OSLogIntegerFormatting: Sendable {
+    let radix: Int, prefix: String
+    public static var decimal: Self { Self(radix: 10, prefix: "") }
+    public static func decimal(explicitPositiveSign: Bool = false, minDigits: @autoclosure () -> Int = 1) -> Self { .decimal }
+    public static var hex: Self { Self(radix: 16, prefix: "") }
+    public static func hex(explicitPositiveSign: Bool = false, includePrefix: Bool = false, uppercase: Bool = false, minDigits: @autoclosure () -> Int = 1) -> Self { Self(radix: 16, prefix: includePrefix ? "0x" : "") }
+    public static var octal: Self { Self(radix: 8, prefix: "") }
+}
+public enum OSLogBoolFormat: Sendable { case truth, answer }
+
 public struct OSLogMessage: ExpressibleByStringInterpolation, Sendable {
     let text: String
     public init(stringLiteral value: String) { text = value }
@@ -25,6 +43,9 @@ public struct OSLogMessage: ExpressibleByStringInterpolation, Sendable {
         public mutating func appendInterpolation<T: BinaryInteger>(_ value: @autoclosure () -> T, privacy: OSLogPrivacy = .auto) { append("\(value())", privacy, true) }
         public mutating func appendInterpolation(_ value: @autoclosure () -> Double, privacy: OSLogPrivacy = .auto) { append("\(value())", privacy, true) }
         public mutating func appendInterpolation(_ value: @autoclosure () -> Bool, privacy: OSLogPrivacy = .auto) { append("\(value())", privacy, true) }
+        public mutating func appendInterpolation<T: BinaryFloatingPoint & CVarArg>(_ value: @autoclosure () -> T, format: OSLogFloatFormatting, privacy: OSLogPrivacy = .auto) { append(String(format: format.text, Double(value())), privacy, true) }
+        public mutating func appendInterpolation<T: BinaryInteger>(_ value: @autoclosure () -> T, format: OSLogIntegerFormatting, privacy: OSLogPrivacy = .auto) { append(format.prefix + String(value(), radix: format.radix), privacy, true) }
+        public mutating func appendInterpolation(_ value: @autoclosure () -> Bool, format: OSLogBoolFormat, privacy: OSLogPrivacy = .auto) { append(format == .answer ? value() ? "YES" : "NO" : "\(value())", privacy, true) }
         @_disfavoredOverload public mutating func appendInterpolation<T: CustomStringConvertible>(_ value: @autoclosure () -> T, privacy: OSLogPrivacy = .auto) { append(value().description, privacy, false) }
         @_disfavoredOverload public mutating func appendInterpolation(_ value: @autoclosure () -> Any?, privacy: OSLogPrivacy = .auto) { append(value().map { "\($0)" } ?? "(null)", privacy, false) }
     }

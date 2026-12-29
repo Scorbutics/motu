@@ -1131,6 +1131,7 @@ public struct MKError: Hashable, Swift.Error {
         case decodingFailed = 6
     }
 }
+extension MKError.Code { public static func ~= (code: MKError.Code, error: any Swift.Error) -> Bool { (error as? MKError)?.code == code } }
 extension MKError: StubDefault { public static var stubDefault: MKError { MKError() } }
 public enum MKFeatureVisibility: Int, @unchecked Sendable {
     case adaptive = 0

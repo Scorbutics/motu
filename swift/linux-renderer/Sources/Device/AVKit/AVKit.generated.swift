@@ -60,6 +60,7 @@ public struct AVKitError: Hashable, Swift.Error {
         case pictureInPictureStartFailed = -1001
     }
 }
+extension AVKitError.Code { public static func ~= (code: AVKitError.Code, error: any Swift.Error) -> Bool { (error as? AVKitError)?.code == code } }
 extension AVKitError: StubDefault { public static var stubDefault: AVKitError { AVKitError() } }
 open class AVInterstitialTimeRange: NSObject {
     public let _stubValues = StubValues()

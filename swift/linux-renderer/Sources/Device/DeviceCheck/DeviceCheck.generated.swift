@@ -65,5 +65,6 @@ public struct DCError: Hashable, Swift.Error {
         case serverUnavailable = 4
     }
 }
+extension DCError.Code { public static func ~= (code: DCError.Code, error: any Swift.Error) -> Bool { (error as? DCError)?.code == code } }
 extension DCError: StubDefault { public static var stubDefault: DCError { DCError() } }
 public var DCErrorDomain: String { get { Stub.answer(Behaviour.value("DeviceCheck.DCErrorDomain", []), "DeviceCheck.DCErrorDomain") } }

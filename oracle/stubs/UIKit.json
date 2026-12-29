@@ -11,7 +11,7 @@
   "UIKit.swiftinterface",
   "UIKit.synthesized.swift"
  ],
- "summary": "UIKit (whole): 1130 types, 11991 declarations written of 1149 types",
+ "summary": "UIKit (whole): 1130 types, 11985 declarations written of 1149 types",
  "whole": true,
  "used": 632,
  "dropped": {
@@ -126,6 +126,8 @@
   "NSAttributedString.init(data:options:documentAttributes:)": "missing argument for parameter 'attachment' in call",
   "NSAttributedString.init(fileURL:options:documentAttributes:)": "missing argument for parameter 'attachment' in call",
   "NSAttributedString.init(url:options:documentAttributes:)": "missing argument for parameter 'attachment' in call",
+  "NSDataAsset.init(name:)": "motu declares it (frameworks.json leave)",
+  "NSDataAsset.init(name:bundle:)": "motu declares it (frameworks.json leave)",
   "NSIndexPath.init(item:section:)": "cannot find '_stubValues' in scope",
   "NSIndexPath.init(row:section:)": "cannot find '_stubValues' in scope",
   "NSMutableParagraphStyle.tabStops": "property 'tabStops' with type '[NSTextTab]?' cannot override a property with type '[NSTextTab]'",
@@ -177,6 +179,7 @@
   "UIDocumentProperties.init(metadata:)": "cannot find type 'LPLinkMetadata' in scope",
   "UIDocumentProperties.metadata": "cannot find type 'LPLinkMetadata' in scope",
   "UIEdgeInsets.==(lhs:rhs:)": "invalid redeclaration of '=='",
+  "UIGestureRecognizer.state": "motu declares it (frameworks.json leave)",
   "UIGraphicsImageRenderer.init(bounds:format:)": "initializer does not override a designated initializer from its superclass",
   "UIGraphicsPDFRenderer.init(bounds:format:)": "initializer does not override a designated initializer from its superclass",
   "UIGraphicsPopContext()": "invalid redeclaration of 'UIGraphicsPopContext()'",
@@ -184,8 +187,14 @@
   "UIImage.ciImage": "cannot find type 'CIImage' in scope",
   "UIImage.init(ciImage:)": "cannot find type 'CIImage' in scope",
   "UIImage.init(ciImage:scale:orientation:)": "cannot find type 'CIImage' in scope",
-  "UIImage.init(imageLiteralResourceName:)": "'required' initializer must be declared directly in class 'UIImage' (not in an extension)",
+  "UIImage.init(imageLiteralResourceName:)": "motu declares it (frameworks.json leave)",
+  "UIImage.init(named:)": "motu declares it (frameworks.json leave)",
+  "UIImage.init(named:in:compatibleWith:)": "motu declares it (frameworks.json leave)",
+  "UIImage.init(named:in:with:)": "motu declares it (frameworks.json leave)",
   "UIImage.init(resource:)": "cannot find type 'DeveloperToolsSupport' in scope",
+  "UIImage.init(systemName:)": "motu declares it (frameworks.json leave)",
+  "UIImage.init(systemName:compatibleWith:)": "motu declares it (frameworks.json leave)",
+  "UIImage.init(systemName:withConfiguration:)": "motu declares it (frameworks.json leave)",
   "UIImagePickerController.delegate": "property 'delegate' with type '(any UIImagePickerControllerDelegate & UINavigationControllerDelegate)?' cannot override a property with type '(any UINavigationControllerDelegate)?'",
   "UIImageView.addSymbolEffect(_:options:animated:completion:)": "cannot find type 'SymbolEffectOptions' in scope",
   "UIImageView.removeAllSymbolEffects(options:animated:)": "cannot find type 'SymbolEffectOptions' in scope",
@@ -209,7 +218,6 @@
   "UIPopoverPresentationController.delegate": "property 'delegate' with type '(any UIPopoverPresentationControllerDelegate)?' cannot override a property with type '(any UIAdaptivePresentationControllerDelegate)?'",
   "UIPrintError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "UIScene.ConnectionOptions.cloudKitShareMetadata": "cannot find type 'CKShareMetadata' in scope",
-  "UIScene.ConnectionOptions.notificationResponse": "cannot find type 'UNNotificationResponse' in scope",
   "UISceneError.init(_nsError:)": "return from initializer without initializing all stored properties",
   "UISearchBar.searchBarStyle": "invalid redeclaration of 'searchBarStyle'",
   "UISearchBar.showsBookmarkButton": "invalid redeclaration of 'showsBookmarkButton'",
@@ -294,7 +302,6 @@
   "again: UIHoverStyle.init(shape:)": "invalid redeclaration of 'init(shape:)'",
   "again: UIHoverStyle.shape": "invalid redeclaration of 'shape'",
   "again: UIImage.baselineOffsetFromBottom": "invalid redeclaration of 'baselineOffsetFromBottom'",
-  "again: UIImage.init(imageLiteralResourceName:)": "invalid redeclaration of 'init(imageLiteralResourceName:)'",
   "again: UIImage.init(named:in:variableValue:configuration:)": "invalid redeclaration of 'init(named:in:variableValue:configuration:)'",
   "again: UIImage.init(systemName:variableValue:configuration:)": "invalid redeclaration of 'init(systemName:variableValue:configuration:)'",
   "again: UIImageWriteToSavedPhotosAlbum(_:_:_:_:)": "invalid redeclaration of 'UIImageWriteToSavedPhotosAlbum'",
@@ -409,7 +416,6 @@
   "extension CTTextAlignment": "cannot find type 'CTTextAlignment' in scope",
   "extension DeveloperToolsSupport.Preview": "cannot find type 'DeveloperToolsSupport' in scope",
   "extension Foundation.AttributedString.AdaptiveImageGlyph": "'AdaptiveImageGlyph' is not a member type of struct 'FoundationEssentials.AttributedString'",
-  "extension Preview": "cannot find type 'Preview' in scope",
-  "extension UNNotificationResponse": "cannot find type 'UNNotificationResponse' in scope"
+  "extension Preview": "cannot find type 'Preview' in scope"
  }
 }

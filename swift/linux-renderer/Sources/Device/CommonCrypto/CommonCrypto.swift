@@ -1,10 +1,9 @@
-// CommonCrypto's digests, computed (FIPS 180-4, RFC 1321). No ciphers: CCCrypt answers that it is not implemented.
+// CommonCrypto's digests, computed (FIPS 180-4, RFC 1321). Its MACs, keys and ciphers: Ciphers.swift.
 import Foundation
 
 public typealias CC_LONG = UInt32
-public typealias CCCryptorStatus = Int32
 public let CC_MD5_DIGEST_LENGTH: Int32 = 16, CC_SHA1_DIGEST_LENGTH: Int32 = 20, CC_SHA256_DIGEST_LENGTH: Int32 = 32
-public let kCCSuccess = 0, kCCUnimplemented = -4305
+public let CC_SHA224_DIGEST_LENGTH: Int32 = 28, CC_SHA384_DIGEST_LENGTH: Int32 = 48, CC_SHA512_DIGEST_LENGTH: Int32 = 64, CC_SHA256_BLOCK_BYTES: Int32 = 64, CC_SHA512_BLOCK_BYTES: Int32 = 128
 
 private func give(_ digest: [UInt8], _ md: UnsafeMutablePointer<UInt8>?) -> UnsafeMutablePointer<UInt8>? { digest.enumerated().forEach { md?[$0.offset] = $0.element }; return md }
 private func padded(_ data: UnsafeRawPointer?, _ len: CC_LONG, bigEndian: Bool) -> [UInt8] {

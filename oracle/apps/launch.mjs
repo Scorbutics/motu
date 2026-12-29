@@ -63,7 +63,7 @@ async function build(appsDir, work, apps, page = false) {
   const targets = [], cTargets = new Set(), described = [], entries = [], models = [], hostUses = [], modules = [];
   for (const app of apps) {
     const name = module(app), scratch = join(work, 'units', name); rmSync(scratch, { recursive: true, force: true }); mkdirSync(scratch, { recursive: true });
-    const { target: t, units, missing, error } = await appUnits(app, { appsDir, work: scratch, have, codegen: page ? resolve(process.env.MOTU_COREDATA_CODEGEN) : join(host, 'motu-coredata-codegen-tool') });
+    const { target: t, units, missing, plugins, error } = await appUnits(app, { appsDir, work: scratch, have, codegen: page ? resolve(process.env.MOTU_COREDATA_CODEGEN) : join(host, 'motu-coredata-codegen-tool'), swiftc });
     if (error) { console.error(`${app}: ${error}`); process.exit(2); }
     // Each module under a name of its own (`<App>_<Module>`): two apps bring two versions of one package, and
     // an app's Charts is not motu's. Its sources find it by alias.
@@ -76,6 +76,7 @@ async function build(appsDir, work, apps, page = false) {
     const managed = new Set(t.models.length ? [self] : []);
     // (C has no module alias: a C module keeps its name, one for every app.)
     const linkC = (u) => { if (cTargets.has(u.name)) return; cTargets.add(u.name); const to = join(work, 'Sources', `C_${u.name}`); cpSync(u.c.base, to, { recursive: true, filter: (f) => !/\/\.git(\/|$)/.test(f) });
+      if (u.c.system) { targets.push(`.systemLibrary(name: "${u.name}", path: "Sources/C_${u.name}")`); return; }
       const list = (l) => `[${l.map((x) => JSON.stringify(x)).join(', ')}]`;
       targets.push(`.target(name: "${u.name}", dependencies: ${list(u.c.needs.filter((n) => units.some((x) => x.name === n && x.c)))}, path: "Sources/C_${u.name}", exclude: ${list(u.c.exclude.filter((e) => existsSync(join(to, e))))}, publicHeadersPath: ${JSON.stringify(relative(u.c.base, u.c.include))}, cSettings: [${u.c.search.map((s) => `.headerSearchPath(${JSON.stringify(s)})`).join(', ')}])`); };
     for (const u of units) {
@@ -109,7 +110,7 @@ async function build(appsDir, work, apps, page = false) {
       }
       described.push({ name: as, of: own, uses: [...uses], defines: u.defines, modules: [...linked].map(([m, n]) => `${m}=${n}`), regex: !!(u.app && t.bareSlashRegex), app: !!u.app, coreData: !!(u.app && t.models.length) });
       const quoted = (l) => `[${[...l].map((x) => `"${x}"`).join(', ')}]`;
-      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted((u.features ?? []).flatMap((f) => f.split(' ')))})`);
+      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted([...(u.features ?? []).flatMap((f) => f.split(' ')), ...plugins.flatMap((p) => ['-load-plugin-library', p])])})`);
       // Its bundle: on iOS every resource is at the top of the app's folder.
       for (const r of u.resources) { const model = /^.*\.xcdatamodeld(?=\/|$)/.exec(r)?.[0]; if (model) { packaged.add(model); continue; } if (r.endsWith('.xcstrings')) { catalogs[u.app ? 'unshift' : 'push']({ file: r, table: basename(r, '.xcstrings') }); continue; } const lproj = /\/([\w-]+\.lproj)\//.exec(r)?.[1]; if (existsSync(r) && (!statSync(r).isDirectory() || r.endsWith('.xcassets'))) { const to = join(bundle, lproj ?? '', basename(r)); cpSync(r, existsSync(to) ? join(bundle, lproj ?? '', `${u.name}~${basename(r)}`) : to, { recursive: true }); } }
     }

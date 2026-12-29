@@ -718,6 +718,7 @@ public struct HKError: Hashable, Swift.Error {
         case errorNotPermissibleForGuestUserMode = 15
     }
 }
+extension HKError.Code { public static func ~= (code: HKError.Code, error: any Swift.Error) -> Bool { (error as? HKError)?.code == code } }
 extension HKError: StubDefault { public static var stubDefault: HKError { HKError() } }
 public enum HKUpdateFrequency: Int, @unchecked Sendable {
     case immediate = 1

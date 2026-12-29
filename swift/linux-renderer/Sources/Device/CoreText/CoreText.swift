@@ -82,6 +82,22 @@ public func CTFramesetterSuggestFrameSizeWithConstraints(_ setter: CTFramesetter
 public func CTFrameGetPath(_ frame: CTFrame) -> CGPath { frame.path }
 public func CTFrameGetStringRange(_ frame: CTFrame) -> CFRange { CFRange(location: frame.start, length: frame.string.length) }
 public func CTFrameGetVisibleStringRange(_ frame: CTFrame) -> CFRange { CFRange(location: frame.start, length: frame.visible.length) }
+extension CTFrame {
+    /// Its lines, as its width breaks them, and where each begins in the string it shows.
+    var broken: [(line: CTLine, at: Int)] {
+        let shown = visible, setter = CTTypesetter(shown), width = Double(path.boundingBoxOfPath.width); var out: [(line: CTLine, at: Int)] = [], at = 0
+        while at < shown.length { let n = max(1, CTTypesetterSuggestLineBreak(setter, at, width)); out.append((line: CTTypesetterCreateLine(setter, CFRange(location: at, length: n)), at: at)); at += n }
+        return out
+    }
+}
+public func CTFrameGetLines(_ frame: CTFrame) -> NSArray { NSArray(array: frame.broken.map { $0.line }) }
+/// Each line's baseline from the bottom of the frame's path, y going up.
+public func CTFrameGetLineOrigins(_ frame: CTFrame, _ range: CFRange, _ origins: UnsafeMutablePointer<CGPoint>) {
+    let lines = frame.broken, box = frame.path.boundingBoxOfPath; var top = box.height, all: [CGPoint] = []
+    for (line, _) in lines { all.append(CGPoint(x: 0, y: top - (line.metrics?.ascent ?? line.size.height))); top -= line.size.height }
+    let from = max(0, range.location), count = range.length <= 0 ? all.count - from : min(range.length, all.count - from)
+    for i in 0..<max(0, count) { origins[i] = all[from + i] }
+}
 /// Core Text's y goes up: in a view's context an app turns it over first, and this turns it back.
 public func CTFrameDraw(_ frame: CTFrame, _ context: CGContext) {
     let box = frame.path.boundingBoxOfPath

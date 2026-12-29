@@ -233,6 +233,7 @@ public struct NFCReaderError: Hashable, Swift.Error {
         case ndefReaderSessionErrorZeroLengthMessage = 403
     }
 }
+extension NFCReaderError.Code { public static func ~= (code: NFCReaderError.Code, error: any Swift.Error) -> Bool { (error as? NFCReaderError)?.code == code } }
 extension NFCReaderError: StubDefault { public static var stubDefault: NFCReaderError { NFCReaderError() } }
 public protocol NFCReaderSessionProtocol: AnyObject {
     var isReady: Bool { get }

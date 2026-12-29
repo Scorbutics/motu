@@ -63,6 +63,7 @@ public struct CSSearchQueryError: Hashable, Swift.Error {
         case cancelled = -2003
     }
 }
+extension CSSearchQueryError.Code { public static func ~= (code: CSSearchQueryError.Code, error: any Swift.Error) -> Bool { (error as? CSSearchQueryError)?.code == code } }
 extension CSSearchQueryError: StubDefault { public static var stubDefault: CSSearchQueryError { CSSearchQueryError() } }
 open class CSSearchQueryContext: NSObject {
     public let _stubValues = StubValues()
@@ -144,6 +145,7 @@ public struct CSIndexError: Hashable, Swift.Error {
         case mismatchedClientState = -1006
     }
 }
+extension CSIndexError.Code { public static func ~= (code: CSIndexError.Code, error: any Swift.Error) -> Bool { (error as? CSIndexError)?.code == code } }
 extension CSIndexError: StubDefault { public static var stubDefault: CSIndexError { CSIndexError() } }
 open class CSSearchableIndex: NSObject {
     public let _stubValues = StubValues()

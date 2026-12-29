@@ -65,6 +65,7 @@ public struct MPError: Hashable, Swift.Error {
         case requestTimedOut = 7
     }
 }
+extension MPError.Code { public static func ~= (code: MPError.Code, error: any Swift.Error) -> Bool { (error as? MPError)?.code == code } }
 extension MPError: StubDefault { public static var stubDefault: MPError { MPError() } }
 open class MPMediaEntity: NSObject {
     public let _stubValues = StubValues()

@@ -232,6 +232,15 @@ extension CGContext { public func drawPDFPage(_ page: CGPDFPage) {} }
 public func CGAffineTransformMake(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat, _ tx: CGFloat, _ ty: CGFloat) -> CGAffineTransform { CGAffineTransform(a: a, b: b, c: c, d: d, tx: tx, ty: ty) }
 public func CGAffineTransformMakeTranslation(_ tx: CGFloat, _ ty: CGFloat) -> CGAffineTransform { CGAffineTransform(translationX: tx, y: ty) }
 public func CGAffineTransformMakeScale(_ sx: CGFloat, _ sy: CGFloat) -> CGAffineTransform { CGAffineTransform(scaleX: sx, y: sy) }
+public func CGAffineTransformConcat(_ a: CGAffineTransform, _ b: CGAffineTransform) -> CGAffineTransform { a.concatenating(b) }
+public func CGAffineTransformInvert(_ t: CGAffineTransform) -> CGAffineTransform { t.inverted() }
+public func CGAffineTransformTranslate(_ t: CGAffineTransform, _ x: CGFloat, _ y: CGFloat) -> CGAffineTransform { t.translatedBy(x: x, y: y) }
+public func CGAffineTransformScale(_ t: CGAffineTransform, _ x: CGFloat, _ y: CGFloat) -> CGAffineTransform { t.scaledBy(x: x, y: y) }
+public func CGAffineTransformRotate(_ t: CGAffineTransform, _ angle: CGFloat) -> CGAffineTransform { t.rotated(by: angle) }
+public func CGAffineTransformIsIdentity(_ t: CGAffineTransform) -> Bool { t == .identity }
+public func CGPointApplyAffineTransform(_ p: CGPoint, _ t: CGAffineTransform) -> CGPoint { p.applying(t) }
+public func CGSizeApplyAffineTransform(_ s: CGSize, _ t: CGAffineTransform) -> CGSize { s.applying(t) }
+public func CGRectApplyAffineTransform(_ r: CGRect, _ t: CGAffineTransform) -> CGRect { r.applying(t) }
 public func CGAffineTransformMakeRotation(_ angle: CGFloat) -> CGAffineTransform { CGAffineTransform(rotationAngle: angle) }
 
 extension CGPath {
@@ -265,6 +274,18 @@ extension CGPath {
     }
 }
 
+extension CGColorSpace {
+    /// The names of greys lit otherwise, which nothing is drawn in here.
+    private static func named(_ name: String) -> CoreFoundation.CFString { CFStringCreateWithCString(nil, name, CFStringBuiltInEncodings.UTF8.rawValue)! }
+    public class var linearGray: CoreFoundation.CFString { named("kCGColorSpaceLinearGray") }
+    public class var extendedGray: CoreFoundation.CFString { named("kCGColorSpaceExtendedGray") }
+    public class var extendedLinearGray: CoreFoundation.CFString { named("kCGColorSpaceExtendedLinearGray") }
+}
+extension CGColor {
+    public convenience init(genericCMYKCyan cyan: CGFloat, magenta: CGFloat, yellow: CGFloat, black: CGFloat, alpha: CGFloat) {
+        self.init(srgbRed: (1 - cyan) * (1 - black), green: (1 - magenta) * (1 - black), blue: (1 - yellow) * (1 - black), alpha: alpha)
+    }
+}
 extension CGColorSpace {
     /// By a name an app writes itself: its `CFString` is Foundation's.
     public convenience init?(name: NSString) {

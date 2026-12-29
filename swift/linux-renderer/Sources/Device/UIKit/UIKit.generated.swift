@@ -21,6 +21,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+import UserNotifications
 @_exported import MotuQuartzCore
 @_exported import MotuCoreGraphics
 
@@ -1258,11 +1259,10 @@ public enum NSTextWritingDirection: Int, @unchecked Sendable {
     case embedding = 0
     case override = 2
 }
-open class NSDataAsset: NSObject, @unchecked Sendable {
+open class NSDataAsset: NSObject, @unchecked Sendable { public init?(name: NSDataAssetName, bundle: Bundle) { super.init(); guard DataAsset.file(name) != nil else { return nil }; _stubValues.set("NSDataAsset.name", name as NSDataAssetName) }
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { NSDataAsset() } }
-    public init?(name: NSDataAssetName, bundle: Bundle) { super.init(); guard DataAsset.file(name) != nil else { return nil }; _stubValues.set("NSDataAsset.name", name as NSDataAssetName) }
     open var name: NSDataAssetName { get { _stubValues.get("NSDataAsset.name", "UIKit.NSDataAsset.name", Behaviour.value("UIKit.NSDataAsset.name", [self])) } }
     open var data: Data { get { _stubValues.get("NSDataAsset.data", "UIKit.NSDataAsset.data", Behaviour.value("UIKit.NSDataAsset.data", [self])) } }
     open var typeIdentifier: String { get { _stubValues.get("NSDataAsset.typeIdentifier", "UIKit.NSDataAsset.typeIdentifier", Behaviour.value("UIKit.NSDataAsset.typeIdentifier", [self])) } }
@@ -5324,6 +5324,7 @@ public struct UIDocumentBrowserError: Hashable, Swift.Error {
         case noLocationAvailable = 2
     }
 }
+extension UIDocumentBrowserError.Code { public static func ~= (code: UIDocumentBrowserError.Code, error: any Swift.Error) -> Bool { (error as? UIDocumentBrowserError)?.code == code } }
 extension UIDocumentBrowserError: StubDefault { public static var stubDefault: UIDocumentBrowserError { UIDocumentBrowserError() } }
 open class UIDocumentBrowserViewController: UIViewController {
     public override init() { super.init() }
@@ -6412,7 +6413,7 @@ public enum NSRectAlignment: Int, @unchecked Sendable {
     case trailing = 7
     case topTrailing = 8
 }
-@preconcurrency @MainActor open class UIGestureRecognizer: NSObject {
+@preconcurrency @MainActor open class UIGestureRecognizer: NSObject { open var state: UIGestureRecognizer.State { get { _stubValues.get("UIGestureRecognizer.state", "UIKit.UIGestureRecognizer.state", Behaviour.value("UIKit.UIGestureRecognizer.state", [self])) } set { _stubValues.set("UIGestureRecognizer.state", newValue); Behaviour.call("UIKit.UIGestureRecognizer.state=", [self, newValue]) } }; open func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {}; open func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {}; open func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {}; open func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {}; open func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent) {}; open func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent) {}; open func ignore(_ touch: UITouch, for event: UIEvent) {}; open func reset() {}; open func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { true }; open func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { true }; open func shouldRequireFailure(of otherGestureRecognizer: UIGestureRecognizer) -> Bool { false }; open func shouldBeRequiredToFail(by otherGestureRecognizer: UIGestureRecognizer) -> Bool { false }
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { UIGestureRecognizer() } }
@@ -6420,19 +6421,6 @@ public enum NSRectAlignment: Int, @unchecked Sendable {
     public convenience init?(coder: NSCoder) { self.init(); Behaviour.call("UIKit.UIGestureRecognizer.init(coder:)", [self, coder]) }
     open func addTarget(_ target: Any, action: Selector) { Behaviour.call("UIKit.UIGestureRecognizer.addTarget(_:action:)", [self, target, action]) }
     open func removeTarget(_ target: Any?, action: Selector?) { Behaviour.call("UIKit.UIGestureRecognizer.removeTarget(_:action:)", [self, target, action]) }
-    open var state: UIGestureRecognizer.State { get { _stubValues.get("UIGestureRecognizer.state", "UIKit.UIGestureRecognizer.state", Behaviour.value("UIKit.UIGestureRecognizer.state", [self])) } set { _stubValues.set("UIGestureRecognizer.state", newValue); Behaviour.call("UIKit.UIGestureRecognizer.state=", [self, newValue]) } }
-    open func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {}
-    open func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {}
-    open func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {}
-    open func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {}
-    open func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
-    open func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent) {}
-    open func ignore(_ touch: UITouch, for event: UIEvent) {}
-    open func reset() {}
-    open func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { true }
-    open func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { true }
-    open func shouldRequireFailure(of otherGestureRecognizer: UIGestureRecognizer) -> Bool { false }
-    open func shouldBeRequiredToFail(by otherGestureRecognizer: UIGestureRecognizer) -> Bool { false }
     open var delegate: (any UIGestureRecognizerDelegate)? { get { _stubValues.get("UIGestureRecognizer.delegate", "UIKit.UIGestureRecognizer.delegate", Behaviour.value("UIKit.UIGestureRecognizer.delegate", [self])) } set { _stubValues.set("UIGestureRecognizer.delegate", newValue); Behaviour.call("UIKit.UIGestureRecognizer.delegate=", [self, newValue]) } }
     open var isEnabled: Bool { get { _stubValues.get("UIGestureRecognizer.isEnabled", "UIKit.UIGestureRecognizer.isEnabled", Behaviour.value("UIKit.UIGestureRecognizer.isEnabled", [self])) } set { _stubValues.set("UIGestureRecognizer.isEnabled", newValue); Behaviour.call("UIKit.UIGestureRecognizer.isEnabled=", [self, newValue]) } }
     open var view: UIView? { get { _stubValues.get("UIGestureRecognizer.view", "UIKit.UIGestureRecognizer.view", Behaviour.value("UIKit.UIGestureRecognizer.view", [self])) } }
@@ -6607,17 +6595,10 @@ open class UIHoverGestureRecognizer: UIGestureRecognizer {
     @MainActor @preconcurrency public var shape: UIShape? { get { _stubValues.get("UIHoverStyle.shape", "UIKit.UIHoverStyle.shape", Behaviour.value("UIKit.UIHoverStyle.shape", [self])) } set { _stubValues.set("UIHoverStyle.shape", newValue); Behaviour.call("UIKit.UIHoverStyle.shape=", [self, newValue]) } }
 }
 extension UIHoverStyle: _StubMakeable {}
-open class UIImage: NSObject, @unchecked Sendable {
+open class UIImage: NSObject, @unchecked Sendable { public init?(systemName name: String) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:)", [self, name]) }; public init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:withConfiguration:)", [self, name, configuration]) }; public init?(systemName name: String, compatibleWith traitCollection: UITraitCollection?) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:compatibleWith:)", [self, name, traitCollection]) }; public init?(named name: String) { super.init(); guard NamedImages.exists(name, nil) else { return nil }; Behaviour.call("UIKit.UIImage.init(named:)", [self, name]) }; public init?(named name: String, in bundle: Bundle?, with configuration: UIImage.Configuration?) { super.init(); guard NamedImages.exists(name, bundle) else { return nil }; Behaviour.call("UIKit.UIImage.init(named:in:with:)", [self, name, bundle, configuration]) }; public init?(named name: String, in bundle: Bundle?, compatibleWith traitCollection: UITraitCollection?) { super.init(); guard NamedImages.exists(name, bundle) else { return nil }; Behaviour.call("UIKit.UIImage.init(named:in:compatibleWith:)", [self, name, bundle, traitCollection]) }; public required convenience init(imageLiteralResourceName name: String) { self.init(named: name)! }
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { UIImage() } }
-    public required convenience init(imageLiteralResourceName name: String) { self.init(named: name)! }
-    public init?(systemName name: String) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:)", [self, name]) }
-    public init?(systemName name: String, withConfiguration configuration: UIImage.Configuration?) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:withConfiguration:)", [self, name, configuration]) }
-    public init?(systemName name: String, compatibleWith traitCollection: UITraitCollection?) { super.init(); guard SymbolNames.exists(name) else { return nil }; Behaviour.call("UIKit.UIImage.init(systemName:compatibleWith:)", [self, name, traitCollection]) }
-    public init?(named name: String) { super.init(); guard NamedImages.exists(name, nil) else { return nil }; Behaviour.call("UIKit.UIImage.init(named:)", [self, name]) }
-    public init?(named name: String, in bundle: Bundle?, with configuration: UIImage.Configuration?) { super.init(); guard NamedImages.exists(name, bundle) else { return nil }; Behaviour.call("UIKit.UIImage.init(named:in:with:)", [self, name, bundle, configuration]) }
-    public init?(named name: String, in bundle: Bundle?, compatibleWith traitCollection: UITraitCollection?) { super.init(); guard NamedImages.exists(name, bundle) else { return nil }; Behaviour.call("UIKit.UIImage.init(named:in:compatibleWith:)", [self, name, bundle, traitCollection]) }
     public init?(contentsOfFile path: String) { super.init(); Behaviour.call("UIKit.UIImage.init(contentsOfFile:)", [self, path]) }
     public init?(data: Data) { super.init(); Behaviour.call("UIKit.UIImage.init(data:)", [self, data]) }
     public init?(data: Data, scale: CGFloat) { super.init(); _stubValues.set("UIImage.scale", scale as CGFloat); Behaviour.call("UIKit.UIImage.init(data:scale:)", [self, data, scale]) }
@@ -8559,7 +8540,7 @@ extension UIAdaptivePresentationControllerDelegate {
     public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { Behaviour.call("UIKit.UIAdaptivePresentationControllerDelegate.presentationControllerDidDismiss(_:)", [presentationController]) }
     public func presentationControllerDidAttemptToDismiss(_ presentationController: UIPresentationController) { Behaviour.call("UIKit.UIAdaptivePresentationControllerDelegate.presentationControllerDidAttemptToDismiss(_:)", [presentationController]) }
 }
-@preconcurrency @MainActor open class UIPresentationController: NSObject, UIAppearanceContainer, UITraitEnvironment, UIContentContainer, UIFocusEnvironment {
+@preconcurrency @MainActor open class UIPresentationController: NSObject, UIAppearanceContainer, UITraitEnvironment, UIContentContainer, UIFocusEnvironment { open func preferredContentSizeDidChange(forChildContentContainer container: any UIContentContainer) { Behaviour.call("UIKit.UIContentContainer.preferredContentSizeDidChange(forChildContentContainer:)", [container]) }; open func systemLayoutFittingSizeDidChange(forChildContentContainer container: any UIContentContainer) { Behaviour.call("UIKit.UIContentContainer.systemLayoutFittingSizeDidChange(forChildContentContainer:)", [container]) }; open func size(forChildContentContainer container: any UIContentContainer, withParentContainerSize parentSize: CGSize) -> CGSize { Stub.answer(Behaviour.value("UIKit.UIContentContainer.size(forChildContentContainer:withParentContainerSize:)", [container, parentSize]), "UIKit.UIContentContainer.size(forChildContentContainer:withParentContainerSize:)") }; open func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) { Behaviour.call("UIKit.UIContentContainer.viewWillTransition(to:with:)", [size, coordinator]) }; open func willTransition(to newCollection: UITraitCollection, with coordinator: any UIViewControllerTransitionCoordinator) { Behaviour.call("UIKit.UIContentContainer.willTransition(to:with:)", [newCollection, coordinator]) }
     public let _stubValues = StubValues()
     public override init() { super.init() }
     nonisolated open class func _stubMake() -> Any { Stub.made { UIPresentationController() } }
@@ -8673,6 +8654,7 @@ public struct UIPrintError: Hashable, Swift.Error {
         case jobFailed = 4
     }
 }
+extension UIPrintError.Code { public static func ~= (code: UIPrintError.Code, error: any Swift.Error) -> Bool { (error as? UIPrintError)?.code == code } }
 extension UIPrintError: StubDefault { public static var stubDefault: UIPrintError { UIPrintError() } }
 @preconcurrency @MainActor open class UIPrintFormatter: NSObject {
     public let _stubValues = StubValues()
@@ -9230,6 +9212,7 @@ extension UIResponder: _StubMakeable {}
         open var sourceApplication: String? { get { _stubValues.get("UIScene.ConnectionOptions.sourceApplication", "UIKit.UIScene.ConnectionOptions.sourceApplication", Behaviour.value("UIKit.UIScene.ConnectionOptions.sourceApplication", [self])) } }
         open var handoffUserActivityType: String? { get { _stubValues.get("UIScene.ConnectionOptions.handoffUserActivityType", "UIKit.UIScene.ConnectionOptions.handoffUserActivityType", Behaviour.value("UIKit.UIScene.ConnectionOptions.handoffUserActivityType", [self])) } }
         open var userActivities: Set<NSUserActivity> { get { _stubValues.get("UIScene.ConnectionOptions.userActivities", "UIKit.UIScene.ConnectionOptions.userActivities", Behaviour.value("UIKit.UIScene.ConnectionOptions.userActivities", [self])) } }
+        open var notificationResponse: UNNotificationResponse? { get { _stubValues.get("UIScene.ConnectionOptions.notificationResponse", "UIKit.UIScene.ConnectionOptions.notificationResponse", Behaviour.value("UIKit.UIScene.ConnectionOptions.notificationResponse", [self])) } }
         open var shortcutItem: UIApplicationShortcutItem? { get { _stubValues.get("UIScene.ConnectionOptions.shortcutItem", "UIKit.UIScene.ConnectionOptions.shortcutItem", Behaviour.value("UIKit.UIScene.ConnectionOptions.shortcutItem", [self])) } }
     }
     @preconcurrency @MainActor open class ActivationRequestOptions: NSObject {
@@ -9326,6 +9309,7 @@ public struct UISceneError: Hashable, Swift.Error {
         case geometryRequestDenied = 101
     }
 }
+extension UISceneError.Code { public static func ~= (code: UISceneError.Code, error: any Swift.Error) -> Bool { (error as? UISceneError)?.code == code } }
 extension UISceneError: StubDefault { public static var stubDefault: UISceneError { UISceneError() } }
 @preconcurrency @MainActor open class UISceneDestructionRequestOptions: NSObject {
     public let _stubValues = StubValues()
@@ -15251,3 +15235,6 @@ extension UIWindowScene.ActivationInteraction {
     public typealias ConfigurationProvider = (UIWindowScene.ActivationInteraction, CGPoint) -> UIWindowScene.ActivationConfiguration?
 }
 public func UIWritingToolsCoordinatorTextAnimationDebugDescription(_ animationType: UIWritingToolsCoordinator.TextAnimation) -> String { Stub.answer(Behaviour.value("UIKit.UIWritingToolsCoordinatorTextAnimationDebugDescription(_:)", [animationType]), "UIKit.UIWritingToolsCoordinatorTextAnimationDebugDescription(_:)") }
+extension UNNotificationResponse {
+    open var targetScene: UIScene? { get { _stubValues.get("UNNotificationResponse.targetScene", "UIKit.UNNotificationResponse.targetScene", Behaviour.value("UIKit.UNNotificationResponse.targetScene", [self])) } }
+}

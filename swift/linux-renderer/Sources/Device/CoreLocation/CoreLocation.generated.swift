@@ -119,6 +119,7 @@ public struct CLError: Hashable, Swift.Error {
         case historicalLocationError = 19
     }
 }
+extension CLError.Code { public static func ~= (code: CLError.Code, error: any Swift.Error) -> Bool { (error as? CLError)?.code == code } }
 extension CLError: StubDefault { public static var stubDefault: CLError { CLError() } }
 open class CLGeocoder: NSObject {
     public let _stubValues = StubValues()
@@ -344,6 +345,7 @@ public struct CLLocationPushServiceError: Hashable, Swift.Error {
         case unsupportedPlatform = 4
     }
 }
+extension CLLocationPushServiceError.Code { public static func ~= (code: CLLocationPushServiceError.Code, error: any Swift.Error) -> Bool { (error as? CLLocationPushServiceError)?.code == code } }
 extension CLLocationPushServiceError: StubDefault { public static var stubDefault: CLLocationPushServiceError { CLLocationPushServiceError() } }
 public protocol CLLocationPushServiceExtension: AnyObject {
     func didReceiveLocationPushPayload(_ payload: [String : Any], completion: @escaping () -> Void)

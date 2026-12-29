@@ -180,6 +180,7 @@ public struct LAError: Hashable, Swift.Error {
         public static var companionNotAvailable: LAError.Code { get { Stub.statics.get("LAError.Code.companionNotAvailable", "LocalAuthentication.LAError.Code.companionNotAvailable", Behaviour.value("LocalAuthentication.LAError.Code.companionNotAvailable", [])) } }
     }
 }
+extension LAError.Code { public static func ~= (code: LAError.Code, error: any Swift.Error) -> Bool { (error as? LAError)?.code == code } }
 extension LAError: StubDefault { public static var stubDefault: LAError { LAError() } }
 open class LAPersistedRight: LARight {
     nonisolated open override class func _stubMake() -> Any { Stub.made { LAPersistedRight() } }

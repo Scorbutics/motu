@@ -71,3 +71,12 @@ public func SecTrustGetCertificateAtIndex(_ trust: SecTrust, _ ix: CFIndex) -> S
 }
 public func SecTrustCopyKey(_ trust: SecTrust) -> SecKey? { nil }
 public func SecTrustCopyPublicKey(_ trust: SecTrust) -> SecKey? { nil }
+
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+extension URLCredential {
+    /// A certificate of the client's: no server here asks for one.
+    public convenience init(identity: SecIdentity, certificates: [Any]?, persistence: URLCredential.Persistence) { self.init(user: "", password: "", persistence: persistence) }
+}
+#endif
+public func SecIdentityGetTypeID() -> UInt { 1 }

@@ -37,6 +37,10 @@ extension ProductView {
     public init(id: Product.ID, prefersPromotionalIcon: Bool = false, @ViewBuilder icon: () -> Icon, @ViewBuilder placeholderIcon: () -> PlaceholderIcon) { self.init(product: nil, icon: icon()) }
 }
 
+extension ProductView where Icon == ProductViewStyleConfiguration.Icon, PlaceholderIcon == EmptyView {
+    public init(_ configuration: ProductViewStyleConfiguration) { self.init(product: configuration.product, icon: configuration.icon) }
+}
+
 public struct StoreView<Icon: View, PlaceholderIcon: View>: View {
     public var body: some View { NothingToSell(title: "Store Unavailable", text: "No products are available in the current storefront.") }
 }
@@ -47,6 +51,10 @@ extension StoreView where Icon == EmptyView, PlaceholderIcon == EmptyView {
 extension StoreView where PlaceholderIcon == EmptyView {
     public init(ids: some Collection<Product.ID>, prefersPromotionalIcon: Bool = false, @ViewBuilder icon: @escaping (Product) -> Icon) {}
     public init(products: some Collection<Product>, prefersPromotionalIcon: Bool = false, @ViewBuilder icon: @escaping (Product) -> Icon) {}
+}
+extension StoreView {
+    public init(ids: some Collection<Product.ID>, prefersPromotionalIcon: Bool = false, @ViewBuilder icon: @escaping (Product) -> Icon, @ViewBuilder placeholderIcon: () -> PlaceholderIcon) {}
+    public init(products: some Collection<Product>, prefersPromotionalIcon: Bool = false, @ViewBuilder icon: @escaping (Product) -> Icon, @ViewBuilder placeholderIcon: () -> PlaceholderIcon) {}
 }
 
 public struct SubscriptionStoreView<Content: View>: View {
@@ -59,10 +67,10 @@ public struct SubscriptionStoreView<Content: View>: View {
         }
     }
 }
-extension SubscriptionStoreView where Content == EmptyView {
-    public init(groupID: String, visibleRelationships: Product.SubscriptionRelationship = .all) { marketing = EmptyView() }
-    public init(productIDs: some Collection<Product.ID>) { marketing = EmptyView() }
-    public init(subscriptions: some Collection<Product>) { marketing = EmptyView() }
+extension SubscriptionStoreView where Content == AutomaticSubscriptionStoreMarketingContent {
+    public init(groupID: String, visibleRelationships: Product.SubscriptionRelationship = .all) { marketing = AutomaticSubscriptionStoreMarketingContent() }
+    public init(productIDs: some Collection<Product.ID>) { marketing = AutomaticSubscriptionStoreMarketingContent() }
+    public init(subscriptions: some Collection<Product>) { marketing = AutomaticSubscriptionStoreMarketingContent() }
 }
 extension SubscriptionStoreView {
     public init(groupID: String, visibleRelationships: Product.SubscriptionRelationship = .all, @ViewBuilder marketingContent: () -> Content) { marketing = marketingContent() }
@@ -70,10 +78,10 @@ extension SubscriptionStoreView {
     public init(subscriptions: some Collection<Product>, @ViewBuilder marketingContent: () -> Content) { marketing = marketingContent() }
 }
 
-public final class AutomaticProductViewStyle: ProductViewStyle { public init() {}; public func makeBody(configuration: Configuration) -> some View { EmptyView() } }
-public final class CompactProductViewStyle: ProductViewStyle { public init() {}; public func makeBody(configuration: Configuration) -> some View { EmptyView() } }
-public final class RegularProductViewStyle: ProductViewStyle { public init() {}; public func makeBody(configuration: Configuration) -> some View { EmptyView() } }
-public final class LargeProductViewStyle: ProductViewStyle { public init() {}; public func makeBody(configuration: Configuration) -> some View { EmptyView() } }
+public struct AutomaticProductViewStyle: ProductViewStyle { public init() {}; public func makeBody(configuration: Configuration) -> some View { EmptyView() } }
+public struct CompactProductViewStyle: ProductViewStyle { public init() {}; public func makeBody(configuration: Configuration) -> some View { EmptyView() } }
+public struct RegularProductViewStyle: ProductViewStyle { public init() {}; public func makeBody(configuration: Configuration) -> some View { EmptyView() } }
+public struct LargeProductViewStyle: ProductViewStyle { public init() {}; public func makeBody(configuration: Configuration) -> some View { EmptyView() } }
 extension ProductViewStyle where Self == AutomaticProductViewStyle { @MainActor public static var automatic: AutomaticProductViewStyle { AutomaticProductViewStyle() } }
 extension ProductViewStyle where Self == CompactProductViewStyle { @MainActor public static var compact: CompactProductViewStyle { CompactProductViewStyle() } }
 extension ProductViewStyle where Self == RegularProductViewStyle { @MainActor public static var regular: RegularProductViewStyle { RegularProductViewStyle() } }

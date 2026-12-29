@@ -54,10 +54,10 @@ open class NSManagedObjectModel: NSObject {
     func link() {
         let byName = entitiesByName
         for entity in entities {
-            entity.superentity = entity.parentName.flatMap { byName[$0] }
+            if let name = entity.parentName { entity.superentity = byName[name] }
             for relationship in entity.relationshipsByName.values {
-                relationship.destinationEntity = relationship.destinationName.flatMap { byName[$0] }
-                relationship.inverseRelationship = relationship.inverseName.flatMap { relationship.destinationEntity?.relationshipsByName[$0] }
+                if let name = relationship.destinationName { relationship.destinationEntity = byName[name] }
+                if let name = relationship.inverseName { relationship.inverseRelationship = relationship.destinationEntity?.relationshipsByName[name] }
             }
         }
         for entity in entities { entity.subentities = entities.filter { $0.superentity === entity } }
@@ -73,7 +73,17 @@ open class NSEntityDescription: NSObject {
     public internal(set) weak var superentity: NSEntityDescription?
     public internal(set) var subentities: [NSEntityDescription] = []
     var parentName: String?
-    public var properties: [NSPropertyDescription] { Array(attributesByName.values) + Array(relationshipsByName.values) }
+    /// Setting them is how a model made in code says what an entity has.
+    public var properties: [NSPropertyDescription] {
+        get { Array(attributesByName.values) + Array(relationshipsByName.values) }
+        set {
+            attributesByName = [:]; relationshipsByName = [:]
+            for property in newValue {
+                if let attribute = property as? NSAttributeDescription { attributesByName[attribute.name] = attribute }
+                if let relationship = property as? NSRelationshipDescription { relationshipsByName[relationship.name] = relationship }
+            }
+        }
+    }
     public var propertiesByName: [String: NSPropertyDescription] {
         var all: [String: NSPropertyDescription] = attributesByName
         for (key, value) in relationshipsByName { all[key] = value }
@@ -113,8 +123,8 @@ open class NSAttributeDescription: NSPropertyDescription {
 
 open class NSRelationshipDescription: NSPropertyDescription {
     public enum DeleteRule: UInt, Sendable { case noActionDeleteRule, nullifyDeleteRule, cascadeDeleteRule, denyDeleteRule }
-    public internal(set) weak var destinationEntity: NSEntityDescription?
-    public internal(set) weak var inverseRelationship: NSRelationshipDescription?
+    public weak var destinationEntity: NSEntityDescription?
+    public weak var inverseRelationship: NSRelationshipDescription?
     public var deleteRule: DeleteRule = .nullifyDeleteRule
     public var maxCount = 1
     public var minCount = 0
@@ -261,3 +271,6 @@ enum ModelFile {
         }
     }
 }
+
+public typealias NSAttributeType = NSAttributeDescription.AttributeType
+public typealias NSDeleteRule = NSRelationshipDescription.DeleteRule

@@ -527,6 +527,7 @@ public struct MLModelError: Hashable, Swift.Error {
         case predictionCancelled = 11
     }
 }
+extension MLModelError.Code { public static func ~= (code: MLModelError.Code, error: any Swift.Error) -> Bool { (error as? MLModelError)?.code == code } }
 extension MLModelError: StubDefault { public static var stubDefault: MLModelError { MLModelError() } }
 public struct MLModelMetadataKey: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String

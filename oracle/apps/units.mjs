@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { intentClasses } from './intents.mjs';
+import { macroLibrary, macrosNamed } from './macros.mjs';
 import { manifest, packageModules, sources } from './packages.mjs';
 import { moduleSources, importsOf, linuxSource } from './sources.mjs';
 import { appTargets, libraryTargets, walk } from './xcode.mjs';
@@ -41,7 +42,7 @@ export function assetSymbols(catalogs, bundle, extensions) {
   const spaced = (dir) => { try { return JSON.parse(readFileSync(join(dir, 'Contents.json'), 'utf8')).properties?.['provides-namespace'] === true; } catch { return false; } };
   const visit = (dir, path) => { for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (!e.isDirectory()) continue;
-    const m = /^(.+)\.(colorset|imageset)$/.exec(e.name);
+    const m = /^(.+)\.(colorset|imageset)$/.exec(e.name.replace(/\.symbolset$/, '.imageset'));
     if (m) { const name = member(m[1], m[2]); if (!name) continue; let t = found[m[2]]; for (const p of path) { if (!t.under.has(type(p))) t.under.set(type(p), tree()); t = t.under.get(type(p)); } 
       // Two assets may ask for one name (`AccentColor` and `accent`): it is the one's whose own name it is.
       if (!t.names.has(name) || name === m[1]) t.names.set(name, [...path, m[1]].join('/')); }
@@ -64,8 +65,9 @@ export function assetSymbols(catalogs, bundle, extensions) {
 }
 
 /** Every module of the app, written into <work>/<module>: `units`, the app's own the one with `app`, in the
- *  order they are compiled. `have`: the modules there already. `codegen`: motu-coredata-codegen. */
-export async function appUnits(app, { appsDir, work, have, codegen }) {
+ *  order they are compiled. `have`: the modules there already. `codegen`: motu-coredata-codegen. `plugins`: the libraries of
+ *  the macros they use, which the compiler `swiftc` loads. */
+export async function appUnits(app, { appsDir, work, have, codegen, swiftc }) {
   const root = join(appsDir, app.replace('/', '__'));
   const projects = []; walk(root, (p, dir) => { if (!dir) return; if (/\/(Pods|Carthage)$/.test(p)) return false; if (p.endsWith('.xcodeproj')) { if (existsSync(join(p, 'project.pbxproj'))) projects.push(p); return false; } });
   // The largest of those that make their window in Swift: a storyboard, which is not read here, opens nothing.
@@ -93,10 +95,11 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
 
   // The app's local packages, and the package an example app is the example of: each target its manifest names, else each
   // Sources/<Module>.
+  const macros = new Map();
   const units = [], cUnit = (name, c, more = {}) => ({ name, files: [], resources: [], defines: [], c, imports: new Map(c.needs.map((n) => [n, 1])), ...more });
   walk(root, (p, dir) => { if (dir) return !/\/(Pods|Carthage)$/.test(p); if (basename(p) !== 'Package.swift') return;
     const given = new Set();
-    for (const t of manifest(readFileSync(p, 'utf8')).targets) { const id = identifier(t.name), s = sources(dirname(p), t); if (s.why || units.some((u) => u.name === id)) continue;
+    for (const t of manifest(readFileSync(p, 'utf8')).targets) { const id = identifier(t.name), s = sources(dirname(p), t); if (s.macro) macros.set(id, { ...s.macro, from: 'app' }); if (s.why || units.some((u) => u.name === id)) continue;
       if (s.c) { units.push(cUnit(id, s.c)); continue; }
       s.files.forEach((f) => given.add(f));
       const u = { name: id, files: copy(s.files, join(work, id)), resources: s.resources, own: ['SWIFT_PACKAGE', ...s.defines], features: s.features }; generated(u); units.push(u); }
@@ -134,14 +137,23 @@ export async function appUnits(app, { appsDir, work, have, codegen }) {
     generated(u); u.imports = imports(u); units.push(u);
   }
   // The compiler's own, by a feature it turns on.
-  for (const u of units) { if (u.imports.has('Builtin')) u.features = [...new Set([...(u.features ?? []), '-enable-experimental-feature BuiltinModule'])]; u.imports.delete('Builtin'); u.imports.delete('SwiftShims'); }
+  for (const u of units) { if (u.imports.has('Builtin')) u.features = [...new Set([...(u.features ?? []), '-enable-experimental-feature BuiltinModule'])]; u.imports.delete('Builtin'); u.imports.delete('SwiftShims');
+    // One with a name of the standard library's own (swift-atomics' `AtomicRepresentation`): the other's members are not its files' to see, which import no such module.
+    if (u.third && u.files.some((f) => /\bassociatedtype\s+AtomicRepresentation\b/.test(readFileSync(f, 'utf8')))) u.features = [...new Set([...(u.features ?? []), '-enable-upcoming-feature MemberImportVisibility'])]; }
 
   // Imported modules first.
   const order = []; const visit = (u, seen = new Set()) => { if (order.includes(u) || seen.has(u)) return; seen.add(u); for (const m of u.imports.keys()) { const d = units.find((x) => x.name === m && x !== u); if (d) visit(d, seen); } if (!order.includes(u)) order.push(u); };
   visit(main);
   const names = new Set(order.map((u) => u.name)), missing = {};
   for (const u of order) for (const [m, n] of u.imports) if (!have.has(m) && !names.has(m)) { (missing[m] ??= { files: 0, why: third.without.get(m) }).files += n; if (!u.third) missing[m].app = true; }
-  return { target, units: order, missing, rewriting };
+  // The macros they are written with.
+  for (const [id, m] of third.macros) if (!macros.has(id)) macros.set(id, m);
+  const plugins = [], named = new Set(order.filter((u) => !u.c).flatMap((u) => u.files.flatMap((f) => macrosNamed(readFileSync(f, 'utf8')))));
+  for (const name of named) if (macros.has(name)) {
+    const { library, why } = await macroLibrary(name, macros.get(name), { swiftc, cache: resolve(appsDir, '../macros'), modules: new Map([...units.filter((u) => !u.third && !u.app && !u.c).map((u) => [u.name, { files: u.files }]), ...third.modules]) });
+    if (library) plugins.push(library); else missing[name] = { files: 1, why: `a macro: ${why}` };
+  }
+  return { target, units: order, missing, rewriting, plugins };
 }
 
 /** The module map a C target is imported by: its own, else one that takes every header of its include folder (SwiftPM's). */

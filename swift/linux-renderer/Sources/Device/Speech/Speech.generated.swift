@@ -185,6 +185,7 @@ public struct SFSpeechError: Hashable, Swift.Error {
         case timeout = 10
     }
 }
+extension SFSpeechError.Code { public static func ~= (code: SFSpeechError.Code, error: any Swift.Error) -> Bool { (error as? SFSpeechError)?.code == code } }
 extension SFSpeechError: StubDefault { public static var stubDefault: SFSpeechError { SFSpeechError() } }
 open class SFSpeechLanguageModel: NSObject {
     public let _stubValues = StubValues()

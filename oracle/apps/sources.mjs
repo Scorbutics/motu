@@ -1,11 +1,14 @@
 // An iOS app's (or a package's) Swift source as Linux compiles it, and what it then imports: shared by
 // survey.mjs and launch.mjs, so that what is surveyed is what is built.
 import { stripped } from '../../swift/linux-renderer/objc-free.mjs';
+import { asOf } from '../../swift/linux-renderer/availability.mjs';
 
 const coreFoundation = [...['CFTypeRef', 'CFString', 'CFDictionary', 'CFMutableDictionary', 'CFArray', 'CFMutableArray', 'CFData', 'CFMutableData', 'CFURL', 'CFNumber', 'CFBoolean', 'CFError', 'CFDate', 'CFPropertyList', 'CFUUID', 'CFAttributedString', 'CFNotificationCallback'].map((n) => ['typealias', n]), ['typealias', 'fpos_t'], ['typealias', 'CFStringEncoding'], ['enum', 'CFStringEncodings'], ['class', 'MeasurementFormatter'], ['class', 'NumberFormatter'], ['class', 'CFNotificationCenter'], ['struct', 'CFNotificationName'], ['enum', 'CFNotificationSuspensionBehavior'], ...['kCFBundleVersionKey', 'kCFBundleNameKey', 'kCFBundleIdentifierKey', 'kCFBundleExecutableKey', 'kCFBooleanTrue', 'kCFBooleanFalse', 'NSURLAuthenticationMethodServerTrust'].map((n) => ['let', n]), ...['CFDataCreateMutable', 'CFURLCreateWithString', 'sysctlbyname'].map((n) => ['func', n]), ['class', 'DateComponentsFormatter']];
 
 /** The source rewritten: no Objective-C names, submodules as their framework, `os(iOS)` read as true. */
 export function linuxSource(text, { beside = false } = {}) {
+  // What it keeps for an iOS after the oracle's is not what the oracle runs.
+  text = asOf(text) ?? text;
   // Beside C of its own a package's Swift is Linux's: the C is compiled as Linux's, and the two halves must agree.
   if (beside) return { text: (stripped(text) ?? text).replace(/^(\s*import\s+)Darwin(?:\.[\w.]+)?[ \t]*$/gm, '$1Glibc'), objc: false, osIOS: false };
   // An Objective-C protocol is a class's: what `@objc` said, said in Swift before it is taken out.
@@ -37,11 +40,16 @@ export function linuxSource(text, { beside = false } = {}) {
   text = text.replace(/\bProcessInfo\(\)/g, 'ProcessInfo.processInfo').replace(/\b(\w+(?:\.\w+)*\.\w+Symbols)\?(?=\[)/g, 'Optional($1)?');
   // An Objective-C protocol conforms to itself, which Swift's do not: what is fetched is asked for nothing.
   text = text.replace(/<(\w+)\s*:\s*NSFetchRequestResult>/g, '<$1>');
-  // A preview of UIKit's own, which shows nothing in the app.
-  if (!/^\s*import\s+SwiftUI\b/m.test(text)) for (let m; (m = /^#Preview\b[^{\n]*\{/m.exec(text));) { const end = blockEnd(text, m.index + m[0].length); text = text.slice(0, m.index) + text.slice(m.index, end).replace(/[^\n]/g, '') + text.slice(end); }
   // An extension of UIKit's class overrides nothing in Swift, as Objective-C let it: the method goes unasked.
-  text = text.replace(/^([ \t]*(?:public\s+)?extension\s+UI\w+[^{\n]*\{)/gm, '$1\u0001');
-  for (let at; (at = text.indexOf('\u0001')) >= 0;) { const end = blockEnd(text, at + 1); text = text.slice(0, at) + text.slice(at + 1, end).replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+)(\w+)|\b((?:public|open)\s+)override\s+(func\s+)(\w+)/g, (_, a, n, b, c, m) => `${(a ?? b + c).replace('open', 'public')}_motu_${n ?? m}`) + text.slice(end); }
+  text = text.replace(/^([ \t]*(?:public\s+)?extension\s+(?:UI|NS|MK|WK|AV|CA|SK|SCN|AR|PH|PK|PDF|MTK|SF|GK)[A-Z]\w+[^{\n]*\{)/gm, '$1\u0001');
+  for (let at; (at = text.indexOf('\u0001')) >= 0;) {
+    // Each by its class's name too, where two are of one line (a control, and what is a control); a property alike.
+    const end = blockEnd(text, at + 1), type = /extension\s+(\w+)[^{]*\{$/.exec(text.slice(0, at))[1], named = (head, name) => `${head.replace('open', 'public')}_motu_${type}_${name}`;
+    text = text.slice(0, at) + text.slice(at + 1, end).replace(/\boverride\s+((?:(?:public|open)\s+)*(?:func|var)\s+)(\w+)|\b((?:public|open)\s+)override\s+((?:func|var)\s+)(\w+)/g, (_, a, n, b, c, m) => named(a ?? b + c, n ?? m)) + text.slice(end);
+  }
+  // A class of the app's own, extended: only Objective-C let an extension say it otherwise.
+  text = text.replace(/^([ \t]*(?:\w+\s+)*extension\s+\w+[^{\n]*\{)/gm, '$1\u0001');
+  for (let at; (at = text.indexOf('\u0001')) >= 0;) { const end = blockEnd(text, at + 1); text = text.slice(0, at) + text.slice(at + 1, end).replace(/\boverride\s+((?:(?:public|open)\s+)*var\s+)(description|debugDescription)\b|\b((?:public|open)\s+)override\s+(var\s+)(description|debugDescription)\b/g, (_, a, n, b, c, m) => `${(a ?? b + c).replace('open', 'public')}_motu_${n ?? m}`) + text.slice(end); }
   // The compiler finds a Core Foundation class's members in another module only in some files: by name.
   text = text.replace(/^.*\bCFRunLoop\w+\(.*$/gm, (l) => l.replace(/([(,]\s*)(?:CFRunLoopMode)?\.(common|default)Modes?\b/g, (_, before, m) => `${before}kCFRunLoop${m === 'common' ? 'CommonModes' : 'DefaultMode'}`).replace(/\$0\.rawValue\b/g, 'AppleAdditions.runLoopModeName($0)'));
   // Nothing asks an object for a method by its name here: what answers for one goes by another name, and
@@ -70,13 +78,45 @@ export function linuxSource(text, { beside = false } = {}) {
   // Linux's CGFloat has a static abs, which hides Swift's in an extension of it.
   if (/\bextension\s+CGFloat\b/.test(text)) text = text.replace(/(?<![\w.])abs\(/g, 'Swift.abs(');
   // A scoped import does not win over an overload: these are called by their module.
-  text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFURLCreateWithString|sysctlbyname|CFAbsoluteTimeGetCurrent|CFNotificationCenter(?:Get(?:DarwinNotify|Local)Center|AddObserver|RemoveObserver|RemoveEveryObserver|PostNotification))(?=\s*\()/g, 'AppleAdditions.$1').replace(/(?<![\w.])NSURLAuthenticationMethodClientCertificate\b/g, 'AppleAdditions.$&');
+  text = text.replace(/(?<![\w.])(CFDataCreateMutable|CFStringConvertEncodingToNSStringEncoding|CFDataGetBytePtr|CFDataGetLength|CFURLCreateWithString|sysctlbyname|CFAbsoluteTimeGetCurrent|CFNotificationCenter(?:Get(?:DarwinNotify|Local)Center|AddObserver|RemoveObserver|RemoveEveryObserver|PostNotification))(?=\s*\()/g, 'AppleAdditions.$1').replace(/(?<![\w.])NSURLAuthenticationMethodClientCertificate\b/g, 'AppleAdditions.$&');
   // Declared by LinkPresentation, which UIKit is not made with here: only the share sheet calls it.
   text = text.replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+activityViewControllerLinkMetadata\b)/g, '$1');
   // Foundation's networking is a module of its own on Linux.
   text = text.replace(/(?<![\w.])Foundation\.(?=(?:URLSession\w*|URLRequest|HTTPURLResponse|URLCredential|URLAuthenticationChallenge|URLProtectionSpace|URLCache)\b)/g, 'FoundationNetworking.');
   // Foundation marks it unavailable on Linux: AppleAdditions' own.
   text = text.replace(/((?:\bURLSessionConfiguration|[(:=]\s*)\s*\.\s*)background(?=\s*\(\s*withIdentifier:)/g, '$1motuBackground');
+  // A colour space's name is Core Foundation's own string, which the compiler takes for no String here.
+  text = text.replace(/(?<![\w.])(CGColorSpace\.[a-z]\w*)\s+as\s+String\b/g, 'AppleAdditions._text($1)');
+  if (/\bCGColorSpace\b/.test(text)) for (const [, name] of [...text.matchAll(/\blet\s+(\w+)\s*=\s*\w+(?:\??\.colorSpace)?\??\.name\b/g)]) text = text.replace(new RegExp(`(?<![\\w.])${name}\\s+as\\s+String\\b`, 'g'), `AppleAdditions._text(${name})`);
+  // Numbers as Foundation's: Objective-C's bridge does it for a whole array.
+  text = text.replace(/(?<=[\s(=:,])((?:[a-z_]\w*)(?:\.\w+)*)\s+as\s+\[NSNumber\]/g, 'AppleAdditions._numbers($1)');
+  // Linux's NSNumber has its own order, beside which one more is one too many.
+  text = text.replace(/^(?:(?:public|internal|private|fileprivate|@inlinable)\s+)*func\s*<\s*\(\s*\w+:\s*NSNumber\s*,\s*\w+:\s*NSNumber\s*\)\s*->\s*Bool\s*\{/gm, '\u0002$&');
+  for (let at; (at = text.indexOf('\u0002')) >= 0;) { const end = blockEnd(text, text.indexOf('{', at) + 1); text = text.slice(0, at) + text.slice(at + 1, end).replace(/[^\n]/g, '') + text.slice(end); }
+  // What an Objective-C class's extension makes of its own kind (`self.init(value: 1)` for a Self): made, and told to be one.
+  text = text.replace(/^([ \t]*(?:\w+\s+)*extension\s+(NS(?:Number|DecimalNumber|String|Data|Date|URL|UUID))\b[^{\n]*\{)/gm, '$1\u0002');
+  for (let at; (at = text.indexOf('\u0002')) >= 0;) { const end = blockEnd(text, at + 1), type = /extension\s+(\w+)[^{]*\{$/.exec(text.slice(0, at))[1]; text = text.slice(0, at) + text.slice(at + 1, end).replace(/(static func\b[^{\n]*->\s*Self\?\s*\{)((?:(?!\bfunc\b)[^])*)/g, (_, head, body) => head + body.replace(/\bself\.init(?=\()/g, 'Self._motuMake').replace(/\babsoluteString\?\./g, 'Optional(absoluteString)?.')).replace(/Self\._motuMake\(([^()\n]*(?:\([^()\n]*\))?[^()\n]*)\)/g, `AppleAdditions._made(${type}($1))`).replace(/(?<![\w.])absoluteString\?\./g, 'Optional(absoluteString)?.') + text.slice(end); }
+  // An initializer it has from URLResponse on iOS, and Linux's Foundation keeps from it.
+  text = text.replace(/\bHTTPURLResponse\(\s*(?=url:\s*[^,\n]+,\s*mimeType:)/g, 'HTTPURLResponse._plain(');
+  // A whole file for Apple's systems, by its C library's name.
+  text = text.replace(/^(\s*(?:\/\/.*\n|\s)*#if\s+)canImport\(Darwin\)(?=[ \t]*\n)/, (all, head) => (/^[ \t]*#(?:else|elseif)\b/m.test(text) ? all : `${head}canImport(UIKit)`));
+  // A preview is Xcode's to show: no app runs one.
+  // (One with its view in the parentheses.)
+  for (let m; (m = /^[ \t]*#Preview\s*\((?=[^\n]*\bbody:\s*\{)/m.exec(text));) { let depth = 1, end = m.index + m[0].length; while (end < text.length && depth) { if (text[end] === '(') depth++; else if (text[end] === ')') depth--; end++; } text = text.slice(0, m.index) + text.slice(m.index, end).replace(/[^\n]/g, '') + text.slice(end); }
+  for (let m; (m = /^[ \t]*#Preview\b[^{\n]*\{/m.exec(text));) {
+    let end = blockEnd(text, m.index + m[0].length); for (let more; (more = /^\s*\w+:\s*\{/.exec(text.slice(end)));) end = blockEnd(text, end + more[0].length);
+    const from = /(?:(?:@available\([^()]*\)|@MainActor)\s*)*$/.exec(text.slice(0, m.index)).index;
+    text = text.slice(0, from) + text.slice(from, end).replace(/[^\n]/g, '') + text.slice(end);
+  }
+  // Its updates are made before it returns, so they may name what is the view's without `self`: a closure that may be nil is one that stays, to Swift.
+  text = text.replace(/(\bperformBatchUpdates\(\s*\{)(?=[ \t]*\n)/g, '$1 [self] in');
+  // What an optional closure just taken answers is optional or not: a view's builder let either be asked for, once.
+  text = text.replace(/(\blet\s+(\w+)\s*=\s*[\w.]+\s*,\s*let\s+\w+\s*=\s*)(\2\([^(){}\n]*\))(?=\s*\{)/g, '$1AppleAdditions._optional($3)');
+  // A formatter's reading by its out parameter, which Linux's Foundation keeps to itself.
+  text = text.replace(/\.getObjectValue\((?=\s*&)/g, '._motuObjectValue(');
+  // Foundation's `fixAttributes(in:)` is an extension's here, which no class overrides.
+  text = text.replace(/\boverride\s+((?:(?:public|open)\s+)*func\s+)fixAttributes(?=\(in\b)/g, '$1_motu_fixAttributes');
+  text = text.replace(/(\buuidBytes:\s*[^\n]*\.baseAddress)(?=\))/g, '$1!');
   // An annotation's title is an optional method's in Objective-C, twice optional: once here.
   text = text.replace(/(\.(?:title|subtitle))!!/g, '$1!').replace(/(\.(?:title|subtitle))\?\?(?=[.\[])/g, '$1?');
   text = text.replace(/(\bprotectionSpace\s*\.\s*)serverTrust\b/g, '$1motuServerTrust');
@@ -94,7 +134,7 @@ export function linuxSource(text, { beside = false } = {}) {
   // UIKit brings CoreImage, ImageIO and Security on iOS; here CoreImage is made with UIKit.
   // (UserNotifications too; CoreSpotlight brings UniformTypeIdentifiers, and TipKit SwiftUI.)
   const imports = (names) => new RegExp(`^\\s*(?:@\\w+\\s+)*import\\s+(?:${names})\\b`, 'm').test(ios);
-  const also = [['AudioToolbox', 'AVFoundation|AVFAudio|AVKit|UIKit', /\bAudioServices[A-Z]\w+\(|\bSystemSoundID\b/], ['CoreText', 'UIKit|SwiftUI', /\bk?CT(?:Font|Line|Frame|Run|Paragraph)[A-Z]?/], ['CoreGraphics', 'Foundation', /\bCG(?:AffineTransform|Color|ColorSpace|Image|Path|MutablePath|Context)\b/], ['UserNotifications', 'UIKit', /\bUN[A-Z]\w+/], ['UniformTypeIdentifiers', 'CoreSpotlight|SwiftUI', /\bUTType\b/], ['SwiftUI', 'TipKit', /\bView\b/], ['Security', 'Foundation|CommonCrypto|CryptoKit', /\bSec[A-Z]\w+\(|\bkSec[A-Z]|\bSec(?:Trust|Policy|Certificate|Key|Identity)\b/]].filter(([m, by, r]) => imports(by) && !imports(m) && r.test(ios)).map(([m]) => `import ${m}; `).join('');
+  const also = [['AudioToolbox', 'AVFoundation|AVFAudio|AVKit|UIKit', /\bAudioServices[A-Z]\w+\(|\bSystemSoundID\b/], ['CoreText', 'UIKit|SwiftUI', /\bk?CT(?:Font|Line|Frame|Run|Paragraph)[A-Z]?/], ['CoreGraphics', 'Foundation', /\bCG(?:AffineTransform|Color|ColorSpace|Image|Path|MutablePath|Context)\b/], ['UserNotifications', 'UIKit', /\bUN[A-Z]\w+/], ['UniformTypeIdentifiers', 'CoreSpotlight|SwiftUI', /\bUTType\b/], ['SwiftUI', 'TipKit', /\bView\b/], ['Security', 'Foundation|CommonCrypto|CryptoKit', /\bSec[A-Z]\w+\(|\berrSec[A-Z]|\bkSec[A-Z]|\bSec(?:Trust|Policy|Certificate|Key|Identity)\b/]].filter(([m, by, r]) => imports(by) && !imports(m) && r.test(ios)).map(([m]) => `import ${m}; `).join('');
   const orientation = !imports('ImageIO') && imports('CoreImage|Vision|AVFoundation') && /\bCGImagePropertyOrientation\b/.test(ios) ? 'import ImageIO; ' : '';
   const brought = also + (imports('SwiftUI|UIKit') ? [['CoreImage', /\bCI(?:Image|Filter|Context|Color|Vector)\b/], ['ImageIO', /\bk?CGImage(?:Source|Destination|Property)/], ['Security', /\bSec[A-Z]\w+\(|\bkSec[A-Z]/]].filter(([m]) => !also.includes(`import ${m};`)).filter(([, r]) => r.test(ios)).map(([m]) => `import ${m}; `).join('') : '');
   // Core Text's font, where the engine's own of that name is seen too.

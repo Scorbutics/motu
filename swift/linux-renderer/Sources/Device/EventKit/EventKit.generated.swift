@@ -157,6 +157,7 @@ public struct EKError: Hashable, Swift.Error {
         case last = 37
     }
 }
+extension EKError.Code { public static func ~= (code: EKError.Code, error: any Swift.Error) -> Bool { (error as? EKError)?.code == code } }
 extension EKError: StubDefault { public static var stubDefault: EKError { EKError() } }
 public enum EKEventAvailability: Int, @unchecked Sendable {
     case notSupported = -1

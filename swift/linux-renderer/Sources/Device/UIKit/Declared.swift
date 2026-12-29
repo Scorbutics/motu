@@ -36,6 +36,27 @@ extension _TraitRegistering {
     @discardableResult public func registerForTraitChanges(_ traits: [UITrait], handler: @escaping TraitChangeHandler<Self>) -> any UITraitChangeRegistration { TraitRegistration() }
 }
 
+extension UIImage {
+    public var accessibilityIdentifier: String? {
+        get { _stubValues.stored("UIImage.accessibilityIdentifier") as? String }
+        set { _stubValues.set("UIImage.accessibilityIdentifier", newValue) }
+    }
+}
+extension UIBarItem {
+    public var accessibilityIdentifier: String? {
+        get { _stubValues.stored("UIBarItem.accessibilityIdentifier") as? String }
+        set { _stubValues.set("UIBarItem.accessibilityIdentifier", newValue) }
+    }
+}
+extension UIApplication {
+    /// `UIApplication.value(forKeyPath: "sharedApplication")`, as an extension's code asks for the app.
+    public class func value(forKeyPath keyPath: String) -> Any? { keyPath == "sharedApplication" ? shared : nil }
+    public class func value(forKey key: String) -> Any? { value(forKeyPath: key) }
+}
+/// What holds a presented controller is told as any container is: it lays nothing out again here.
+extension UIPresentationController {
+    open var preferredContentSize: CGSize { presentedViewController.preferredContentSize }
+}
 extension UIView: UIAccessibilityIdentification {
     public var accessibilityIdentifier: String? {
         get { _stubValues.stored("UIView.accessibilityIdentifier") as? String }
@@ -79,3 +100,12 @@ extension NSAttributedString {
         return (out + rest).replacingOccurrences(of: "&amp;", with: "&").trimmingCharacters(in: CharacterSet(charactersIn: " "))
     }
 }
+
+extension UITab { public var accessibilityIdentifier: String? { get { nil } set {} } }
+extension UISplitViewController.Column {
+    /// iOS 26's own: no column is one here.
+    public static var inspector: UISplitViewController.Column { .compact }
+}
+extension UIAccessibilityTraits: OptionSet {}
+
+extension UIView { public var isSpringLoaded: Bool { get { false } set {} } }

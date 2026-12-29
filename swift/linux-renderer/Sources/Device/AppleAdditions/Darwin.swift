@@ -69,7 +69,7 @@ public func getrusage(_ who: __rusage_who, _ usage: UnsafeMutablePointer<rusage>
 /// The images dyld loaded: ELF has no Mach-O header to hand out.
 public func _dyld_image_count() -> UInt32 { 0 }
 public func _dyld_get_image_name(_ index: UInt32) -> UnsafePointer<CChar>! { nil }
-public func _dyld_get_image_header(_ index: UInt32) -> UnsafePointer<UInt8>! { nil }
+public func _dyld_get_image_header(_ index: UInt32) -> UnsafePointer<mach_header>! { nil }
 
 /// Key-value coding, of what no class here keeps by name: nothing is found, and what is set is dropped. A class with
 /// values of its own (a managed object, a record) answers itself.
@@ -79,6 +79,7 @@ extension KeyValueCoding {
     public func value(forKey key: String) -> Any? { nil }
     public func setValue(_ value: Any?, forKey key: String) {}
     public func value(forKeyPath keyPath: String) -> Any? { nil }
+    public func setValue(_ value: Any?, forKeyPath keyPath: String) { setValue(value, forKey: keyPath) }
 }
 extension URLSessionConfiguration {
     /// Of a background session, which there is none of.
@@ -102,3 +103,11 @@ public func backtrace(_ frames: UnsafeMutablePointer<UnsafeMutableRawPointer?>!,
 @_silgen_name("backtrace_symbols_fd")
 public func backtrace_symbols_fd(_ frames: UnsafePointer<UnsafeMutableRawPointer?>!, _ size: Int32, _ fd: Int32)
 #endif
+
+// Apple's file of a program, by its header's names: no program here is one, so none is read (no image is listed above).
+public func _dyld_get_image_vmaddr_slide(_ index: UInt32) -> Int { 0 }
+public struct mach_header { public var magic: UInt32 = 0, cputype: Int32 = 0, cpusubtype: Int32 = 0, filetype: UInt32 = 0, ncmds: UInt32 = 0, sizeofcmds: UInt32 = 0, flags: UInt32 = 0; public init() {} }
+public struct mach_header_64 { public var magic: UInt32 = 0, cputype: Int32 = 0, cpusubtype: Int32 = 0, filetype: UInt32 = 0, ncmds: UInt32 = 0, sizeofcmds: UInt32 = 0, flags: UInt32 = 0, reserved: UInt32 = 0; public init() {} }
+public struct load_command { public var cmd: UInt32 = 0, cmdsize: UInt32 = 0; public init() {} }
+public struct segment_command_64 { public var cmd: UInt32 = 0, cmdsize: UInt32 = 0, vmaddr: UInt64 = 0, vmsize: UInt64 = 0, fileoff: UInt64 = 0, filesize: UInt64 = 0, maxprot: Int32 = 0, initprot: Int32 = 0, nsects: UInt32 = 0, flags: UInt32 = 0; public init() {} }
+public let LC_SEGMENT_64: UInt32 = 0x19, LC_SEGMENT: UInt32 = 0x1, LC_UUID: UInt32 = 0x1b, MH_MAGIC_64: UInt32 = 0xfeedfacf

@@ -49,6 +49,20 @@ extension NSPersistentStoreCoordinator {
     public class func metadataForPersistentStore(ofType storeType: String, at url: URL, options: [AnyHashable: Any]? = nil) throws -> [String: Any] {
         throw NSError(domain: NSCocoaErrorDomain, code: CocoaError.Code.fileReadNoSuchFile.rawValue, userInfo: [NSURLErrorKey: url])
     }
+    /// There is one store, in memory: moved, it is the same one at another address.
+    @discardableResult public func migratePersistentStore(_ store: NSPersistentStore, to storeURL: URL, options: [AnyHashable: Any]? = nil, withType storeType: String) throws -> NSPersistentStore {
+        try remove(store); return try addPersistentStore(ofType: storeType, configurationName: store.configurationName, at: storeURL, options: options)
+    }
+    @discardableResult public func migratePersistentStore(_ store: NSPersistentStore, to storeURL: URL, options: [AnyHashable: Any]? = nil, type: NSPersistentStore.StoreType) throws -> NSPersistentStore {
+        try migratePersistentStore(store, to: storeURL, options: options, withType: type.rawValue)
+    }
+    public func destroyPersistentStore(at url: URL, type: NSPersistentStore.StoreType, options: [AnyHashable: Any]? = nil) throws {}
+    public func replacePersistentStore(at destinationURL: URL, destinationOptions: [AnyHashable: Any]? = nil, withPersistentStoreFrom sourceURL: URL, sourceOptions: [AnyHashable: Any]? = nil, type: NSPersistentStore.StoreType) throws {
+        try replacePersistentStore(at: destinationURL, destinationOptions: destinationOptions, withPersistentStoreFrom: sourceURL, sourceOptions: sourceOptions, ofType: type.rawValue)
+    }
+    public class func metadataForPersistentStore(type: NSPersistentStore.StoreType, at url: URL, options: [AnyHashable: Any]? = nil) throws -> [String: Any] {
+        try metadataForPersistentStore(ofType: type.rawValue, at: url, options: options)
+    }
     public func currentPersistentHistoryToken(fromStores stores: [Any]?) -> NSPersistentHistoryToken? { nil }
     public func perform(_ block: @escaping () -> Void) { DispatchQueue.main.async(execute: DispatchWorkItem(block: block)) }
     public func performAndWait(_ block: () -> Void) { block() }
@@ -60,6 +74,8 @@ extension NSManagedObjectModel {
 }
 
 extension NSManagedObjectContext {
+    /// To the one store there is.
+    public func assign(_ object: Any, to store: NSPersistentStore) {}
     /// Every identifier is permanent here from the start.
     public func obtainPermanentIDs(for objects: [NSManagedObject]) throws {}
 }

@@ -570,6 +570,7 @@ public struct CKError: Hashable, Swift.Error {
         case accountTemporarilyUnavailable = 36
     }
 }
+extension CKError.Code { public static func ~= (code: CKError.Code, error: any Swift.Error) -> Bool { (error as? CKError)?.code == code } }
 extension CKError: StubDefault { public static var stubDefault: CKError { CKError() } }
 open class CKFetchDatabaseChangesOperation: CKDatabaseOperation {
     nonisolated open override class func _stubMake() -> Any { Stub.made { CKFetchDatabaseChangesOperation() } }

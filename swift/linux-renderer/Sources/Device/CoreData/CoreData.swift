@@ -606,6 +606,10 @@ open class NSPersistentStoreDescription: NSObject {
     public init(url: URL) { self.url = url; super.init() }
     public override init() { super.init() }
     public func setOption(_ option: NSObject?, forKey key: String) { options[key] = option }
+    /// SQLite's settings: kept, and no file is written with them.
+    public private(set) var sqlitePragmas: [String: NSObject] = [:]
+    public func setValue(_ value: NSObject?, forPragmaNamed name: String) { sqlitePragmas[name] = value }
+    public var timeout: TimeInterval = 240
 }
 
 open class NSPersistentContainer: NSObject {

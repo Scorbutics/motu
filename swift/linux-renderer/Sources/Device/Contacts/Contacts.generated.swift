@@ -351,6 +351,7 @@ public struct CNError: Hashable, Swift.Error {
         case vCardSummarizationError = 701
     }
 }
+extension CNError.Code { public static func ~= (code: CNError.Code, error: any Swift.Error) -> Bool { (error as? CNError)?.code == code } }
 extension CNError: StubDefault { public static var stubDefault: CNError { CNError() } }
 open class CNFetchRequest: NSObject {
     public let _stubValues = StubValues()

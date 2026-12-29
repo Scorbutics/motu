@@ -90,7 +90,7 @@ public final class SentryReplayOptions: NSObject {
 }
 public final class Options: NSObject {
     public var dsn: String?, debug = false, enabled = true, environment = "production", releaseName: String?, dist: String?
-    public var sampleRate: NSNumber? = 1, tracesSampleRate: NSNumber?, maxBreadcrumbs: UInt = 100
+    public var sampleRate: NSNumber? = 1, tracesSampleRate: NSNumber?, profilesSampleRate: NSNumber?, maxBreadcrumbs: UInt = 100
     public var enableAutoSessionTracking = true, enableCaptureFailedRequests = true, enableCrashHandler = true, enableAppHangTracking = true
     public var enableScopePersistence = true, enableNetworkTracking = true, enableFileIOTracing = true, enableCoreDataTracing = true, enableUserInteractionTracing = true, enableUIViewControllerTracing = true, enableMetricKit = false, attachViewHierarchy = false, appHangTimeoutInterval: TimeInterval = 2, enableWatchdogTerminationTracking = true, enableNetworkBreadcrumbs = true, enableAutoBreadcrumbTracking = true, enableGraphQLOperationTracking = false
     public var enableAutoPerformanceTracing = true, enableSwizzling = true, attachStacktrace = true, attachScreenshot = false, sendDefaultPii = false

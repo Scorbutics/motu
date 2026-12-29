@@ -779,8 +779,10 @@ final class StubWriter {
 
     private func inheritanceText(_ node: DeclSyntax, scope: String?, typeID: String) -> String {
         // Objective-C's protocols are of classes only: a property set through one does not copy it.
-        // One that the Swift interface declares too is Swift's, which structures may conform to.
-        let ofClasses = node.kind == .protocolDecl && index.objectiveC.contains(node.root.id) && !index.swiftTypes.contains(typeID)
+        // One that the Swift interface declares too is Swift's, which structures may conform to; and so is one with an
+        // associated type, which Objective-C has none of, or a style's.
+        let swifts = index.swiftTypes.contains(typeID) || node.trimmedDescription.contains("associatedtype ") || typeID.hasSuffix("GroupStyle")
+        let ofClasses = node.kind == .protocolDecl && index.objectiveC.contains(node.root.id) && !swifts
         guard let clause = inheritance(of: node).first else { return ofClasses ? ": AnyObject" : "" }
         var out: [String] = []
         for (i, inherited) in clause.inheritedTypes.enumerated() {
@@ -907,6 +909,8 @@ final class StubWriter {
         for nested in index.typeOrder where index.types[nested]?.owner == id { writeType(nested, depth: depth + 1) }
         emit("}", depth)
         if keyword == "class", isRootClass(id) { fileScope.append("extension \(id): _StubMakeable {}") }
+        // `catch CKError.networkFailure`: an error is caught by its code, as an imported one is.
+        if keyword == "struct", errorCode(id, node) != nil { fileScope.append("extension \(id).Code { public static func ~= (code: \(id).Code, error: any Swift.Error) -> Bool { (error as? \(id))?.code == code } }") }
         if keyword == "struct", rawType(id) == nil, !isGeneric(id) { fileScope.append("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }") }
         // An enum's first case that carries nothing, for what is asked of an app's stand-in and nobody answers (an enum of numbers
         // has its zero).

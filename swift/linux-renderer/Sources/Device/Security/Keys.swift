@@ -19,6 +19,7 @@ public let errSecVerifyFailed: OSStatus = -67808
 public let errSecUnsupportedAlgorithm: OSStatus = -67812
 public let errSecInternalError: OSStatus = -67671
 public let errSecCertificateExpired: OSStatus = -67818
+public let errSecCertificateNotValidYet: OSStatus = -67819
 public let errSecHostNameMismatch: OSStatus = -67602
 public let errSecPkcs12VerifyFailure: OSStatus = -25264
 
@@ -60,6 +61,7 @@ public let kSecUseAuthenticationUIFail: CFString = "u_AuthUIF"
 public let kSecUseAuthenticationUISkip: CFString = "u_AuthUIS"
 public let kSecUseUserIndependentKeychain: CFString = "u_UserIndependent"
 public let kSecImportExportPassphrase: CFString = "passphrase"
+public let kSecImportToMemoryOnly: CFString = "memory"
 public let kSecImportItemIdentity: CFString = "identity"
 public let kSecImportItemCertChain: CFString = "chain"
 public let kSecImportItemTrust: CFString = "trust"
@@ -255,3 +257,7 @@ public func SecKeyCopyKeyExchangeResult(_ privateKey: SecKey, _ algorithm: SecKe
 @discardableResult public func SecIdentityCopyCertificate(_ identityRef: SecIdentity, _ certificateRef: UnsafeMutablePointer<SecCertificate?>) -> OSStatus { errSecUnimplemented }
 @discardableResult public func SecIdentityCopyPrivateKey(_ identityRef: SecIdentity, _ privateKeyRef: UnsafeMutablePointer<SecKey?>) -> OSStatus { errSecUnimplemented }
 @discardableResult public func SecTrustSetVerifyDate(_ trust: SecTrust, _ verifyDate: NSDate) -> OSStatus { errSecSuccess }
+
+// Secure Transport's answers, by its header's numbers.
+public let errSSLProtocol: OSStatus = -9800, errSSLNegotiation: OSStatus = -9801, errSSLWouldBlock: OSStatus = -9803, errSSLClosedGraceful: OSStatus = -9805, errSSLClosedAbort: OSStatus = -9806, errSSLXCertChainInvalid: OSStatus = -9807, errSSLBadCert: OSStatus = -9808, errSSLUnknownRootCert: OSStatus = -9812, errSSLNoRootCert: OSStatus = -9813, errSSLCertExpired: OSStatus = -9814, errSSLClosedNoNotify: OSStatus = -9816, errSSLConnectionRefused: OSStatus = -9844, errSSLHostNameMismatch: OSStatus = -9843
+public let errSecWrPerm: OSStatus = -61

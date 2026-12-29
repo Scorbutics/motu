@@ -415,6 +415,7 @@ public struct PKPassKitError: Hashable, Swift.Error {
         case notEntitledError = 4
     }
 }
+extension PKPassKitError.Code { public static func ~= (code: PKPassKitError.Code, error: any Swift.Error) -> Bool { (error as? PKPassKitError)?.code == code } }
 extension PKPassKitError: StubDefault { public static var stubDefault: PKPassKitError { PKPassKitError() } }
 public struct PKPaymentError: Hashable, Swift.Error {
     public let code: Code
@@ -436,6 +437,7 @@ public struct PKPaymentError: Hashable, Swift.Error {
         case couponCodeExpiredError = 5
     }
 }
+extension PKPaymentError.Code { public static func ~= (code: PKPaymentError.Code, error: any Swift.Error) -> Bool { (error as? PKPaymentError)?.code == code } }
 extension PKPaymentError: StubDefault { public static var stubDefault: PKPaymentError { PKPaymentError() } }
 public struct PKPaymentErrorKey: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String
@@ -455,6 +457,7 @@ public struct PKDisbursementError: Hashable, Swift.Error {
         case recipientContactInvalidError = 2
     }
 }
+extension PKDisbursementError.Code { public static func ~= (code: PKDisbursementError.Code, error: any Swift.Error) -> Bool { (error as? PKDisbursementError)?.code == code } }
 extension PKDisbursementError: StubDefault { public static var stubDefault: PKDisbursementError { PKDisbursementError() } }
 public struct PKDisbursementErrorKey: Hashable, Equatable, RawRepresentable, @unchecked Sendable {
     public let rawValue: String
@@ -489,6 +492,7 @@ public struct PKAddSecureElementPassError: Hashable, Swift.Error {
         case osVersionNotSupportedError = 6
     }
 }
+extension PKAddSecureElementPassError.Code { public static func ~= (code: PKAddSecureElementPassError.Code, error: any Swift.Error) -> Bool { (error as? PKAddSecureElementPassError)?.code == code } }
 extension PKAddSecureElementPassError: StubDefault { public static var stubDefault: PKAddSecureElementPassError { PKAddSecureElementPassError() } }
 public struct PKShareSecureElementPassError: Hashable, Swift.Error {
     public let code: Code
@@ -502,6 +506,7 @@ public struct PKShareSecureElementPassError: Hashable, Swift.Error {
         case setupError = 1
     }
 }
+extension PKShareSecureElementPassError.Code { public static func ~= (code: PKShareSecureElementPassError.Code, error: any Swift.Error) -> Bool { (error as? PKShareSecureElementPassError)?.code == code } }
 extension PKShareSecureElementPassError: StubDefault { public static var stubDefault: PKShareSecureElementPassError { PKShareSecureElementPassError() } }
 open class PKIdentityAuthorizationController: NSObject {
     public let _stubValues = StubValues()
@@ -607,6 +612,7 @@ public struct PKIdentityError: Hashable, Swift.Error {
         case regionNotSupported = 8
     }
 }
+extension PKIdentityError.Code { public static func ~= (code: PKIdentityError.Code, error: any Swift.Error) -> Bool { (error as? PKIdentityError)?.code == code } }
 extension PKIdentityError: StubDefault { public static var stubDefault: PKIdentityError { PKIdentityError() } }
 open class PKIdentityIntentToStore: NSObject {
     public let _stubValues = StubValues()

@@ -2746,6 +2746,7 @@ public struct AVError: Hashable, Swift.Error {
         case toneMappingFailed = -11885
     }
 }
+extension AVError.Code { public static func ~= (code: AVError.Code, error: any Swift.Error) -> Bool { (error as? AVError)?.code == code } }
 extension AVError: StubDefault { public static var stubDefault: AVError { AVError() } }
 open class AVExternalStorageDevice: NSObject {
     public let _stubValues = StubValues()

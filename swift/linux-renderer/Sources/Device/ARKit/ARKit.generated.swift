@@ -342,6 +342,7 @@ public struct ARError: Hashable, Swift.Error {
         case requestFailed = 501
     }
 }
+extension ARError.Code { public static func ~= (code: ARError.Code, error: any Swift.Error) -> Bool { (error as? ARError)?.code == code } }
 extension ARError: StubDefault { public static var stubDefault: ARError { ARError() } }
 open class ARFaceAnchor: ARAnchor, ARTrackable, @unchecked Sendable {
     nonisolated open override class func _stubMake() -> Any { Stub.made { ARFaceAnchor() } }

@@ -1698,6 +1698,7 @@ public struct INIntentError: Hashable, Swift.Error {
         case noAppIntent = 10001
     }
 }
+extension INIntentError.Code { public static func ~= (code: INIntentError.Code, error: any Swift.Error) -> Bool { (error as? INIntentError)?.code == code } }
 extension INIntentError: StubDefault { public static var stubDefault: INIntentError { INIntentError() } }
 public protocol INIntentHandlerProviding: AnyObject {
     func handler(for intent: INIntent) -> Any?

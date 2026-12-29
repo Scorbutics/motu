@@ -342,6 +342,7 @@ public struct PHPhotosError: Hashable, Swift.Error {
         public static var invalid: PHPhotosError.Code { get { Stub.statics.get("PHPhotosError.Code.invalid", "Photos.PHPhotosError.Code.invalid", Behaviour.value("Photos.PHPhotosError.Code.invalid", [])) } }
     }
 }
+extension PHPhotosError.Code { public static func ~= (code: PHPhotosError.Code, error: any Swift.Error) -> Bool { (error as? PHPhotosError)?.code == code } }
 extension PHPhotosError: StubDefault { public static var stubDefault: PHPhotosError { PHPhotosError() } }
 open class PHFetchOptions: NSObject {
     public let _stubValues = StubValues()

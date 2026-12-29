@@ -728,6 +728,7 @@ public struct MTLBinaryArchiveError: Hashable, Swift.Error {
         case internalError = 4
     }
 }
+extension MTLBinaryArchiveError.Code { public static func ~= (code: MTLBinaryArchiveError.Code, error: any Swift.Error) -> Bool { (error as? MTLBinaryArchiveError)?.code == code } }
 extension MTLBinaryArchiveError: StubDefault { public static var stubDefault: MTLBinaryArchiveError { MTLBinaryArchiveError() } }
 open class MTLBinaryArchiveDescriptor: NSObject {
     public let _stubValues = StubValues()
@@ -929,6 +930,7 @@ public struct MTLCommandBufferError: Hashable, Swift.Error {
         case stackOverflow = 12
     }
 }
+extension MTLCommandBufferError.Code { public static func ~= (code: MTLCommandBufferError.Code, error: any Swift.Error) -> Bool { (error as? MTLCommandBufferError)?.code == code } }
 extension MTLCommandBufferError: StubDefault { public static var stubDefault: MTLCommandBufferError { MTLCommandBufferError() } }
 public struct MTLCommandBufferErrorOption: OptionSet, @unchecked Sendable {
     public let rawValue: UInt
@@ -1338,6 +1340,7 @@ public struct MTLCounterSampleBufferError: Hashable, Swift.Error {
         case `internal` = 2
     }
 }
+extension MTLCounterSampleBufferError.Code { public static func ~= (code: MTLCounterSampleBufferError.Code, error: any Swift.Error) -> Bool { (error as? MTLCounterSampleBufferError)?.code == code } }
 extension MTLCounterSampleBufferError: StubDefault { public static var stubDefault: MTLCounterSampleBufferError { MTLCounterSampleBufferError() } }
 public enum MTLCompareFunction: UInt, @unchecked Sendable {
     case never = 0
@@ -1745,6 +1748,7 @@ public struct MTLDynamicLibraryError: Hashable, Swift.Error {
         case unsupported = 5
     }
 }
+extension MTLDynamicLibraryError.Code { public static func ~= (code: MTLDynamicLibraryError.Code, error: any Swift.Error) -> Bool { (error as? MTLDynamicLibraryError)?.code == code } }
 extension MTLDynamicLibraryError: StubDefault { public static var stubDefault: MTLDynamicLibraryError { MTLDynamicLibraryError() } }
 public protocol MTLDynamicLibrary: AnyObject {
     var label: String? { get set }
@@ -2289,6 +2293,7 @@ public struct MTLLibraryError: Hashable, Swift.Error {
         case fileNotFound = 6
     }
 }
+extension MTLLibraryError.Code { public static func ~= (code: MTLLibraryError.Code, error: any Swift.Error) -> Bool { (error as? MTLLibraryError)?.code == code } }
 extension MTLLibraryError: StubDefault { public static var stubDefault: MTLLibraryError { MTLLibraryError() } }
 public protocol MTLLibrary: AnyObject {
     var label: String? { get set }

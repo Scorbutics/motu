@@ -53,7 +53,8 @@ The islands now render in the lagoon on Linux, from the app's own sources, with 
   views the screen needed, in their iPhone look at rest: `ScrollView`, `NavigationStack` with
   `navigationTitle` (large title), `sheet` and `presentationDetents` (not presented: unchanged),
   `ShareLink`, and the default, borderless and bordered button styles.
-- **In motu, `swift/linux-renderer`**: the lagoon host API of `swift/` (`MotuIsland`, `MotuRoot`,
+- **In [Outrigger](https://github.com/Scorbutics/outrigger), mounted at `swift/linux-renderer`** (a submodule: `git submodule update --init`; until
+  2026-12-29 it was motu's own folder; the comparison with iOS stayed here, `oracle/compare`): the lagoon host API of `swift/` (`MotuIsland`, `MotuRoot`,
   `MotuLagoon(...).run()`), a module named `SwiftUI` that re-exports OpenSwiftUI, NRP v0 on a POSIX
   WebSocket (origins checked as the Android renderer checks them), and MotuRaster: the snapshot
   painted (HarfBuzz and FreeType with the font the engine measured with, PNG through zlib).
@@ -83,7 +84,7 @@ Not yet:
 
 ## The score
 
-`swift/linux-renderer/compare.mjs <oracle.jsonl> <linux.jsonl>` matches each Linux frame to the
+`oracle/compare/compare.mjs <oracle.jsonl> <linux.jsonl>` matches each Linux frame to the
 oracle's by what it shows (the island, its place, its seed after `keys`) and compares sizes, place
 offsets and text nodes. `motu/linux/record.sh <dir> <oracle.jsonl>` records the Linux lagoon and
 scores it. CI's `engine` job does the same after the oracle, writes the score in the run's summary,
@@ -302,7 +303,7 @@ update (at most 1 MiB kept).
 The Linux renderer keeps OpenSwiftUI's the same way (`swift/linux-renderer/Sources/MotuRenderer/PrintTree.swift`,
 switched on by the same `MOTU_IOS_PRINT_TREE`): the fork's headless renderer prints, under
 `OPENSWIFTUI_PRINT_TREE=1`, the display list its snapshot settled on, in SwiftUI's form.
-`swift/linux-renderer/tree-compare.mjs` sets the two side by side, frame by frame (paired as
+`oracle/compare/tree-compare.mjs` sets the two side by side, frame by frame (paired as
 `compare.mjs` pairs them): counters, addresses and module names left out, numbers within 0.001, each frame
 is `same`, `geometry` (the same nodes, other numbers: the largest difference and its line) or `structure`
 (the first line where they part, and the kinds of node one side has more of). Flags — `#:required`,

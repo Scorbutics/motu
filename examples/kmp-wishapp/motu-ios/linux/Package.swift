@@ -4,7 +4,7 @@
 //                library and the Swift module `shared` written from it (packages/ios-kmp)
 //   its SwiftUI  ../../upstream/iosApp/WishApp, compiled as it is, less excluded.json
 //   its Swift packages with no UIKit in them, at the app's own pins (deps.sh)
-// drawn by OpenSwiftUI (swift/linux-renderer). Standins/ is what is left: libraries with no Linux build.
+// drawn by OpenSwiftUI (swift/linux-renderer). Standins/ (Outrigger's) is what is left: libraries with no Linux build.
 //
 // Built by run-renderer.sh, which writes Generated/ and sets the engine's build settings.
 //
@@ -19,8 +19,8 @@ let here = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
 
 func engine(_ names: String...) -> [Target.Dependency] { names.map { .product(name: $0, package: "linux-renderer") } }
 let foundation: [SwiftSetting] = [.unsafeFlags(["AppleAdditions", "Observation", "MotuCombine"].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] })]
-// The renderer's package has a WebKit too, and a package graph takes a target's name once. WebAssembly has no Dispatch.
-let aliases = ["Combine=MotuCombine", "WebKit=WishAppWebKit"] + (wasm ? ["Dispatch=MotuDispatch"] : [])
+// The renderer's package has a WebKit and a MessageUI too, and a package graph takes a target's name once. WebAssembly has no Dispatch.
+let aliases = ["Combine=MotuCombine", "WebKit=WishAppWebKit", "MessageUI=WishAppMessageUI"] + (wasm ? ["Dispatch=MotuDispatch"] : [])
 let combine: [SwiftSetting] = [.unsafeFlags(aliases.flatMap { ["-module-alias", $0] })]
 // `nsurl as URL` stays a call, which AppleAdditions answers as iOS does (its Files.swift): Foundation is linked statically
 // for the page, and would be copied into the app here.
@@ -70,7 +70,7 @@ let package = Package(
         appPackage("SwiftUISnackbar", "SwiftUISnackbar/Sources/SwiftUISnackbar", engine("SwiftUI", "Combine"), resources: [.copy("Assets.xcassets")]),
         standin("Amplitude"), standin("DeviceKit"),
         standin("SwiftUIIntrospect", engine("SwiftUI", "Combine")),
-        standin("MessageUI", engine("UIKit")), standin("WebKit", engine("UIKit"), as: "WishAppWebKit"),
+        standin("MessageUI", engine("UIKit"), as: "WishAppMessageUI"), standin("WebKit", engine("UIKit"), as: "WishAppWebKit"),
         // The states the lagoon can start the app in, for both hosts.
         .target(name: "WishAppStates", dependencies: ["shared", "KMPNativeCoroutinesCore"], path: "Sources/WishAppStates", swiftSettings: v5),
         // The app. App/ is its sources as Linux can compile them (swift/linux-renderer/objc-free.mjs): links to
@@ -80,7 +80,7 @@ let package = Package(
             name: "WishApp",
             dependencies: [
                 "shared", "KMPNativeCoroutinesCore", "KMPNativeCoroutinesCombine", "SwiftUIFlowLayout", "SwiftUISnackbar",
-                "Amplitude", "DeviceKit", "SwiftUIIntrospect", "MessageUI", "WishAppWebKit",
+                "Amplitude", "DeviceKit", "SwiftUIIntrospect", "WishAppMessageUI", "WishAppWebKit",
             ] + engine("SwiftUI", "Combine", "Observation", "AppleAdditions", "StoreKit", "UIKit"),
             path: "App",
             // Testable: the page's host names its App, which is internal (on Linux, run-renderer.sh says it).

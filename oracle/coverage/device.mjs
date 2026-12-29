@@ -27,7 +27,7 @@ const oracle = join(runs, capture, `ios-oracle-ios-samples-${device}`, 'ios-lab-
 const linux = join(valueOf('--local') ?? join(runs, 'local'), `ios-engine-ios-samples-${device}`, 'linux-recording.jsonl');
 for (const p of [oracle, linux]) if (!existsSync(p)) fail(`no recording at ${p}`);
 
-const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracle, linux, '--json'], { maxBuffer: 1 << 28 }).toString());
+const out = JSON.parse(execFileSync('node', [join(root, 'oracle/compare/compare.mjs'), oracle, linux, '--json'], { maxBuffer: 1 << 28 }).toString());
 const heldOut = new Set(JSON.parse(readFileSync(join(root, 'examples/ios-samples/ApiCases/heldout.json'), 'utf8')));
 const apiCase = (key) => { const m = String(key).match(/^ApiCases\.ApiCase (\{.*\})$/); try { return m ? JSON.parse(m[1]).name : null; } catch { return null; } };
 const profile = JSON.parse(readFileSync(join(root, 'oracle/devices.json'), 'utf8')).devices[device] ?? fail(`no device ${device} in oracle/devices.json`);

@@ -73,7 +73,7 @@ let pageApps = wasm ? [realApp("Skailer", leavingOut: ["Info.plist", "Lato"])] :
 struct PageModule: Decodable { var name: String, of: [String], uses: [String], defines: [String], modules: [String], regex: Bool, app: Bool, coreData: Bool }
 let laidOut: [PageModule] = !wasm ? [] : (try? Data(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("PageApps/page-apps.json")))
     .map { try! JSONDecoder().decode([PageModule].self, from: $0) } ?? []
-// What stands on Linux for a framework the engine's own dependencies ask for by name (oracle/apps/units.mjs), and what
+// What stands on Linux for a framework the engine's own dependencies ask for by name (swift/linux-renderer/apps/units.mjs), and what
 // Foundation, SwiftUI and UIKit bring on iOS.
 let otherNames = ["Combine=MotuCombine", "Dispatch=MotuDispatch", "os=MotuOS", "OSLog=MotuOSLog", "CoreGraphics=MotuCoreGraphics", "QuartzCore=MotuQuartzCore", "CoreText=MotuCoreText", "ImageIO=MotuImageIO", "simd=MotuSimd", "CommonCrypto=MotuCommonCrypto"].flatMap { ["-module-alias", $0] }
 let broughtByFoundation = ["Foundation", "FoundationXML", "CoreData", "Observation", "AppleAdditions", "MotuCombine"].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] }

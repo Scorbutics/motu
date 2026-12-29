@@ -60,11 +60,11 @@ if [ -n "$oracle" ]; then
   # changed is not scored again (compare.mjs --cache).
   cache=()
   [ -n "${MOTU_COMPARE_CACHE_DIR:-}" ] && cache=(--cache "$MOTU_COMPARE_CACHE_DIR/$(basename "$(cd "$here/../.." && pwd)").json")
-  node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD" "${cache[@]}"
-  node "$repo/swift/linux-renderer/compare.mjs" "$oracle" "$MOTU_RECORD" --json --diffs "$out/diffs" "${cache[@]}" > "$out/compare.json"
+  node "$repo/oracle/compare/compare.mjs" "$oracle" "$MOTU_RECORD" "${cache[@]}"
+  node "$repo/oracle/compare/compare.mjs" "$oracle" "$MOTU_RECORD" --json --diffs "$out/diffs" "${cache[@]}" > "$out/compare.json"
   # Where the display lists part (SwiftUI's printed tree beside OpenSwiftUI's), when both printed one:
   # a diagnosis, never a verdict.
-  node "$repo/swift/linux-renderer/tree-compare.mjs" "$oracle" "$MOTU_RECORD" > "$out/tree-compare.txt" 2>&1 || true
-  node "$repo/swift/linux-renderer/tree-compare.mjs" "$oracle" "$MOTU_RECORD" --json > "$out/tree-compare.json" 2>/dev/null || true
+  node "$repo/oracle/compare/tree-compare.mjs" "$oracle" "$MOTU_RECORD" > "$out/tree-compare.txt" 2>&1 || true
+  node "$repo/oracle/compare/tree-compare.mjs" "$oracle" "$MOTU_RECORD" --json > "$out/tree-compare.json" 2>/dev/null || true
 fi
 exit $status

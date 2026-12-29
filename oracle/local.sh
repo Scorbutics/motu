@@ -114,7 +114,7 @@ const [before, after] = [beforePath, afterPath].map((f) => JSON.parse(readFileSy
 const names = ['renders', 'structure', 'layout', 'pixels'];
 const was = new Map(before.cases.map((c) => [c.key, c]));
 // What the score reads of an oracle answer (compare.mjs): two alike are the same case.
-const { frames } = await import(`${repo}/swift/linux-renderer/recording.mjs`);
+const { frames } = await import(`${repo}/oracle/compare/recording.mjs`);
 const stable = (r) => JSON.stringify([r.png, r.semantics, r.inspect, r.at, r.width, r.height, r.density]);
 const changed = new Set();
 if (thenOracle) {

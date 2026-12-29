@@ -22,8 +22,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compare, decodePng, symbolZones } from '../../swift/linux-renderer/compare.mjs';
-import { frames } from '../../swift/linux-renderer/recording.mjs';
+import { compare, decodePng, symbolZones } from '../compare/compare.mjs';
+import { frames } from '../compare/recording.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');

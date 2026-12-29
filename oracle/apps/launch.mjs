@@ -25,8 +25,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileCatalogs, infoPlist } from './bundle.mjs';
-import { aliases, appUnits, implicitImports } from './units.mjs';
+import { compileCatalogs, infoPlist } from '../../swift/linux-renderer/apps/bundle.mjs';
+import { aliases, appUnits, implicitImports } from '../../swift/linux-renderer/apps/units.mjs';
 
 /** `(press) text`, `(swipe left) text`, `(swipe right) text`, `(swipe left far) text`: AppShots' words, on what says it. */
 const FINGER = /^\((press|swipe left|swipe right|swipe left far)\) (.+)$/;

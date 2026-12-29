@@ -21,8 +21,8 @@ import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { offline } from './macros.mjs';
-import { identifier, moduleMap, aliases, appUnits, implicitImports } from './units.mjs';
+import { offline } from '../../swift/linux-renderer/apps/macros.mjs';
+import { identifier, moduleMap, aliases, appUnits, implicitImports } from '../../swift/linux-renderer/apps/units.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');

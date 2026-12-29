@@ -36,7 +36,7 @@ no error; 72 could not be checked (the compiler crashed or ran out of time on th
 
 | Cause | Apps | What it is |
 | --- | --- | --- |
-| UIKit members | 15 | Common ones: `UISceneSession.role` (8), `UIWindow.rootViewController` (6), `UIApplication.open` and `.windows` (6), `UIScreen.bounds` (5). `oracle/stubs/generate.mjs` keeps the members the apps are counted to use, and the count misses many whose receiver's type is inferred. |
+| UIKit members | 15 | Common ones: `UISceneSession.role` (8), `UIWindow.rootViewController` (6), `UIApplication.open` and `.windows` (6), `UIScreen.bounds` (5). `swift/linux-renderer/stubs/generate.mjs` keeps the members the apps are counted to use, and the count misses many whose receiver's type is inferred. |
 | Third-party packages | 15 | 40 or so modules, none in more than 3 apps (Firebase 3; Alamofire, Kingfisher, SwiftSoup 2). |
 | Foundation on Linux | at least 7 | `LocalizedStringResource` (7), `NSUserActivity` (6), `NSItemProvider` (5). |
 | SwiftUI itself | 7 for the first | `UIApplicationDelegateAdaptor` (7), `fileImporter` (4), `@Previewable` and `onContinueUserActivity` (3), `ColorPicker` (2); then some 40 names in one app each. |
@@ -192,7 +192,7 @@ github-contributions-ios, NYTimes-iOS and OpenScanner joined. The count now head
 
 What it took, none of it for one app:
 
-- **Third-party packages** are built for Linux with the app (`oracle/apps/packages.mjs`, `units.mjs`), their
+- **Third-party packages** are built for Linux with the app (`swift/linux-renderer/apps/packages.mjs`, `units.mjs`), their
   sources adapted by general rules (`sources.mjs`) for spellings only Apple's SDK takes, never keyed on an
   app or a package.
 - **AppIntents, Charts, MapKit's `Map`, CoreTransferable, VisionKit** by hand, where a generated stub cannot

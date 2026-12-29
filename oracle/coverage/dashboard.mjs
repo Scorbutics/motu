@@ -140,8 +140,8 @@ for (const e of Object.keys(EXAMPLES)) {
 const swiftEnv = { ...process.env, PATH: `${process.env.SWIFT_TOOLCHAIN ?? '/mnt/dev/toolchains/swift-6.3.3-RELEASE-ubuntu24.04/usr/bin'}:${process.env.PATH}` };
 let tool;
 try {
-  execFileSync('swift', ['build', '-c', 'release', '--package-path', here], { env: swiftEnv, stdio: 'ignore' });
-  tool = join(execFileSync('swift', ['build', '-c', 'release', '--package-path', here, '--show-bin-path'], { env: swiftEnv }).toString().trim(), 'swiftui-coverage');
+  execFileSync('swift', ['build', '-c', 'release', '--package-path', join(root, 'swift/linux-renderer/stubs/tool')], { env: swiftEnv, stdio: 'ignore' });
+  tool = join(execFileSync('swift', ['build', '-c', 'release', '--package-path', join(root, 'swift/linux-renderer/stubs/tool'), '--show-bin-path'], { env: swiftEnv }).toString().trim(), 'swiftui-coverage');
 } catch { fail('could not build swiftui-coverage'); }
 const interfaces = readdirSync(join(runDir, 'sdk-interfaces')).filter((f) => f.endsWith('.swiftinterface')).map((f) => join(runDir, 'sdk-interfaces', f));
 if (!interfaces.length) fail(`run ${runId} has no .swiftinterface in sdk-interfaces`);
@@ -177,7 +177,7 @@ const environmentCases = [];
 const knobCases = [];
 for (const [example, { modules }] of Object.entries(EXAMPLES)) {
   const cache = process.env.MOTU_COMPARE_CACHE_DIR ? ['--cache', join(process.env.MOTU_COMPARE_CACHE_DIR, `${example}.json`)] : [];
-  const out = JSON.parse(execFileSync('node', [join(root, 'swift/linux-renderer/compare.mjs'), oracleFile(example), engineFile(example), '--json', ...cache], { maxBuffer: 1 << 28 }).toString());
+  const out = JSON.parse(execFileSync('node', [join(root, 'oracle/compare/compare.mjs'), oracleFile(example), engineFile(example), '--json', ...cache], { maxBuffer: 1 << 28 }).toString());
   const density = 3;
   const layoutPx = STAGE_LAYOUT_PT * density;
   // The agreement corpus (oracle/agreement) is measured apart, by score.mjs: not a case here.

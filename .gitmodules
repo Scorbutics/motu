@@ -1,0 +1,4 @@
+[submodule "swift/linux-renderer"]
+	path = swift/linux-renderer
+	url = https://github.com/Scorbutics/outrigger.git
+	branch = main

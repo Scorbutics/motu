@@ -30,13 +30,12 @@ on:
       - '!examples/*/motu/linux/**'
       - '!examples/*/symbols/**'
       - 'swift/**'
-      - '!swift/linux-renderer/**'
+      - '!swift/linux-renderer'
       - 'packages/native/**'
       - 'packages/cli/src/**'
       - 'oracle/coverage/prune.mjs'
       - 'oracle/coverage/record-cases.mjs'
       - 'oracle/motion/**'
-      - 'oracle/stubs/frameworks.json'
       - '.github/workflows/ios-oracle.yml'
   pull_request:
     paths:
@@ -46,9 +45,8 @@ on:
       - 'examples/ios-scrumdinger/**'
       - '!examples/*/motu/linux/**'
       - 'swift/**'
-      - '!swift/linux-renderer/**'
+      - '!swift/linux-renderer'
       - 'packages/native/**'
-      - 'oracle/stubs/frameworks.json'
       - '.github/workflows/ios-oracle.yml'
   workflow_dispatch:
 
@@ -308,10 +306,10 @@ jobs:
             ${{ runner.temp }}/motion
           if-no-files-found: warn
 
-  # The public interfaces of the Apple frameworks motu stubs on Linux (oracle/stubs/frameworks.json),
+  # The public interfaces of the Apple frameworks motu stubs on Linux (swift/linux-renderer/stubs/frameworks.json),
   # from the pinned SDK: Swift modules and overlays as their .swiftinterface, Objective-C modules as
   # the Swift interface the compiler synthesizes for them (swift-synthesize-interface). Apple's files:
-  # kept in the capture, never committed; oracle/stubs/generate.mjs keeps the symbols apps use.
+  # kept in the capture, never committed; swift/linux-renderer/stubs/generate.mjs keeps the symbols apps use.
   # Never blocks the capture: a framework that cannot be read is said in log.txt.
   interfaces:
     if: github.event_name != 'pull_request'
@@ -322,6 +320,8 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - name: The frameworks' interfaces
         run: |
           sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
@@ -338,7 +338,7 @@ jobs:
             synth=/Library/Developer/Toolchains/swift-6.3.3-RELEASE.xctoolchain/usr/bin/swift-synthesize-interface
           fi
           "$synth" -help | head -1 | tee -a "$log"
-          for f in $(node -p 'const f = require("./oracle/stubs/frameworks.json"); [...f.frameworks.map(f => f.name), ...f.requested].join(" ")'); do
+          for f in $(node -p 'const f = require("./swift/linux-renderer/stubs/frameworks.json"); [...f.frameworks.map(f => f.name), ...f.requested].join(" ")'); do
             dir="$sdk/System/Library/Frameworks/$f.framework"
             [ -d "$dir" ] || { echo "$f: not in the SDK" | tee -a "$log"; continue; }
             i="$(find "$dir" -name 'arm64-apple-ios-simulator.swiftinterface' | head -1)"

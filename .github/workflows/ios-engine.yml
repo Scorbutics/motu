@@ -14,7 +14,8 @@ on:
   push:
     branches: [main, ios-oracle]
     paths:
-      - 'swift/linux-renderer/**'
+      # The renderer and the stand-ins, another repository (Outrigger): its pin.
+      - 'swift/linux-renderer'
       - 'examples/*/motu/linux/**'
       - 'examples/*/symbols/**'
       - 'oracle/**'
@@ -42,7 +43,7 @@ concurrency:
 
 jobs:
   # Step 2 of "motu for iOS without a Mac": the same islands drawn by OpenSwiftUI on Linux (the fork's
-  # linux/text branch), recorded like the oracle and scored against it (swift/linux-renderer/compare.mjs).
+  # linux/text branch), recorded like the oracle and scored against it (oracle/compare/compare.mjs).
   engine:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -58,6 +59,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          # Outrigger (swift/linux-renderer).
+          submodules: true
 
       - run: corepack enable
       - uses: actions/setup-node@v4
@@ -135,7 +138,7 @@ jobs:
               echo '```'; tail -1 "$RUNNER_TEMP/linux/score.txt"; echo '```'
               if [ -n "$lab" ] && [ -n "$sf" ]; then
                 echo '### Against SF Pro (the real font)'
-                echo '```'; node ../../../swift/linux-renderer/compare.mjs "$sf" "$RUNNER_TEMP/linux/linux-recording.jsonl" | tail -1; echo '```'
+                echo '```'; node ../../../oracle/compare/compare.mjs "$sf" "$RUNNER_TEMP/linux/linux-recording.jsonl" | tail -1; echo '```'
               fi
               if [ -s "$RUNNER_TEMP/linux/tree-compare.txt" ]; then
                 echo '### Display lists: SwiftUI printed, OpenSwiftUI printed (where they part)'
@@ -158,7 +161,7 @@ jobs:
           MOTU_RENDER_BACKEND=raster linux/record.sh "$RUNNER_TEMP/linux-raster" "$oracle" > "$RUNNER_TEMP/linux-raster.log" 2>&1 || true
           grep -m1 MOTU_RENDERER_READY "$RUNNER_TEMP/linux/renderer.log" "$RUNNER_TEMP/linux-raster/renderer.log" || true
           status=0
-          node ../../../swift/linux-renderer/same-results.mjs "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/compare.json" \
+          node ../../../oracle/compare/same-results.mjs "$RUNNER_TEMP/linux-raster/compare.json" "$RUNNER_TEMP/linux/compare.json" \
             --recordings "$RUNNER_TEMP/linux-raster/linux-recording.jsonl,$RUNNER_TEMP/linux/linux-recording.jsonl" \
             --labels MotuRaster,Skia | tee "$RUNNER_TEMP/linux/same-results.txt" || status=$?
           # Kept beside the Skia recording's, so the artifact keeps its one folder (the dashboard reads it),
@@ -210,6 +213,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          # Outrigger (swift/linux-renderer).
+          submodules: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22

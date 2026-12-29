@@ -9,7 +9,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 work="${1:?scratch directory}"
 signatures="$(cd "$(dirname "${2:?signatures.json}")" && pwd)/$(basename "$2")"
 mkdir -p "$work"
-tool="$(swift build -c release --package-path "$here" --show-bin-path)/swiftui-coverage"
+tool="$(swift build -c release --package-path "$here/../../swift/linux-renderer/stubs/tool" --show-bin-path)/swiftui-coverage"
 repos=()
 while read -r repo; do
   [[ -z "$repo" || "$repo" == \#* ]] && continue

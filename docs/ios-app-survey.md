@@ -1441,11 +1441,22 @@ one line where iOS has two; the film's rating row is not read aloud.
 | 49 ordinary ones, never seen | **15 (31 %)** | 32 (65 %) |
 | 24 fresh ones after that | **13 (54 %)**; two of them are Mac apps | 16 |
 | 185 surveyed before | | 127 (69 %) |
+| **56 more, never seen** (all that were left of the walk, 235 names) | **25 (45 %)** | nothing mended yet |
 
 The right-hand column is of apps this was mended for: 175 of 258 (68 %). About 20 of those that fail cannot be built from their checkout
 on a Mac either (a key, a model or a file left out) or are Mac apps.
 
-**The unseen figure is 54 % of a small batch, against 80 % agreed.** Of those that still fail, a good part cannot be compiled by anybody from
+**The unseen figure is 45 % of the largest batch (25 of 48, 52 %, without those 8), against 80 % agreed**: 31 %, 54 % and 45 % over 129 apps say that mending what earlier
+apps lack does not yet show in the next ones. Why the 31 fail, by the first thing that stops each:
+
+| Apps | What |
+| --- | --- |
+| 16 | a library it uses asks for something small that is not here: SwiftUIX, ReactorKit, X509, URLImage, Remote Config, AccessibilitySnapshot, ZIPFoundation, CustomDump, Kingfisher's newest, ParseSwift, an OpenAPI generator, Supabase, SwiftMath, Lottie, NIO, Realm's own service |
+| 7 | the app itself does: `NetService`, GameplayKit, Firebase twice, `tabViewSidebarHeader`, `Data`'s older names, a private class's overrides |
+| 8 | it cannot be built from what is public, or its own example is out of step: keys left out (3), a closed library (3: Google's ads and cast, Facebook, VLC), a C++ library to be built first, a sample older than its library |
+
+None of the 56 has Objective-C of its own; of the 31, one also wants an Objective-C library and two a C one. Of the 25 that compile, all 25
+build and open. (First counted 24: the download had left Core Data's models out.) Of those that still fail, a good part cannot be compiled by anybody from
 what is public: a missing file or key of the app's own, a closed library (WebRTC, Realm's core, Google Cast), iOS 26's SDK (48 of 528
 ordinary apps). A package's macros are compiled and run inside the compiler, with no network.
 

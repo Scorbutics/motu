@@ -74,11 +74,11 @@ tr.moved td:last-child { background: var(--moved); }
   </div>
 </main>
 <script>
-const SECRET = '__SECRET__';
+const { at: AT, secret: SECRET, until: UNTIL } = __MOTU_LAB__;
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const ask = async (path, body) => {
-  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-motu-lab': SECRET }, body: body && JSON.stringify(body) });
+  const r = await fetch(AT + path, { method: body ? 'POST' : 'GET', headers: { 'x-motu-lab': SECRET }, body: body && JSON.stringify(body) });
   const said = await r.json();
   if (!r.ok) throw new Error(said.error);
   return said;
@@ -130,6 +130,13 @@ function form(verb, name, params, text, fixed = {}, preset = {}) {
   row.append(b);
   return row;
 }
+/** An address of the product's: a link, unless it is of a computer this page is not on. */
+const link = (url, text) => {
+  if (UNTIL && /^https?:\/\/(localhost|127\.|\[::1\])/.test(url)) return el('span', '', text);
+  const a = el('a', '', text);
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  return a;
+};
 const tell = (text, bad) => { $('state').textContent = text; $('state').classList.toggle('bad', !!bad); };
 
 async function act(step) {
@@ -161,7 +168,6 @@ function draw(v) {
   const m = v.manifest;
   document.title = m.product + ' lab';
   $('product').textContent = m.product;
-  $('band').textContent = `Tethered lagoon: this is running on ${v.machine}, and opens on that computer only`;
   $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => {
     const box = el('div', 'verb');
     const row = form('enter', name, d.params, name);
@@ -263,7 +269,7 @@ function drawFacts(facts) {
     tr.className = name in last && last[name] !== text ? 'moved' : '';
     last[name] = text;
     const td = el('td');
-    if (/^https?:\/\//.test(text)) { const a = el('a', '', text); a.href = text; a.target = '_blank'; a.rel = 'noopener'; td.append(a); }
+    if (/^https?:\/\//.test(text)) td.append(link(text, text));
     else td.append(el('code', f.error ? 'bad' : '', text));
     tr.append(el('td', '', name), td);
     return tr;
@@ -277,7 +283,9 @@ async function refresh() {
     const v = await ask('view');
     const shape = JSON.stringify([v.manifest, v.flows]);
     if (shape !== seen) { drawn = v; draw(v); seen = shape; }
-    $('health').replaceChildren(...v.health.flatMap((h) => { const a = el('a', h.ok ? 'up' : 'down', h.name + (h.ok ? '' : ' does not answer')); a.href = h.url; a.target = '_blank'; a.rel = 'noopener'; a.title = h.why ?? h.url; return [a, ' ']; }));
+    const left = Math.max(1, Math.round((UNTIL - Date.now()) / 60000));
+    $('band').textContent = `Tethered lagoon: this is running on ${v.machine}, ` + (UNTIL ? `for ${left} more minute${left === 1 ? '' : 's'}. Its own addresses open on that computer only` : 'and opens on that computer only');
+    $('health').replaceChildren(...v.health.flatMap((h) => { const a = link(h.url, h.name + (h.ok ? '' : ' does not answer')); a.className = h.ok ? 'up' : 'down'; a.title = h.why ?? h.url; return [a, ' ']; }));
     // Unchanged facts keep their row, so a value being selected is not taken from under the pointer.
     const now = JSON.stringify(v.facts);
     if (now !== refresh.facts) { drawFacts(v.facts); drawCalls(v.facts); refresh.facts = now; }
@@ -295,6 +303,6 @@ $('copy').addEventListener('click', async () => {
   tell('Copied: write what each step must show in its `expect`');
 });
 refresh();
-setInterval(refresh, 1000);
+setInterval(refresh, UNTIL ? 2000 : 1000);
 </script>
 </html>

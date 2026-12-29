@@ -28,7 +28,8 @@
       "default": "./dist/react/index.js"
     },
     "./primary": "./src/primary.mjs",
-    "./dock": "./src/dock.mjs"
+    "./dock": "./src/dock.mjs",
+    "./lab": "./src/lab.mjs"
   },
   "typesVersions": {
     "*": {

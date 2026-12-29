@@ -1,19 +1,22 @@
 // `motu lab open` — the lab of a product that is up, as a page: its states, what is real around it, the
 // knobs of each stand-in beside the calls it received, and every fact, read again as it moves.
 //
-// A TETHERED LAGOON THAT STAYS HOME. It shows what runs on this computer and can change it, so it listens on
+// `--tether <slug>` also opens it at a private repo's tethered address on the lagoon host, for a while. The
+// host serves the page and forwards its two requests; this machine dials out for them (lagoon-tether.mjs), and
+// they arrive on a server that listens nowhere.
+//
+// WITHOUT IT, A TETHERED LAGOON THAT STAYS HOME. It shows what runs on this computer and can change it, so it listens on
 // the loopback only, answers to this computer's own names only (a site that points its name at 127.0.0.1 gets
 // nothing), and acts only for the page it served (each start has a secret, sent with every request).
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { hostname } from 'node:os';
-import { basename, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
+import { LAB_HEADERS, labPage } from '@motujs/chrome/lab';
 import { checkHealth, flowList, plainManifest, runLabFlows, LabRefusal, LabUnreachable } from '@motujs/lab';
 import { color } from '../../lib/util.mjs';
+import { openTether, tetherTarget } from '../lagoon-tether.mjs';
 
-const PAGE = resolve(dirname(fileURLToPath(import.meta.url)), 'open.html');
 /** A step may wait for the product's own work (`settle`): its own deadline ends it, not this one. */
 const STEP_MS = 600_000;
 const ACTS = new Set(['enter', 'fire', 'advance', 'reset']);
@@ -39,7 +42,8 @@ function connection(open) {
 
 /**
  * Serve the page. `open()` gives a LabClient; `flows` what a person may replay.
- * @returns {Promise<{ url: string, close(): Promise<void> }>}
+ * @returns {Promise<{ url: string, attach(socket: import('node:net').Socket): void, close(): Promise<void> }>}
+ *   `attach`: answer the page's requests on a connection of the caller's, who has checked where it comes from.
  */
 export async function serveLab({ open, flows = {}, port = 0 }) {
   const lab = connection(open);
@@ -93,19 +97,20 @@ export async function serveLab({ open, flows = {}, port = 0 }) {
     }
   }
 
-  const server = createServer(async (req, res) => {
-    const say = (status, type, body) => {
-      res.writeHead(status, {
-        'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
-        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-      });
-      res.end(body);
-    };
-    const json = (status, body) => say(status, 'application/json', JSON.stringify(body));
+  const say = (res, status, type, body) => { res.writeHead(status, { 'content-type': type, ...LAB_HEADERS }); res.end(body); };
+  const server = createServer((req, res) => {
+    const json = (status, body) => say(res, status, 'application/json', JSON.stringify(body));
     if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? '')) return json(403, { error: 'this page is for the computer it runs on' });
     const { pathname } = new URL(req.url, 'http://localhost');
-    if (req.method === 'GET' && pathname === '/') return say(200, 'text/html; charset=utf-8', readFileSync(PAGE, 'utf8').replace('__SECRET__', secret));
+    if (req.method === 'GET' && pathname === '/') return say(res, 200, 'text/html; charset=utf-8', labPage({ at: '/', secret }));
     if (req.headers['x-motu-lab'] !== secret) return json(403, { error: 'reload this page: the lab was started again' });
+    return answer(req, res);
+  });
+  const attached = createServer((req, res) => answer(req, res));
+
+  async function answer(req, res) {
+    const json = (status, body) => say(res, status, 'application/json', JSON.stringify(body));
+    const { pathname } = new URL(req.url, 'http://localhost');
     try {
       if (req.method === 'GET' && pathname === '/view') return json(200, await view());
       if (req.method === 'POST' && pathname === '/act') {
@@ -118,11 +123,12 @@ export async function serveLab({ open, flows = {}, port = 0 }) {
       // The product, not this page: it went away, or never answered.
       return json(502, { error: e.message });
     }
-  });
+  }
   await new Promise((done, fail) => { server.once('error', fail); server.listen(port, '127.0.0.1', done); });
   return {
     url: `http://127.0.0.1:${server.address().port}/`,
-    close: () => { lab.close(); server.closeAllConnections(); return new Promise((r) => server.close(r)); },
+    attach: (socket) => attached.emit('connection', socket),
+    close: () => { lab.close(); attached.closeAllConnections(); server.closeAllConnections(); return new Promise((r) => server.close(r)); },
   };
 }
 
@@ -134,12 +140,29 @@ export async function openCommand(argv, { opener, readLabEvidence, usage }) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`--port wants a port number, got "${argv.port}"`);
   const file = argv._[0] && resolve(argv._[0]);
   const flows = file ? await readLabEvidence(file) : {};
+  const target = argv.tether === undefined ? null : tetherTarget(argv, { slug: argv.tether, root: process.cwd() });
+  if (target?.error) { console.error(color.red(`✗ ${target.error}`)); return target.code; }
   const first = await how.open(); // a wrong address is said here, not on the page
   let given = first;
   const page = await serveLab({ flows, port, open: async () => { const c = given ?? (await how.open()); given = null; return c; } });
   console.log(`${color.green('✓')} ${color.bold('the lab is open')} at ${page.url}`);
   console.log(color.dim(`  this computer only${file ? `, with the flows of ${basename(file)}` : ''}; Ctrl-C closes the page, not the product`));
-  await new Promise((r) => { for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, r); });
+  const stopped = new Promise((r) => { for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, r); });
+  let tether = null;
+  if (target) {
+    try {
+      tether = await openTether({ ...target, lab: true, attach: page.attach });
+    } catch (e) {
+      await page.close();
+      console.error(color.red(`✗ ${e.message}`));
+      return e.status && e.status < 500 ? 1 : 2;
+    }
+    console.log(`${color.green('✓')} and for ${target.minutes} minutes at ${target.base}/${target.repo}/tethered/${target.slug}`);
+    console.log(color.dim('  Whoever holds the repo\'s control link changes what runs HERE.'));
+    void tether.closed.then(() => console.log(color.yellow('no longer tethered: the page is on this computer only')));
+  }
+  await stopped;
+  tether?.close();
   await page.close();
   return 0;
 }

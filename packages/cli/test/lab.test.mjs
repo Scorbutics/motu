@@ -456,7 +456,7 @@ test('open: the page drives the product, for this computer and for the page it s
   });
   try {
     const page = await (await fetch(lab.url)).text();
-    const secret = /SECRET = '([\w-]+)'/.exec(page)[1];
+    const secret = /"secret":"([\w-]+)"/.exec(page)[1];
     const ask = async (path, body, headers = { 'x-motu-lab': secret }) => {
       const r = await fetch(new URL(path, lab.url), { headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
       return { status: r.status, ...(await r.json()) };

@@ -927,6 +927,9 @@ The page is `latest`'s, under a band that names the machine and the time left. W
 | Drivers | everybody has their own | one browser at a time |
 | Can be cited | yes: a sha's address never changes | no: it is whatever that machine does now |
 
+A product's lab is tethered the same way, with nothing to publish first: `motu lab open … --tether <slug>`
+([The lab](17-lab.md)). The host serves the page itself, and forwards its two requests: what the lab says, and one step.
+
 The machine dials the host and listens to nothing. The host passes on a viewer's WebSocket only, from its own
 pages only, to `/__motu_renderer` on the port that command was given, without their cookies; anything else
 that machine answers is out of reach. What a driver CAN do is whatever the app can: tether a public

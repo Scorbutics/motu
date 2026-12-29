@@ -44,7 +44,7 @@ motu lab try (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [
 motu lab health (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--json]
 motu lab probe --spawn "<cmd>" [--tcp [--timeout <s>]] [--for <s>] [step…] [--json]
 motu lab console [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>)
-motu lab open [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--port <n>]
+motu lab open [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--port <n>] [--tether <slug> [--minutes 60] [--repo <r>]]
 
   --spawn "<cmd>"       start the product per run, protocol on its stdin/stdout (a fresh process each run)
   --spawn "<cmd>" --tcp  …protocol over TCP instead: the product owns its stdio (a game's terminal) and
@@ -66,7 +66,8 @@ motu lab open [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect 
 
   open: the lab as a page, on this computer only: what is real around the product and what stands in for
   the rest, each stand-in's knobs beside the calls it received, every fact as it moves, and the flows of
-  <evidence> to replay.
+  <evidence> to replay. --tether <slug>: also at <lagoon host>/<repo>/tethered/<slug>, a private repo's, for
+  whoever holds its control link, until the minutes are over or this stops.
 
   health: do the product's own addresses answer (the manifest's \`endpoints\`)? 0 all do, 2 one does not.
   check asks the same before each run and after a flow that fails: a dead site is could-not-run.
@@ -148,7 +149,7 @@ function readCache(evidence) {
  * value unless that starts with `--`, so `--tcp 'enter warp {…}'` silently swallowed the step after
  * it. Here only the flags that take a value take one.
  */
-const VALUED = new Set(['spawn', 'connect', 'write', 'timeout', 'for', 'port']);
+const VALUED = new Set(['spawn', 'connect', 'write', 'timeout', 'for', 'port', 'tether', 'minutes', 'repo', 'remote', 'token']);
 export function parseLabArgs(args) {
   const out = { _: [] };
   for (let i = 0; i < args.length; i++) {

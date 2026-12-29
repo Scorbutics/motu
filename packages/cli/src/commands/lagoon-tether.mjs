@@ -43,10 +43,11 @@ const reaches = (port) => new Promise((done) => {
 });
 
 /**
- * Hold a tether. Resolves once the host took it, with `{ closed, close }`: `closed` resolves when it is over.
+ * Hold a tether: viewers reach [port] on this computer, or are handed to [attach] (a lab's page).
+ * Resolves once the host took it, with `{ closed, close }`: `closed` resolves when it is over.
  */
-export async function openTether({ base, token, repo, slug, minutes, port, machine = hostname(), silentMs = 60_000, onViewer = () => {} }) {
-  const q = new URLSearchParams({ repo, slug, minutes: String(minutes), machine });
+export async function openTether({ base, token, repo, slug, minutes, port, attach = null, lab = false, machine = hostname(), silentMs = 60_000, onViewer = () => {} }) {
+  const q = new URLSearchParams({ repo, slug, minutes: String(minutes), machine, ...(lab ? { lab: '1' } : {}) });
   const { socket: control, head } = await dial(`${base}/api/tether?${q}`, token);
   const open = new Set([control]);
   let heard = Date.now();
@@ -54,6 +55,14 @@ export async function openTether({ base, token, repo, slug, minutes, port, machi
 
   async function viewer(id) {
     const { socket, head: first } = await dial(`${base}/api/tether/dial?id=${encodeURIComponent(id)}`, token);
+    if (attach) {
+      open.add(socket);
+      socket.on('error', () => socket.destroy());
+      socket.on('close', () => open.delete(socket));
+      if (first.length) socket.unshift(first);
+      attach(socket);
+      return onViewer();
+    }
     const renderer = connect({ port, host: '127.0.0.1' });
     for (const s of [socket, renderer]) {
       open.add(s);
@@ -84,25 +93,33 @@ export async function openTether({ base, token, repo, slug, minutes, port, machi
   return { closed, close: () => control.destroy() };
 }
 
-/** Exit code: 0 it lasted its time or was stopped here, 1 refused, 2 could not be held. */
-export async function lagoonTetherCommand(argv) {
+/** Which address, on which host, for how long: `{ base, token, repo, slug, minutes }`, or `{ error, code }`. */
+export function tetherTarget(argv, { slug, root = REPO_ROOT }) {
+  const fail = (code, error) => ({ code, error });
   const cfg = loadHostConfig();
   const base = String((typeof argv.remote === 'string' && argv.remote) || process.env.MOTU_HOST_URL || cfg.url || '').replace(/\/+$/, '');
-  const fail = (code, message) => { console.error(color.red(`✗ ${message}`)); return code; };
   if (!/^https?:\/\//.test(base)) return fail(2, 'no lagoon host: pass --remote <url>, set MOTU_HOST_URL, or put {"url","token"} in ~/.config/motu/host.json');
   const token = (typeof argv.token === 'string' && argv.token) || process.env.MOTU_HOST_TOKEN || cfg.token || null;
-  const repo = (typeof argv.repo === 'string' && argv.repo) || paths.publishAs?.repo || gitIdentity(REPO_ROOT).repo;
+  const repo = (typeof argv.repo === 'string' && argv.repo) || paths.publishAs?.repo || gitIdentity(root).repo;
   if (!repo) return fail(1, 'which repo? pass --repo <owner/name>');
-  const slug = String(argv._?.[0] ?? paths.publishAs?.slug ?? 'all');
   const minutes = Number(argv.minutes ?? 60);
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > 480) return fail(1, `--minutes wants 1 to 480, got "${argv.minutes}"`);
+  return { base, token, repo, slug, minutes };
+}
+
+/** Exit code: 0 it lasted its time or was stopped here, 1 refused, 2 could not be held. */
+export async function lagoonTetherCommand(argv) {
+  const fail = (code, message) => { console.error(color.red(`✗ ${message}`)); return code; };
+  const target = tetherTarget(argv, { slug: String(argv._?.[0] ?? paths.publishAs?.slug ?? 'all') });
+  if (target.error) return fail(target.code, target.error);
+  const { base, repo, slug, minutes } = target;
   const port = Number(argv.port ?? process.env.MOTU_RENDERER_PORT ?? 8787);
   if (!Number.isInteger(port) || port < 1 || port > 65535) return fail(1, `--port wants a port number, got "${argv.port}"`);
   if (!(await reaches(port))) return fail(2, `no renderer answers on this computer's port ${port}: start one that others may use first — motu renderer hub --public`);
 
   let tether;
   try {
-    tether = await openTether({ base, token, repo, slug, minutes, port, onViewer: () => console.log(color.dim(`  ${new Date().toTimeString().slice(0, 8)}  a viewer connected`)) });
+    tether = await openTether({ ...target, port, onViewer: () => console.log(color.dim(`  ${new Date().toTimeString().slice(0, 8)}  a viewer connected`)) });
   } catch (err) {
     return fail(err.status && err.status < 500 ? 1 : 2, err.message);
   }

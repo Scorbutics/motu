@@ -136,6 +136,46 @@ test('one browser drives at a time; the next gets it once the first has left', a
   await gone(again);
 });
 
+test('a lab\'s page: its two requests reach the lab for the one who controls it, and nothing else does', async () => {
+  const { serveLab } = await import('../../cli/src/commands/lab/open.mjs');
+  const { LabClient } = await import('../../lab/src/index.mjs');
+  const { spawnChannel } = await import('../../lab/src/node.mjs');
+  const game = new URL('../../lab/test/fixtures/game.mjs', import.meta.url).pathname;
+  const lab = await serveLab({ open: async () => new LabClient(spawnChannel(process.execPath, [game])) });
+  const t = await tether({ slug: 'game', lab: true, attach: lab.attach, port: null });
+  const at = '/acme/secret/tethered/game';
+  const ask = async (what, cookie, { body, headers = { 'x-motu-lab': 'tethered' } } = {}) => {
+    const r = await fetch(`${B}${at}/__motu_lab/${what}`, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), headers: { cookie, 'x-forwarded-for': '1.2.3.4', ...headers } });
+    return { status: r.status, ...(await r.json()) };
+  };
+  try {
+    const shell = await page(DRIVE, at);
+    assert.equal(shell.status, 200);
+    assert.match(await shell.text(), /"at":"\/acme\/secret\/tethered\/game\/__motu_lab\/"/);
+    assert.match(shell.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+    assert.equal((await page(READ, at)).status, 403);
+    const me = `${DRIVE}; motu_driver=me`;
+    const step = { verb: 'enter', name: 'warp', params: { map: 5, x: 3, y: 4 } };
+    assert.equal((await ask('act', '', { body: step })).status, 404);
+    assert.equal((await ask('act', `${READ}; motu_driver=me`, { body: step })).status, 403);
+    assert.equal((await ask('act', me, { body: step, headers: {} })).status, 403, 'another site cannot send the header');
+    assert.equal((await ask('act', me)).status, 404, 'an action is a POST');
+    assert.equal((await ask('anything', me)).status, 404);
+    assert.equal((await ask('constructor', me)).status, 404);
+    assert.equal((await ws(me, { path: `${at}/__motu_renderer` })).status, 404, 'no socket of the viewer\'s goes through');
+    assert.deepEqual(await ask('act', me, { body: step }), { status: 200, ok: true });
+    const seen = await ask('view', me);
+    assert.deepEqual(seen.facts['player.position'], { value: { x: 3, y: 4 } }, 'the refused ones did nothing, this one did');
+    assert.equal((await ask('view', `${DRIVE}; motu_driver=other`)).status, 409);
+    await Promise.all(Array.from({ length: 12 }, async () => assert.equal((await ask('view', me)).status, 200)));
+    t.close(); await t.closed;
+    await until(() => !tethers.get('acme/secret', 'game'));
+    assert.equal((await ask('view', me)).status, 404);
+    assert.equal((await page(DRIVE, at)).status, 503);
+    assert.equal((await page(READ, at)).status, 404);
+  } finally { t.close(); await lab.close(); }
+});
+
 test('the reload channel of a private repo is not a stranger\'s', async (c) => {
   const dev = createServer((_req, res) => res.end('dev'));
   c.after(() => { dev.close(); dev.closeAllConnections(); });

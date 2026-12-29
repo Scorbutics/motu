@@ -235,7 +235,7 @@ if (argv._[0] === 'access') {
   if (minted.length) {
     console.log('');
     console.log(color.dim('  Shown once. Only the digest is stored, so this cannot be read back — mint a new one if it is lost.'));
-    if (control) console.log(color.dim(`  A driver opens /${repo}/tethered/<slug>?c=<secret> once; the repo must be private, and readable to them.`));
+    if (control) console.log(color.dim(`  A driver opens /${repo}/tethered/<slug>?k=<read secret>&c=<secret> once: the repo must be private, and they must be able to read it.`));
     if (argv.read) console.log(color.dim('  A reader opens a private link by visiting it with ?k=<secret> once.'));
   }
   console.log(color.dim(`  ${file}`));

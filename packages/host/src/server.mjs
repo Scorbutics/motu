@@ -29,7 +29,8 @@ import { connect as netConnect } from 'node:net';
 import { gunzipSync, brotliDecompressSync } from 'node:zlib';
 import { timingSafeEqual } from 'node:crypto';
 import { openStore, normalizeRepo, normalizeSegment, normalizePr, prRef, DEFAULT_MAX_RECORDS, DEFAULT_MAX_BYTES } from './store.mjs';
-import { MAX_MINUTES, TETHER_PROTOCOL, refuseSocket, tetherRegistry } from './tether.mjs';
+import { LAB_HEADERS, labPage } from '@motujs/chrome/lab';
+import { LAB_ASKS, MAX_MINUTES, TETHER_PROTOCOL, refuseSocket, tetherRegistry } from './tether.mjs';
 import { wrapFragment, withRepoMeta, withTether } from './document.mjs';
 import { parseManifest, manifestPage, contentTypeOf, MANIFEST_TYPE, parseTree, parseRange } from './manifest.mjs';
 import { hashBytes } from './store.mjs';
@@ -477,6 +478,9 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     // absent, every repo is public and the global token admits every write, which is what the host
     // did before any of this existed.
     const { access, bearer, adminOk, readable, controls, driver } = readerOf(req);
+
+    const asked = path.split('/').filter(Boolean);
+    if (asked.at(-2) === '__motu_lab' && asked.at(-4) === 'tethered') return labAsk(req, res, asked);
 
     // UNLOCKING A PRIVATE LINK. A browser following a URL cannot set a header, so the secret arrives
     // once as `?k=`, becomes an HttpOnly cookie, and is redirected away — so it stops appearing in the
@@ -1146,7 +1150,8 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
   function tetheredPage({ req, res, url, repo, slug, isFrame, isReload, controls, driver, access }) {
     const rec = store.resolveRef(repo, 'latest', slug);
     // A public repo has none, and says what a miss says.
-    if (isPublic(access, repo) || !rec || isReload) return html(res, 404, errorPage(404, `nothing at ${repo}/tethered/${slug}`), NO_STORE);
+    const t = tethers.get(repo, slug);
+    if (isPublic(access, repo) || !(rec || t || controls(repo)) || isReload) return html(res, 404, errorPage(404, `nothing at ${repo}/tethered/${slug}`), NO_STORE);
     const root = `/${repo}/tethered/`;
     const here = `${root}${slug}`;
     // Seen by this host over plain HTTP even when the viewer's side is not: the proxy in front says so.
@@ -1157,12 +1162,16 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       res.writeHead(302, { location: clean.pathname + clean.search, 'set-cookie': cookie(CONTROL_COOKIE, url.searchParams.get('c') ?? ''), 'cache-control': 'no-store' });
       return void res.end();
     }
-    const t = tethers.get(repo, slug);
     const no = (status, message, subtitle) => html(res, status, errorPage(status, message, subtitle), NO_STORE);
-    if (!t) return no(503, `${repo} ${slug} is tethered to no machine at the moment. Its sealed lagoon, at /${repo}/latest/${slug}, needs none.`, 'offline');
+    if (!t) return no(503, `${repo} ${slug} is tethered to no machine at the moment.${rec ? ` Its sealed lagoon, at /${repo}/latest/${slug}, needs none.` : ''}`, 'offline');
     if (!controls(repo)) return no(403, `This lagoon runs on ${t.machine}. Driving it takes the repository's control link, which reading it does not give.`, 'not yours to drive');
     const who = driver || randomBytes(16).toString('hex');
     if (!tethers.free(t, who)) return no(409, `Somebody else is driving this lagoon on ${t.machine}. Reload once they have left.`, 'in use');
+    if (t.lab) {
+      if (isFrame) return no(404, 'this one is a page of its own');
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', ...LAB_HEADERS, ...(driver ? {} : { 'set-cookie': cookie(DRIVER_COOKIE, who) }) });
+      return void res.end(labPage({ at: `${here}/__motu_lab/`, secret: 'tethered', until: t.until }));
+    }
     if (isFrame) {
       const bytes = store.read(repo, rec.id, rec.hash);
       if (!bytes) return no(410, 'the object behind this URL has been swept');
@@ -1172,6 +1181,28 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     const left = Math.max(1, Math.round((t.until - Date.now()) / 60_000));
     return html(res, 200, lagoonPage({ members: [self], focus: 0, live: true, docTitle: `${self.title} (tethered)`, notice: `Tethered: this app is running on ${t.machine}, for ${left} more minute${left === 1 ? '' : 's'}` }),
       { ...NO_STORE, ...(driver ? {} : { 'set-cookie': cookie(DRIVER_COOKIE, who) }) });
+  }
+
+  /** One of the two requests of a tethered lab's page: `<repo>/tethered/<slug>/__motu_lab/<what>`. */
+  async function labAsk(req, res, segs) {
+    const [what, slug] = [segs.at(-1), normalizeSegment(segs.at(-3))];
+    const repo = normalizeRepo(segs.slice(0, -4).join('/'));
+    const { readable, controls, driver } = readerOf(req);
+    const t = repo && slug && readable(repo) ? tethers.get(repo, slug) : null;
+    if (!t?.lab || req.method !== LAB_ASKS[what]) return json(res, 404, { error: 'nothing is tethered here any more' });
+    if (!controls(repo) || !driver) return json(res, 403, { error: 'driving this lagoon takes its control link' });
+    // A header no other site's page can send here: this host answers no preflight.
+    if (req.headers['x-motu-lab'] !== 'tethered') return json(res, 403, { error: 'asked from another page' });
+    if (!tethers.free(t, driver)) return json(res, 409, { error: `somebody else is driving this lagoon on ${t.machine}` });
+    let body;
+    try { body = what === 'act' ? await readBody(req, 1_000_000) : undefined; } catch (e) { return json(res, e.status ?? 400, { error: e.message }); }
+    try {
+      const said = await tethers.ask(t, driver, what, body);
+      res.writeHead(said.status, { 'content-type': 'application/json', ...LAB_HEADERS });
+      return void res.end(said.body);
+    } catch {
+      return json(res, 502, { error: `${t.machine} did not answer` });
+    }
   }
 
   /** A machine offering itself, or its connection for one viewer. The admin token's, as a publish is. */
@@ -1185,15 +1216,16 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     if (!repo || !slug) return refuseSocket(socket, 400, 'repo and slug are required');
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_MINUTES) return refuseSocket(socket, 400, `minutes: wants 1 to ${MAX_MINUTES}`);
     if (isPublic(access, repo)) return refuseSocket(socket, 403, `${repo} is public, and a tethered lagoon runs on your machine: make it private first (motu-host access --repo ${repo} --private)`);
-    if (!store.resolveRef(repo, 'latest', slug)) return refuseSocket(socket, 404, `nothing is published at ${repo}/latest/${slug}: publish it first`);
-    tethers.open({ repo, slug, minutes, machine: String(url.searchParams.get('machine') || 'a machine').slice(0, 64), socket });
+    const lab = url.searchParams.get('lab') === '1'; // it has a page of its own: nothing to publish first
+    if (!lab && !store.resolveRef(repo, 'latest', slug)) return refuseSocket(socket, 404, `nothing is published at ${repo}/latest/${slug}: publish it first`);
+    tethers.open({ repo, slug, minutes, lab, machine: String(url.searchParams.get('machine') || 'a machine').slice(0, 64), socket });
   }
 
   /** A viewer's socket to the app of a tethered lagoon. */
   function viewerSocket(repo, slug, req, socket) {
     const { readable, controls, driver } = readerOf(req);
     const t = repo && slug && readable(repo) ? tethers.get(repo, slug) : null;
-    if (!t) return refuseSocket(socket, 404, 'nothing is tethered here');
+    if (!t || t.lab) return refuseSocket(socket, 404, 'nothing is tethered here');
     if (!controls(repo) || !driver) return refuseSocket(socket, 403, 'driving this lagoon takes its control link');
     // A page of another site cannot drive it with this browser's cookies.
     let from = null;

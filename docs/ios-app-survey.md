@@ -1463,7 +1463,7 @@ ordinary apps). A package's macros are compiled and run inside the compiler, wit
 ### Twenty more unseen apps beside iOS (2026-12-29)
 
 All twenty of the 25 that compile whose main task can be done alone, their tasks written down first; the Linux screens were frozen before iOS's were
-seen, and nothing was mended for them. iOS: run [52525879179](https://github.com/Scorbutics/motu/actions/runs/52525879179). The bar is the same: 90 % of the matched items within 4 points,
+seen, and nothing was mended for them. iOS: run [52525879179](https://github.com/Scorbutics/motu/actions/runs/52525879179), and [52545438402](https://github.com/Scorbutics/motu/actions/runs/52545438402) for PokemonBattle, Habit and DeveloperSignatureKit. The bar is the same: 90 % of the matched items within 4 points,
 nothing missing to the eye, the main task done, a second at most for a tap.
 
 | App | Within 4 points | Seen | Meets the bar |
@@ -1479,16 +1479,17 @@ nothing missing to the eye, the main task done, a second at most for a tap.
 | zoom-motion-blur | 2/2 | a tap does nothing on either | **yes** |
 | ReactiveForm | 30/30 | alike | **yes** |
 | SleepTracker | 52/52 | the chart's "Goal" is in the middle, on iOS at its start | **yes** |
-| PokemonBattle | 28/28 | the attack works here; on iOS the robot's tap changed nothing, which the code does not explain: recorded again | to settle |
+| PokemonBattle | 28/28 | alike; the attack's damage is chance | **yes** |
+| Habit | 11/11 | alike; its colour is chance | **yes** |
 | SwiftUIWebSockets | 7/10 | one button 4.3 points too narrow (a space at its end), three times | no |
 | swift-ai-agent-demo | 8/29 | `lineLimit(3...6)` keeps three lines on iOS, one here | no |
 | PathMapper | 11/31 | the menu's choice is not kept: the way is never found; the menu 16 points off | no |
 | Touchdown-SwiftUI | 0/56 | `UIApplication.windows.first.safeAreaInsets` is nothing here: all is 62 points too high; a lazy grid's section header is laid in a cell | no |
 | stebe | 0/44 | has no launch screen, so iOS shows it in an old iPhone's 320 by 480; here the whole screen. `backpack.fill` is not drawn | no |
 | swiftui-app-switcher | 26/26 | the switcher crashed here, one time in two; Apple's logo is not drawn, and cannot be | no |
-| DeveloperSignatureKit, Habit | not recorded | the first wants a newer Xcode, the second lists a file left out of its repository | |
+| DeveloperSignatureKit | 28/43 | PencilKit's canvas takes no drawing: nothing is signed; a rounded field is 2 points too high and 12 too wide | no |
 
-**11 of the 18 that can be compared meet the bar (61 %), 12 if PokemonBattle does, against 70 % agreed**; it was 6 of 20, then 9 of 19 (47 %). These
+**13 of the 20 meet the bar (65 %), against 70 % agreed**; it was 6 of 20, then 9 of 19 (47 %). These
 apps are small, and a small app passes more easily.
 
 ### What others have already made (2026-12-29)

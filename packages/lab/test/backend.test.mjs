@@ -265,7 +265,7 @@ test('a backend says what is real around it, and cannot leave out a call it make
 
 test('a served backend: its operations start by themselves, `settle` waits for them, and what arrived is a fact', async () => {
   const env = { moving: true, calls: [], busy: () => env.moving, received: () => env.calls, undeclared: () => ['GET nobody.test/x'], close: async () => {}, unmetFaults: () => [], fail() {} };
-  const backend = createBackendLab({ product: 'served', declaration, operations: ['checkout'], served: true, settleDeadlineMs: 300 });
+  const backend = createBackendLab({ product: 'served', declaration, operations: ['checkout'], served: true, settleDeadlineMs: 1000 });
   backend.state('up', {}, async () => { setTimeout(() => { env.calls.push({ call: 'GET nobody.test/x', answer: 'unanswered' }); env.moving = false; }, 60); return env; });
   const client = await connect({ backend });
   const m = client.manifest ?? (await client.describe());

@@ -85,7 +85,8 @@ and its own facts; everything generic is already there:
 | `fail {call, outcome, times}` | what a third party does next: `unreachable`, `reply-lost` (it took effect, we never heard), or a status |
 | `advance(n)`, `deliver {copies}`, `settle`, `settle-duplicated {copies}` | when queued requests arrive, and how often at once |
 | `tick {job}`, `elapse {minutes}` | a scheduled job; time passing, when the environment can move it |
-| `queue`, `deliveries`, `faults.unmet` | facts about the above |
+| `hold {call, after?}`, `release {times?}` | with `holds`: a call kept waiting, so its delivery stops halfway |
+| `queue`, `deliveries`, `faults.unmet`, `held` | facts about the above |
 | `effects.writes`, `effects.calls` | what the operations touched since the state was entered |
 
 **The knobs come from assay.** `call` is an enum of the third-party calls `.assay/operations.json` declares
@@ -121,6 +122,23 @@ same lab: same names, so the same sweep and evidence. assay has no Python seam, 
 facts and no gate, and the declaration is one you write (`operations.<name>.calls`). Only `undeclared` keeps
 it honest. The environment is synchronous; its methods are listed at the top of the file.
 
+**Stopping halfway.** A delivery normally runs from end to end, so nothing shows what it looks like in the
+middle, and nothing else can happen meanwhile. With `holds: true`, `hold` keeps every matching call waiting
+(after the first `after` of them): `settle`, `deliver` and `advance` then answer once everything started is
+over *or waits on a held call*, and the fact `held` lists those calls. Read the progress, cancel, send a
+second request, choose a `fail` for the waiting call, then `release` one answer (`{"times": 1}`) or all of
+them, which also stops holding. The environment adds `hold`, `release` and `held`; when one delivery makes
+several calls at once, also `busy`. In Python it adds `start` and `busy` as well: see the top of the file.
+
+**Which call fails.** With `after: true`, `fail` takes `after`: how many matching calls go through first.
+`{"times": 1, "after": 4}` breaks the fifth. The environment's `fail` receives it as a fourth argument.
+
+**Work that goes on by itself**, as on a server running in real time: a state's or an action's handler gets
+`settled` last (`(params, env, { settled })`; in Python, a handler that takes one more parameter gets
+`ctx`), as in any lab. `settleDeadlineMs` (`settle_deadline` in Python) bounds it, 30 s by default. Give
+motu a longer `--timeout` than that, or the wire gives up first. A Python product with a loop of its own
+calls `backend.listen()` once and `backend.frame()` in the loop, instead of `serve()`.
+
 **A process that dies** is one more outcome, `killed`, which an environment opts into by passing
 `outcomes: [...OUTCOMES, KILLED]`. Nothing after the call may run, `finally` included, and open transactions
 roll back. Offer it when work outlives its request: that is what a redeploy does to it. In one process, stop
@@ -147,6 +165,10 @@ Each flow also expects `faults.unmet: []`, so a call the scenario never makes fa
 with a reason. `known` pins an unfixed defect to what really happens; fixing it breaks the flow. Run a
 sweep with `--no-mutate`: it already varies the input.
 
+It breaks the FIRST call that matches. When a scenario makes the same call several times, `after: [0, 4]` also
+breaks the fifth (`after: { 'POST …': [0, 4] }` for that call only), in a lab that declares `after`. A
+position the scenario never reaches fails on `faults.unmet`.
+
 It breaks ONE call at a time and compares only the facts in `expect`. A failure the operation swallows
 holds unless a fact shows what was lost, so look at the flows that recovered with no retry.
 
@@ -165,7 +187,10 @@ JSON messages, one per line, each with an `id` the answer echoes:
 - `--spawn "<cmd>" --tcp`: for a product that owns its stdio (a game's terminal, a Gradle run). The
   adapter listens on `MOTU_LAB_PORT` (0: any port) and writes the port it got to `MOTU_LAB_PORT_FILE`.
   `--timeout <s>` bounds the start; a Gradle-started renderer needs several minutes the first time.
-- `--connect host:port`: a product already listening. Runs reuse it, so it must declare `reset`.
+  Interrupting motu stops the product too.
+- `--connect host:port`: a product already listening. Runs reuse it, so it must declare `reset`, which is
+  used before the first flow too: someone may have been using it. Closing motu leaves it running.
+- With each of them, `--timeout <s>` is also how long one answer may take (10 s; 60 s with `--tcp`).
 - In-process: the Kotlin adapter's `submit(line, reply)` queues a request as if it came over a socket,
   answered in the product's frame. The Android renderer uses it to pass on a page's lab requests (NRP
   `lab`, [16 — Android](16-android.md#the-lab-on-android)) without a second connection.

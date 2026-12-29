@@ -17,8 +17,8 @@ export function seamStub() {
   return seam;
 }
 
-/** `idempotent: false` charges again when it did not hear back; `reaches` calls something undeclared. */
-export function shop({ idempotent = true, reaches = null, seam = seamStub(), corpus = null } = {}) {
+/** `holds`: calls can be kept waiting, and `fail` can skip some. `idempotent: false` charges again when it did not hear back; `reaches` calls something undeclared. */
+export function shop({ idempotent = true, reaches = null, seam = seamStub(), corpus = null, holds = false } = {}) {
   const opened = [];
   function environment({ amount }) {
     const order = { state: 'new', amount };
@@ -27,10 +27,14 @@ export function shop({ idempotent = true, reaches = null, seam = seamStub(), cor
     const queue = [];
     const faults = [];
     const undeclared = [];
+    const gates = []; // { target, after }
+    const waiting = []; // { target, go }
     const emit = (verb, target, extra = {}) => seam.sink({ operation: 'checkout', verb, target, ...extra });
 
-    function outside(target, declared, effect) {
-      const fault = faults.find((f) => f.left > 0 && f.target.test(target));
+    async function outside(target, declared, effect) {
+      const gate = gates.find((g) => g.target.test(target));
+      if (gate && gate.after-- <= 0) await new Promise((go) => waiting.push({ target, go }));
+      const fault = faults.find((f) => f.left > 0 && f.target.test(target) && !(f.after > 0 && f.after--));
       if (fault) fault.left--;
       emit('call', declared, fault ? { error: String(fault.outcome) } : {});
       if (fault && fault.outcome !== 'reply-lost') throw new Error('failed');
@@ -45,13 +49,13 @@ export function shop({ idempotent = true, reaches = null, seam = seamStub(), cor
       order.state = 'busy'; // the claim: a duplicate finds nothing to do
       await null;
       try {
-        if (reaches) try { outside(reaches, null); } catch { /* best effort, swallowed */ }
+        if (reaches) try { await outside(reaches, null); } catch { /* best effort, swallowed */ }
         if (from === 'new') {
-          outside('GET pay.test/customers/42', CUSTOMER, () => ({}));
-          if (!idempotent || !charges.length) outside(CHARGE, CHARGE, () => charges.push(order.amount));
+          await outside('GET pay.test/customers/42', CUSTOMER, () => ({}));
+          if (!idempotent || !charges.length) await outside(CHARGE, CHARGE, () => charges.push(order.amount));
           order.state = 'charged';
         } else {
-          outside(MAIL, MAIL, () => mails.push('receipt'));
+          await outside(MAIL, MAIL, () => mails.push('receipt'));
           order.state = 'done';
         }
         emit('update', 'orders');
@@ -64,7 +68,10 @@ export function shop({ idempotent = true, reaches = null, seam = seamStub(), cor
       order, charges, mails, closed: false,
       queued: async () => queue.map((operation) => ({ operation })),
       async deliver({ copies }) { queue.shift(); await Promise.all(Array.from({ length: copies }, checkout)); },
-      fail: (target, outcome, times) => faults.push({ target, outcome, left: times }),
+      fail: (target, outcome, times, after = 0) => faults.push({ target, outcome, left: times, after }),
+      hold: (target, after) => gates.push({ target, after }),
+      release(times) { if (times === null) gates.length = 0; for (const w of waiting.splice(0, times ?? waiting.length)) w.go(); },
+      held: () => waiting.map((w) => w.target),
       unmetFaults: () => faults.filter((f) => f.left > 0).map((f) => String(f.target)),
       undeclared: () => undeclared,
       async tick() { if (!['done', 'busy'].includes(order.state)) queue.push('checkout'); },
@@ -74,7 +81,7 @@ export function shop({ idempotent = true, reaches = null, seam = seamStub(), cor
     return env;
   }
   const backend = createBackendLab({
-    product: 'shop', declaration, operations: ['checkout'], jobs: ['retry'], seam, corpus, rpcWrites: { log_order: ['order_log'] },
+    product: 'shop', declaration, operations: ['checkout'], jobs: ['retry'], holds, after: holds, seam, corpus, rpcWrites: { log_order: ['order_log'] },
   })
     .state('ordered', { amount: 'int' }, environment)
     .fact('order.state', 'string?', (e) => e.order.state)

@@ -172,6 +172,77 @@ test('a Python backend: knobs, refusals, an unanswered call, and nothing before 
   assert.match(r.out, /nothing is queued/);
 });
 
+test('a Python backend stops halfway on a held call, breaks a later one, and settles', { skip: PYTHON_SKIP }, () => {
+  const CALL = '"call":"POST pay.test/charges/{id}"';
+  const r = motu('try', '--spawn', `${PYTHON_SHOP} --holds`, '--tcp', 'enter ordered {"amount":12}', `fire hold {${CALL}}`, 'fire settle', 'fire release {"times":2}', 'fire release {"times":1}', 'fire by-itself {"ends":true}', 'fire by-itself {"ends":false}',
+    'enter ordered {"amount":5}', `fire fail {${CALL},"outcome":"503","times":1,"after":1}`, 'fire settle');
+  const [, , , stopped, , released, settled, , , , skipped] = r.out.split(/^(?=enter |fire )/m);
+  assert.match(stopped, /held = \["POST pay\.test\/charges\/42"\]/, r.out);
+  assert.match(stopped, /charges = \[\]/);
+  assert.match(r.out, /refused \(refused\): fire: only 1 call\(s\) are held/);
+  assert.match(released, /order\.state = "done"/, r.out);
+  assert.match(settled, /order\.state = "over"/, r.out);
+  assert.match(skipped, /charges = \[5\]/, r.out);
+  assert.match(skipped, /faults\.unmet = \["POST/, r.out);
+});
+
+// The three adapters outside JS, each asked by two clients at once.
+const WATCHERS = { ruby: [!HAS_RUBY && 'no ruby', 'ruby', 'game.rb'], python: [PYTHON_SKIP, 'python3', 'game.py'] };
+for (const [runtime, [skip, bin, file]] of Object.entries(WATCHERS)) {
+  test(`${runtime}: each client watches for itself`, { skip }, async () => {
+    const { LabClient } = await import('@motujs/lab');
+    const { spawnTcpChannel, connectChannel } = await import('@motujs/lab/node');
+    const channel = await spawnTcpChannel(bin, [join(FIXTURES, file)]);
+    const [a, b] = [new LabClient(channel), new LabClient(await connectChannel('127.0.0.1', channel.port))];
+    const got = { a: [], b: [] };
+    a.onEvent((e) => got.a.push(e.value));
+    b.onEvent((e) => got.b.push(e.value));
+    try {
+      await a.subscribe('map.id');
+      await b.subscribe('map.id');
+      await b.unsubscribe('map.id');
+      await a.enter('warp', { map: 5, x: 1, y: 1 });
+      for (let i = 0; i < 40 && !got.a.length; i++) await new Promise((r) => setTimeout(r, 25));
+      assert.equal(got.a.at(-1), 5);
+      assert.deepEqual(got.b, []);
+    } finally { b.close(); a.close(); }
+  });
+}
+
+test('--timeout holds for --connect too, and must be a number of seconds', { skip: PYTHON_SKIP }, async () => {
+  const { spawnTcpChannel } = await import('@motujs/lab/node');
+  const channel = await spawnTcpChannel('python3', [join(FIXTURES, 'shop.py'), '--holds']);
+  try {
+    const steps = ['enter ordered {"amount":1}', 'fire by-itself {"ends":false}'];
+    const short = motu('try', '--connect', `127.0.0.1:${channel.port}`, '--timeout', '1', ...steps);
+    assert.equal(short.code, 2, short.out);
+    assert.match(short.out, /no answer within 1000ms/);
+    assert.match(motu('try', '--connect', `127.0.0.1:${channel.port}`, '--timeout', '9', ...steps).out, /did not settle within 3s/);
+    assert.match(motu('try', '--connect', '127.0.0.1:1', '--timeout', 'soon').out, /--timeout wants seconds/);
+  } finally { channel.close(); }
+});
+
+test('motu interrupted stops the product it started', { skip: PYTHON_SKIP }, async () => {
+  const { spawn } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 'motu-int-'));
+  const pidFile = join(dir, 'pid');
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  const until = async (ok) => { for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 50)); return ok(); };
+  try {
+    for (const signal of ['SIGINT', 'SIGTERM']) {
+      rmSync(pidFile, { force: true });
+      const run = spawn(process.execPath, [CLI, 'lab', 'try', '--tcp', '--spawn', `sh -c 'echo $$ > ${pidFile}; exec sleep 60'`], { stdio: 'ignore' });
+      const ended = new Promise((r) => run.once('exit', (_code, s) => r(s)));
+      assert.ok(await until(() => existsSync(pidFile) && readFileSync(pidFile, 'utf8').trim()));
+      const pid = Number(readFileSync(pidFile, 'utf8'));
+      assert.ok(alive(pid));
+      run.kill(signal);
+      assert.equal(await ended, signal, 'and ends as that signal ends a process');
+      assert.ok(await until(() => !alive(pid)), `the product outlived ${signal}`);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('a Python product without reset, driven over --connect: a second flow could not run (exit 2)', { skip: PYTHON_SKIP }, async () => {
   const { spawn } = await import('node:child_process');
   const dir = mkdtempSync(join(tmpdir(), 'motu-py-'));

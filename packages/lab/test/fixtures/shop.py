@@ -1,14 +1,15 @@
 """The Python twin of shop.mjs, much smaller: charge, then mail, retried by a job. ``--forgetful`` charges
-again when it did not hear back."""
+again when it did not hear back. ``--holds``: calls can be kept waiting, each delivery on a thread."""
 import os
 import sys
+import threading
 
 sys.path.insert(0, os.path.join(os.environ["MOTU_LAB_ADAPTERS"], "python"))
 from motu_lab_backend import KILLED, OUTCOMES, BackendLab  # noqa: E402
 
 CHARGE, MAIL = "POST pay.test/charges/{id}", "POST mail.test/send"
 DECLARATION = {"operations": {"checkout": {"calls": [CHARGE, MAIL]}, "other": {"calls": ["GET unrelated.test/x"]}}}
-FORGETFUL, REACHES = "--forgetful" in sys.argv, "--reaches" in sys.argv
+FORGETFUL, REACHES, HOLDS = (f in sys.argv for f in ("--forgetful", "--reaches", "--holds"))
 
 
 class Killed(BaseException):
@@ -19,6 +20,7 @@ class Shop:
     def __init__(self, amount):
         self.amount, self.state, self.charges, self.mails = amount, "new", [], 0
         self.queue, self.faults, self.unanswered = ["checkout"], [], []
+        self.gates, self.waiting, self.moving, self.lock = [], [], 0, threading.Lock()
 
     def queued(self):
         return self.queue
@@ -31,8 +33,51 @@ class Shop:
             except (OSError, Killed):
                 pass
 
+    def start(self, copies):
+        def run():
+            self.deliver(copies)
+            with self.lock:
+                self.moving -= 1
+        self.moving += 1
+        threading.Thread(target=run, daemon=True).start()
+
+    def hold(self, target, after):
+        self.gates.append([target, after])
+
+    def release(self, times):
+        with self.lock:
+            if times is None:
+                self.gates.clear()
+            count = len(self.waiting) if times is None else times
+            for _, go in self.waiting[:count]:
+                self.moving += 1
+                go.set()
+            del self.waiting[:count]
+
+    def held(self):
+        return [call for call, _ in self.waiting]
+
+    def busy(self):
+        return self.moving > 0
+
+    def wait_at_gate(self, call):
+        with self.lock:
+            gate = next((g for g in self.gates if g[0].match(call)), None)
+            if not gate:
+                return
+            gate[1] -= 1
+            if gate[1] >= 0:
+                return
+            go = threading.Event()
+            self.waiting.append((call, go))
+            self.moving -= 1
+        go.wait()
+
     def outside(self, call, effect):
+        self.wait_at_gate(call)
         fault = next((f for f in self.faults if f[2] and f[0].match(call)), None)
+        if fault and fault[3]:
+            fault[3], fault = fault[3] - 1, None
         if fault:
             fault[2] -= 1
             if fault[1] == KILLED:
@@ -54,8 +99,8 @@ class Shop:
             self.outside(MAIL, lambda: setattr(self, "mails", self.mails + 1))
             self.state = "done"
 
-    def fail(self, target, outcome, times):
-        self.faults.append([target, outcome, times])
+    def fail(self, target, outcome, times, after=0):
+        self.faults.append([target, outcome, times, after])
 
     def unmet_faults(self):
         return [f[0].pattern for f in self.faults if f[2]]
@@ -72,8 +117,19 @@ class Shop:
 
 
 backend = BackendLab(product="shop-py", declaration=DECLARATION, operations=["checkout"], jobs=["retry"],
-                     outcomes=(*OUTCOMES, KILLED))
+                     outcomes=(*OUTCOMES, KILLED), after=HOLDS, holds=HOLDS, settle_deadline=3)
 backend.state("ordered", {"amount": "int"}, lambda p: Shop(p["amount"]))
 backend.fact("order.state", "string?", lambda e: e.state)
 backend.fact("charges", {"optional": {"list": "int"}}, lambda e: e.charges)
+backend.fact("mails", "int?", lambda e: e.mails)
+
+
+def by_itself(p, env, ctx):
+    """Work nobody delivers: over a little after the handler, or never."""
+    if p["ends"]:
+        threading.Timer(0.1, lambda: setattr(env, "state", "over")).start()
+    ctx.settled(lambda: env.state == "over")
+
+
+backend.action("by-itself", {"ends": "bool"}, by_itself)
 backend.serve()

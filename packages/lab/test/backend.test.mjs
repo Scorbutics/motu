@@ -157,3 +157,100 @@ test('listen: a JS product serves over TCP and announces its port', async () => 
     close();
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// ── a delivery stopped halfway ──
+
+const held = async (opts) => {
+  const product = shop({ holds: true, ...opts });
+  const client = connect(product);
+  await client.describe();
+  await client.enter('ordered', { amount: 12 });
+  return { client, order: product.opened.at(-1) };
+};
+
+test('without `holds` and `after`, a lab does not say it can do either', async () => {
+  const { actions, facts } = await connect(shop()).describe();
+  assert.deepEqual([actions.hold, actions.release, facts.held, actions.fail.params.after], [undefined, undefined, undefined, undefined]);
+});
+
+test('a held call stops a delivery halfway: what it did so far is read, and it goes on once released', async () => {
+  const { client } = await held();
+  await client.fire('hold', { call: CHARGE });
+  await client.fire('settle');
+  assert.deepEqual([await client.read('held'), await client.read('order.state'), await client.read('charges')], [[CHARGE], 'busy', []]);
+  await client.fire('release');
+  assert.deepEqual([await client.read('held'), await client.read('order.state'), await client.read('charges')], [[], 'charged', [12]]);
+  await client.fire('settle');
+  assert.equal(await client.read('order.state'), 'done');
+  client.close();
+});
+
+test('another request arrives while one is held: the race a whole delivery never shows', async () => {
+  const { client } = await held();
+  await client.fire('hold', { call: CHARGE });
+  await client.fire('settle');
+  await client.fire('settle');
+  await assert.rejects(client.fire('deliver', { copies: 1 }), /nothing is queued/);
+  await client.fire('fail', { call: CHARGE, outcome: '503', times: 1 });
+  await client.fire('release');
+  assert.equal(await client.read('order.state'), 'new', 'the fault chosen while it waited is what it met');
+  client.close();
+});
+
+test('release answers the oldest and keeps holding the next; more than are held is refused', async () => {
+  const { client } = await held();
+  await assert.rejects(client.fire('release'), /nothing is held/);
+  await client.fire('hold', { call: CUSTOMER });
+  await client.fire('hold', { call: CHARGE });
+  await client.fire('settle');
+  assert.deepEqual(await client.read('held'), ['GET pay.test/customers/42']);
+  await assert.rejects(client.fire('release', { times: 2 }), (e) => e.param === 'times' && /only 1 call/.test(e.message));
+  await client.fire('release', { times: 1 });
+  assert.deepEqual(await client.read('held'), [CHARGE]);
+  await client.fire('release', { times: 1 });
+  assert.equal(await client.read('order.state'), 'charged');
+  client.close();
+});
+
+test('a delivery that throws after its release fails the step that released it', async () => {
+  const product = shop({ holds: true });
+  const client = connect(product);
+  await client.describe();
+  await client.enter('ordered', { amount: 12 });
+  const env = product.opened.at(-1);
+  env.deliver = async () => { env.queued = async () => []; await new Promise((go) => { env.held = () => ['x']; env.release = () => { env.held = () => []; go(); }; }); throw new Error('it broke'); };
+  await client.fire('hold', { call: CHARGE });
+  await client.fire('deliver', { copies: 1 });
+  await assert.rejects(client.fire('release'), /it broke/);
+  client.close();
+});
+
+test('`after` breaks a later call, in a step and in the sweep', async () => {
+  const { client } = await held({ idempotent: false });
+  await client.fire('fail', { call: CHARGE, outcome: '503', times: 1, after: 1 });
+  await client.fire('settle');
+  assert.deepEqual([await client.read('charges'), await client.read('faults.unmet')], [[12], [String(callPattern(CHARGE))]], 'the first charge went through');
+  await assert.rejects(client.fire('fail', { call: CHARGE, outcome: '503', times: 1, after: -1 }), (e) => e.param === 'after');
+  client.close();
+
+  const flows = sweep({ calls: [CHARGE, MAIL], outcomes: ['503'], after: { [CHARGE]: [0, 1] } });
+  assert.deepEqual(Object.keys(flows), [`${CHARGE} · 503`, `${CHARGE} · 503 · after 1`, `${MAIL} · 503`]);
+  const report = await judge(shop({ holds: true }), flows, { mutate: false });
+  assert.deepEqual(report.flows.map((f) => f.status), ['held', 'failed', 'held']);
+  assert.equal(report.flows[1].steps.at(-1).mismatches[0].fact, 'faults.unmet', 'a position the scenario never reaches is not a pass');
+  assert.throws(() => sweep({ after: { 'GET gone.test/x': [1] } }), /after: .* is not a declared call/);
+});
+
+test('a backend handler can settle, on an async condition too, and an unanswered call still fails it', async () => {
+  const product = shop();
+  let over = false;
+  product.backend.action('by-itself', {}, (_p, _env, { settled }) => { setTimeout(() => { over = true; }, 60); settled(async () => over); });
+  product.backend.action('reaching', {}, (_p, env, { settled }) => { let n = 0; settled(async () => { if (++n < 3) return false; env.undeclared().push('GET nobody.test/late'); return true; }); });
+  const client = connect(product);
+  await client.describe();
+  await client.enter('ordered', { amount: 1 });
+  await client.fire('by-itself');
+  assert.equal(over, true, 'a promise is not an answer');
+  await assert.rejects(client.fire('reaching'), /nothing in this environment answers GET nobody\.test\/late/);
+  client.close();
+});

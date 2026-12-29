@@ -40,7 +40,8 @@ could load motu's adapter without a vendored copy. That report is what the adapt
 and is current (Python has no assay: you write the list). Find out whether the project has a hermetic environment (its real schema, nothing
 delivered by itself, stand-ins that can fail); without one, building it IS most of the work, and is worth
 saying before you start. Explore each failure with `lab try` before writing a sweep, and add a fact
-for whatever a swallowed failure would lose.
+for whatever a swallowed failure would lose. Work that makes several calls wants `after` (break the fifth) and
+`holds` (stop it halfway: its progress, a cancel, a second request meanwhile); both are opt-in.
 
 - **The handlers live in the PRODUCT's repository**, as NEW files. motu ships only the adapter
   (`packages/lab/adapters/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS, `packages/lab/adapters/kotlin/MotuLab.kt`,

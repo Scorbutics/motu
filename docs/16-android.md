@@ -187,6 +187,11 @@ app with none of its own, shows motu's mark. `native.name` and `native.icon` (a 
 the config, 400 kB at most) win over both. A lagoon that shows several apps names each by where it starts:
 `"apps": { "Game2048.Game": { "name": "2048", "icon": "2048.png" } }`.
 
+**The lagoon wears the app's colour**: its icon's, when the icon clearly has one (a quarter of it in colour, most
+of that one hue), else its Android theme's `colorPrimary` (not a project template's), darkened until white text
+reads on it; with neither, motu's own. `chrome.primary` in the lagoon's config wins. Checks never see it: they
+open their pages with `autoPrimary=off`, as for a web lagoon.
+
 ### How a state is reached: recipes, and the reachability check
 
 A snapshot SETS a state: a page opens there in seconds, which is what the lagoon is for. But a

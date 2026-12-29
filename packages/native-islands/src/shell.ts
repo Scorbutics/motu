@@ -30,11 +30,12 @@ export function shellButton(cls: string, icon: keyof typeof ICONS, label: string
 /** Another icon on a button made by [shellButton], its word kept. */
 export const reicon = (b: HTMLElement, icon: keyof typeof ICONS): void => { b.querySelector('svg')!.outerHTML = ICONS[icon]; };
 
-const { deep, accent, foam } = MOTU_WATER.mock;
+const { deep, mid, shallow, accent, foam } = MOTU_WATER.mock;
 export const SHELL_CSS = `
 :host { display: inline-block; line-height: 0; -webkit-tap-highlight-color: transparent;
-  --m-font: ${MOTU_TYPE.family}; --m-mono: ${MOTU_TYPE.mono}; --m-deep: #0b5b55; --m-primary: ${accent};
-  --m-ink: ${MOTU_INK.body}; --m-muted: ${MOTU_INK.muted}; --m-line: rgba(11,111,104,.18); --m-card: ${MOTU_SURFACE.card}; --m-pale: ${MOTU_SURFACE.pageLight};
+  --m-font: ${MOTU_TYPE.family}; --m-mono: ${MOTU_TYPE.mono}; --m-primary: var(--motu-primary, ${accent}); --m-deep: var(--motu-primary-deep, #0b5b55);
+  --m-water-deep: var(--motu-water-deep, ${deep}); --m-water-mid: var(--motu-water-mid, ${mid}); --m-water-shallow: var(--motu-water-shallow, ${shallow}); --m-sky: color-mix(in srgb, var(--m-water-mid) 12%, #fff);
+  --m-ink: ${MOTU_INK.body}; --m-muted: ${MOTU_INK.muted}; --m-line: color-mix(in srgb, var(--m-water-deep) 18%, transparent); --m-card: ${MOTU_SURFACE.card}; --m-pale: color-mix(in srgb, var(--m-water-mid) 6%, #fff);
   --m-ok: #15803d; --m-warn: #b45309; --m-bad: #b42318; }
 .stage { display: flex; flex-wrap: wrap; align-items: flex-start; line-height: normal; }
 .phone { width: min-content; }
@@ -65,7 +66,7 @@ export const SHELL_CSS = `
 
 /* THE STRIP: what sets the device up, above the phone; in the bottom sheet on a phone. */
 .setup { box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 16px 16px 0; padding: 8px 10px 8px 14px; border-radius: 18px;
-  background: linear-gradient(100deg, ${deep}, #12806f); color: #fff; font: 14px/1.45 var(--m-font); }
+  background: linear-gradient(100deg, var(--m-deep), var(--m-primary)); color: #fff; font: 14px/1.45 var(--m-font); }
 .setup:empty { display: none; }
 .setup label { display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
 .setup [hidden] { display: none; }
@@ -79,18 +80,13 @@ export const SHELL_CSS = `
 .size:focus-visible, .where:focus-visible, .setup .look:focus-visible { outline: 3px solid ${foam}; outline-offset: 2px; }
 .size option, .where option { color: #111; }
 
-/* THE TURN (#startTurn): the phone lies over what is beside it while the app is laid out again. */
-:host([data-motu-turning]) .device { z-index: 5; will-change: transform; }
-:host([data-motu-turning]) .screen { pointer-events: none; }
-:host([data-motu-turning]) .bar { opacity: 0; pointer-events: none; }
-.turned { position: absolute; left: 50%; top: 50%; pointer-events: none; }
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* THE PANEL beside the phone: what happened, the phone around the app, the app's lab. */
 .events { box-sizing: border-box; width: 300px; max-height: 760px; margin: 16px 16px 16px 0; padding: 12px; border: 1px solid var(--m-line); border-radius: 18px;
   background: var(--m-pale); color: var(--m-ink); font: 14px/1.45 var(--m-font); display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
 .events:focus { outline: none; }
-.events-tabs { flex: none; display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(11,111,104,.1); }
+.events-tabs { flex: none; display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: color-mix(in srgb, var(--m-water-deep) 10%, transparent); }
 .events-tab { flex: 1 1 auto; height: 34px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--m-deep); font: 550 13px/1 var(--m-font); white-space: nowrap; cursor: pointer; }
 .events-tab[aria-selected="true"] { background: var(--m-card); font-weight: 650; box-shadow: 0 1px 3px rgba(11,60,64,.2); }
 /* One tab alone (an island, not an app) is a heading. */
@@ -106,7 +102,7 @@ export const SHELL_CSS = `
 .events-list:empty { display: none; }
 .events-list li { --dot: #8aa09a; position: relative; display: grid; gap: 2px; padding: 10px 12px 10px 28px; border: 1px solid var(--m-line); border-radius: 12px; background: var(--m-card); overflow-wrap: anywhere; }
 .events-list li::before { content: ''; position: absolute; left: 12px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
-.events-list li[data-kind="toast"] { --dot: ${accent}; }
+.events-list li[data-kind="toast"] { --dot: var(--m-primary); }
 .events-list li[data-kind="share"] { --dot: ${foam}; }
 .events-list li[data-kind="device"] { --dot: #c79a45; }
 .events-list li[data-kind="warn"] { --dot: var(--m-warn); }
@@ -174,7 +170,7 @@ export const SHELL_CSS = `
 :host([data-motu-immersive]) .places > label { flex: 1 1 auto; justify-content: space-between; }
 :host([data-motu-immersive]) .setup .note { color: var(--m-muted); }
 :host([data-motu-immersive]) .setup .where { padding-left: 14px; padding-right: 34px; border: 1px solid var(--m-line); border-radius: 999px; background-color: var(--m-card); background-position: right 10px center;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b5b55' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E"); }
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E"); }
 /* Relaunch says what it does: it is the sheet's one action. */
 :host([data-motu-immersive]) .setup .again { order: -1; width: auto; flex: 1 1 100%; padding: 0 16px; border: 1px solid var(--m-line); background: var(--m-card); font-weight: 600; font-size: 15px; }
 /* A phone in the hand is not where a project's renderer runs. */
@@ -193,10 +189,10 @@ export const SHELL_CSS = `
 .dev-check input::before { content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
 .dev-check input:checked { background: var(--m-primary); }
 .dev-check input:checked::before { transform: translateX(18px); }
-.dev-num, .dev-text, .dev select, .lab select, .lab input { box-sizing: border-box; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid rgba(11,91,85,.35); border-radius: 10px; background: #fff; color: var(--m-ink); font: 14px/1.4 var(--m-font); color-scheme: light; }
+.dev-num, .dev-text, .dev select, .lab select, .lab input { box-sizing: border-box; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--m-deep) 35%, transparent); border-radius: 10px; background: #fff; color: var(--m-ink); font: 14px/1.4 var(--m-font); color-scheme: light; }
 .dev-num { flex: 1 1 100px; width: 100px; }
 .dev-text { width: 100%; }
-:is(.dev, .lab) select { padding-right: 34px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b5b55' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center / 18px; }
+:is(.dev, .lab) select { padding-right: 34px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center / 18px; }
 textarea.dev-text { height: auto; padding: 10px 12px; resize: vertical; }
 /* iOS zooms the page into a field whose letters are smaller than this. */
 @media (pointer: coarse) { .dev-num, .dev-text, .dev select, .lab select, .lab input { height: 44px; font-size: 16px; } .dev-btn { height: 40px !important; } }
@@ -209,8 +205,8 @@ textarea.dev-text { height: auto; padding: 10px 12px; resize: vertical; }
 .dev-slider { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 14px; }
 .dev-slider input { grid-column: 1 / -1; order: 1; width: 100%; height: 28px; margin: 0; accent-color: var(--m-primary); }
 .dev-out { color: var(--m-muted); font-variant-numeric: tabular-nums; }
-.dev-phone { justify-self: center; box-sizing: border-box; width: 34px; height: 60px; margin: 4px 0; border: 3px solid var(--m-deep); border-radius: 8px; background: linear-gradient(#35c2b3, ${deep}); transition: transform .2s; }
-.dev-seg { display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(11,111,104,.1); }
+.dev-phone { justify-self: center; box-sizing: border-box; width: 34px; height: 60px; margin: 4px 0; border: 3px solid var(--m-deep); border-radius: 8px; background: linear-gradient(var(--m-water-shallow), var(--m-water-deep)); transition: transform .2s; }
+.dev-seg { display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: color-mix(in srgb, var(--m-water-deep) 10%, transparent); }
 .dev-seg-b { flex: 1 1 0; height: 34px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--m-deep); font: 550 13px/1 var(--m-font); cursor: pointer; }
 .dev-seg-b[aria-checked="true"] { background: var(--m-primary); color: #fff; }
 .dev-perm { display: grid; gap: 4px; }

@@ -102,3 +102,12 @@ test("Android: a name the Gradle file makes (`resValue`), the release build's", 
   assert.equal(gradle(`plugins { id("com.android.application") }\nandroid { defaultConfig { ${says('Only')} } }`), 'Only');
   assert.equal(gradle('plugins { id("com.android.application") }'), undefined);
 });
+
+test('the colour of the app\'s theme, through its own parents; a template\'s is nobody\'s choice', (t) => {
+  const theme = (primary) => ({ ...manifest('android:label="Roof" android:theme="@style/App.Main"'),
+    [`${R}values/colors.xml`]: `<resources><color name="brand">${primary}</color></resources>`,
+    [`${R}values/styles.xml`]: '<resources><style name="App" parent="Theme.AppCompat"><item name="colorPrimary">@color/brand</item></style><style name="App.Main"><item name="android:windowNoTitle">true</item></style></resources>' });
+  assert.deepEqual(nativeIdentity(project(t, theme('#1B5E20'))), { name: 'Roof', color: '#1b5e20' });
+  assert.deepEqual(nativeIdentity(project(t, theme('#6200EE'))), { name: 'Roof' });
+  assert.deepEqual(nativeIdentity(project(t, theme('?attr/other'))), { name: 'Roof' });
+});

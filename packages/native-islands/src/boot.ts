@@ -139,10 +139,10 @@ export function bootLog(b: NativeBoot, drawing: Drawing | undefined, now: number
   return lines.join('\n');
 }
 
-const { deep, mid, shallow, accent, abyss } = MOTU_WATER.mock;
-const wave = (cls: string, fill: string, depth = 48) => `<svg class="boot-wave ${cls}" viewBox="0 0 1600 ${depth}" width="1600" height="${depth}" aria-hidden="true"><path d="M0 10${' q25 -10 50 0 t50 0'.repeat(16)} V${depth} H0z" fill="${fill}"/></svg>`;
+const { abyss } = MOTU_WATER.mock;
+export const wave = (cls: string, fill: string, depth = 48) => `<svg class="boot-wave ${cls}" viewBox="0 0 1600 ${depth}" width="1600" height="${depth}" aria-hidden="true"><path d="M0 10${' q25 -10 50 0 t50 0'.repeat(16)} V${depth} H0z" style="fill:${fill}"/></svg>`;
 /** The dock's own boat. */
-const BOAT = `<svg class="boot-boat-svg" viewBox="0 0 26 24" width="66" height="61" aria-hidden="true"><path d="M14 3l8 12h-8z" fill="${abyss}"/><path d="M12 6l-6 9h6z" fill="${abyss}" opacity=".65"/><path d="M2 17h22l-4 5H6z" fill="#e3c893"/></svg>`;
+export const BOAT = `<svg class="boot-boat-svg" viewBox="0 0 26 24" width="66" height="61" aria-hidden="true"><path d="M14 3l8 12h-8z" fill="${abyss}"/><path d="M12 6l-6 9h6z" fill="${abyss}" opacity=".65"/><path d="M2 17h22l-4 5H6z" fill="#e3c893"/></svg>`;
 
 export class BootView {
   readonly el: HTMLDivElement;
@@ -159,7 +159,7 @@ export class BootView {
     el.dataset.phase = 'ready';
     // The picture is decoration; what it says is in the words, and in the live region for who does not see it.
     el.innerHTML = '<div class="boot-sun"></div>'
-      + `<div class="boot-water">${wave('boot-back', shallow)}<div class="boot-boat">${BOAT}</div>${wave('boot-front', mid)}<div class="boot-deep"></div></div>`
+      + `<div class="boot-water">${wave('boot-back', 'var(--m-water-shallow)')}<div class="boot-boat">${BOAT}</div>${wave('boot-front', 'var(--m-water-mid)')}<div class="boot-deep"></div></div>`
       + `<div class="boot-swell">${wave('boot-back', '#fff', 600)}${wave('boot-front', '#fff', 600)}</div>`
       + '<div class="boot-words"><div class="boot-part"></div><div class="boot-title"></div><div class="boot-note"></div>'
       + '<div class="boot-load" role="progressbar" aria-label="Downloaded" aria-valuemin="0" aria-valuemax="100" hidden><span class="boot-percent"></span><span class="boot-size"></span></div>'
@@ -234,7 +234,7 @@ export class BootView {
 }
 
 export const BOOT_CSS = `
-.boot { container-type: size; position: absolute; inset: 0; z-index: 2; overflow: hidden; line-height: 1.45; background: #e4f5f2; color: #0b3d3a;
+.boot { container-type: size; position: absolute; inset: 0; z-index: 2; overflow: hidden; line-height: 1.45; background: var(--m-sky); color: color-mix(in srgb, var(--m-deep) 62%, #000);
   font-family: var(--m-font); --tide: 0; --drop: calc(78% - 38% * var(--tide)); user-select: none; -webkit-user-select: none; }
 .boot-sun { position: absolute; right: 34px; top: 47%; width: 104px; height: 104px; border-radius: 50%; background: #e3c893; }
 /* As tall as the screen and moved by a transform, so the tide rises on the compositor while this thread is busy. */
@@ -246,7 +246,7 @@ export const BOOT_CSS = `
 .boot-wave { position: absolute; left: 0; display: block; animation: boot-drift 7s linear infinite; }
 .boot-water .boot-back { top: -12px; opacity: .6; animation-duration: 11s; animation-direction: reverse; }
 .boot-water .boot-front { top: 0; }
-.boot-deep { position: absolute; left: 0; right: 0; top: 20px; height: 120%; background: linear-gradient(180deg, ${mid}, ${deep} 45%, var(--m-deep) 80%); }
+.boot-deep { position: absolute; left: 0; right: 0; top: 20px; height: 120%; background: linear-gradient(180deg, var(--m-water-mid), var(--m-water-deep) 45%, var(--m-deep) 80%); }
 .boot-boat { position: absolute; left: 0; top: -53px; width: 100%; transform: translateX(calc(12% + 50% * var(--tide))); transition: transform 1.8s ease-in-out, opacity .4s; }
 .boot[data-app] .boot-boat { opacity: 0; }
 .boot-boat-svg { display: block; transform-origin: 50% 90%; animation: boot-bob 3.6s ease-in-out infinite; }
@@ -257,18 +257,18 @@ export const BOOT_CSS = `
 .boot-words { position: absolute; left: 28px; right: 28px; top: 9%; max-height: 86%; display: flex; flex-direction: column; gap: 10px; max-width: 460px; transition: opacity .5s; }
 .boot[data-app] .boot-words { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
 .boot-title { font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
-.boot-note { font-size: 16px; color: #33554f; text-wrap: pretty; overflow-wrap: anywhere; }
-.boot-part { font-size: 14px; font-weight: 600; color: ${accent}; }
+.boot-note { font-size: 16px; color: color-mix(in srgb, var(--m-deep) 45%, #333); text-wrap: pretty; overflow-wrap: anywhere; }
+.boot-part { font-size: 14px; font-weight: 600; color: var(--m-primary); }
 .boot-part:empty { display: none; }
 .boot-load { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .boot-load[hidden] { display: none; }
 .boot-percent { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
-.boot-size { font-size: 16px; color: #33554f; }
+.boot-size { font-size: 16px; color: color-mix(in srgb, var(--m-deep) 45%, #333); }
 .boot-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .boot-acts[hidden], .boot-log[hidden] { display: none; }
 .boot-acts button { height: 44px; padding: 0 20px; border-radius: 999px; font: 600 15px/1 var(--m-font); cursor: pointer; white-space: nowrap; }
-.boot-again { border: 0; background: ${accent}; color: #fff; }
-.boot-more { border: 1px solid ${accent}; background: transparent; color: inherit; }
+.boot-again { border: 0; background: var(--m-primary); color: #fff; }
+.boot-more { border: 1px solid var(--m-primary); background: transparent; color: inherit; }
 .boot-acts button:focus-visible { outline: 3px solid ${abyss}; outline-offset: 2px; }
 .boot-log { flex: 0 1 auto; min-height: 0; margin: 6px 0 0; padding: 12px 14px; overflow: auto; border-radius: 12px; background: #fff; color: var(--m-ink);
   font: 12px/1.6 var(--m-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
@@ -279,7 +279,7 @@ export const BOOT_CSS = `
 .boot-icon > * { display: block; width: 100%; height: 100%; object-fit: cover; }
 .boot-name { font-size: 24px; line-height: 1.2; font-weight: 650; letter-spacing: -.01em; }
 .boot-name:empty, .boot-wait:empty { display: none; }
-.boot-wait { margin-top: -10px; font-size: 15px; color: #d5f0eb; }
+.boot-wait { margin-top: -10px; font-size: 15px; color: color-mix(in srgb, var(--m-water-mid) 18%, #fff); }
 .boot-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes boot-drift { to { transform: translateX(-200px); } }
 @keyframes boot-bob { 0%, 100% { transform: rotate(-3deg); } 50% { transform: translateY(2px) rotate(3deg); } }

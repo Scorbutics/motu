@@ -25,6 +25,7 @@ const pub = (repo, slug, title, body) =>
 
 await pub('acme/one', 'all', 'One', '<h1>ONE PAGE</h1>');
 await pub('acme/two', 'all', 'Two', '<h1>TWO PAGE</h1>');
+for (const slug of ['zebra', 'all', 'camera']) await pub('acme/apps', slug, slug, `<h1>${slug}</h1>`);
 
 let pass = 0, fail = 0;
 const t = (n, ok, d = '') => { ok ? pass++ : fail++; console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${n}${d ? ' -> ' + d : ''}`); };
@@ -35,6 +36,11 @@ t('the shell carries the dock', shell.includes('id="tide"') || shell.includes('m
 t('the rail lists BOTH lagoons', shell.includes('acme/one') && shell.includes('acme/two'));
 t('the opened lagoon is the focused frame', shell.includes('/acme/one/latest/all/__motu_frame'));
 t('the other lagoon points at its own address', shell.includes('/acme/two/latest/all/__motu_frame'));
+
+// A repo that publishes several apps has all of them in everyone's rail, its own gallery first.
+const railOf = (page, repo) => [...page.matchAll(/data-repo="([^"]+)" data-slug="([^"]+)"/g)].filter((m) => m[1] === repo).map((m) => m[2]).join();
+t('the rail lists every lagoon of a repo', railOf(shell, 'acme/apps') === 'all,camera,zebra', railOf(shell, 'acme/apps'));
+t('...the opened one first, and once', railOf(await (await fetch(`${base}/acme/apps/latest/zebra`)).text(), 'acme/apps') === 'zebra,all,camera');
 
 const frame = await fetch(`${base}/acme/one/latest/all/__motu_frame`);
 const frameText = await frame.text();

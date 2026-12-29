@@ -7,6 +7,7 @@ import { type NativeBoot, type NativePlatform, type NativeDisplay, type NativeDi
 import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, answers, automated, chooseGpu, chooseRenderer, gpu, mayLookLocally, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
 import { drawing as drawingOf } from './drawing.js';
 import { BOOT_CSS, BootView, bootLog, bootScene, phaseOf } from './boot.js';
+import { TIDE_CSS, TIDE_IN_MS, Tide } from './tide.js';
 import { appIdentity } from './identity.js';
 import { SHELL_CSS, reicon, shellButton } from './shell.js';
 import { MOTU_MARK_SVG } from '@motujs/chrome';
@@ -192,10 +193,13 @@ export interface NativeOutputDetail {
  */
 const lastFrames = new Map<string, { png: string | ImageBitmap; width: number; height: number; density: number }>();
 
-/** How long the phone takes to turn. */
-const TURN_MS = 400;
-/** A turn under way: the bezel's animation, the picture it began with, and where the turn takes them. */
-interface Turn { anim: Animation; still: HTMLCanvasElement; land: boolean; deg: number; dx: number; dy: number; timer: number; done: () => void }
+type Size = { width: number; height: number };
+const sameSize = (a: Size | undefined, b: Size | undefined) => !!a && !!b && Math.abs(a.width - b.width) < 1.5 && Math.abs(a.height - b.height) < 1.5;
+/** The phone changing shape: to what, the size of the last picture that came, and the shape asked for meanwhile. */
+interface Reshaping { tide: Tide; to: Size; shown: Size; answered: boolean; next?: Size; timer: number }
+
+/** Back to the shape it had, under the water going out. */
+const OUT_MORPH_MS = 240;
 
 /** The sizes offered (portrait, dp); rotating swaps them. */
 const DISPLAY_PRESETS: ReadonlyArray<readonly [string, number, number]> = [
@@ -291,7 +295,10 @@ function defineScreen(): void {
 
       disconnectedCallback() {
         if (this.#sound) void this.#setSound(false);
-        this.#endTurn(this.#turn, false);
+        clearTimeout(this.#reshaping?.timer);
+        this.#reshaping?.tide.el.remove();
+        this.#reshaping = undefined;
+        this.toggleAttribute('data-motu-tide', false);
         this.#appReopenOff?.();
         this.#appReopenOff = undefined;
         this.#healthOff?.();
@@ -592,38 +599,41 @@ function defineScreen(): void {
         return this.#displayNow;
       }
 
-      async rotate() {
-        const d = this.#displayNow;
-        if (!d) return undefined;
-        if (this.#turn) return d; // turning already
-        const turn: Turn | undefined = this.#startTurn(d.width < d.height);
-        // The turn is the compositor's once it has begun: the app laid out again in this browser may then
-        // keep this thread busy without stopping it.
-        if (turn) await Promise.race([turn.anim.ready, new Promise((ok) => setTimeout(ok, 200))]);
-        const now = await this.display({ width: d.height, height: d.width });
-        if (turn && (this.#turn as Turn | undefined) === turn) {
-          // Refused, or a renderer that keeps its own display: the phone turns back.
-          if (now?.width === d.width && now.height === d.height) this.#turnBack(turn);
-          else turn.timer = window.setTimeout(() => this.#endTurn(turn), 15000);
+      rotate() {
+        const d = this.#reshaping?.next ?? this.#reshaping?.to ?? this.#displayNow;
+        return d ? this.#reshape({ width: d.height, height: d.width }) : Promise.resolve(undefined);
+      }
+
+      // ---- THE PHONE IN ANOTHER SHAPE (turned, or another size), under the tide (tide.ts). Never under a
+      // check, whose pictures must not depend on time, nor for a person who asked for less motion: the screen
+      // then changes when its picture comes.
+      #reshaping?: Reshaping;
+
+      async #reshape(to: Size): Promise<NativeDisplay | undefined> {
+        const under = this.#reshaping;
+        // One at a time: what is asked for meanwhile comes after, unless it is what is coming.
+        if (under) { under.next = sameSize(to, under.to) ? undefined : to; return this.#displayNow; }
+        const mine = this.#tideIn(to);
+        // The app may keep this thread once asked: the phone has its shape first.
+        if (mine) await mine.tide.over;
+        if (mine && this.#reshaping !== mine) return this.#displayNow;
+        const now = await this.display(to);
+        if (mine && this.#reshaping === mine) {
+          mine.answered = true;
+          // Refused, or a renderer that keeps its own display: the last picture is already the right one.
+          if (!now || sameSize(now, mine.shown)) this.#tideOut();
+          else mine.timer = window.setTimeout(() => this.#tideOut(), 15000);
         }
         return now;
       }
 
-      // ---- THE TURN. An app takes its time to be laid out for the other orientation (seconds, in a
-      // browser). The phone turns at once, its picture with it, as one does in the hand; when the app's
-      // first picture of the new shape comes, it takes the old one's place, upright. Never under a check, whose
-      // pictures must not depend on time, nor for a person who asked for less motion.
-      #turn?: Turn;
-
-      #startTurn(land: boolean): Turn | undefined {
-        const screen = this.#screen, bezel = this.#bezel;
-        if (!screen || !bezel || this.#boot || this.#immersive || automated()) return undefined;
+      #tideIn(to: Size): Reshaping | undefined {
+        const screen = this.#screen;
+        if (!screen || this.#boot || automated() || sameSize(to, this.#displayNow)) return undefined;
         if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
         const w = screen.offsetWidth, h = screen.offsetHeight;
         // What the screen shows now, kept for when its canvases hold the next picture.
         const still = document.createElement('canvas');
-        still.className = 'turned';
-        still.setAttribute('aria-hidden', 'true');
         still.width = Math.round(w * this.#density);
         still.height = Math.round(h * this.#density);
         Object.assign(still.style, { width: `${w}px`, height: `${h}px` });
@@ -633,53 +643,53 @@ function defineScreen(): void {
           if (f.hidden || !(f instanceof HTMLImageElement ? f.naturalWidth : f.width)) continue;
           g.drawImage(f, f.offsetLeft, f.offsetTop, f.offsetWidth, f.offsetHeight);
         }
-        // About the screen's centre, to where that centre is once the screen has its other shape.
-        const deg = land ? -90 : 90, dx = (h - w) / 2, dy = (w - h) / 2;
-        bezel.style.transformOrigin = `${screen.offsetLeft + w / 2}px ${screen.offsetTop + h / 2}px`;
-        const anim = bezel.animate(
-          [{ transform: 'translate(0, 0) rotate(0deg)' }, { transform: `translate(${dx}px, ${dy}px) rotate(${deg}deg)` }],
-          { duration: TURN_MS, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
-        let done = () => {};
-        void this.#whileWorking(new Promise<void>((ok) => { done = ok; }));
-        this.toggleAttribute('data-motu-turning', true);
-        return (this.#turn = { anim, still, land, deg, dx, dy, timer: 0, done });
+        const turns = (w < h) !== (to.width < to.height);
+        const say = `Fitting the app to ${to.width}×${to.height}`;
+        const tide = new Tide(still, say, turns ? (w < h ? 5 : -5) : 0);
+        screen.append(tide.el);
+        if (this.#said) this.#said.textContent = say;
+        this.toggleAttribute('data-motu-tide', true);
+        this.#morph(to, TIDE_IN_MS);
+        return (this.#reshaping = { tide, to, shown: { width: w, height: h }, answered: false, timer: 0 });
       }
 
-      /** The screen has its new shape (or never will): the bezel stands as it is laid out, the old picture fades. */
-      #endTurn(turn = this.#turn, shown = true) {
-        if (!turn || turn !== this.#turn) return;
-        this.#turn = undefined;
-        clearTimeout(turn.timer);
-        turn.done();
-        const left = 1 - (turn.anim.effect?.getComputedTiming().progress ?? 1);
-        turn.anim.cancel();
-        this.toggleAttribute('data-motu-turning', false);
-        const screen = this.#screen, bezel = this.#bezel;
-        if (!shown || !screen || !bezel) return;
-        if (left > 0) {
-          // The app was quicker than the turn: what is left of it, from the new layout.
-          bezel.style.transformOrigin = `${screen.offsetLeft + screen.offsetWidth / 2}px ${screen.offsetTop + screen.offsetHeight / 2}px`;
-          bezel.animate(
-            [{ transform: `translate(${-turn.dx * left}px, ${-turn.dy * left}px) rotate(${-turn.deg * left}deg)` }, { transform: 'translate(0, 0) rotate(0deg)' }],
-            { duration: TURN_MS * left, easing: 'ease-out' });
-        }
-        turn.still.style.transform = `translate(-50%, -50%) rotate(${turn.deg}deg)`;
-        screen.append(turn.still);
-        const fade = turn.still.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
-        fade.onfinish = fade.oncancel = () => turn.still.remove();
+      /** The screen from the shape it has to [to], the bezel and what is beside it following. */
+      #morph(to: Size, ms: number) {
+        const screen = this.#screen!;
+        const shape = () => ({ width: `${screen.offsetWidth}px`, height: `${screen.offsetHeight}px`, marginLeft: screen.style.marginLeft || '0px', transform: `scale(${this.#scale})`, transformOrigin: '0 0' });
+        const from = shape();
+        screen.style.width = `${to.width}px`;
+        screen.style.height = `${to.height}px`;
+        this.#scaleToFit();
+        screen.animate([from, shape()], { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)' });
       }
 
-      #turnBack(turn: Turn) {
-        turn.anim.onfinish = () => this.#endTurn(turn, false);
-        turn.anim.reverse();
+      /** The app's picture of the new shape is there, or none will come. */
+      #tideOut() {
+        const r = this.#reshaping;
+        if (!r) return;
+        this.#reshaping = undefined;
+        clearTimeout(r.timer);
+        const screen = this.#screen!;
+        if (!sameSize(r.shown, { width: screen.offsetWidth, height: screen.offsetHeight })) this.#morph(r.shown, OUT_MORPH_MS);
+        void r.tide.out().then(() => {
+          if (!this.#reshaping) this.toggleAttribute('data-motu-tide', false);
+          if (r.next && this.isConnected && !this.#reshaping) void this.#reshape(r.next);
+        });
       }
 
       /** The screen's size in CSS pixels, from the picture just shown. */
       #sized(width: number, height: number) {
+        const r = this.#reshaping, size = { width, height };
+        if (r) {
+          r.shown = size;
+          // A last picture of the shape it leaves: the phone does not go back for it.
+          if (!sameSize(size, r.to) && !(r.answered && sameSize(size, this.#displayNow))) return;
+        }
         this.#screen!.style.width = `${width}px`;
         this.#screen!.style.height = `${height}px`;
         this.#scaleToFit();
-        if (this.#turn && width > height === this.#turn.land) this.#endTurn();
+        if (r) this.#tideOut();
       }
 
       register(slot: string, holder: HTMLElement | null, refresh?: () => void) {
@@ -1452,7 +1462,7 @@ function defineScreen(): void {
         }
         const root = this.attachShadow({ mode: 'open' });
         const style = document.createElement('style');
-        style.textContent = SHELL_CSS + BOOT_CSS + DEVICE_CSS;
+        style.textContent = SHELL_CSS + BOOT_CSS + TIDE_CSS + DEVICE_CSS;
         const device = document.createElement('div');
         device.className = 'device';
         device.setAttribute('part', 'device');
@@ -1510,7 +1520,7 @@ function defineScreen(): void {
         size.addEventListener('change', () => {
           const [w, h] = size.value.split('x').map(Number);
           const land = (this.#displayNow?.width ?? 0) > (this.#displayNow?.height ?? 1);
-          void this.display(land ? { width: h, height: w } : { width: w, height: h });
+          void this.#reshape(land ? { width: h, height: w } : { width: w, height: h });
         });
         this.#sizeSelect = size;
         const bar = document.createElement('div');

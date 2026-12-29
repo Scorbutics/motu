@@ -405,6 +405,12 @@ ${PRIMARY_DETECT_JS}
       // The member's own address when it has one, otherwise this view's relative frame.
       var chosenBtn = document.querySelector('button.member[data-i="' + i + '"]');
       f.src = (chosenBtn && chosenBtn.dataset.href) ? chosenBtn.dataset.href + arrivedWith(i, chosenBtn.dataset.href) : 'f/' + i;
+      // AN APP THAT RUNS IN THIS BROWSER WANTS AN ISOLATED SHELL (server.mjs, isolatedShell), and this one
+      // was served for the lagoon it was opened on. Picked from a shell that is not, such a lagoon is
+      // opened at its own address, which is; the one this page was opened on never is, so it cannot loop.
+      if (i !== FOCUS && !self.crossOriginIsolated) f.addEventListener('load', function () {
+        try { if (current === i && f.contentWindow.__MOTU_NATIVE_URL__ && pageAddress(i)) location.replace(pageAddress(i)); } catch (e) { /* not ours */ }
+      }, { once: true });
       stage.appendChild(f);
       frames[i] = f;
     }
@@ -684,7 +690,8 @@ ${PRIMARY_DETECT_JS}
       // paid for, so prefer it and only rasterise for an artifact too old to have done it.
       var own = null;
       try { own = f.contentWindow && f.contentWindow.__motuPrimary; } catch (e) { /* not ours */ }
-      if (own && own.primary) {
+      if (own && !own.primary) return; // it looked, and wears motu's
+      if (own) {
         try { if (key) sessionStorage.setItem(key, JSON.stringify(own)); } catch (e) { /* private mode */ }
         return paint(own);
       }

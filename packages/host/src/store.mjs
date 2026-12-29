@@ -538,8 +538,9 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
   // viewer may see, with the one they opened selected, and that needs no definition to maintain, no
   // `/g/<name>` to bookmark and no manifest to pin.
   //
-  // A repo with no `all` switcher entry contributes its first slug instead, so a project that only
-  // ever publishes one focused archipelago is still reachable from everyone else's rail.
+  // EVERY SLUG OF A REPO, not one that stands for it. One was enough while a repo had one gallery
+  // (`all`) with its regions inside; a repo that publishes several apps, each at its own slug, then had
+  // all but one of them missing from the rail. `all` comes first, being the repo's own.
 
   /**
    * Every lagoon this host can serve right now, in repo order.
@@ -553,22 +554,22 @@ export function openStore({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DE
   function resolveAll(endpointFor) {
     const out = [];
     for (const r of listRepos()) {
-      const slug = r.slugs.includes('all') ? 'all' : r.slugs[0];
-      if (!slug) continue;
-      const rec = resolveRef(r.repo, 'latest', slug);
-      const liveUrl = endpointFor ? endpointFor(r.repo, slug) : null;
-      if (!rec && !liveUrl) continue;
-      out.push({
-        repo: r.repo,
-        slug,
-        hash: rec?.hash ?? null,
-        title: rec?.title ?? slug,
-        sha: rec?.sha ?? null,
-        live: liveUrl,
-        // The same declared colour a direct lagoon view carries, so the rail and the page it frames
-        // cannot disagree about what colour a project is.
-        brand: index.repos[r.repo]?.brand ?? null,
-      });
+      for (const slug of [...r.slugs].sort((a, b) => Number(b === 'all') - Number(a === 'all') || a.localeCompare(b))) {
+        const rec = resolveRef(r.repo, 'latest', slug);
+        const liveUrl = endpointFor ? endpointFor(r.repo, slug) : null;
+        if (!rec && !liveUrl) continue;
+        out.push({
+          repo: r.repo,
+          slug,
+          hash: rec?.hash ?? null,
+          title: rec?.title ?? slug,
+          sha: rec?.sha ?? null,
+          live: liveUrl,
+          // The same declared colour a direct lagoon view carries, so the rail and the page it frames
+          // cannot disagree about what colour a project is.
+          brand: index.repos[r.repo]?.brand ?? null,
+        });
+      }
     }
     return out;
   }

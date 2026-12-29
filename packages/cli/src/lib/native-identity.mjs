@@ -4,6 +4,7 @@
 //  - Android: the manifest's `android:label` and `android:icon`. An adaptive icon (its layers, vector or
 //    raster) is drawn as one SVG, cropped as a launcher crops it; else the densest raster.
 //  - iOS: the project's one `*.appiconset`, and the display name of its Info.plist.
+//    Its theme's `colorPrimary` too, for the lagoon's own colour when no icon gives one (lagoon-gallery.ts).
 //  - `native.name` and `native.icon` in lagoon.config.json win over both, and `native.apps` names each app
 //    of a lagoon that shows several, by where it starts.
 //
@@ -208,7 +209,32 @@ export function androidIdentity(module) {
   // `${appName}` is the build's to fill, which this does not run.
   const name = text && !text.includes('${') ? text.replace(/\\(['"@?])/g, '$1').replace(/^"(.*)"$/s, '$1').trim() : '';
   const icon = androidIcon(src.res, app.attrs['android:icon']);
-  return { ...(name ? { name } : {}), ...(icon ? { icon } : {}) };
+  const colour = themeColor(src.res, app.attrs['android:theme']);
+  return { ...(name ? { name } : {}), ...(icon ? { icon } : {}), ...(colour ? { color: colour } : {}) };
+}
+
+/** What a new project's theme comes with: nobody's choice. */
+const TEMPLATE_COLOURS = new Set(['#6200ee', '#3f51b5', '#008577', '#6750a4', '#bb86fc']);
+/** `colorPrimary` of the application's theme, through the app's own parents of it; null when it says none. */
+function themeColor(res, ref) {
+  const dir = resolve(res, 'values');
+  if (!ref?.startsWith('@style/') || !existsSync(dir)) return null;
+  const styles = new Map(readdirSync(dir).filter((n) => n.endsWith('.xml'))
+    .flatMap((f) => find(readXmlFile(resolve(dir, f)), 'resources')?.children ?? [])
+    .filter((c) => c.tag === 'style').map((c) => [c.attrs.name, c]));
+  let name = ref.slice(7);
+  for (let depth = 0; name && depth < 10; depth++) {
+    const style = styles.get(name);
+    const said = style?.children.find((c) => c.tag === 'item' && /^(android:)?colorPrimary$/.test(c.attrs.name ?? ''))?.text.trim();
+    if (said) {
+      const c = color(res, said);
+      return c?.alpha === 1 && !TEMPLATE_COLOURS.has(c.fill.toLowerCase()) ? c.fill.toLowerCase() : null;
+    }
+    // `parent=""` says there is none; no attribute, that the name's own dots do.
+    const parent = style?.attrs.parent;
+    name = parent != null ? parent.replace(/^@style\//, '') : name.includes('.') ? name.slice(0, name.lastIndexOf('.')) : '';
+  }
+  return null;
 }
 
 const SKIP = new Set(['node_modules', 'build', '.build', 'DerivedData', 'Pods', '.git', '.motu', 'dist']);

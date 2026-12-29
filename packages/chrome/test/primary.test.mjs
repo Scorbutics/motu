@@ -10,7 +10,7 @@ import vm from 'node:vm';
 import {
   dominantPrimary, normalisePrimary, primaryVars, PRIMARY_VAR_NAMES,
   parseHex, hexOf, rgbToHsl, hslToRgb, contrastRatio,
-  PRIMARY_DETECT_JS, primaryDetectSource,
+  PRIMARY_DETECT_JS, primaryDetectSource, primaryOfIcon, underWhite,
 } from '../src/primary.mjs';
 
 /** One 8-bit channel step, as an HSL tolerance -- see the too-light-brand test for why it is here. */
@@ -194,4 +194,21 @@ test('a bundler that renames the functions cannot break the caller', () => {
 test('nothing is aliased when nothing was renamed', () => {
   function detectPrimary(x) { return x; }
   assert.equal(primaryDetectSource({ detectPrimary }).includes('var detectPrimary ='), false);
+});
+
+test('an icon gives its colour only when it clearly has one', () => {
+  // WishApp's launcher icon: a gradient from orange to a deep red, its list in white.
+  const wish = primaryOfIcon(buffer([['#d96c30', 300], ['#c05828', 400], ['#932a12', 300], ['#ffffff', 150], ['transparent', 200]]));
+  const { h } = rgbToHsl(...parseHex(wish.primary));
+  assert.ok(h > 8 && h < 25, wish.primary);
+  assert.equal(primaryOfIcon(buffer([['#111111', 600], ['#ffffff', 400]])), null, 'black on white');
+  assert.equal(primaryOfIcon(buffer([['#ffffff', 900], ['#c05828', 100]])), null, 'a dot of colour');
+  assert.equal(primaryOfIcon(buffer([['#ea4335', 250], ['#4285f4', 250], ['#34a853', 250], ['#fbbc05', 250]])), null, 'every colour');
+});
+
+test('the shell of a phone writes white on the app\'s colour, whatever it is', () => {
+  for (const hex of ['#f9a825', '#c05828', '#ffff00', '#00e5ff', '#1b5e20', '#115ad1']) {
+    const { primary } = underWhite(hex);
+    assert.ok(contrastRatio(parseHex(primary), [255, 255, 255]) >= 4.5, `${hex} -> ${primary}`);
+  }
 });

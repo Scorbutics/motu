@@ -1438,9 +1438,12 @@ one line where iOS has two; the film's rating row is not read aloud.
 
 | Apps | Before anything was mended for them | Now, seen |
 | --- | --- | --- |
-| 49 ordinary ones, never seen | **15 (31 %)** | 30 (61 %) |
-| 24 fresh ones after that | **13 (54 %)**; two of them are Mac apps | 14 |
-| 185 surveyed before | | 110 (59 %) |
+| 49 ordinary ones, never seen | **15 (31 %)** | 32 (65 %) |
+| 24 fresh ones after that | **13 (54 %)**; two of them are Mac apps | 16 |
+| 185 surveyed before | | 127 (69 %) |
+
+The right-hand column is of apps this was mended for: 175 of 258 (68 %). About 20 of those that fail cannot be built from their checkout
+on a Mac either (a key, a model or a file left out) or are Mac apps.
 
 **The unseen figure is 54 % of a small batch, against 80 % agreed.** Of those that still fail, a good part cannot be compiled by anybody from
 what is public: a missing file or key of the app's own, a closed library (WebRTC, Realm's core, Google Cast), iOS 26's SDK (48 of 528

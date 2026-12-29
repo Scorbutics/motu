@@ -22,7 +22,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { offline } from '../../swift/linux-renderer/apps/macros.mjs';
-import { identifier, moduleMap, aliases, appUnits, implicitImports } from '../../swift/linux-renderer/apps/units.mjs';
+import { identifier, moduleMap, aliases, appUnits, implicitImports, solverLimits } from '../../swift/linux-renderer/apps/units.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -108,7 +108,7 @@ async function survey(app) {
     for (const p of plugins) flags.push('-load-plugin-library', p);
     // One unit, going on after errors: in batches the compiler stops at the first file that fails, and
     // the rest reads as clean.
-    flags.push('-Xfrontend', '-solver-expression-time-threshold=8');
+    flags.push('-Xfrontend', '-solver-expression-time-threshold=20', ...solverLimits);
     const whole = ['-wmo', '-continue-building-after-errors'];
     let r = u.app ? await compile(swiftc, [...flags, ...whole, '-typecheck', ...u.files], { timeout: 150000 })
       : await compile(swiftc, [...flags, ...whole, '-emit-module', '-Xfrontend', '-experimental-allow-module-with-compiler-errors', '-emit-module-path', join(work, 'modules', `${u.name}.swiftmodule`), ...u.files], { timeout: 400000 });

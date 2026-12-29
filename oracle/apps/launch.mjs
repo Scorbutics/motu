@@ -26,7 +26,7 @@ import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, re
 import { basename, dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileCatalogs, infoPlist } from '../../swift/linux-renderer/apps/bundle.mjs';
-import { aliases, appUnits, implicitImports } from '../../swift/linux-renderer/apps/units.mjs';
+import { aliases, appUnits, implicitImports, solverLimits } from '../../swift/linux-renderer/apps/units.mjs';
 
 /** `(press) text`, `(swipe left) text`, `(swipe right) text`, `(swipe left far) text`: AppShots' words, on what says it. */
 const FINGER = /^\((press|swipe left|swipe right|swipe left far)\) (.+)$/;
@@ -140,7 +140,7 @@ let engine: Package.Dependency = ProcessInfo.processInfo.environment["MOTU_OPENS
     ?? .package(url: "https://github.com/Scorbutics/OpenSwiftUI.git", branch: "linux/text")
 let aliases = [${Object.entries(aliases).map(([k, v]) => `"${k}=${v}"`).join(', ')}].flatMap { ["-module-alias", $0] }
 // What Foundation and SwiftUI bring on iOS (units.mjs).
-let implicit = [${implicitImports.map((m) => `"${m}"`).join(', ')}].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] }
+let implicit = [${implicitImports.map((m) => `"${m}"`).join(', ')}].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] } + [${solverLimits.map((f) => `"${f}"`).join(', ')}]
 func app(_ name: String, of own: [String], uses: [String], defines: [String], modules: [String], regex: Bool, crypto: Bool, features: [String]) -> Target {
     .target(name: name, dependencies: own.map { .target(name: $0) } + (uses + ["MotuRenderer"]).map { .product(name: $0, package: "linux-renderer") } + (crypto ? [.product(name: "Crypto", package: "swift-crypto")] : []), swiftSettings: [
         .swiftLanguageMode(.v5), .unsafeFlags(aliases + modules.flatMap { ["-module-alias", $0] } + implicit + defines.map { "-D\\($0)" } + (regex ? ["-enable-bare-slash-regex"] : []) + features + ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", name + "_main"]),

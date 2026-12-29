@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: >-
           bash oracle/coverage/interfaces.sh
-          CallKit ReplayKit MediaToolbox IOSurface PushKit HomeKit ModelIO MediaAccessibility Social GameplayKit
+          RealityFoundation CallKit ReplayKit MediaToolbox IOSurface PushKit HomeKit ModelIO MediaAccessibility Social GameplayKit
           DeveloperToolsSupport CoreMIDI CoreAudioKit MetalPerformanceShaders ExtensionKit ExtensionFoundation Accounts
           SharedWithYou RoomPlan ImagePlayground IdentityLookup NearbyInteraction WorkoutKit JournalingSuggestions
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,26 @@
+# The public interfaces of a few more of Apple's frameworks, for stand-ins still to generate: without the recordings
+# ios-oracle.yml makes, which these do not change. Edit the list and push.
+name: ios-interfaces
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/ios-interfaces.yml', 'oracle/coverage/interfaces.sh']
+permissions:
+  contents: read
+jobs:
+  interfaces:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          bash oracle/coverage/interfaces.sh
+          CallKit ReplayKit MediaToolbox IOSurface PushKit HomeKit ModelIO MediaAccessibility Social GameplayKit
+          DeveloperToolsSupport CoreMIDI CoreAudioKit MetalPerformanceShaders ExtensionKit ExtensionFoundation Accounts
+          SharedWithYou RoomPlan ImagePlayground IdentityLookup NearbyInteraction WorkoutKit JournalingSuggestions
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-frameworks
+          path: ${{ runner.temp }}/sdk-frameworks

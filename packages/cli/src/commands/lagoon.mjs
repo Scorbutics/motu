@@ -399,11 +399,13 @@ async function publishChunked({ argv, pr, remote, entry, target, fit, slug, titl
   if (kept) {
     const from = `${url.replace(/\/+$/, '')}/${id.repo}/latest/${slug}`;
     try {
-      const build = await publishedNativeWeb(from);
+      // --native-page <dir>: with today's page scripts (packages/android-browser/wjasm/page) on that same engine.
+      const build = await publishedNativeWeb(from, typeof argv['native-page'] === 'string' ? resolve(process.cwd(), argv['native-page']) : null);
+      const sent = await sendNativeWeb({ base: url.replace(/\/+$/, ''), token, blobs: build.blobs });
       if (!json) console.log(color.dim(`native web build: the one ${from} runs, ${(build.bytes / 1048576).toFixed(0)} MB, kept`));
       refs = Object.fromEntries(build.hashes.map((h) => [`__native/${h}`, h]));
       bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_URL__=${JSON.stringify(build.rendererUrl)}</script>\n${bundle.html}` };
-      nativeWeb = { sent: 0, sentBytes: 0, reused: build.hashes.length, total: build.hashes.length, bytes: build.bytes, renderer: build.rendererUrl };
+      nativeWeb = { sent: sent.sent, sentBytes: sent.sentBytes, reused: build.hashes.length - sent.sent, total: build.hashes.length, bytes: build.bytes, renderer: build.rendererUrl };
     } catch (err) {
       console.error(color.red(`✗ --keep-native-web: ${err.message}`));
       process.exit(1);

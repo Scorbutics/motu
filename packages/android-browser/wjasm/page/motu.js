@@ -25,6 +25,62 @@ export default function motu(api) {
       at = end;
     }
   };
+  // HOW MUCH HAS COME DOWN, while the page loads: snap-web.js says nothing between its first step and the last byte,
+  // which is most of a first visit. Each large file it reads through `body` is counted as it arrives (the snapshot's
+  // parts, the JDK). Not java.wasm, as reading it here would lose the browser's compiled copy, nor the few MB of packed
+  // files, which every visit asks for, the ones that download nothing included.
+  // In bytes of the network: a part comes compressed, so its share of `content-length` is its share of what it holds.
+  const loading = BRIDGE && mode === "restore" ? countLoading() : null;
+  function countLoading() {
+    const native = window.fetch, files = [], [part, total] = (q.get("snapsplit") || "").split(",").map(Number);
+    const snap = q.get("snap");
+    /** The size a file has once decoded where the address says it (a snapshot's part), 0 where not; null: not counted. */
+    const holds = (url) => {
+      if (snap && part > 0 && url.startsWith(snap + ".")) return Math.min(part, total - part * Number(url.slice(snap.length + 1)));
+      return url.endsWith("/jdk.bundle.gz") ? 0 : null;
+    };
+    let last = 0;
+    const say = (now) => {
+      // A part whose size is not told yet is taken to be like the other parts; with none told, nothing is said.
+      const told = files.filter((f) => f.packed), waiting = files.some((f) => !f.size);
+      if (!files.length || (waiting && !told.length) || (!now && performance.now() - last < 200)) return;
+      last = performance.now();
+      const like = told.length ? told.reduce((n, f) => n + f.size, 0) / told.reduce((n, f) => n + f.holds, 0) : 0;
+      const size = (f) => f.size || f.holds * like;
+      toParent({ motuNrpProgress: {
+        bytes: Math.round(files.reduce((n, f) => n + (f.holds ? Math.min(1, f.got / f.holds) * size(f) : f.got), 0)),
+        total: Math.round(files.reduce((n, f) => n + size(f), 0)),
+      } });
+    };
+    window.fetch = async (...args) => {
+      const content = typeof args[0] === "string" ? holds(args[0]) : null;
+      if (content === null) return native(...args);
+      const file = { holds: content, size: 0, got: 0, packed: false };
+      files.push(file);
+      const r = await native(...args), length = Number(r.headers.get("content-length")) || 0;
+      if (!r.ok || !r.body) return r;
+      file.size = length || content;
+      // Without an encoding, what is read is what came, whatever the address says.
+      if (!r.headers.get("content-encoding") && length) file.holds = length; else file.packed = true;
+      if (!file.size || !file.holds) { files.splice(files.indexOf(file), 1); return r; }
+      const from = r.body.getReader();
+      const counted = new ReadableStream({
+        async pull(to) {
+          const { done, value } = await from.read();
+          if (done) { say(true); return to.close(); }
+          file.got += value.byteLength;
+          say(false);
+          to.enqueue(value);
+        },
+        cancel: (why) => from.cancel(why),
+      }, { highWaterMark: 0 });
+      Object.defineProperty(r, "body", { value: counted });
+      say(false);
+      return r;
+    };
+    return { over() { window.fetch = native; } };
+  }
+
   const scriptUrl = q.get("script");
   const scriptLoad = scriptUrl && mode === "restore" ? fetch(scriptUrl).then((r) => r.text()) : null;
   let onNrp = null;
@@ -258,7 +314,10 @@ export default function motu(api) {
 
   return {
     stdin: BRIDGE || !!scriptLoad,
-    progress: (step, info) => toParent({ motuNrpProgress: { step, ...info, at: Math.round(performance.now()) } }),
+    progress(step, info) {
+      if (step !== "runtime") loading?.over();
+      toParent({ motuNrpProgress: { step, ...info, at: Math.round(performance.now()) } });
+    },
     preRun(FS) {
       // /dev/motu-frames: a renderer on the page transport (PAGE=1) writes its frames there, raw; the
       // answer that names one follows (frame "rgba" / "raw"), and gets the picture made here.

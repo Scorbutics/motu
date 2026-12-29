@@ -201,8 +201,9 @@ test('a republish can keep the build a lagoon already runs, and names all of it'
   const { SHARED_AT } = await import('../src/lib/native-web.mjs');
   const dir = mkdtempSync(join(tmpdir(), 'motu-native-keep-'));
   put(dir, 'snap/web/index.html', '<!doctype html><p>app</p>');
+  put(dir, 'snap/web/motu/motu.js', 'old');
   put(dir, 'site/java.wasm', Buffer.alloc(SHARED_AT + 5, 7));
-  put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: 'snap/web/index.html?a=1&bridge' }));
+  put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: 'snap/web/index.html?a=1&plugin=motu/motu.js&bridge' }));
   const build = nativeWebTrees(dir);
   const { server } = createLagoonHost({ dir: mkdtempSync(join(tmpdir(), 'motu-native-host-')), token: 'T' });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -221,6 +222,17 @@ test('a republish can keep the build a lagoon already runs, and names all of it'
     const kept = await publishedNativeWeb(`${base}/o/r/latest/app`);
     assert.equal(kept.rendererUrl, build.rendererUrl);
     assert.deepEqual(kept.hashes.sort(), [...build.blobs.keys()].sort());
+    // The same engine with other page scripts: one file and the tree that names it are new, the rest is kept.
+    const scripts = mkdtempSync(join(tmpdir(), 'motu-native-page-'));
+    await assert.rejects(publishedNativeWeb(`${base}/o/r/latest/app`, scripts), /no page plugin for this build/);
+    put(scripts, 'motu.js', 'new');
+    const redone = await publishedNativeWeb(`${base}/o/r/latest/app`, scripts);
+    assert.equal(redone.blobs.size, 2);
+    await sendNativeWeb({ base, token: 'T', blobs: redone.blobs });
+    const read = async (rel) => (await fetch(new URL(rel, new URL(redone.rendererUrl, base)))).text();
+    assert.equal(await read('motu/motu.js'), 'new');
+    assert.equal(await read(''), '<!doctype html><p>app</p>');
+    assert.match(redone.rendererUrl, /\?a=1&plugin=motu\/motu\.js&bridge$/);
     await publish('plain', '<script src="__MOTU_ASSETS__/main.js"></script>', {});
     await assert.rejects(publishedNativeWeb(`${base}/o/r/latest/plain`), /runs no in-browser build/);
   } finally {

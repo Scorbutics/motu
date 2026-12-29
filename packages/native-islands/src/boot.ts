@@ -26,6 +26,10 @@ export interface BootScene {
   phase: BootPhase;
   title: string;
   note: string;
+  /** Where this is among the three moments, for who waits. */
+  part: string;
+  /** The download, when its size is known: how much of it is here, and in what. */
+  load?: { percent: number; text: string };
   /** How far the tide is in, 0 to 1, over the first two moments; 1 once the app opens. */
   tide: number;
   /** Something is wrong: the title and the note say what, and the buttons come. */
@@ -48,13 +52,17 @@ export interface BootContext {
 }
 
 const seconds = (ms: number) => `${Math.round(ms / 1000)} s`;
+const PART: Record<BootPhase, string> = { ready: 'Step 1 of 3', start: 'Step 2 of 3', open: 'Step 3 of 3' };
+/** Told apart from a download that has not begun: what this browser holds is looked up first. */
+const LOOKING_MS = 2_500;
+const mb = (n: number) => Math.round(n / 1e6);
 const firstLine = (text: string) => text.split('\n')[0].slice(0, 240);
 
 /** What to show now. [drawing]: what the screen waits for once the system runs. */
 export function bootScene(b: NativeBoot, drawing: Drawing | undefined, now: number, c: BootContext): BootScene {
   const step = b.steps[b.current];
   const phase: BootPhase = drawing ? 'open' : phaseOf(step.id);
-  const trouble = (level: 'failed' | 'stuck', title: string, note: string): BootScene => ({ phase, title, note, tide: 0, trouble: level });
+  const trouble = (level: 'failed' | 'stuck', title: string, note: string): BootScene => ({ phase, part: PART[phase], title, note, tide: 0, trouble: level });
 
   if (b.failed) return trouble('failed', 'The phone could not start', firstLine(b.failed));
   if (drawing?.trouble?.level === 'failed') return trouble('failed', c.app ? 'The app could not open' : 'This screen could not be drawn', firstLine(drawing.trouble.text));
@@ -72,7 +80,7 @@ export function bootScene(b: NativeBoot, drawing: Drawing | undefined, now: numb
     }
   }
   if (phase === 'open') {
-    return { phase, tide: 1, title: c.app ? 'Opening the app' : 'Drawing the screen', note: drawing?.trouble?.level === 'slow' ? 'This is taking longer than usual' : '' };
+    return { phase, part: PART.open, tide: 1, title: c.app ? 'Opening the app' : 'Drawing the screen', note: drawing?.trouble?.level === 'slow' ? 'This is taking longer than usual' : c.app ? 'Opening its first screen' : 'Drawing the screen' };
   }
 
   // The tide: the steps over, and the one under way creeping toward its share, which it never claims.
@@ -81,20 +89,40 @@ export function bootScene(b: NativeBoot, drawing: Drawing | undefined, now: numb
   const over = mine.filter(({ i }) => i < b.current).reduce((n, { s }) => n + s.weight, 0);
   const part = step.weight * (1 - Math.exp(-(now - b.since) / (step.weight * 1000)));
   const within = total ? Math.min(1, (over + part) / total) : 0;
-  const tide = phase === 'ready' ? within * 0.35 : 0.35 + within * 0.65;
+  // A download whose size is known is most of the wait, and moves the tide itself.
+  const loaded = b.total ? Math.min(1, (b.bytes ?? 0) / b.total) : undefined;
+  const first = loaded == null ? 0.35 : 0.6;
+  const tide = phase === 'ready' ? (loaded ?? within) * first : first + within * (1 - first);
+  const system = c.platform === 'ios' ? 'iPhone' : 'Android phone';
   if (b.inBrowser && c.idleSince == null && now - b.since > QUIET_MS) {
-    return { phase, tide, slow: true, title: phase === 'ready' ? 'Getting the phone ready' : c.platform === 'ios' ? 'Starting the app' : 'Starting Android',
+    return { phase, part: PART[phase], tide, slow: true, title: phase === 'ready' ? 'Getting the phone ready' : c.platform === 'ios' ? 'Starting the app' : 'Starting Android',
       note: phase === 'ready' ? 'Still on its way. On a slow connection the first visit can take a few minutes.' : 'This is taking longer than usual.' };
   }
 
   if (phase === 'ready') {
-    return { phase, tide, title: 'Getting the phone ready', note: b.inBrowser
-      ? step.label === JAVA_KEPT_LABEL ? 'Most of it is already in this browser.' : 'The first visit takes longer. After that, it opens faster.'
-      : step.id === 'build' ? 'The app is being built first.' : '' };
+    const scene = { phase, part: PART.ready, tide, title: 'Getting the phone ready' };
+    if (!b.inBrowser) return { ...scene, note: step.id === 'build' ? 'The app is being built first.' : `Reaching ${c.place === 'computer' ? 'the renderer on this computer' : 'the server that runs the app'}.` };
+    const partly = step.label === JAVA_KEPT_LABEL;
+    if (loaded != null) {
+      // Never 100 while something is still to come.
+      const percent = loaded >= 1 ? 100 : Math.min(99, Math.floor(loaded * 100));
+      return { ...scene, load: { percent, text: `${mb(Math.min(b.bytes ?? 0, b.total!))} of ${mb(b.total!)} MB` },
+        note: percent === 100 ? 'All of it is here. Unpacking it now.'
+          : partly ? 'Part of the phone is already in this browser. The rest is downloading, and is kept for your next visit.'
+          : `A whole ${system}, with the app on it, is downloading into this browser. It is kept for your next visit.` };
+    }
+    if (now - b.since < LOOKING_MS) return { ...scene, note: 'Looking at what this browser already has.' };
+    if (partly) return { ...scene, note: 'It is already in this browser from an earlier visit. Nothing to download.' };
+    return { ...scene, note: `A whole ${system}, with the app on it, is loading into this browser. The first visit takes the longest.` };
   }
-  return { phase, tide, title: c.platform === 'ios' ? 'Starting the app' : 'Starting Android', note: b.inBrowser
-    ? 'This part happens on your device.'
-    : c.place === 'computer' ? 'This part happens on this computer.' : 'This part happens on the server.' };
+  const where = b.inBrowser ? 'your device' : c.place === 'computer' ? 'this computer' : 'the server';
+  const what: Record<string, string> = {
+    framework: `Android is loading its own parts, on ${where}.`,
+    setup: `Android is setting itself up, on ${where}.`,
+    graphics: `The phone's display is being prepared, on ${where}.`,
+  };
+  return { phase, part: PART.start, tide, title: c.platform === 'ios' ? 'Starting the app' : 'Starting Android',
+    note: what[step.id] ?? (b.inBrowser ? `Everything is here. The phone is being switched on, on ${where}.` : `The phone is being switched on, on ${where}.`) };
 }
 
 /** Everything known of the wait, for the details: each step and its time, the network, the processor, the memory. */
@@ -103,7 +131,7 @@ export function bootLog(b: NativeBoot, drawing: Drawing | undefined, now: number
     const i = b.steps.indexOf(s);
     return `${s.label}: ${i < b.current || b.ready ? (s.ms != null ? `done in ${seconds(s.ms)}` : 'done') : i > b.current ? 'not started' : b.failed ? 'failed' : seconds(now - b.since)}`;
   });
-  if (b.bytes != null) lines.push(`Network: ${(b.bytes / 1e6).toFixed(1)} MB loaded${b.rate != null ? `, ${(b.rate / 1e6).toFixed(1)} MB/s` : ''}`);
+  if (b.bytes != null) lines.push(`Network: ${(b.bytes / 1e6).toFixed(1)}${b.total ? ` of ${(b.total / 1e6).toFixed(1)}` : ''} MB loaded${b.rate != null ? `, ${(b.rate / 1e6).toFixed(1)} MB/s` : ''}`);
   if (b.cpu != null) lines.push(`Processor: ${Math.round(b.cpu * 100)}% busy`);
   if (b.heap != null) lines.push(`Memory: ${Math.round(b.heap / 1e6)} MB`);
   if (drawing) lines.push('', drawing.trouble?.detail || drawing.steps.map((s) => `${s.label}: ${s.state}`).join('\n'));
@@ -120,6 +148,9 @@ export class BootView {
   readonly el: HTMLDivElement;
   #said = '';
   #log = '';
+  /** What is in stays in: neither the tide nor the count goes back when an estimate does. */
+  #tide = 0;
+  #percent = 0;
 
   constructor(who: AppIdentity, again: () => void) {
     const el = document.createElement('div');
@@ -130,7 +161,8 @@ export class BootView {
     el.innerHTML = '<div class="boot-sun"></div>'
       + `<div class="boot-water">${wave('boot-back', shallow)}<div class="boot-boat">${BOAT}</div>${wave('boot-front', mid)}<div class="boot-deep"></div></div>`
       + `<div class="boot-swell">${wave('boot-back', '#fff', 600)}${wave('boot-front', '#fff', 600)}</div>`
-      + '<div class="boot-words"><div class="boot-title"></div><div class="boot-note"></div>'
+      + '<div class="boot-words"><div class="boot-part"></div><div class="boot-title"></div><div class="boot-note"></div>'
+      + '<div class="boot-load" role="progressbar" aria-label="Downloaded" aria-valuemin="0" aria-valuemax="100" hidden><span class="boot-percent"></span><span class="boot-size"></span></div>'
       + '<div class="boot-acts" hidden><button type="button" class="boot-again">Try again</button><button type="button" class="boot-more" aria-expanded="false">Show details</button></div>'
       + '<pre class="boot-log" tabindex="0" hidden></pre></div>'
       + '<div class="boot-app"><div class="boot-icon"></div><div class="boot-name"></div><div class="boot-wait"></div></div>'
@@ -163,10 +195,19 @@ export class BootView {
     const words = s.phase !== 'open' || !!s.trouble;
     el.toggleAttribute('data-app', !words);
     // The last words stay while they fade out: an app's name comes in their place.
-    if (words) { put('.boot-title', s.title); put('.boot-note', s.note); }
+    if (words) { put('.boot-part', s.trouble ? '' : s.part); put('.boot-title', s.title); put('.boot-note', s.note); }
+    const load = el.querySelector('.boot-load') as HTMLElement;
+    if (words) load.hidden = !s.load;
+    if (s.load) {
+      this.#percent = Math.max(this.#percent, s.load.percent);
+      put('.boot-percent', `${this.#percent}%`);
+      put('.boot-size', s.load.text);
+      load.setAttribute('aria-valuenow', String(this.#percent));
+    }
     // With no name to show, what happens is said instead; and a long wait is always said.
     else put('.boot-wait', s.note || (el.querySelector('.boot-name')!.textContent ? '' : s.title));
-    el.style.setProperty('--tide', String(s.trouble ? 0 : s.tide));
+    this.#tide = Math.max(this.#tide, s.tide);
+    el.style.setProperty('--tide', String(s.trouble ? 0 : this.#tide));
     const acts = !!s.trouble || !!s.slow;
     (el.querySelector('.boot-acts') as HTMLElement).hidden = !acts;
     if (!acts) {
@@ -193,7 +234,7 @@ export class BootView {
 }
 
 export const BOOT_CSS = `
-.boot { position: absolute; inset: 0; z-index: 2; overflow: hidden; line-height: 1.45; background: #e4f5f2; color: #0b3d3a;
+.boot { container-type: size; position: absolute; inset: 0; z-index: 2; overflow: hidden; line-height: 1.45; background: #e4f5f2; color: #0b3d3a;
   font-family: var(--m-font); --tide: 0; --drop: calc(78% - 38% * var(--tide)); user-select: none; -webkit-user-select: none; }
 .boot-sun { position: absolute; right: 34px; top: 47%; width: 104px; height: 104px; border-radius: 50%; background: #e3c893; }
 /* As tall as the screen and moved by a transform, so the tide rises on the compositor while this thread is busy. */
@@ -217,6 +258,12 @@ export const BOOT_CSS = `
 .boot[data-app] .boot-words { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
 .boot-title { font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
 .boot-note { font-size: 16px; color: #33554f; text-wrap: pretty; overflow-wrap: anywhere; }
+.boot-part { font-size: 14px; font-weight: 600; color: ${accent}; }
+.boot-part:empty { display: none; }
+.boot-load { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.boot-load[hidden] { display: none; }
+.boot-percent { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
+.boot-size { font-size: 16px; color: #33554f; }
 .boot-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .boot-acts[hidden], .boot-log[hidden] { display: none; }
 .boot-acts button { height: 44px; padding: 0 20px; border-radius: 999px; font: 600 15px/1 var(--m-font); cursor: pointer; white-space: nowrap; }
@@ -236,6 +283,8 @@ export const BOOT_CSS = `
 .boot-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes boot-drift { to { transform: translateX(-200px); } }
 @keyframes boot-bob { 0%, 100% { transform: rotate(-3deg); } 50% { transform: translateY(2px) rotate(3deg); } }
-@media (max-height: 420px) { .boot-title { font-size: 24px; } .boot-sun { display: none; } .boot-icon { width: 80px; height: 80px; border-radius: 19px; } }
+/* A short screen (a phone on its side, whatever the page's height): the words keep the top, and the tide stays below them. */
+@container (max-height: 420px) { .boot-title { font-size: 24px; } .boot-percent { font-size: 30px; } .boot-words { top: 7%; gap: 7px; } .boot-sun { display: none; } .boot-icon { width: 80px; height: 80px; border-radius: 19px; }
+  .boot:not([data-app]) .boot-water { transform: translateY(max(var(--drop), 76%)); } }
 @media (prefers-reduced-motion: reduce) { .boot-wave, .boot-boat-svg { animation: none; } .boot * { transition-duration: 0s !important; transition-delay: 0s !important; } }
 `;

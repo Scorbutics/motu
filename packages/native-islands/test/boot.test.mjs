@@ -46,7 +46,10 @@ test('what is said is true of where the app runs', () => {
   assert.match(note(boot(PROCESS_BOOT, 'android'), { place: 'computer' }), /on this computer/);
   const kept = boot(BROWSER_BOOT, 'runtime');
   kept.steps[1].label = JAVA_KEPT_LABEL;
-  assert.doesNotMatch(note(kept), /first visit/);
+  assert.match(note(kept), /Looking/);
+  assert.match(bootScene(kept, undefined, 3_000, here).note, /Nothing to download/);
+  // Part of it kept, and the app still coming: never said to be here.
+  assert.match(note({ ...kept, bytes: 1e6, total: 90e6 }), /The rest is downloading/);
   assert.equal(bootScene(boot(IOS_BROWSER_BOOT, 'start'), undefined, 500, { ...here, platform: 'ios' }).title, 'Starting the app');
 });
 
@@ -61,6 +64,18 @@ test('a download that stopped is said, and one that moves is not', () => {
   assert.equal(s.trouble, 'stuck');
   assert.match(s.note, /download has stopped/);
   assert.match(bootScene(b, undefined, 60_000, { ...here, online: false, idleSince: 0 }).note, /offline/);
+});
+
+test('a download of a known size is counted, moves the tide, and is 100 only when all of it is here', () => {
+  const at = (bytes) => bootScene(boot(BROWSER_BOOT, 'runtime', { bytes, total: 120e6 }), undefined, 9_000, here);
+  assert.deepEqual(at(51e6).load, { percent: 42, text: '51 of 120 MB' });
+  assert.equal(at(119.9e6).load.percent, 99);
+  assert.equal(at(120e6).load.percent, 100);
+  assert.match(at(120e6).note, /Unpacking/);
+  assert.ok(at(60e6).tide > at(10e6).tide);
+  const next = bootScene(boot(BROWSER_BOOT, 'jvm', { bytes: 120e6, total: 120e6 }), undefined, 0, here);
+  assert.ok(next.tide >= at(120e6).tide && next.load === undefined);
+  assert.equal(bootScene(boot(BROWSER_BOOT, 'runtime', { bytes: 5e6 }), undefined, 500, here).load, undefined, 'no size, no percentage');
 });
 
 test('a renderer that never answers says how to start one, on this computer only', () => {

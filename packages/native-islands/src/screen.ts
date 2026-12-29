@@ -6,7 +6,7 @@ import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate
 import { type NativeBoot, type NativePlatform, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
 import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, answers, automated, chooseGpu, chooseRenderer, gpu, mayLookLocally, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
 import { drawing as drawingOf } from './drawing.js';
-import { BOOT_CSS, BootView, bootLog, bootScene } from './boot.js';
+import { BOOT_CSS, BootView, bootLog, bootScene, phaseOf } from './boot.js';
 import { appIdentity } from './identity.js';
 import { SHELL_CSS, reicon, shellButton } from './shell.js';
 import { MOTU_MARK_SVG } from '@motujs/chrome';
@@ -282,8 +282,9 @@ function defineScreen(): void {
           place: /^wss?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(url) ? 'computer' : 'server',
           command: LOCAL_RENDERER_COMMAND,
           online: navigator.onLine !== false,
-          // Known only once the renderer has said what it is doing.
-          ...(b.bytes != null || b.cpu != null || navigator.onLine === false ? { idleSince: this.#bootMoved.at } : {}),
+          // Known only from a renderer that says how busy it is, or while its download is under way: one that is over
+          // moves no more, however hard the phone works.
+          ...(b.cpu != null || (b.bytes != null && phaseOf(b.steps[b.current].id) === 'ready' && b.bytes < (b.total ?? Infinity)) || navigator.onLine === false ? { idleSince: this.#bootMoved.at } : {}),
         });
         view.show(scene, () => bootLog(b, drawing, now));
       }

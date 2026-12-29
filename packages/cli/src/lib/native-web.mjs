@@ -255,9 +255,10 @@ export async function sendNativeWeb({ base, token, blobs, onProgress }) {
 
 /**
  * The in-browser build the lagoon at [url] already runs: its renderer's address and every blob a new publish must
- * name to keep it. The host prunes what no kept lagoon names, so the address alone would break with the old build.
+ * name to keep it. With [pageDir], the files of that folder take the place of the build's page plugin (`plugin=`, and
+ * what lies beside it): what is new is in `blobs`, to send. The host prunes what no kept lagoon names, so the address alone would break with the old build.
  */
-export async function publishedNativeWeb(url) {
+export async function publishedNativeWeb(url, pageDir = null) {
   const page = new URL(`${url.replace(/\/+$/, '')}/__motu_frame`);
   const get = async (at) => {
     const res = await fetch(at);
@@ -278,13 +279,31 @@ export async function publishedNativeWeb(url) {
   if (top.motu !== TREE_FORMAT) throw new Error(`${root.slice(0, 12)}: not ${TREE_FORMAT}`);
   // Its other trees are named by a file inside it (classpath.json), not by the tree.
   if (top.files['classpath.json'] && renderer === 'index.html') throw new Error(`${url} runs a build of many trees: publish it again from its directory (--native-web <dir>)`);
+  const blobs = new Map();
+  let at = rendererUrl;
+  if (pageDir) {
+    const plugin = new URL(rendererUrl, page).searchParams.get('plugin');
+    const folder = plugin && `${renderer.split('/').slice(0, -1).concat(plugin.split('/').slice(0, -1)).join('/')}/`;
+    if (!folder || !existsSync(join(pageDir, plugin.split('/').pop()))) throw new Error(`${pageDir} has no page plugin for this build (${plugin ?? 'it names none'})`);
+    for (const name of filesUnder(pageDir)) {
+      const { size, parts } = partsOf(join(pageDir, name));
+      for (const p of parts) blobs.set(p.hash, p);
+      top.files[folder + name] = { size, parts: parts.map((p) => p.hash) };
+    }
+    const json = Buffer.from(JSON.stringify(top));
+    const h = sha256(json);
+    blobs.set(h, { bytes: json });
+    hashes.delete(root);
+    hashes.add(h);
+    at = rendererUrl.replace(root, h);
+  }
   let bytes = 0;
   for (const f of Object.values(top.files)) {
     bytes += f.size;
     for (const h of f.parts) hashes.add(h);
     if (f.at) hashes.add(f.at); // a tree of this one file: its parts are the file's own
   }
-  return { rendererUrl, hashes: [...hashes], bytes };
+  return { rendererUrl: at, hashes: [...hashes], bytes, blobs };
 }
 
 /** The relative path of a staged build, for messages. */

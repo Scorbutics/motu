@@ -185,6 +185,7 @@ class _Peer:
     def __init__(self, sock: socket.socket) -> None:
         self.sock = sock
         self.lock = threading.Lock()
+        self.watching: Dict[str, str] = {}  # fact -> last JSON sent to this peer
 
 
 class Lab:
@@ -205,7 +206,6 @@ class Lab:
         self._advance: Optional[Callable[[int], Any]] = None
         self._queue: "queue.Queue[Tuple[_Peer, Any]]" = queue.Queue()
         self._settling: List[Dict[str, Any]] = []
-        self._subscriptions: Dict[str, str] = {}
         self._peers: List[_Peer] = []
         self._peers_lock = threading.Lock()
 
@@ -420,10 +420,10 @@ class Lab:
                 if verb == "read":
                     self._answer(peer, id_, {"value": value})
                 else:
-                    self._subscriptions[name] = _json(value)
+                    peer.watching[name] = _json(value)
                     self._answer(peer, id_)
             elif verb == "unsubscribe":
-                self._subscriptions.pop(msg.get("fact"), None)
+                peer.watching.pop(msg.get("fact"), None)
                 self._answer(peer, id_)
         except Refuse as e:
             self._refuse(peer, id_, "refused", e.message, e.param)
@@ -456,16 +456,15 @@ class Lab:
                 self._refuse(s["peer"], s["id"], "unsettled", f'"{s["state"]}" did not settle within {self._settle_deadline}s')
 
     def _push_changes(self) -> None:
-        for name, last in list(self._subscriptions.items()):
+        with self._peers_lock:
+            peers = list(self._peers)
+        for name in dict.fromkeys(name for p in peers for name in p.watching):
             try:
                 value = self._facts[name]["read"]()
                 encoded = _json(value)
-                if encoded == last:
-                    continue
-                self._subscriptions[name] = encoded
-                with self._peers_lock:
-                    peers = list(self._peers)
                 for p in peers:
-                    self._send(p, {"event": "fact", "fact": name, "value": value, **self._at()})
+                    if p.watching.get(name, encoded) != encoded:
+                        p.watching[name] = encoded
+                        self._send(p, {"event": "fact", "fact": name, "value": value, **self._at()})
             except Exception:  # noqa: BLE001 — a fact that cannot be read now is retried next frame
                 continue

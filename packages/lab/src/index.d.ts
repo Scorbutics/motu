@@ -85,8 +85,8 @@ export class LabClient {
 export class Refuse extends Error { constructor(message: string, param?: string) }
 
 export interface Lab {
-  state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean): void }) => unknown): Lab;
-  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean): void }) => unknown): Lab;
+  state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown): Lab;
+  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown): Lab;
   fact(name: string, type: LabType, read: () => unknown, opts?: { push?: boolean }): Lab;
   reset(fn: () => unknown): Lab;
   advance(fn: (n: number) => unknown): Lab;
@@ -124,6 +124,8 @@ export interface LabReport {
 export function runLabFlows(opts: {
   open: () => LabClient | Promise<LabClient>;
   restartable?: boolean;
+  /** The first `open()` finds the product where the flows start: no `reset` before the first run. Default: `restartable`. */
+  fresh?: boolean;
   flows: LabFlows;
   mutate?: boolean;
   trace?: boolean;

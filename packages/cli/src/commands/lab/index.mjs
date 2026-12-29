@@ -37,8 +37,10 @@ motu lab console [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --conne
 
   --spawn "<cmd>"       start the product per run, protocol on its stdin/stdout (a fresh process each run)
   --spawn "<cmd>" --tcp  …protocol over TCP instead: the product owns its stdio (a game's terminal) and
-                        announces its port in $MOTU_LAB_PORT_FILE (the Ruby adapter does) [--timeout <s>]
+                        announces its port in $MOTU_LAB_PORT_FILE (the Ruby adapter does)
   --connect host:port   a product already listening; runs reuse it, so it must declare \`reset\`
+                        (used before the first run too)
+  --timeout <s>         how long an answer may take (10; 60 with --tcp, the product's start included)
   --static              check the evidence against the cached manifest only — nothing runs
 
   try steps (each one argument — quote it):
@@ -58,20 +60,24 @@ motu lab console [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --conne
   what each step touched. Channels, not levers: which to drive stays a decision.`;
 
 function opener(argv) {
+  // How long an answer may take. Starting a product over TCP includes its boot, so it waits longer.
+  const given = argv.timeout === undefined ? undefined : Number(argv.timeout) * 1000;
+  if (given !== undefined && !(given > 0)) throw new Error(`--timeout wants seconds, got "${argv.timeout}"`);
+  const patience = given === undefined ? {} : { timeoutMs: given };
   if (typeof argv.spawn === 'string' && argv.tcp) {
     // A product that owns its stdio (a game's own terminal): started fresh per run, protocol over TCP
     // on the port it announces.
-    const timeoutMs = Number(argv.timeout ?? 60) * 1000;
+    const timeoutMs = given ?? 60000;
     return { restartable: true, open: async () => new LabClient(await spawnTcpChannel('sh', ['-c', `exec ${argv.spawn}`], { timeoutMs }), { timeoutMs }) };
   }
   if (typeof argv.spawn === 'string') {
     // `exec` so the product IS the child: killing it stops the product, not a shell in front of it.
-    return { restartable: true, open: () => new LabClient(spawnChannel('sh', ['-c', `exec ${argv.spawn}`])) };
+    return { restartable: true, open: () => new LabClient(spawnChannel('sh', ['-c', `exec ${argv.spawn}`]), patience) };
   }
   if (typeof argv.connect === 'string') {
     const m = argv.connect.match(/^(?:(.+):)?(\d+)$/);
     if (!m) throw new Error(`--connect wants host:port, got "${argv.connect}"`);
-    return { restartable: false, open: async () => new LabClient(await connectChannel(m[1] || '127.0.0.1', Number(m[2]))) };
+    return { restartable: false, open: async () => new LabClient(await connectChannel(m[1] || '127.0.0.1', Number(m[2])), patience) };
   }
   return null;
 }

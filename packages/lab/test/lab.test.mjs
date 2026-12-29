@@ -380,3 +380,70 @@ test('an optional left out and given a value is flagged, and its refusals are co
   assert.match(text, /1 optional param\(s\) left out, given a value: refused, as a filter would be/);
   assert.doesNotMatch(text, /tap\.role/);
 });
+
+// ── several clients, and products motu did not start ──
+
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+function watched() {
+  let n = 0;
+  const lab = createLab({ product: 'counter', pollMs: 2 })
+    .state('s', {}, () => {}).action('inc', {}, () => { n++; }).reset(() => { n = 0; })
+    .fact('n', 'int', () => n).fact('later', 'int', async () => n);
+  const join = () => {
+    const [motuEnd, productEnd] = channelPair();
+    lab.serve(productEnd);
+    const client = new LabClient(motuEnd, { timeoutMs: 2000 });
+    const got = [];
+    client.onEvent((e) => got.push([e.fact, e.value]));
+    return { client, got };
+  };
+  return { lab, join, set: (v) => { n = v; }, get: () => n };
+}
+
+test('a watched async fact pushes what it resolves to, and only when it moved', async () => {
+  const { lab, join } = watched();
+  const { client, got } = join();
+  await client.subscribe('later');
+  await sleepMs(40);
+  assert.deepEqual(got, []);
+  await client.fire('inc');
+  await sleepMs(40);
+  assert.deepEqual(got, [['later', 1]]);
+  lab.close();
+});
+
+test('each client watches for itself: one letting go does not silence the other', async () => {
+  const { lab, join } = watched();
+  const [a, b] = [join(), join()];
+  await a.client.subscribe('n');
+  await a.client.fire('inc');
+  await sleepMs(40);
+  assert.deepEqual([a.got, b.got], [[['n', 1]], []]);
+  await b.client.subscribe('n');
+  await b.client.unsubscribe('n');
+  await a.client.fire('inc');
+  await sleepMs(40);
+  assert.deepEqual([a.got, b.got], [[['n', 1], ['n', 2]], []]);
+  lab.close();
+});
+
+test('a client gone while its request runs does not take the product down', async () => {
+  const lab = createLab({ product: 'slow' }).action('slow', {}, () => sleepMs(30));
+  const lines = [];
+  let gone;
+  lab.serve({ send() { throw new Error('channel closed'); }, onLine: (cb) => lines.push(cb), onClose: (cb) => { gone = cb; } });
+  lines[0](JSON.stringify({ id: 1, verb: 'fire', action: 'slow' }));
+  gone();
+  await sleepMs(60); // an unhandled rejection here would fail the run
+  lab.close();
+});
+
+test('a product already used is reset before the first flow too, unless it was put where the flow starts', async () => {
+  const flows = { f: { enter: { state: 's' }, steps: [{ expect: { n: 0 } }] } };
+  const product = watched();
+  const run = (opts) => { product.set(2); return runLabFlows({ open: () => product.join().client, flows, mutate: false, budgetMs: 20, ...opts }); };
+  assert.equal((await run()).exit, 0);
+  assert.equal((await run({ fresh: true })).exit, 1);
+  assert.equal(product.get(), 2, 'nothing reset it');
+  product.lab.close();
+});

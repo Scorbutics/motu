@@ -149,6 +149,8 @@ export async function playOnLab(labPort, recipe) {
       // A recipe proves a path, it is not judged by mutation; and an app's verb waits for its own work (an
       // import, a page opening) before it answers, so a fact is given a moment, not a minute, to settle.
       mutate: false,
+      // The phone is where the recipe starts (its parent's snapshot): a `reset` would be a fresh install.
+      fresh: true,
       budgetMs: 5000,
     });
   } finally {

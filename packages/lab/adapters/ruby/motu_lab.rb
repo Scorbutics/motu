@@ -126,7 +126,6 @@ module MotuLab
       @advance = nil
       @queue = Thread::Queue.new
       @settling = []
-      @subscriptions = {}
       @peers = []
       @peers_lock = Mutex.new
     end
@@ -192,7 +191,7 @@ module MotuLab
       Thread.new do
         loop do
           sock = server.accept
-          peer = { sock: sock, lock: Mutex.new }
+          peer = { sock: sock, lock: Mutex.new, watching: {} } # watching: fact => last JSON sent to it
           @peers_lock.synchronize { @peers << peer }
           Thread.new { read_peer(peer) }
         end
@@ -291,10 +290,10 @@ module MotuLab
         answer(peer, id, { 'value' => f[:read].call })
       when 'subscribe'
         f = @facts[msg['fact']] or return refuse(peer, id, 'unknown-fact', "no fact \"#{msg['fact']}\"")
-        @subscriptions[msg['fact']] = JSON.generate(f[:read].call)
+        peer[:watching][msg['fact']] = JSON.generate(f[:read].call)
         answer(peer, id)
       when 'unsubscribe'
-        @subscriptions.delete(msg['fact'])
+        peer[:watching].delete(msg['fact'])
         answer(peer, id)
       end
     rescue Refuse => e
@@ -327,13 +326,16 @@ module MotuLab
     end
 
     def push_changes
-      @subscriptions.each do |name, last|
+      peers = @peers_lock.synchronize { @peers.dup }
+      peers.flat_map { |p| p[:watching].keys }.uniq.each do |name|
         value = @facts[name][:read].call
         json = JSON.generate(value)
-        next if json == last
+        peers.each do |p|
+          next if p[:watching].fetch(name, json) == json
 
-        @subscriptions[name] = json
-        @peers_lock.synchronize { @peers.dup }.each { |p| send_to(p, { 'event' => 'fact', 'fact' => name, 'value' => value }.merge(at)) }
+          p[:watching][name] = json
+          send_to(p, { 'event' => 'fact', 'fact' => name, 'value' => value }.merge(at))
+        end
       rescue StandardError
         next
       end

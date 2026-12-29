@@ -23,12 +23,14 @@ import { judgeExpect, mutantOutcome, mutationVerdict } from './verdict.mjs';
  *   the product can `reset`; otherwise once PER RUN when `restartable` (each call a fresh product).
  * @param {boolean} [o.restartable]  `open()` starts a fresh product each time (a spawned process). A
  *   socket to one long-running product is not: reconnecting reaches the same, already-moved state.
+ * @param {boolean} [o.fresh=restartable]  the first `open()` finds the product where the flows start, so
+ *   nothing resets it before the first run. Say true for a product you put there (a snapshot restored).
  * @param {object|Array} o.flows   the evidence
  * @param {boolean} [o.mutate=true]
  * @param {boolean} [o.trace=false]  read every fact after each step (what `lab try` prints)
  * @param {number} [o.budgetMs=2000] how long an expectation may take to become true after its step
  */
-export async function runLabFlows({ open, restartable = false, flows, mutate = true, trace = false, budgetMs = 2000, onFlow = null }) {
+export async function runLabFlows({ open, restartable = false, fresh = restartable, flows, mutate = true, trace = false, budgetMs = 2000, onFlow = null }) {
   const report = { exit: 0, manifest: null, static: [], flows: [] };
   let client;
   try {
@@ -44,10 +46,13 @@ export async function runLabFlows({ open, restartable = false, flows, mutate = t
   const list = flowList(flows);
   const broken = new Set(report.static.filter((f) => f.level === 'error').map((f) => f.flow));
 
-  // HOW EACH RUN STARTS FROM THE PRODUCT'S INITIAL STATE. The first run of a session already does.
-  let fresh = true;
+  // HOW EACH RUN STARTS FROM THE PRODUCT'S INITIAL STATE. A product just started is in it already; one
+  // motu merely connected to may have been used, so it is reset before the first run too, when it can be.
+  let first = true;
   const start = async () => {
-    if (fresh) { fresh = false; return null; }
+    const skip = first && (fresh || !has(manifest, 'reset'));
+    first = false;
+    if (skip) return null;
     if (has(manifest, 'reset')) { await client.reset(); return null; }
     if (restartable) {
       client.close();

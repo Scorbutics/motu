@@ -28,6 +28,15 @@ another request sent meanwhile. ``deliver`` is then not used; the environment ha
                                           call? Raises what a delivery raised. Asked between requests until it
                                           is False: an environment with its own loop turns it a little here
 
+With ``served=True`` the product is up for a person to use: its operations start by themselves, so nothing is
+queued, and there is no ``deliver``. ``settle`` waits until nothing moves. The environment has, instead of
+``queued`` / ``deliver`` / ``start``:
+
+    busy() -> bool                        as above
+    received() -> list[dict]              each call that arrived, oldest first: {"call": "POST host/path",
+                                          "answer": "200"}. An environment that nobody taught an answer says
+                                          "unanswered" there: a step cannot fail for what a click did before it
+
 ``world`` says what is real here; every declared call must be under one of its entries' ``calls``, so the list
 cannot leave one out.
 
@@ -78,11 +87,12 @@ def call_pattern(call: str) -> "re.Pattern[str]":
 class BackendLab:
     def __init__(self, product: str, declaration: Dict[str, Any], operations: Optional[Sequence[str]] = None,
                  jobs: Sequence[str] = (), clock: bool = False, outcomes: Sequence[str] = OUTCOMES,
-                 after: bool = False, holds: bool = False, settle_deadline: float = 30.0,
+                 after: bool = False, holds: bool = False, served: bool = False, settle_deadline: float = 30.0,
                  endpoints: Any = None, world: Optional[Dict[str, Any]] = None) -> None:
         self.env: Any = None
         self._deliveries = 0
         self._after, self._holds, self._gated = after, holds, False
+        self._served = served
         self.lab = Lab(product=product, frame=lambda: self._deliveries, settle_deadline=settle_deadline,
                        endpoints=endpoints, world=world)
         calls = declared_calls(declaration, operations)
@@ -100,15 +110,24 @@ class BackendLab:
                 self.action("hold", {"call": calls, "after": "int?"}, self._hold)
                 self.action("release", {"times": "int?"}, self._release)
                 self.fact("held", {"optional": {"list": "string"}}, lambda e: list(e.held()))
-        self.action("settle", {}, lambda p, e, ctx: self._settle(1, ctx))
-        self.action("settle-duplicated", {"copies": "int"}, lambda p, e, ctx: self._settle(_positive(p, "copies"), ctx))
-        self.action("deliver", {"copies": "int"}, lambda p, e, ctx: self._deliver_one(_positive(p, "copies"), ctx))
-        self.lab.advance(self._advance)
+        if served:
+            self.action("settle", {}, lambda p, e, ctx: ctx.settled(lambda: not e.busy()))
+            self.fact("calls.received", {"optional": {"list": {"record": {"call": "string", "answer": "string"}}}},
+                      lambda e: list(e.received()))
+        else:
+            self._queue()
         if jobs:
             self.action("tick", {"job": list(jobs)}, lambda p, e: e.tick(p["job"]))
         if clock:
             self.action("elapse", {"minutes": "int"}, lambda p, e: e.elapse(_positive(p, "minutes")))
         self.lab.reset(lambda ctx: self.close())
+
+    def _queue(self) -> None:
+        """The operations waiting to be delivered, and the ways to deliver them."""
+        self.action("settle", {}, lambda p, e, ctx: self._settle(1, ctx))
+        self.action("settle-duplicated", {"copies": "int"}, lambda p, e, ctx: self._settle(_positive(p, "copies"), ctx))
+        self.action("deliver", {"copies": "int"}, lambda p, e, ctx: self._deliver_one(_positive(p, "copies"), ctx))
+        self.lab.advance(self._advance)
         self.fact("queue", {"optional": {"list": "string"}}, lambda e: list(e.queued()))
         self.fact("deliveries", "int?", lambda e: self._deliveries)
 
@@ -173,7 +192,7 @@ class BackendLab:
     # An operation may swallow the error of a call nothing answers, and carry on. Silence there would let a
     # flow hold over a call its author never knew about.
     def _all_answered(self) -> None:
-        undeclared = getattr(self.env, "undeclared", None)
+        undeclared = None if self._served else getattr(self.env, "undeclared", None)
         missing = undeclared() if undeclared else []
         if missing:
             raise RuntimeError(f"nothing in this environment answers {', '.join(sorted(set(missing)))}")

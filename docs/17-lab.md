@@ -87,6 +87,7 @@ and its own facts; everything generic is already there:
 | `tick {job}`, `elapse {minutes}` | a scheduled job; time passing, when the environment can move it |
 | `hold {call, after?}`, `release {times?}` | with `holds`: a call kept waiting, so its delivery stops halfway |
 | `queue`, `deliveries`, `faults.unmet`, `held` | facts about the above |
+| `calls.received` | with `served`: each call that arrived, and what it was answered |
 | `effects.writes`, `effects.calls` | what the operations touched since the state was entered |
 
 **The knobs come from assay.** `call` is an enum of the third-party calls `.assay/operations.json` declares
@@ -178,6 +179,16 @@ The environment is an integration test's, and a test may use it directly. The la
 faults are chosen from outside, one at a time, by an agent or a person who has not written the test yet.
 That pays for multi-step flows with money or mail at the end. For an operation that reads and answers,
 write the test.
+
+### Served to a browser
+
+With `served: true` the product is up for a person to use, and its operations start by themselves. There is then
+no `queue`, `deliver` or `advance`; `settle` waits until the environment's `busy()` is false, and `received()`
+gives `calls.received`. A call nothing here answers is `"unanswered"` in that list, not a failed step: a click may
+have made it before the step. `motu lab open` is the page for it.
+
+Run the product in a process of its own when you can. Entering a state then starts it on fresh data, `killed` is a
+real stop, and `reset` must put it back up, or every check after it is could-not-run.
 
 ## Is it there, and what is real
 
@@ -282,6 +293,7 @@ repair).
 | `motu lab health` | do the product's own addresses answer: 0 all do, 2 one does not, or it declares none |
 | `motu lab try … [step…]` | explore: `enter <state> [json]`, `fire <action> [json]`, `advance <n>`. After each step every fact is read and what moved is shown. Assertions stay yours to write. |
 | `motu lab check <evidence>` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product) |
+| `motu lab open [<evidence>]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay |
 | `motu lab console [<evidence>]` | a session from the manifest: Tab completion, `watch` for pushed facts, `expect`, and `keep "<name>"`, which writes the flow into the evidence only when every step asserts something and all of it held |
 | `motu lab probe --spawn "<cmd>"` | what channels a product already has, read from its system calls (strace), for the survey before writing a lab |
 

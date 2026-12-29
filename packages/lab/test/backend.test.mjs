@@ -262,3 +262,17 @@ test('a backend says what is real around it, and cannot leave out a call it make
   assert.throws(() => make({ Payments: world.Payments }), /nothing says what answers POST mail\.test\/send/);
   assert.throws(() => make({ ...world, Old: { is: 'off', calls: ['GET gone.test/x'] } }), /GET gone\.test\/x is not a declared call/);
 });
+
+test('a served backend: its operations start by themselves, `settle` waits for them, and what arrived is a fact', async () => {
+  const env = { moving: true, calls: [], busy: () => env.moving, received: () => env.calls, undeclared: () => ['GET nobody.test/x'], close: async () => {}, unmetFaults: () => [], fail() {} };
+  const backend = createBackendLab({ product: 'served', declaration, operations: ['checkout'], served: true, settleDeadlineMs: 300 });
+  backend.state('up', {}, async () => { setTimeout(() => { env.calls.push({ call: 'GET nobody.test/x', answer: 'unanswered' }); env.moving = false; }, 60); return env; });
+  const client = await connect({ backend });
+  const m = client.manifest ?? (await client.describe());
+  assert.ok(!('queue' in m.facts) && !('deliver' in m.actions) && !m.capabilities.includes('advance'));
+  await client.enter('up'); // a call nobody answers does not fail the step: a person's click may have made it
+  await client.fire('settle');
+  assert.deepEqual(await client.read('calls.received'), [{ call: 'GET nobody.test/x', answer: 'unanswered' }]);
+  env.moving = true;
+  await assert.rejects(client.fire('settle'), /unsettled|settle/);
+});

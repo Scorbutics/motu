@@ -1,5 +1,6 @@
 """The Python twin of shop.mjs, much smaller: charge, then mail, retried by a job. ``--forgetful`` charges
-again when it did not hear back. ``--holds``: calls can be kept waiting, each delivery on a thread."""
+again when it did not hear back. ``--holds``: calls can be kept waiting, each delivery on a thread.
+``--served``: it sells by itself as soon as it is entered."""
 import os
 import sys
 import threading
@@ -9,7 +10,7 @@ from motu_lab_backend import KILLED, OUTCOMES, BackendLab  # noqa: E402
 
 CHARGE, MAIL = "POST pay.test/charges/{id}", "POST mail.test/send"
 DECLARATION = {"operations": {"checkout": {"calls": [CHARGE, MAIL]}, "other": {"calls": ["GET unrelated.test/x"]}}}
-FORGETFUL, REACHES, HOLDS = (f in sys.argv for f in ("--forgetful", "--reaches", "--holds"))
+FORGETFUL, REACHES, HOLDS, SERVED = (f in sys.argv for f in ("--forgetful", "--reaches", "--holds", "--served"))
 
 
 class Killed(BaseException):
@@ -21,6 +22,9 @@ class Shop:
         self.amount, self.state, self.charges, self.mails = amount, "new", [], 0
         self.queue, self.faults, self.unanswered = ["checkout"], [], []
         self.gates, self.waiting, self.moving, self.lock = [], [], 0, threading.Lock()
+        self.calls = []
+        if SERVED:
+            threading.Timer(0.2, lambda: self.start(1)).start()
 
     def queued(self):
         return self.queue
@@ -58,7 +62,10 @@ class Shop:
         return [call for call, _ in self.waiting]
 
     def busy(self):
-        return self.moving > 0
+        return self.moving > 0 or (SERVED and bool(self.queue))
+
+    def received(self):
+        return self.calls
 
     def wait_at_gate(self, call):
         with self.lock:
@@ -85,12 +92,14 @@ class Shop:
             if fault[1] != "reply-lost":
                 raise OSError(str(fault[1]))
         effect()
+        self.calls.append({"call": call, "answer": "200"})
         if fault:
             raise OSError("reply lost")
 
     def checkout(self):
         if REACHES:
             self.unanswered.append("GET nobody.test/secret")
+            self.calls.append({"call": "GET nobody.test/secret", "answer": "unanswered"})
         if self.state == "new":
             if FORGETFUL or not self.charges:
                 self.outside("POST pay.test/charges/42", lambda: self.charges.append(self.amount))
@@ -120,7 +129,7 @@ SITE = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--site=")), N
 WORLD = {"Payments": {"is": "mocked", "calls": [CHARGE]}, "Mail": {"is": "mocked", "calls": [MAIL]},
          "Orders": {"is": "replaced", "note": "in memory"}}
 backend = BackendLab(product="shop-py", declaration=DECLARATION, operations=["checkout"], jobs=["retry"],
-                     outcomes=(*OUTCOMES, KILLED), after=HOLDS, holds=HOLDS, settle_deadline=3,
+                     outcomes=(*OUTCOMES, KILLED), after=HOLDS, holds=HOLDS, served=SERVED, settle_deadline=3,
                      endpoints=lambda: {"site": SITE} if SITE else None, world=WORLD if SITE else None)
 backend.state("ordered", {"amount": "int"}, lambda p: Shop(p["amount"]))
 backend.fact("order.state", "string?", lambda e: e.state)

@@ -183,7 +183,7 @@ motu lab try --spawn "./Game.sh" --tcp 'enter warp {"map":5,"x":10,"y":12}' 'fir
 host:port` for one already running (needs `reset`). A windowed product runs headless under
 `xvfb-run -a -s "-screen 0 1280x720x24" …`. Allow for boot time with `--timeout <s>`.
 
-For a longer exploration, `motu lab console [<evidence>] --spawn "<cmd>" --tcp` keeps one product
+To watch and drive it by hand, `motu lab open` serves the lab as a page. For a longer exploration, `motu lab console [<evidence>] --spawn "<cmd>" --tcp` keeps one product
 running: Tab completes states, actions, facts and a typed params template, `watch` prints pushed
 facts, `expect` is judged as `lab check` judges, and `keep "<name>"` writes the session into the
 evidence once every step asserts and all of it held — YOUR assertions, typed after looking.

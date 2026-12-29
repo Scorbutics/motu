@@ -22,6 +22,8 @@ export interface BackendEnvironment {
   /** With `holds`: is anything started still moving, neither over nor waiting on a held call? Write it when one
    *  delivery makes several calls at once: by default motu counts one held call per delivery. */
   busy?(): boolean;
+  /** With `served`: each call that arrived, oldest first. `answer`: a status, or "unanswered" for one nothing here answers. */
+  received?(): Array<{ call: string; answer: string }>;
   /** Faults no call has met yet. */
   unmetFaults(): string[];
   /** Calls nothing in this environment could answer. */
@@ -61,6 +63,9 @@ export function createBackendLab<E extends BackendEnvironment>(o: {
   after?: boolean;
   /** The environments can keep a call waiting: `hold`, `release`, `held`. */
   holds?: boolean;
+  /** The product is up for a person to use: its operations start by themselves. The environments then have `busy`
+   *  and `received`; `queued` and `deliver` are never called. */
+  served?: boolean;
   /** What is real here. Every declared call must be under one entry's `calls`. */
   world?: LabWorld;
   endpoints?: LabEndpoints | (() => LabEndpoints);

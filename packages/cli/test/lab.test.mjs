@@ -432,3 +432,57 @@ test('evidence may export `flows` as a function, which is handed what builds the
   assert.equal(motu('check', scratchEvidence(flow(12)), '--no-mutate', '--spawn', GAME).code, 0);
   assert.equal(motu('check', scratchEvidence(flow(13)), '--no-mutate', '--spawn', GAME).code, 1);
 });
+
+test('a served backend: nothing to deliver, `settle` waits for what started by itself, and a call nobody answers is read, not thrown', { skip: PYTHON_SKIP }, () => {
+  const r = motu('try', '--spawn', `${PYTHON_SHOP} --served --reaches`, '--tcp', 'enter ordered {"amount":12}', 'fire settle');
+  assert.equal(r.code, 0, r.out);
+  const settled = r.out.slice(r.out.indexOf('fire settle'));
+  assert.match(settled, /order\.state = "done"/);
+  assert.match(settled, /calls\.received = \[\{"call":"GET nobody\.test\/secret","answer":"unanswered"\},\{"call":"POST pay\.test\/charges\/42","answer":"200"\}/);
+  assert.doesNotMatch(r.out, /queue|deliveries/);
+  assert.match(motu('try', '--spawn', `${PYTHON_SHOP} --served`, '--tcp', 'enter ordered {"amount":1}', 'fire deliver {"copies":1}').out, /refused/);
+});
+
+test('open: the page drives the product, for this computer and for the page it served only', async () => {
+  const { serveLab } = await import('../src/commands/lab/open.mjs');
+  const { LabClient } = await import('@motujs/lab');
+  const { spawnChannel } = await import('@motujs/lab/node');
+  const flow = (x, seen) => ({ enter: { state: 'warp', params: { map: 5, x, y: 12 } }, steps: [{ expect: { 'player.position': { x: seen, y: 12 } } }] });
+  let opened = 0;
+  let client;
+  const lab = await serveLab({
+    open: async () => { opened++; client = new LabClient(spawnChannel(process.execPath, [join(FIXTURES, 'game.mjs')])); return client; },
+    flows: { lands: flow(10, 10), 'does not': flow(10, 11) },
+  });
+  try {
+    const page = await (await fetch(lab.url)).text();
+    const secret = /SECRET = '([\w-]+)'/.exec(page)[1];
+    const ask = async (path, body, headers = { 'x-motu-lab': secret }) => {
+      const r = await fetch(new URL(path, lab.url), { headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+      return { status: r.status, ...(await r.json()) };
+    };
+    assert.equal((await ask('view', null, {})).status, 403);
+    assert.equal((await ask('act', { verb: 'reset' }, { 'x-motu-lab': 'guess' })).status, 403);
+    // A name of another site pointed at this address: fetch cannot forge Host, a plain request can.
+    const { request } = await import('node:http');
+    const elsewhere = await new Promise((done) => request(lab.url, { headers: { host: 'evil.example' } }, (res) => { res.resume(); done(res.statusCode); }).end());
+    assert.equal(elsewhere, 403);
+    assert.equal(opened, 0, 'none of them reached the product');
+
+    assert.deepEqual(await ask('act', { verb: 'enter', name: 'warp', params: { map: 5, x: 3, y: 4 } }), { status: 200, ok: true });
+    const view = await ask('view');
+    assert.deepEqual(view.facts['player.position'], { value: { x: 3, y: 4 } });
+    assert.deepEqual(view.flows.map((f) => f.name), ['lands', 'does not']);
+    assert.match((await ask('act', { verb: 'enter', name: 'warp', params: { map: 5 } })).error, /x/);
+    assert.match((await ask('act', { verb: 'describe' })).error, /not something/);
+    assert.deepEqual((await ask('act', { play: 'lands' })).played, 'held');
+    const wrong = await ask('act', { play: 'does not' });
+    assert.equal(wrong.played, 'failed');
+    assert.match(wrong.why.join(), /player\.position.*11/);
+    assert.equal(opened, 1, 'a replay uses the page\'s own connection');
+    client.close();
+    await ask('view');
+    assert.equal((await ask('view')).status, 200, 'the product started again is found again');
+    assert.equal(opened, 2);
+  } finally { await lab.close(); }
+});

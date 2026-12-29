@@ -26,6 +26,7 @@ import { spawnChannel, spawnTcpChannel, connectChannel } from '@motujs/lab/node'
 import { declaredCalls, faultSweep } from '@motujs/lab/backend';
 import { color } from '../../lib/util.mjs';
 import { consoleCommand } from './console.mjs';
+import { openCommand } from './open.mjs';
 
 const CLI_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -43,6 +44,7 @@ motu lab try (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [
 motu lab health (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--json]
 motu lab probe --spawn "<cmd>" [--tcp [--timeout <s>]] [--for <s>] [step…] [--json]
 motu lab console [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>)
+motu lab open [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--port <n>]
 
   --spawn "<cmd>"       start the product per run, protocol on its stdin/stdout (a fresh process each run)
   --spawn "<cmd>" --tcp  …protocol over TCP instead: the product owns its stdio (a game's terminal) and
@@ -61,6 +63,10 @@ motu lab console [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --conne
   console: a session on the product, from its manifest — Tab completes its states, actions, facts and
   a typed params template; watch pushed facts; expect (judged as check judges); keep "<name>" writes
   the session into <evidence> when every step asserted and all held. No eval. Piped, one command a line.
+
+  open: the lab as a page, on this computer only: what is real around the product and what stands in for
+  the rest, each stand-in's knobs beside the calls it received, every fact as it moves, and the flows of
+  <evidence> to replay.
 
   health: do the product's own addresses answer (the manifest's \`endpoints\`)? 0 all do, 2 one does not.
   check asks the same before each run and after a flow that fails: a dead site is could-not-run.
@@ -142,7 +148,7 @@ function readCache(evidence) {
  * value unless that starts with `--`, so `--tcp 'enter warp {…}'` silently swallowed the step after
  * it. Here only the flags that take a value take one.
  */
-const VALUED = new Set(['spawn', 'connect', 'write', 'timeout', 'for']);
+const VALUED = new Set(['spawn', 'connect', 'write', 'timeout', 'for', 'port']);
 export function parseLabArgs(args) {
   const out = { _: [] };
   for (let i = 0; i < args.length; i++) {
@@ -173,6 +179,7 @@ export async function labCommand(sub, rawArgs) {
     if (sub === 'check') return await checkCommand(argv);
     if (sub === 'try') return await tryCommand(argv);
     if (sub === 'probe') return await probeCommand(argv);
+    if (sub === 'open') return await openCommand(argv, { opener, readLabEvidence, usage: LAB_USAGE });
     if (sub === 'console') return await consoleCommand(argv, { opener, usage: LAB_USAGE, worldLines, healthLines });
   } catch (e) {
     console.error(color.red(`✗ ${e.message}`));

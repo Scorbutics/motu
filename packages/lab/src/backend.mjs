@@ -66,6 +66,8 @@ export function callPattern(call) {
  * @param {string[]} [o.outcomes]    `OUTCOMES`, plus any the environments add (`KILLED`)
  * @param {boolean} [o.after]        `fail` takes `after`: how many matching calls go through first
  * @param {boolean} [o.holds]        the environments can keep a call waiting: `hold`, `release`, `held`
+ * @param {boolean} [o.served]      the product is up for a person to use: its operations start by themselves, so
+ *   nothing is queued or delivered. The environments have `busy()` and `received()` instead of `queued` / `deliver`
  * @param {number} [o.settleDeadlineMs=30000]  how long a handler's `settled` may take
  * @param {object} [o.world]         what is real here: `{ Payments: { is: 'mocked', calls: ['POST …'] } }`. Every
  *   declared call must be under one, so the list cannot leave one out
@@ -74,7 +76,7 @@ export function callPattern(call) {
  * @param {object} [o.rpcWrites]     `.assay/rpc-writes.json`'s `writes`: what each database function writes
  * @param {string} [o.corpus]        file to write the ledger to, for `assay check`
  */
-export function createBackendLab({ product, declaration, operations, jobs = [], clock = false, outcomes = OUTCOMES, after = false, holds = false, world = null, endpoints = null, seam = null, rpcWrites = {}, corpus = null, settleDeadlineMs = 30000 }) {
+export function createBackendLab({ product, declaration, operations, jobs = [], clock = false, outcomes = OUTCOMES, after = false, holds = false, served = false, world = null, endpoints = null, seam = null, rpcWrites = {}, corpus = null, settleDeadlineMs = 30000 }) {
   const calls = declaredCalls(declaration, operations);
   if (corpus && !seam) throw new Error('a corpus is the seam\'s ledger: pass `seam` too');
   if (world) {
@@ -119,7 +121,8 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
   // An operation may swallow the error of a call nothing answers, and carry on. Silence there would let a
   // flow hold over a call its author never knew about.
   function allAnswered() {
-    const missing = env?.undeclared?.() ?? [];
+    // Served, it is in `calls.received`: a step cannot fail for what a click did before it.
+    const missing = served ? [] : env?.undeclared?.() ?? [];
     if (missing.length) throw new Error(`nothing in this environment answers ${[...new Set(missing)].join(', ')}`);
   }
   async function deliver(copies) {
@@ -137,7 +140,7 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
   async function quiet() {
     const e = inside();
     const busy = () => (e.busy ? e.busy() : running.size > e.held().length);
-    do await new Promise((r) => setTimeout(r, 1)); while (e === env && running.size && busy());
+    do await new Promise((r) => setTimeout(r, 1)); while (e === env && (served || running.size) && busy());
     if (broken.length) throw broken.shift();
   }
   async function settle(copies) {
@@ -198,29 +201,36 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
     }
     backend.fact('faults.unmet', { optional: { list: 'string' } }, (e) => e.unmetFaults());
   }
-  backend.action('settle', {}, () => settle(1));
-  // Its own action, not an option of `settle`: at-least-once delivery is a promise worth a flow of its own.
-  backend.action('settle-duplicated', { copies: 'int' }, ({ copies }) => { positive(copies, 'copies'); return settle(copies); });
-  backend.action('deliver', { copies: 'int' }, async ({ copies }) => {
-    positive(copies, 'copies');
-    if (!(await inside().queued()).length) throw new Refuse('nothing is queued');
-    await deliver(copies);
-  });
-  lab.advance(async (n) => {
-    const waiting = (await inside().queued()).length;
-    if (!waiting) throw new Refuse('nothing is queued');
-    for (let i = 0; i < n; i++) {
-      if (!(await inside().queued()).length) throw new Refuse(`only ${i} request(s) were queued`);
-      await deliver(1);
-    }
-    allAnswered();
-  });
+  if (served) {
+    backend.action('settle', {}, (_p, e, { settled }) => settled(() => !e.busy()));
+    backend.fact('calls.received', { optional: { list: { record: { call: 'string', answer: 'string' } } } }, (e) => [...e.received()]);
+  } else queue();
   if (jobs.length) backend.action('tick', { job: jobs }, ({ job }, e) => e.tick(job));
   if (clock) backend.action('elapse', { minutes: 'int' }, ({ minutes }, e) => { positive(minutes, 'minutes'); return e.elapse(minutes); });
   lab.reset(close);
 
-  backend.fact('queue', { optional: { list: 'string' } }, async (e) => (await e.queued()).map((q) => q.operation));
-  backend.fact('deliveries', 'int?', () => deliveries);
+  /** The operations waiting to be delivered, and the ways to deliver them. */
+  function queue() {
+    backend.action('settle', {}, () => settle(1));
+    // Its own action, not an option of `settle`: at-least-once delivery is a promise worth a flow of its own.
+    backend.action('settle-duplicated', { copies: 'int' }, ({ copies }) => { positive(copies, 'copies'); return settle(copies); });
+    backend.action('deliver', { copies: 'int' }, async ({ copies }) => {
+      positive(copies, 'copies');
+      if (!(await inside().queued()).length) throw new Refuse('nothing is queued');
+      await deliver(copies);
+    });
+    lab.advance(async (n) => {
+      const waiting = (await inside().queued()).length;
+      if (!waiting) throw new Refuse('nothing is queued');
+      for (let i = 0; i < n; i++) {
+        if (!(await inside().queued()).length) throw new Refuse(`only ${i} request(s) were queued`);
+        await deliver(1);
+      }
+      allAnswered();
+    });
+    backend.fact('queue', { optional: { list: 'string' } }, async (e) => (await e.queued()).map((q) => q.operation));
+    backend.fact('deliveries', 'int?', () => deliveries);
+  }
   if (seam) {
     const distinct = (list) => [...new Set(list)].sort();
     // A failed statement wrote nothing; a function counts as what it writes.

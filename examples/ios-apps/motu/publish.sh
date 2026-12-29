@@ -2,7 +2,7 @@
 # Builds the apps to WebAssembly, stages the browser build and publishes the lagoon to the host of
 # ~/.config/motu/host.json (or MOTU_HOST_URL / MOTU_HOST_TOKEN).
 #
-#   MOTU_OPENSWIFTUI   a checkout of the OpenSwiftUI fork's linux/wasm branch (required)
+#   MOTU_OPENSWIFTUI   a checkout of the OpenSwiftUI fork's linux/text branch, which has linux/wasm in it (required)
 #   MOTU_INTER         InterVariable.ttf (required): the font the apps are measured and drawn with
 #   MOTU_EMOJI         NotoColorEmoji.ttf (required): github.com/googlefonts/noto-emoji, OFL
 #   PYTHON             a python3 with fonttools

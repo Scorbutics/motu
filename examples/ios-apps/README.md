@@ -7,7 +7,7 @@ laid out by `oracle/apps/launch.mjs page` (`motu/apps.sh`: their commits and lic
 models and all. No app's source is changed, and none is stored here.
 
 ```sh
-MOTU_OPENSWIFTUI=<the fork, linux/wasm> MOTU_INTER=<InterVariable.ttf> MOTU_EMOJI=<NotoColorEmoji.ttf> PYTHON=<python3 with fonttools> motu/publish.sh
+MOTU_OPENSWIFTUI=<the fork, linux/text> MOTU_INTER=<InterVariable.ttf> MOTU_EMOJI=<NotoColorEmoji.ttf> PYTHON=<python3 with fonttools> motu/publish.sh
 ```
 
 - The module: `../ios-samples/motu/linux`, the package the Linux renderer is built from, with `MOTU_WASM=1`

@@ -1385,3 +1385,18 @@ Four of the twenty did not build for iOS there: BlurTransition (names a newer Xc
 ### Looking for faults without iOS
 
 `oracle/apps/sweep.mjs` walks every app built, reads what the others ask for, and ranks what goes wrong by how many apps it touches. It says that something is wrong, not how it should look: iOS says that.
+
+### cronica, with films in it (2026-12-29)
+
+Its films had never been seen here: they need a key of The Movie Database. Its own UI tests launch it with films of its
+own (`-ui-testing --mock-data`), so `launch.mjs` passes an app launch arguments (`MOTU_APP_ARGUMENTS`), and nothing of it is changed.
+
+**The main task works**: a film is searched for, opened, added, marked as watched and removed from what is left to watch.
+Beside iOS on the six screens recorded without films (run 51463261083): 57 of 63 pairs within 1.5 points, by eye alike but
+for some stand-in symbols. **The screens with films are not compared with iOS yet**; Discover asks for the real key even so.
+
+| Seen | Mended, for any app |
+| --- | --- |
+| It no longer built: `#if canImport(EventKit)` was false until EventKit had once been built | What motu gives counts as there, built or not |
+| A page of photographs took 350 ms to draw, each time | 110 to 130 ms, the same to the pixel: a large shadow is blurred once and kept (14 ms, then 1), and a page wholly covered by another is not drawn, as on iOS |
+| A picture made from data was read aloud by its file's path | It has no name, and says none |

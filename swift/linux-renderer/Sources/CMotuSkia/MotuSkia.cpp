@@ -52,6 +52,11 @@ struct motu_sk_surface {
     float scale;
     /// Rows this surface draws on, when it shares another's pixels (`motu_sk_surface_rows`); empty: all.
     SkIRect rows;
+    /// What each open `begin` draws on: the surface itself (null), or the canvas of a shadow's caster.
+    struct Layer { sk_sp<SkSurface> caster; bool shadow; SkIPoint origin; SkColor4f color; float sigma; SkIPoint offset;
+                   /// Where the picture's first pixel is on it.
+                   SkVector device; };
+    std::vector<Layer> layers;
 };
 
 struct motu_sk_typeface {
@@ -64,7 +69,21 @@ namespace {
 
 SkColor4f color4(const float c[4]) { return {c[0], c[1], c[2], c[3]}; }
 
-SkCanvas *canvas(motu_sk_surface *s) { return s->surface->getCanvas(); }
+SkCanvas *canvas(motu_sk_surface *s) {
+    auto &on = !s->layers.empty() && s->layers.back().caster ? s->layers.back().caster : s->surface;
+    return on->getCanvas();
+}
+
+/// A layer opened on what is drawn on now.
+void open_layer(motu_sk_surface *s) {
+    s->layers.push_back({s->layers.empty() ? nullptr : s->layers.back().caster, false, {}, {}, 0, {},
+                         s->layers.empty() ? SkVector{0, 0} : s->layers.back().device});
+}
+
+/// The picture's own pixels, on what is drawn on now.
+SkMatrix device(motu_sk_surface *s) {
+    return s->layers.empty() ? SkMatrix::I() : SkMatrix::Translate(s->layers.back().device);
+}
 
 /// Skia's paths from the snapshot's SVG data; empty when it cannot be read.
 std::optional<SkPath> path(const char *svg, bool even_odd) {
@@ -281,7 +300,7 @@ void motu_sk_fill_coverage(motu_sk_surface *s, int x, int y, int width, int heig
     }
     SkCanvas *k = canvas(s);
     k->save();
-    k->resetMatrix();
+    k->setMatrix(device(s));
     k->drawImage(mask, x, y, SkSamplingOptions(), &p);
     k->restore();
 }
@@ -290,7 +309,7 @@ void motu_sk_clip_coverage(motu_sk_surface *s, int x, int y, int width, int heig
     SkCanvas *k = canvas(s);
     auto mask = width > 0 && height > 0 ? coverage(width, height, values) : nullptr;
     SkMatrix points = k->getLocalToDeviceAs3x3();
-    k->resetMatrix();
+    k->setMatrix(device(s));
     if (mask) {
         // Nothing outside the mask's box: decal.
         k->clipShader(mask->makeShader(SkTileMode::kDecal, SkTileMode::kDecal, SkSamplingOptions(),
@@ -304,7 +323,7 @@ void motu_sk_clip_coverage(motu_sk_surface *s, int x, int y, int width, int heig
 void motu_sk_clip_pixels(motu_sk_surface *s, int x, int y, int width, int height) {
     SkCanvas *k = canvas(s);
     SkMatrix points = k->getLocalToDeviceAs3x3();
-    k->resetMatrix();
+    k->setMatrix(device(s));
     k->clipIRect(SkIRect::MakeXYWH(x, y, width, height));
     k->setMatrix(points);
 }
@@ -316,19 +335,96 @@ void motu_sk_composite(motu_sk_surface *s, int x, int y, int width, int height, 
     if (!image) return;
     SkCanvas *k = canvas(s);
     k->save();
-    k->resetMatrix();
+    k->setMatrix(device(s));
     k->drawImage(image, x, y, SkSamplingOptions(), nullptr);
     k->restore();
 }
 
+namespace {
+
+/// The shadows blurred lately, each by its caster's pixels: a picture drawn again, or moved by whole pixels,
+/// casts the one it had. Blurring is most of what a page of photographs costs.
+struct KeptShadow { uint64_t a, b; int width, height; SkColor4f color; float sigma; sk_sp<SkImage> image; SkIPoint at; uint64_t used; };
+
+sk_sp<SkImage> shadow_of(const sk_sp<SkSurface> &caster, const SkColor4f &color, float sigma, SkIPoint *at) {
+    static std::mutex lock;
+    static std::vector<KeptShadow> kept;
+    static uint64_t clock = 0;
+    constexpr size_t most = 64 << 20;
+    SkPixmap pixels;
+    if (!caster->peekPixels(&pixels)) return nullptr;
+    const int w = pixels.width(), h = pixels.height();
+    uint64_t a = 0xcbf29ce484222325, b = 0x9e3779b97f4a7c15;
+    for (int y = 0; y < h; y++) {
+        const uint32_t *row = pixels.addr32(0, y);
+        for (int x = 0; x < w; x++) {
+            a = (a ^ row[x]) * 0x100000001b3;
+            b = (b + row[x]) * 0xff51afd7ed558ccd;
+            b ^= b >> 32;
+        }
+    }
+    {
+        std::lock_guard<std::mutex> guard(lock);
+        for (auto &k : kept) {
+            if (k.a == a && k.b == b && k.width == w && k.height == h && k.color == color && k.sigma == sigma) {
+                k.used = ++clock;
+                *at = k.at;
+                return k.image;
+            }
+        }
+    }
+    auto filter = SkImageFilters::DropShadowOnly(0, 0, sigma, sigma, color, nullptr, nullptr);
+    const int reach = int(std::ceil(3 * sigma)) + 2;
+    SkIRect subset;
+    SkIPoint offset;
+    auto image = SkImages::MakeWithFilter(caster->makeImageSnapshot(), filter.get(), SkIRect::MakeWH(w, h),
+                                          SkIRect::MakeLTRB(-reach, -reach, w + reach, h + reach), &subset, &offset);
+    if (!image) return nullptr;
+    image = image->makeSubset(nullptr, subset, {});
+    if (!image) return nullptr;
+    *at = offset;
+    std::lock_guard<std::mutex> guard(lock);
+    kept.push_back({a, b, w, h, color, sigma, image, offset, ++clock});
+    size_t bytes = 0;
+    for (auto &k : kept) bytes += size_t(k.image->width()) * k.image->height() * 4;
+    while (bytes > most && kept.size() > 1) {
+        auto oldest = std::min_element(kept.begin(), kept.end(), [](auto &x, auto &y) { return x.used < y.used; });
+        bytes -= size_t(oldest->image->width()) * oldest->image->height() * 4;
+        kept.erase(oldest);
+    }
+    return image;
+}
+
+} // namespace
+
 void motu_sk_begin_shadow(motu_sk_surface *s, const float color[4], float sigma, float dx, float dy,
                           float x, float y, float width, float height) {
-    SkPaint layer;
-    layer.setImageFilter(SkImageFilters::DropShadowOnly(dx, dy, sigma, sigma, color4(color), nullptr, nullptr));
     // The layer is where the caster draws (a point more for its antialiased edge), not the whole
     // picture: the blur runs over that area, and the shadow still reaches as far as it spreads.
     SkRect bounds = SkRect::MakeXYWH(x - 1, y - 1, width + 2, height + 2);
+    const SkMatrix m = canvas(s)->getTotalMatrix();
+    const SkPoint moved = {dx * m.getScaleX(), dy * m.getScaleY()};
+    // A large caster, upright and moved by whole pixels: its shadow is kept (`shadow_of`).
+    if (width > 0 && height > 0 && sigma > 0 && m.isScaleTranslate() && m.getScaleX() == m.getScaleY() && m.getScaleX() > 0
+        && std::abs(moved.x() - std::round(moved.x())) < 1e-3 && std::abs(moved.y() - std::round(moved.y())) < 1e-3) {
+        const SkIRect at = m.mapRect(bounds).roundOut();
+        const int64_t area = int64_t(at.width()) * at.height();
+        if (area >= 128 * 128 && area <= 4096 * 4096) {
+            if (auto caster = SkSurfaces::Raster(SkImageInfo::MakeN32Premul(at.width(), at.height()))) {
+                SkMatrix own = m;
+                own.postTranslate(-at.x(), -at.y());
+                caster->getCanvas()->setMatrix(own);
+                s->layers.push_back({caster, true, {at.x(), at.y()}, color4(color), sigma * m.getScaleX(),
+                                     {int(std::round(moved.x())), int(std::round(moved.y()))},
+                                     (s->layers.empty() ? SkVector{0, 0} : s->layers.back().device) - SkVector{float(at.x()), float(at.y())}});
+                return;
+            }
+        }
+    }
+    SkPaint layer;
+    layer.setImageFilter(SkImageFilters::DropShadowOnly(dx, dy, sigma, sigma, color4(color), nullptr, nullptr));
     canvas(s)->saveLayer(width > 0 && height > 0 ? &bounds : nullptr, &layer);
+    open_layer(s);
 }
 
 void motu_sk_begin_blur(motu_sk_surface *s, float sigma, float x, float y, float width, float height) {
@@ -336,6 +432,7 @@ void motu_sk_begin_blur(motu_sk_surface *s, float sigma, float x, float y, float
     layer.setImageFilter(SkImageFilters::Blur(sigma, sigma, nullptr));
     SkRect bounds = SkRect::MakeXYWH(x - 1, y - 1, width + 2, height + 2);
     canvas(s)->saveLayer(width > 0 && height > 0 ? &bounds : nullptr, &layer);
+    open_layer(s);
 }
 
 void motu_sk_begin_blend(motu_sk_surface *s, int mode) {
@@ -352,9 +449,25 @@ void motu_sk_begin_blend(motu_sk_surface *s, int mode) {
     SkPaint layer;
     if (mode >= 0 && mode < int(std::size(modes))) layer.setBlendMode(modes[mode]);
     canvas(s)->saveLayer(nullptr, &layer);
+    open_layer(s);
 }
 
-void motu_sk_end_shadow(motu_sk_surface *s) { canvas(s)->restore(); }
+void motu_sk_end_shadow(motu_sk_surface *s) {
+    const auto layer = s->layers.back();
+    s->layers.pop_back();
+    if (!layer.shadow) return canvas(s)->restore();
+    SkCanvas *k = canvas(s);
+    // (None of it where this surface draws: another's rows, a clip.)
+    const int reach = int(std::ceil(3 * layer.sigma)) + 2;
+    const SkIPoint to = layer.origin + layer.offset;
+    k->save();
+    k->resetMatrix();
+    if (!k->quickReject(SkRect::MakeXYWH(to.x() - reach, to.y() - reach, layer.caster->width() + 2 * reach, layer.caster->height() + 2 * reach))) {
+        SkIPoint at;
+        if (auto image = shadow_of(layer.caster, layer.color, layer.sigma, &at)) k->drawImage(image, to.x() + at.x(), to.y() + at.y());
+    }
+    k->restore();
+}
 
 motu_sk_typeface *motu_sk_typeface_file(const char *path, float css_weight) {
     static sk_sp<SkFontMgr> manager = SkFontMgr_New_Custom_Empty();
@@ -401,8 +514,8 @@ void motu_sk_draw_glyphs(motu_sk_surface *s, motu_sk_typeface *t, float size, in
     SkCanvas *k = canvas(s);
     k->save();
     SkMatrix points = k->getTotalMatrix();
-    if (points == SkMatrix::Scale(s->scale, s->scale)) {
-        k->resetMatrix();
+    if (points == SkMatrix::Concat(device(s), SkMatrix::Scale(s->scale, s->scale))) {
+        k->setMatrix(device(s));
     } else {
         k->scale(1 / s->scale, 1 / s->scale);
     }
@@ -434,6 +547,7 @@ size_t motu_sk_encode_png(motu_sk_surface *s, int x, int y, int width, int heigh
 void motu_sk_free(void *bytes) { free(bytes); }
 
 void motu_sk_surface_clear(motu_sk_surface *s, const float background[4]) {
+    s->layers.clear();
     SkCanvas *c = canvas(s);
     c->restoreToCount(1);
     c->resetMatrix();

@@ -74,6 +74,8 @@ enum Paint {
     }
 
     private static func draw(_ item: _HeadlessSnapshot.Item, on canvas: any Surface, fonts: FontSource) {
+        // (A page under another, at rest, is still listed.)
+        guard item.opacity > 0 else { return }
         let r = item.rect
         if let shadow = item.shadow {
             // The caster's shape, as opaque as the caster is, its shadow in the shadow's colour.

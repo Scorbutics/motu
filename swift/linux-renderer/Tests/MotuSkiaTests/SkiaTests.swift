@@ -92,6 +92,30 @@ final class SkiaTests: XCTestCase {
         XCTAssertEqual(try pixel(23, on: .white), [0, 0, 0])
     }
 
+    /// A large caster's shadow is kept and drawn again: as one blurred on the whole picture (no bounds given), wherever
+    /// it is moved, clipped, and drawn once more.
+    func testAKeptShadowIsTheOneBlurredInPlace() throws {
+        func picture(kept: Bool, x: Double, y: Double, times: Int = 1) throws -> [UInt8] {
+            let s = try XCTUnwrap(SkiaSurface(width: 200, height: 200, scale: 3, background: .white, typefaces: Typefaces()))
+            for _ in 0 ..< times {
+                s.fill(.rect, x: 0, y: 0, width: 200, height: 200, shading: .solid(.white), opacity: 1)
+                s.shadow(color: RGBA(red: 0, green: 0, blue: 0, alpha: 0.33), radius: 8, dx: 0, dy: 5, bounds: kept ? (x, y, 80, 100) : (0, 0, 0, 0)) { layer in
+                    layer.clipped(to: [(svg: "M\(x) \(y) h80 v100 h-60 z", evenOdd: false)]) {
+                        layer.fill(.roundedRect(radius: 12), x: x, y: y, width: 80, height: 100, shading: .solid(.black), opacity: 1)
+                    }
+                }
+            }
+            return s.rgb()
+        }
+        for (x, y) in [(40.0, 40.0), (90.0, 70.0), (150.0, -20.0)] {
+            let expected = try picture(kept: false, x: x, y: y)
+            for times in [1, 2] {
+                let worst = zip(expected, try picture(kept: true, x: x, y: y, times: times)).map { abs(Int($0) - Int($1)) }.max()
+                XCTAssertLessThanOrEqual(worst ?? 255, 1, "at \(x), \(y), drawn \(times) times")
+            }
+        }
+    }
+
     func testAPictureKeepsWhatIsTransparentInIt() throws {
         let s = try XCTUnwrap(SkiaSurface(width: 4, height: 4, scale: 1, background: RGBA(red: 0, green: 0, blue: 0, alpha: 0), typefaces: Typefaces()))
         s.fill(.rect, x: 0, y: 0, width: 2, height: 4, shading: .solid(RGBA(red: 1, green: 0, blue: 0)), opacity: 1)

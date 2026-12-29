@@ -343,7 +343,9 @@ extension Image {
     public init(uiImage: UIImage) {
         if let name = UIKitImages.name(of: uiImage) {
             // A symbol UIImage is labelled as UIKit labels it: its description in lowercase.
-            self = name.system ? Image(_uiImageSystemName: name.name) : Image(name.name)
+            // One made from data is kept in a file (Behaviour.swift): its path is no name to read.
+            self = name.system ? Image(_uiImageSystemName: name.name)
+                : name.name.hasPrefix("/") ? Image(name.name, bundle: nil, label: Text(verbatim: "")) : Image(name.name)
         } else {
             // Made from data or a CGImage, which the stub does not hold: nothing to draw.
             self = Image(decorative: "")

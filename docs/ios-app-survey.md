@@ -1492,6 +1492,26 @@ nothing missing to the eye, the main task done, a second at most for a tap.
 **13 of the 20 meet the bar (65 %), against 70 % agreed**; it was 6 of 20, then 9 of 19 (47 %). These
 apps are small, and a small app passes more easily.
 
+### The most used libraries (2026-12-29)
+
+Most apps that do not compile stop in a package, and the same ones come back. The 122 iOS libraries the surveyed apps use most
+were each compiled alone, by an app that only imports it (left out: what has no source, is for the Mac, or is for tests).
+
+| | Compile |
+| --- | --- |
+| After the first round of fixes, every Apple module built | 81 of 122 |
+| After a second round of missing functions | **94 of 122 (77 %)** |
+
+Among those mended: Alamofire, Kingfisher, Nuke, the Composable Architecture, Supabase, RxSwift, SwiftNIO, Lottie, Charts, SwiftMath. A
+library that compiles is not one seen to work: nothing here was run.
+
+The 28 left: four are Objective-C (MJRefresh, AppAuth, ZipArchive, SDWebImageWebPCoder); three are AudioKit's, over
+MIDI; SwiftUIX and Chouti change UIKit's methods as they run, which Swift on Linux cannot; WhisperKit wants Core ML's arrays; Textual wants
+Foundation's `PresentationIntent`; swift-sodium wants a system library not installed here.
+
+The 56 ordinary unseen apps, compiled again: **29 (52 %), from 25 (45 %)**, none lost. They have been read since, so 45 % stays the
+figure for unseen apps. At least two of those left (todohub, Issues) keep a file they need out of their repository, and compile nowhere as they are.
+
 ### What others have already made (2026-12-29)
 
 - **OpenSwiftUIProject** tests beside Apple's own frameworks, on a Mac and the simulator; on Linux, its logic alone. No UIKit or other.

@@ -54,7 +54,7 @@ async function build(appsDir, work, apps, page = false) {
   const by = { ...aliases, Combine: 'Combine' };
   // The modules an app finds without bringing them: motu's, the toolchain's.
   const swiftc = realpathSync(spawnSync('sh', ['-c', 'command -v swiftc'], { encoding: 'utf8' }).stdout.trim());
-  const have = new Set([...Object.keys(aliases), 'Swift', 'Glibc', 'CoreFoundation', ...(page ? [] : [join(host, 'Modules')]).concat(join(dirname(swiftc), '../lib/swift/linux')).flatMap((d) => readdirSync(d)).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
+  const have = new Set([...Object.keys(aliases), 'Swift', 'Glibc', 'CoreFoundation', ...(page ? [] : [join(host, 'Modules')]).concat(join(dirname(swiftc), '../lib/swift/linux')).filter((d) => existsSync(d)).flatMap((d) => readdirSync(d)).filter((f) => f.endsWith('.swiftmodule')).map((f) => f.slice(0, -12))]);
   // The browser's Foundation has no networking module of its own (AppleAdditions has it), and no Dispatch.
   // (What motu gives, built already or not: a `#if canImport(EventKit)` holds the first time too.)
   for (const m of products) have.add(m);

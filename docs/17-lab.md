@@ -293,7 +293,7 @@ repair).
 | `motu lab health` | do the product's own addresses answer: 0 all do, 2 one does not, or it declares none |
 | `motu lab try … [step…]` | explore: `enter <state> [json]`, `fire <action> [json]`, `advance <n>`. After each step every fact is read and what moved is shown. Assertions stay yours to write. |
 | `motu lab check <evidence>` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product) |
-| `motu lab open [<evidence>]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay. `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
+| `motu lab open [<evidence>]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay. Each step is kept with what it moved, to look back at, sail again or copy as a flow. `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
 | `motu lab console [<evidence>]` | a session from the manifest: Tab completion, `watch` for pushed facts, `expect`, and `keep "<name>"`, which writes the flow into the evidence only when every step asserts something and all of it held |
 | `motu lab probe --spawn "<cmd>"` | what channels a product already has, read from its system calls (strace), for the survey before writing a lab |
 

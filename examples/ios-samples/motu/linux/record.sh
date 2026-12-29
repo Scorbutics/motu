@@ -35,7 +35,7 @@ for _ in $(seq 1 360); do
 done
 grep MOTU_RENDERER_READY "$out/renderer.log" || { echo "the Linux renderer was not ready in 30 min" >&2; exit 2; }
 
-node "$cli" lagoon publish --out "$out/live.html" > /dev/null
+node "$cli" lagoon publish --live --out "$out/live.html" > /dev/null
 status=0
 # The islands this host leaves out by design (excluded.json): their states are scored (stage 1 fails),
 # not counted as the crawl's failures.

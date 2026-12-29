@@ -203,7 +203,7 @@ jobs:
       - name: Every declared state, opened once against the Simulator (recorded)
         working-directory: examples/${{ matrix.example }}/motu
         run: |
-          node ../../../packages/cli/src/cli.mjs lagoon publish --out "$RUNNER_TEMP/live.html"
+          node ../../../packages/cli/src/cli.mjs lagoon publish --live --out "$RUNNER_TEMP/live.html"
           node ios/crawl.mjs "$RUNNER_TEMP/live.html"
 
       # The LAB build: the same states again, the system UI font drawn as Inter (swift/ios-lab-font), the

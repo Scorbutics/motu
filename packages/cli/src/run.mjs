@@ -97,6 +97,7 @@ ${color.bold('Usage:')}
   motu lab console [evidence] (--spawn|--connect)   a dev console from the product's manifest: complete, watch, expect, keep
   motu lagoon eject                                 write the framework's lagoon entries into the project
   motu lagoon publish [island]                      build the lagoon as one self-contained page to publish
+  motu lagoon publish --live --out <file>           ...a page that drives this computer's renderer, to check or record it
   motu lagoon publish --remote <url>                ...or upload it to a lagoon host as chunks (see motu-host)
   motu lagoon publish ... --native-recorded <file>  ...its native islands answered from what a renderer recorded
                                                     (MOTU_RECORD while checks ran; lagoon.config.json native.recorded)

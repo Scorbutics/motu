@@ -186,6 +186,7 @@ function publishFile(slug) {
  * A PUBLISHED LAGOON IS SEALED: it runs with nothing behind it. Baked, because its native islands would
  * otherwise look for a renderer on the host that serves them, as a page served from the project does. The
  * same lagoon with a machine behind it is another address, which only a host can serve (`lagoon tether`).
+ * `--live` leaves it open, for a page that drives THIS computer's renderer (a crawl, a recording): never sent.
  */
 const sealed = (html) => `<script>window.__MOTU_SEALED__=true</script>\n${html}`;
 
@@ -193,6 +194,10 @@ export async function lagoonPublishCommand(argv) {
   const json = !!argv.json;
   if (argv['native-server'] !== undefined && argv['native-server'] !== false) {
     console.error(color.red('✗ --native-server is gone: a published lagoon is sealed. To run its app on this machine, publish it to a private repo, then `motu lagoon tether`'));
+    process.exit(1);
+  }
+  if (argv.live && argv.remote) {
+    console.error(color.red('✗ --live builds a page for the renderer of this computer, and --remote publishes one, sealed: pass one'));
     process.exit(1);
   }
   let resolved;
@@ -241,7 +246,8 @@ export async function lagoonPublishCommand(argv) {
   const built = buildSingleFile({ entry, target, fit });
   let page = inlineToArtifact(built, title);
   try {
-    page = sealed(await withRecording(page, argv, json));
+    page = await withRecording(page, argv, json);
+    if (!argv.live) page = sealed(page);
   } catch (err) {
     console.error(color.red(`✗ ${err.message}`));
     process.exit(1);

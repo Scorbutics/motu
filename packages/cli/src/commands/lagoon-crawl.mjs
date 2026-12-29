@@ -8,7 +8,7 @@
 //
 //   motu lagoon crawl [--page <lagoon.html>] [--timeout <s>] [--json]
 //
-// --page: a lagoon built WITHOUT a recording (`motu lagoon publish --out … --no-native-recorded`), so it
+// --page: a lagoon built WITHOUT a recording (`motu lagoon publish --out … --no-native-recorded --live`), so it
 // asks the live renderer; without it, one is built. A page that CARRIES a recording (`--native-recorded`)
 // is crawled with no renderer: every state must replay from it. MOTU_RENDERER_PORT: the renderer's port.
 //
@@ -61,7 +61,7 @@ export async function lagoonCrawlCommand(argv) {
     dir = mkdtempSync(join(tmpdir(), 'motu-crawl-'));
     const out = join(dir, 'lagoon.html');
     if (!json) console.log(color.dim('building the lagoon (it asks the live renderer)…'));
-    run(['lagoon', 'publish', '--out', out, '--no-native-recorded', '--json']);
+    run(['lagoon', 'publish', '--out', out, '--no-native-recorded', '--live', '--json']);
     page = readFileSync(out);
   }
 

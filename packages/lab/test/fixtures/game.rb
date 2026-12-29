@@ -16,7 +16,7 @@ lab.state('warp', { 'map' => 'int', 'x' => 'int', 'y' => 'int?' }) do |p, ctx|
   ctx.settled { g[:transfer].nil? }
 end
 lab.state('party', { 'members' => { 'list' => { 'species' => 'string', 'level' => 'int' } } }) { |p, _| g[:party] = p['members'] }
-lab.action('press', { 'button' => %w[UP DOWN] }, 'one step') { |p| g[:y] += p['button'] == 'DOWN' ? 1 : -1 }
+lab.action('press', { 'button' => %w[UP DOWN] }, 'one step', calls: ['GET a.test/b'], setting: 'map.id') { |p| g[:y] += p['button'] == 'DOWN' ? 1 : -1 }
 lab.action('crash', {}) { raise 'boom' }
 # Saves where the test says (a witness for `motu lab probe`): written aside, then renamed, as games do.
 lab.action('save', {}) do

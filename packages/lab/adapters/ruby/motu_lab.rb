@@ -137,9 +137,10 @@ module MotuLab
       self
     end
 
-    def action(name, params = {}, note = nil, &fire)
+    # +about+: 'calls', the outside calls it changes the answers of; 'setting', the fact that says what it was last set to.
+    def action(name, params = {}, note = nil, about = {}, &fire)
       Types.normalize({ 'record' => params })
-      @actions[name.to_s] = { params: params, note: note, fire: fire }
+      @actions[name.to_s] = { params: params, note: note, about: about.transform_keys(&:to_s), fire: fire }
       self
     end
 
@@ -168,7 +169,7 @@ module MotuLab
         'protocol' => PROTOCOL,
         'product' => @product,
         'states' => @states.transform_values { |s| { 'params' => s[:params], 'note' => s[:note] }.compact },
-        'actions' => @actions.transform_values { |a| { 'params' => a[:params], 'note' => a[:note] }.compact },
+        'actions' => @actions.transform_values { |a| { 'params' => a[:params], 'note' => a[:note], 'calls' => a[:about]['calls'], 'setting' => a[:about]['setting'] }.compact },
         'facts' => @facts.transform_values { |f| { 'type' => f[:type] }.merge(f[:push] ? { 'push' => true } : {}) },
         'capabilities' => caps
       }

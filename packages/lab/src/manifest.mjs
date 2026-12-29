@@ -79,6 +79,10 @@ export function readManifest(raw) {
     else try { $type = parseType(def.type, `facts.${name}.type`); } catch (e) { fail(e.message); }
     out.facts[name] = { ...def, push: Boolean(def?.push), $type };
   }
+  for (const [name, def] of Object.entries(out.actions)) {
+    if (def.calls !== undefined && !(Array.isArray(def.calls) && def.calls.length && def.calls.every((c) => typeof c === 'string'))) fail(`actions.${name}.calls: wants a list of outside calls`);
+    if (def.setting !== undefined && !Object.hasOwn(out.facts, def.setting)) fail(`actions.${name}.setting: wants a declared fact, got ${JSON.stringify(def.setting)}`);
+  }
   for (const c of raw.capabilities ?? []) {
     if (!CAPABILITIES.includes(c)) fail(`capabilities: "${c}" is not one (${CAPABILITIES.join(', ')})`);
     else out.capabilities.push(c);

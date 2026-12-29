@@ -89,6 +89,8 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
 .row > .name { flex: 1 1 64px; min-width: 0; font-weight: 700; }
 .row:has(label:not(.inline)) { align-items: end; }
 .row.wide > .name { flex-basis: 100%; }
+.now-at { font-size: 13px; font-weight: 700; color: var(--motu-primary-deep); }
+.door .verb { padding: 8px 0 10px; border: 0; border-top: 1px solid var(--line); }
 .name > code { font-weight: 700; }
 .name > .note { font-weight: 400; line-height: 1.4; }
 .verb label.inline { display: flex; align-items: center; gap: 8px; } .verb label.inline input[type=number] { width: 86px; padding-right: 2px; }
@@ -154,7 +156,7 @@ const KNOBS = ['fail', 'hold', 'release'];
 const KINDS = { mocked: 'a stand-in answers', replaced: 'real, not production\'s', off: 'nothing there', real: 'as in production' };
 const SHOWN = ['calls.received', 'held', 'faults.unmet'];
 /** `steps`: the voyage, each `{ step, label, before, after, error, said }`, the facts as text. `look`: the one shown, or null for the last. */
-let drawn = null, busy = false, steps = [], look = null, first = null, latest = {}, doors = [], picked = null, chosen = false;
+let drawn = null, busy = false, steps = [], look = null, first = null, latest = {}, doors = [], settings = [], picked = null, chosen = false;
 
 const optional = (t) => (typeof t === 'string' && t.endsWith('?')) || (t && typeof t === 'object' && 'optional' in t);
 const json = (i) => {
@@ -205,7 +207,7 @@ function form(verb, name, params, text, { fixed = {}, title = name } = {}) {
   const only = asked.length === 1 && Array.isArray(asked[0][1]) && asked[0][1].length <= 8 ? asked[0] : null;
   if (only) {
     row.classList.add('wide');
-    for (const c of only[1]) button(String(c), () => ({ [only[0]]: c }));
+    for (const c of only[1]) button(String(c), () => ({ [only[0]]: c })).dataset.choice = String(c);
     return row;
   }
   const reads = asked.map(([p, t]) => {
@@ -334,10 +336,19 @@ function draw(v) {
   $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => verb(form('enter', name, d.params, 'Start'), name, d.note)));
 
   // Every call that can be seen or broken: those of a part of the world, then those only a knob names.
-  const named = [m.actions.fail, m.actions.hold].flatMap((a) => (Array.isArray(a?.params?.call) ? a.params.call : []));
+  const named = [...[m.actions.fail, m.actions.hold].flatMap((a) => (Array.isArray(a?.params?.call) ? a.params.call : [])), ...Object.values(m.actions).flatMap((a) => a.calls ?? [])];
+  settings = [];
+  /** An action of the product's as its control, with what it is set to when a fact says so. */
+  const control = ([name, d]) => {
+    const box = verb(form('fire', name, d.params, d.setting ? 'Set' : 'Run'), name, d.note);
+    if (d.setting) { const at = el('div', 'now-at'); box.append(at); settings.push({ fact: d.setting, box, at }); }
+    return box;
+  };
+  const own = Object.entries(m.actions).filter(([a]) => !KNOBS.includes(a));
   const told = world.flatMap(([name, w]) => (w.calls ?? []).map((call) => ({ call, name: w.calls.length > 1 ? `${name}: ${call}` : name })));
   const loose = [...new Set(named)].filter((c) => !told.some((d) => d.call === c)).map((call) => ({ call, name: call.replace(/^[A-Z]+ /, '') }));
-  doors = [...told, ...loose].map((d) => {
+  const all = [...told, ...loose];
+  doors = all.map((d) => {
     const pick = el('button'), box = el('div', 'door'), status = el('span'), answers = el('div', 'answers');
     pick.type = 'button';
     pick.append(el('span', '', d.name), status);
@@ -347,6 +358,7 @@ function draw(v) {
       if (!params || !('call' in params) || (Array.isArray(params.call) && !params.call.includes(d.call))) continue;
       box.append(form('fire', knob, params, text, { fixed: { call: d.call }, title }));
     }
+    box.append(...own.filter(([, a]) => a.calls?.includes(d.call) && !everywhere(a, all)).map(control));
     const door = { ...d, pick, box, status, answers };
     pick.addEventListener('click', () => { chosen = true; choose(door); });
     return door;
@@ -356,10 +368,11 @@ function draw(v) {
   choose(doors.find((d) => d.call === picked?.call) ?? doors[0]);
   $('tabs').querySelector('[data-to=outside]').hidden = !doors.length;
   const lets = () => form('fire', 'release', m.actions.release.params, 'Let them go', { title: '' });
-  $('release').replaceChildren(...(m.actions.release && doors.length ? [el('h3', '', 'Calls held back'), lets()] : []));
+  const shared = own.filter(([, a]) => everywhere(a, all)).map(control);
+  $('release').replaceChildren(...(shared.length ? [el('h3', '', 'All calls'), ...shared] : []), ...(m.actions.release && doors.length ? [el('h3', '', 'Calls held back'), lets()] : []));
   $('waiting').replaceChildren(...(m.actions.release ? [el('div'), lets()] : []));
 
-  const actions = Object.entries(m.actions).filter(([a]) => !(doors.length && KNOBS.includes(a))).map(([name, d]) => verb(form('fire', name, d.params, 'Run'), name, d.note));
+  const actions = Object.entries(m.actions).filter(([a, d]) => !d.calls && !(doors.length && KNOBS.includes(a))).map(control);
   if (m.capabilities.includes('advance')) actions.push(verb(form('advance', undefined, { n: 'int' }, 'Advance', { title: 'advance' }), 'advance'));
   $('actions').replaceChildren(...(actions.length ? actions : [el('p', 'note', 'This product declares no action.')]));
 
@@ -390,6 +403,17 @@ function draw(v) {
   }));
   if (!doors.length && document.body.dataset.tab === 'outside') tab('actions');
   drawVoyage();
+}
+/** It acts on every call there is, so it is shown once, beside none of them. */
+const everywhere = (a, all) => all.length > 1 && all.every((d) => a.calls?.includes(d.call));
+/** What each control is set to now, whatever step is looked at. */
+function drawSettings() {
+  for (const { fact, box, at } of settings) {
+    const now = latest[fact], known = now && !now.bad && !now.empty, picks = [...box.querySelectorAll('[data-choice]')];
+    for (const b of picks) press(b, known && b.dataset.choice === now.text);
+    at.textContent = known && !picks.some((b) => b.dataset.choice === now.text) ? `Now: ${now.text}` : '';
+    at.hidden = !at.textContent;
+  }
 }
 function choose(door) {
   picked = door ?? null;
@@ -479,6 +503,7 @@ async function read() {
     $('health').replaceChildren(...v.health.map((h) => { const a = link(h.url, h.name + (h.ok ? '' : ' does not answer')); a.className = h.ok ? 'up' : 'down'; a.title = h.why ?? (a.title || h.url); return a; }));
     const now = JSON.stringify(v.facts);
     if (now !== calls) { drawCalls(v.facts); calls = now; }
+    drawSettings();
     drawFacts();
     if (!busy) drawVoyage();
     $('lost').hidden = true;

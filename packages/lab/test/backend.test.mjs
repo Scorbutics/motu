@@ -276,3 +276,10 @@ test('a served backend: its operations start by themselves, `settle` waits for t
   env.moving = true;
   await assert.rejects(client.fire('settle'), /unsettled|settle/);
 });
+
+test('what an action says of itself must exist: the calls declared, the setting a fact', () => {
+  const make = (about) => createBackendLab({ product: 'x', declaration, operations: ['checkout'] }).state('s', {}, () => ({})).action('mood', {}, () => {}, about).lab.manifest();
+  assert.throws(() => make({ calls: ['POST nowhere.test/x'] }), /mood: POST nowhere\.test\/x is not a declared call/);
+  assert.throws(() => make({ setting: 'nowhere' }), /actions\.mood\.setting: wants a declared fact, got "nowhere"/);
+  assert.equal(make({ setting: 'faults.unmet' }).actions.mood.setting, 'faults.unmet');
+});

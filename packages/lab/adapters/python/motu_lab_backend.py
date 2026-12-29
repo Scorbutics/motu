@@ -96,6 +96,7 @@ class BackendLab:
         self.lab = Lab(product=product, frame=lambda: self._deliveries, settle_deadline=settle_deadline,
                        endpoints=endpoints, world=world)
         calls = declared_calls(declaration, operations)
+        self._calls = set(calls)
         if world:
             covered = {c for w in world.values() for c in w.get("calls", ())}
             if set(calls) - covered:
@@ -154,16 +155,19 @@ class BackendLab:
         return self
 
     def action(self, name: str, params: Params, fire: Callable[..., Any],
-               note: Optional[str] = None) -> "BackendLab":
+               note: Optional[str] = None, calls: Optional[Sequence[str]] = None,
+               setting: Optional[str] = None) -> "BackendLab":
         """``fire(params, env[, ctx])``"""
         wants_ctx = _takes(fire, 3)
+        if set(calls or ()) - self._calls:
+            raise ValueError(f"{name}: {', '.join(sorted(set(calls or ()) - self._calls))} is not a declared call")
 
         def run(p: Params, ctx: Settle) -> None:
             env = self._inside()
             fire(p, env, ctx) if wants_ctx else fire(p, env)
             self._all_answered()
             self._watch(ctx)
-        self.lab.action(name, params, run, note=note)
+        self.lab.action(name, params, run, note=note, calls=list(calls) if calls else None, setting=setting)
         return self
 
     def fact(self, name: str, type_: Any, read: Callable[[Any], Any]) -> "BackendLab":

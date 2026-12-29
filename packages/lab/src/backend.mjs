@@ -163,6 +163,8 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
     },
     /** `fire(params, env, { settled })`: `settled(fn)` delays the answer until `fn` holds. */
     action(name, params, fire, about) {
+      const unknown = (about?.calls ?? []).filter((c) => !calls.includes(c));
+      if (unknown.length) throw new Error(`${name}: ${unknown.join(', ')} is not a declared call`);
       lab.action(name, params, async (p, ctx) => { await fire(p, inside(), watched(ctx)); allAnswered(); }, about);
       return backend;
     },

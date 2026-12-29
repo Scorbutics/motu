@@ -43,7 +43,7 @@ export interface SettleContext { settled(until: () => boolean | Promise<boolean>
 
 export interface BackendLab<E extends BackendEnvironment> {
   state(name: string, params: Record<string, LabType>, open: (params: any, ctx: SettleContext) => Promise<E> | E, about?: { note?: string }): BackendLab<E>;
-  action(name: string, params: Record<string, LabType>, fire: (params: any, env: E, ctx: SettleContext) => unknown, about?: { note?: string }): BackendLab<E>;
+  action(name: string, params: Record<string, LabType>, fire: (params: any, env: E, ctx: SettleContext) => unknown, about?: LabActionAbout): BackendLab<E>;
   fact(name: string, type: LabType, read: (env: E) => unknown): BackendLab<E>;
   lab: Lab;
   close(): Promise<void>;

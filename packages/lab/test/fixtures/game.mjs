@@ -13,7 +13,7 @@ lab
     g.transfer = { map, x, y: flags.has('--ignore-y') ? 0 : (y ?? 0), due: g.frame + 2 };
     settled(() => !g.transfer);
   })
-  .action('press', { button: ['UP', 'DOWN'] }, ({ button }) => { g.y += button === 'DOWN' ? 1 : -1; }, { note: 'one step' })
+  .action('press', { button: ['UP', 'DOWN'] }, ({ button }) => { g.y += button === 'DOWN' ? 1 : -1; }, { note: 'one step', calls: ['GET a.test/b'], setting: 'map.id' })
   .fact('map.id', 'int', () => g.map)
   .fact('player.position', { x: 'int', y: 'int' }, () => ({ x: g.x, y: g.y }));
 if (!flags.has('--no-reset')) lab.reset(() => Object.assign(g, { map: 1, x: 0, y: 0, transfer: null }));

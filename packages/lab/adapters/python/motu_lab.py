@@ -229,13 +229,14 @@ class Lab:
         return self._register(register, enter)
 
     def action(self, name: str, params: Optional[Params] = None, fire: Optional[Handler] = None,
-               *, note: Optional[str] = None) -> Any:
-        """An event the product accepts while it runs. ``fire(params, ctx)``, settling like a state."""
+               *, note: Optional[str] = None, calls: Optional[List[str]] = None, setting: Optional[str] = None) -> Any:
+        """``calls``: the outside calls it changes the answers of. ``setting``: the fact that says what it was last set to.
+        An event the product accepts while it runs. ``fire(params, ctx)``, settling like a state."""
         params = params or {}
         Types.normalize({"record": params})
 
         def register(fn: Handler) -> Handler:
-            self._actions[str(name)] = {"params": params, "run": fn, "note": note}
+            self._actions[str(name)] = {"params": params, "run": fn, "note": note, "calls": calls, "setting": setting}
             return fn
 
         return self._register(register, fire)
@@ -268,7 +269,7 @@ class Lab:
 
     @staticmethod
     def _verb(v: Dict[str, Any]) -> Dict[str, Any]:
-        return dict({"params": v["params"]}, **({"note": v["note"]} if v["note"] else {}))
+        return dict({"params": v["params"]}, **{k: v[k] for k in ("note", "calls", "setting") if v.get(k)})
 
     def manifest(self) -> Dict[str, Any]:
         caps = []

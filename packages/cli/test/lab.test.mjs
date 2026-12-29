@@ -107,10 +107,12 @@ test('try over TCP runs every step — none is taken as a flag\'s value — and 
   assert.match(c.out, /refused \(failed\): fire: fire threw: RuntimeError: boom/);
 });
 
-test('a note reaches the manifest and describe, from the adapters of the products that give one', () => {
+const ABOUT = { note: 'one step', calls: ['GET a.test/b'], setting: 'map.id' };
+test('what an action says of itself reaches the manifest and describe, from the adapters of the products that give one', () => {
   for (const [spawn, ...tcp] of [[GAME], ...(HAS_RUBY ? [[RUBY_GAME, '--tcp']] : []), ...(spawnSync('python3', ['--version']).status === 0 ? [[`python3 ${join(FIXTURES, 'game.py')}`, '--tcp']] : [])]) {
     const m = JSON.parse(motu('describe', '--spawn', spawn, ...tcp, '--json').out);
-    assert.equal(m.actions.press.note, 'one step', spawn);
+    const { params: _, ...about } = m.actions.press;
+    assert.deepEqual(about, ABOUT, spawn);
     assert.ok(!('note' in m.states.warp), `${spawn}: none given, none said`);
     assert.match(motu('describe', '--spawn', spawn, ...tcp).out, /press .*one step/);
   }
@@ -426,7 +428,8 @@ test('a Kotlin product over TCP: held with its mutants killed, and a param it ig
 
 test('a Kotlin product\'s note reaches the manifest', { skip: KOTLIN_SKIP || (KOTLIN?.error && 'does not compile') }, () => {
   const m = JSON.parse(motu('describe', '--spawn', KOTLIN.cmd, '--tcp', '--json').out);
-  assert.equal(m.actions.press.note, 'one step');
+  const { params: _, ...about } = m.actions.press;
+  assert.deepEqual(about, ABOUT);
   assert.ok(!('note' in m.states.warp));
 });
 

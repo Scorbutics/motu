@@ -12,11 +12,14 @@ export type LabType =
 
 export type Capability = 'reset' | 'advance' | 'frames';
 
+/** `note`: what it is, in one line. `calls`: the outside calls it changes the answers of. `setting`: the fact that says what it was last set to. */
+export interface LabActionAbout { note?: string; calls?: string[]; setting?: string }
+
 export interface Manifest {
   protocol: number;
   product: string;
   states: Record<string, { params: Record<string, LabType>; note?: string }>;
-  actions: Record<string, { params: Record<string, LabType>; note?: string }>;
+  actions: Record<string, { params: Record<string, LabType> } & LabActionAbout>;
   facts: Record<string, { type: LabType; push?: boolean }>;
   capabilities: Capability[];
   /** The product's own addresses, asked before judging. */
@@ -97,7 +100,7 @@ export class Refuse extends Error { constructor(message: string, param?: string)
 
 export interface Lab {
   state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown, about?: { note?: string }): Lab;
-  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown, about?: { note?: string }): Lab;
+  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown, about?: LabActionAbout): Lab;
   fact(name: string, type: LabType, read: () => unknown, opts?: { push?: boolean }): Lab;
   reset(fn: () => unknown): Lab;
   advance(fn: (n: number) => unknown): Lab;

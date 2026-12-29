@@ -61,7 +61,8 @@ for whatever a swallowed failure would lose. Work that makes several calls wants
 - **Loaded only when motu starts it**: gate on `MOTU_LAB` AND on the product's own "not a release
   build" check. A lab that can ship is a backdoor.
 - **Give each state and action a `note`**, in the product's language: what a person finds there, not how the
-  handler does it.
+  handler does it. One that changes how a stand-in answers also names its `calls`, and the fact (`setting`) that
+  says what it is set to.
 - **The evidence lives with the product**, conventionally `motu/<product>.evidence.mjs`; motu caches
   `<product>.manifest.generated.json` beside it.
 - **Someone else's repository**: do not switch or create branches, do not edit files the owner has

@@ -21,7 +21,7 @@ fun main(args: Array<String>) {
     }
     @Suppress("UNCHECKED_CAST")
     lab.state("party", mapOf("members" to mapOf("list" to mapOf("species" to "string", "level" to "int")))) { p, _ -> party = p["members"] as List<Map<String, Any?>> }
-    lab.action("press", mapOf("button" to listOf("UP", "DOWN")), "one step") { p, _ -> y += if (p["button"] == "DOWN") 1 else -1 }
+    lab.action("press", mapOf("button" to listOf("UP", "DOWN")), "one step", listOf("GET a.test/b"), "map.id") { p, _ -> y += if (p["button"] == "DOWN") 1 else -1 }
     lab.action("crash") { _, _ -> error("boom") }
     lab.fact("map.id", "int") { map }
     lab.fact("player.position", mapOf("x" to "int", "y" to "int")) { mapOf("x" to x, "y" to y) }

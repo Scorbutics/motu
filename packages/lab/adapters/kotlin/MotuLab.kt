@@ -45,8 +45,8 @@ class MotuLab(
     private val settleDeadlineMs: Long = 5000,
     private val log: PrintStream? = System.err,
 ) {
-    private class Entry(val params: Map<String, Any?>, val note: String?, val run: (Map<String, Any?>, Settle) -> Unit) {
-        val declared get() = if (note == null) mapOf("params" to params) else mapOf("params" to params, "note" to note)
+    private class Entry(val params: Map<String, Any?>, val about: Map<String, Any?>, val run: (Map<String, Any?>, Settle) -> Unit) {
+        val declared get() = mapOf("params" to params) + about
     }
     private class Fact(val type: Any, val read: () -> Any?)
     /** [watching]: fact -> last JSON sent to this peer. */
@@ -65,17 +65,22 @@ class MotuLab(
         private set
 
     fun state(name: String, params: Map<String, Any?> = emptyMap(), enter: (Map<String, Any?>, Settle) -> Unit) = apply {
-        Types.normalize(mapOf("record" to params)); states[name] = Entry(params, null, enter)
+        Types.normalize(mapOf("record" to params)); states[name] = Entry(params, emptyMap(), enter)
     }
     /** [note]: one line for a person, what this state is. */
     fun state(name: String, params: Map<String, Any?>, note: String, enter: (Map<String, Any?>, Settle) -> Unit) = apply {
-        Types.normalize(mapOf("record" to params)); states[name] = Entry(params, note, enter)
+        Types.normalize(mapOf("record" to params)); states[name] = Entry(params, mapOf("note" to note), enter)
     }
     fun action(name: String, params: Map<String, Any?> = emptyMap(), fire: (Map<String, Any?>, Settle) -> Unit) = apply {
-        Types.normalize(mapOf("record" to params)); actions[name] = Entry(params, null, fire)
+        Types.normalize(mapOf("record" to params)); actions[name] = Entry(params, emptyMap(), fire)
     }
     fun action(name: String, params: Map<String, Any?>, note: String, fire: (Map<String, Any?>, Settle) -> Unit) = apply {
-        Types.normalize(mapOf("record" to params)); actions[name] = Entry(params, note, fire)
+        Types.normalize(mapOf("record" to params)); actions[name] = Entry(params, mapOf("note" to note), fire)
+    }
+    /** [calls]: the outside calls it changes the answers of. [setting]: the fact that says what it was last set to. */
+    fun action(name: String, params: Map<String, Any?>, note: String, calls: List<String>?, setting: String?, fire: (Map<String, Any?>, Settle) -> Unit) = apply {
+        Types.normalize(mapOf("record" to params))
+        actions[name] = Entry(params, mapOf("note" to note, "calls" to calls, "setting" to setting).filterValues { it != null }, fire)
     }
     fun fact(name: String, type: Any, read: () -> Any?) = apply { Types.normalize(type); facts[name] = Fact(type, read) }
     fun reset(fn: (Settle) -> Unit) = apply { resetFn = fn }

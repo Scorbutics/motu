@@ -37,6 +37,11 @@ A state or an action may carry a `note`, one line for a person ("two offers with
 last argument, `{ note }`; in Python `note=`; in Ruby and Kotlin a string after the params. A backend's own
 actions (`settle`, `fail`…) have theirs already.
 
+An action that changes how the outside answers names it: `calls`, the declared calls concerned, so the page puts it
+beside them (`Outside calls`) and not among what happens in the product (`Actions`). `setting` names the fact that says
+what it was last set to; the control shows it. In JS both go with `note`; in Python they are keywords; in Ruby
+`calls:, setting:` after the note; in Kotlin two arguments after it.
+
 ## Adapters, in the product
 
 motu ships one small adapter per runtime. Each frames the messages, dispatches them to the product's

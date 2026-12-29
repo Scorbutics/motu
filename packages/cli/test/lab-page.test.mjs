@@ -7,12 +7,14 @@ import { labPage } from '@motujs/chrome/lab';
 
 const URL_1 = 'http://localhost:3011/projects/1', URL_2 = 'http://localhost:3011/projects/2';
 
+const BANK = 'POST bank.test/pay', POST = 'POST mail.test/send';
+
 test('addresses are links, and what changed between two runs is lit line by line', async (t) => {
   let browser;
   try { browser = await (await import('playwright')).chromium.launch(); } catch (e) { return t.skip(`no chromium: ${e.message.split('\n')[0]}`); }
-  let facts = { address: URL_1, files: ['a.pdf', 'b.pdf'], count: 0 };
-  const next = [{ address: URL_2, files: ['a.pdf', 'c.pdf'], count: 0 }, { address: URL_2, files: ['a.pdf', 'c.pdf'], count: 1 }];
-  const manifest = { product: 'shop', states: { cart: { params: {}, note: 'one book in it' } }, actions: { pay: { params: {} } }, facts: {}, capabilities: [], world: { Bank: { is: 'mocked', note: 'says yes' }, Site: { is: 'real' } } };
+  let facts = { address: URL_1, files: ['a.pdf', 'b.pdf'], count: 0, 'bank.mood': 'kind', 'lag.s': 1 };
+  const next = [{ ...facts, address: URL_2, files: ['a.pdf', 'c.pdf'] }, { ...facts, address: URL_2, files: ['a.pdf', 'c.pdf'], count: 1 }];
+  const manifest = { product: 'shop', states: { cart: { params: {}, note: 'one book in it' } }, actions: { pay: { params: {} }, mood: { params: { is: ['kind', 'cross'] }, calls: [BANK], setting: 'bank.mood' }, lag: { params: { s: 'number' }, calls: [BANK, POST], setting: 'lag.s' } }, facts: {}, capabilities: [], world: { Bank: { is: 'mocked', note: 'says yes', calls: [BANK] }, Mail: { is: 'mocked', calls: [POST] }, Site: { is: 'real' } } };
   const server = createServer((req, res) => {
     if (req.url === '/') return res.setHeader('content-type', 'text/html; charset=utf-8').end(labPage({ at: '/', secret: 's', until: Date.now() + 6e5 }));
     if (req.url === '/act') { facts = next.shift() ?? facts; return res.end('{"ok":true}'); }
@@ -53,6 +55,23 @@ test('addresses are links, and what changed between two runs is lit line by line
     facts = { ...facts, files: [] };
     await page.waitForFunction(() => document.querySelectorAll('.fact.moved').length === 2);
     assert.deepEqual(await row('files').locator('del').allTextContents(), ['a.pdf', 'c.pdf'], 'emptied, it stays in its place');
+
+    // What changes how the outside answers is with the calls, and says what it is set to.
+    await page.getByRole('button', { name: 'Actions' }).click();
+    assert.deepEqual(await page.locator('#actions .verb').evaluateAll((v) => v.map((b) => b.dataset.name)), ['pay']);
+    await page.getByRole('button', { name: 'Outside calls' }).click();
+    assert.deepEqual(await page.locator('#doors .verb').evaluateAll((v) => v.map((b) => [b.dataset.name, b.checkVisibility()])), [['mood', true]]);
+    await page.locator('#picks button', { hasText: 'Mail' }).click();
+    assert.equal(await page.locator('#doors [data-name=mood]').isVisible(), false, 'the bank\'s, not the mail\'s');
+    assert.match(await page.locator('#release [data-name=lag]').textContent(), /Now: 1$/);
+    await page.locator('#picks button', { hasText: 'Bank' }).click();
+    const pressed = () => page.locator('#doors [data-choice][aria-pressed=true]').allTextContents();
+    assert.deepEqual(await pressed(), ['kind']);
+    next.push({ ...facts, 'bank.mood': 'cross' });
+    await page.locator('#doors [data-choice=cross]').click();
+    await page.waitForFunction(() => document.querySelector('[data-choice=cross]').getAttribute('aria-pressed') === 'true');
+    assert.deepEqual(await pressed(), ['cross']);
+    assert.deepEqual(await lit(), ['bank.mood']);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); server.closeAllConnections(); server.close(); }
 });

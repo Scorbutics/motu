@@ -1,0 +1,34 @@
+# A closed pull request's lagoons, taken off the host (`motu lagoon unpublish --pr`): what native-lagoon.yml
+# published for it. Merged or not, main's own publish is what `latest` serves. Nothing published is not an error.
+name: pr-lagoon-cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+# The same group as the pull request's own publish: one still running is cancelled, or it would publish after this.
+concurrency:
+  group: native-lagoon-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unpublish:
+    # A fork's pull request has no host token, and published nothing.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Take its lagoons down
+        env:
+          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
+          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.number }}
+        # The CLI's request, without installing the repository to make it.
+        run: |
+          if [ -z "$MOTU_HOST_URL" ] || [ -z "$MOTU_HOST_TOKEN" ]; then echo "no lagoon host configured"; exit 0; fi
+          curl -fsS --retry 5 --retry-all-errors --max-time 60 -X POST -H "Authorization: Bearer $MOTU_HOST_TOKEN" \
+            "${MOTU_HOST_URL%/}/api/unpublish?repo=$REPO&pr=$PR"

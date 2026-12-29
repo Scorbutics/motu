@@ -186,3 +186,16 @@ test('a page plays a recipe on its own phone: the hub reads it in the project, a
     await hub.close();
   }
 });
+
+test('a recipe is played on the phone as it stands: its lab is not reset first, which would be a fresh install', async () => {
+  const { createLab } = await import('@motujs/lab');
+  const { listen } = await import('@motujs/lab/node');
+  const { playOnLab } = await import('../src/lib/recipes.mjs');
+  let at = 'demo';
+  const lab = createLab({ product: 'phone' }).reset(() => { at = 'fresh'; }).state('open', {}, () => {}).fact('at', 'string', () => at);
+  const { port, close } = await listen(lab, { port: 0, portFile: null });
+  try {
+    const report = await playOnLab(port, { name: 'r', enter: { state: 'open' }, steps: [{ expect: { at: 'demo' } }] });
+    assert.equal(report.exit, 0, JSON.stringify(report.flows));
+  } finally { close(); lab.close(); }
+});

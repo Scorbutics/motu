@@ -139,6 +139,18 @@ export function readSecretFrom({ cookieHeader, bearer }) {
 }
 
 /**
+ * May this request DRIVE what a tethered lagoon of this repo reaches (tether.mjs)?
+ *
+ * Its own secret, per repo and with no host-wide spelling: reading a lagoon is looking at a page, and
+ * driving one runs an app on somebody's computer. A public repo has no tethered lagoon at all, so there is
+ * nothing to drive whatever is offered.
+ */
+export function canControl(access, repo, { adminOk, controlSecret }) {
+  if (isPublic(access, repo)) return false;
+  return adminOk || secretMatches(controlSecret, access.repos?.[repo]?.controlHash);
+}
+
+/**
  * May this request INGEST for this repo?
  *
  * Deliberately narrow: an ingest token grants ONE repo and only the corpus route. It cannot publish a
@@ -168,6 +180,10 @@ export function ingestRepoOf(access, offered) {
 
 /** The cookie a reader carries once they have opened a private link. */
 export const READ_COOKIE = 'motu_read';
+/** What a driver carries (`?c=` once, on a tethered address), sent to that repo's tethered addresses only. */
+export const CONTROL_COOKIE = 'motu_control';
+/** Which browser is driving. Names nobody and opens nothing: one drives at a time. */
+export const DRIVER_COOKIE = 'motu_driver';
 
 /** Pull one cookie out of a request without a parser dependency. */
 export function cookieValue(header, name) {

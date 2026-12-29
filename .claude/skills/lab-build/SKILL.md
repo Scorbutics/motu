@@ -40,7 +40,8 @@ could load motu's adapter without a vendored copy. That report is what the adapt
 and is current (Python has no assay: you write the list). Find out whether the project has a hermetic environment (its real schema, nothing
 delivered by itself, stand-ins that can fail); without one, building it IS most of the work, and is worth
 saying before you start. Explore each failure with `lab try` before writing a sweep, and add a fact
-for whatever a swallowed failure would lose.
+for whatever a swallowed failure would lose. Work that makes several calls wants `after` (break the fifth) and
+`holds` (stop it halfway: its progress, a cancel, a second request meanwhile); both are opt-in.
 
 - **The handlers live in the PRODUCT's repository**, as NEW files. motu ships only the adapter
   (`packages/lab/adapters/ruby/motu_lab.rb`, `@motujs/lab`'s `createLab` for JS, `packages/lab/adapters/kotlin/MotuLab.kt`,
@@ -182,7 +183,7 @@ motu lab try --spawn "./Game.sh" --tcp 'enter warp {"map":5,"x":10,"y":12}' 'fir
 host:port` for one already running (needs `reset`). A windowed product runs headless under
 `xvfb-run -a -s "-screen 0 1280x720x24" …`. Allow for boot time with `--timeout <s>`.
 
-For a longer exploration, `motu lab console [<evidence>] --spawn "<cmd>" --tcp` keeps one product
+To watch and drive it by hand, `motu lab open` serves the lab as a page. For a longer exploration, `motu lab console [<evidence>] --spawn "<cmd>" --tcp` keeps one product
 running: Tab completes states, actions, facts and a typed params template, `watch` prints pushed
 facts, `expect` is judged as `lab check` judges, and `keep "<name>"` writes the session into the
 evidence once every step asserts and all of it held — YOUR assertions, typed after looking.

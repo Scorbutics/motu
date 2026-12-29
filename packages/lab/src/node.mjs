@@ -98,13 +98,31 @@ const ADAPTERS = fileURLToPath(new URL('../adapters', import.meta.url)).replace(
 /** Where motu's product adapters live (MOTU_LAB_ADAPTERS), for whatever starts a product to serve its lab. */
 export const LAB_ADAPTERS = ADAPTERS;
 
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+
 export async function spawnTcpChannel(command, args = [], { cwd, env, timeoutMs = 60000 } = {}) {
   const { mkdtempSync, readFileSync, existsSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
   const dir = mkdtempSync(join(tmpdir(), 'motu-lab-'));
   const portFile = join(dir, 'port');
-  const child = spawn(command, args, {
+  let child;
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    process.off('exit', stop);
+    for (const s of SIGNALS) process.off(s, onSignal);
+    try { process.kill(-child?.pid, 'SIGTERM'); } catch { /* gone */ }
+    rmSync(dir, { recursive: true, force: true });
+  };
+  // Its own process group also means a Ctrl-C meant for motu never reaches it: motu passes it on, then
+  // ends as it would have.
+  const onSignal = (signal) => { stop(); if (!process.listenerCount(signal)) process.kill(process.pid, signal); };
+  // Before the product starts: a signal between the two would end motu alone.
+  process.on('exit', stop);
+  for (const s of SIGNALS) process.on(s, onSignal);
+  child = spawn(command, args, {
     cwd,
     // MOTU_LAB_ADAPTERS: where motu's in-process adapters live (`ruby/motu_lab.rb`), so a product loads
     // the one that matches the motu driving it rather than a copy of its own.
@@ -118,7 +136,6 @@ export async function spawnTcpChannel(command, args = [], { cwd, env, timeoutMs 
   child.stderr.on('data', keep);
   let exited = null;
   child.on('exit', (code, signal) => { exited = signal ?? `code ${code}`; });
-  const stop = () => { try { process.kill(-child.pid, 'SIGTERM'); } catch { /* gone */ } rmSync(dir, { recursive: true, force: true }); };
   const tail = () => (log.length ? `:\n    ${log.slice(-8).join('\n    ')}` : '');
   const until = Date.now() + timeoutMs;
   while (!existsSync(portFile)) {

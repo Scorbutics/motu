@@ -24,8 +24,11 @@ export class Refuse extends Error {
  *   on what is loaded (the web lagoon: the mounted region's keys and slots) registers it here.
  * @param {(name: string) => ({ type: any, read: () => any } | null)} [o.resolveFact]  an OPEN family of
  *   facts (`render.<slot>`): a name not registered is asked of this before it is refused as unknown.
+ * @param {object | (() => object)} [o.endpoints]  the product's own addresses, `{ site: 'http://…' }` or
+ *   `{ api: { url, health } }`: motu asks them before judging. A function when a port is known only later.
+ * @param {object} [o.world]  what is real around the product here: `{ name: { is, note?, calls? } }`
  */
-export function createLab({ product, frameDriven = false, frame = null, settleDeadlineMs = 5000, pollMs = 16, onDescribe = null, resolveFact = null } = {}) {
+export function createLab({ product, frameDriven = false, frame = null, settleDeadlineMs = 5000, pollMs = 16, onDescribe = null, resolveFact = null, endpoints = null, world = null } = {}) {
   const states = new Map();
   const actions = new Map();
   const facts = new Map();
@@ -33,8 +36,8 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
   let advanceFn = null;
   const queue = [];
   const settling = [];
-  const subscriptions = new Map(); // fact -> last JSON sent
-  const peers = new Set();
+  const peers = new Set(); // each with its own `watching`: fact -> last JSON sent to it
+  const reading = new Set(); // facts whose async read a push is waiting for
   let pollTimer = null;
 
   const at = () => (frame ? { at: frame() } : {});
@@ -58,6 +61,8 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
         actions: Object.fromEntries([...actions].map(([k, a]) => [k, { params: a.params }])),
         facts: Object.fromEntries([...facts].map(([k, f]) => [k, { type: f.type, ...(f.push ? { push: true } : {}) }])),
         capabilities,
+        ...(endpoints ? { endpoints: typeof endpoints === 'function' ? endpoints() : endpoints } : {}),
+        ...(world ? { world } : {}),
       };
       readManifest(raw); // a product whose registrations are not a usable manifest finds out at startup
       return raw;
@@ -65,7 +70,8 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
 
     /** Attach a line channel (the product's end). Answers go back on the channel the request came from. */
     serve(channel) {
-      const peer = { send: (msg) => channel.send(JSON.stringify(msg)) };
+      // A handler may outlive whoever asked: an answer nobody is left to read is dropped.
+      const peer = { watching: new Map(), send: (msg) => { if (peers.has(peer)) channel.send(JSON.stringify(msg)); } };
       peers.add(peer);
       channel.onLine((line) => {
         let msg;
@@ -97,27 +103,52 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
   function checkSettling() {
     for (let i = settling.length - 1; i >= 0; i--) {
       const s = settling[i];
-      let done = false;
-      try { done = Boolean(s.until()); } catch (e) {
-        settling.splice(i, 1);
-        // What the product learns only once it runs is a refusal all the same.
-        if (e instanceof Refuse) refuse(s.peer, s.id, 'refused', e.message, e.param);
-        else refuse(s.peer, s.id, 'failed', `settled check threw: ${e.message}`);
-        continue;
-      }
-      if (done) { settling.splice(i, 1); answer(s.peer, s.id, {}); continue; }
-      if (Date.now() > s.deadline) { settling.splice(i, 1); refuse(s.peer, s.id, 'unsettled', `"${s.state}" did not settle within ${settleDeadlineMs}ms`); }
+      if (s.asking) { if (Date.now() > s.deadline) unsettled(s); continue; }
+      let done;
+      try { done = s.until(); } catch (e) { settleThrew(s, e); continue; }
+      // An async condition: a promise is not an answer, what it resolves to is.
+      if (typeof done?.then === 'function') {
+        s.asking = true;
+        done.then((v) => { s.asking = false; settleRead(s, v); }, (e) => settleThrew(s, e));
+      } else settleRead(s, done);
     }
+  }
+  /** Out of the list, once: a late async condition finds its request already answered. */
+  function unlist(s) {
+    const i = settling.indexOf(s);
+    if (i >= 0) settling.splice(i, 1);
+    return i >= 0;
+  }
+  function settleRead(s, done) {
+    if (done) { if (unlist(s)) answer(s.peer, s.id, {}); } else if (Date.now() > s.deadline) unsettled(s);
+  }
+  function settleThrew(s, e) {
+    if (!unlist(s)) return;
+    // What the product learns only once it runs is a refusal all the same.
+    if (e instanceof Refuse) refuse(s.peer, s.id, 'refused', e.message, e.param);
+    else refuse(s.peer, s.id, 'failed', `settled check threw: ${e?.message ?? e}`);
+  }
+  function unsettled(s) {
+    if (unlist(s)) refuse(s.peer, s.id, 'unsettled', `"${s.state}" did not settle within ${settleDeadlineMs}ms`);
   }
 
   function pushChanges() {
-    for (const [name, last] of subscriptions) {
+    for (const name of new Set([...peers].flatMap((p) => [...p.watching.keys()]))) {
+      if (reading.has(name)) continue;
       let value;
       try { value = factNamed(name).read(); } catch { continue; }
-      const json = JSON.stringify(value ?? null);
-      if (json === last) continue;
-      subscriptions.set(name, json);
-      for (const p of peers) p.send({ event: 'fact', fact: name, value: value ?? null, ...at() });
+      if (typeof value?.then === 'function') {
+        reading.add(name);
+        value.then((v) => push(name, v)).catch(() => {}).finally(() => reading.delete(name));
+      } else push(name, value);
+    }
+  }
+  function push(name, value) {
+    const json = JSON.stringify(value ?? null);
+    for (const p of peers) {
+      if (!p.watching.has(name) || p.watching.get(name) === json) continue;
+      p.watching.set(name, json);
+      p.send({ event: 'fact', fact: name, value: value ?? null, ...at() });
     }
   }
 
@@ -178,11 +209,11 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
         case 'subscribe': {
           const f = factNamed(msg.fact);
           if (!f) return refuse(peer, id, 'unknown-fact', `no fact "${msg.fact}"`);
-          subscriptions.set(msg.fact, JSON.stringify((await f.read()) ?? null));
+          peer.watching.set(msg.fact, JSON.stringify((await f.read()) ?? null));
           return answer(peer, id, {});
         }
         case 'unsubscribe':
-          subscriptions.delete(msg.fact);
+          peer.watching.delete(msg.fact);
           return answer(peer, id, {});
       }
     } catch (e) {

@@ -26,8 +26,8 @@ import { networkInterfaces } from 'node:os';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, APP_ROOT, paths, names, color } from '../lib/util.mjs';
-import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig } from '../lib/remote.mjs';
-import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
+import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig, prNumber, assertHostTakesPr } from '../lib/remote.mjs';
+import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, publishedNativeWeb, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
 import { gzipSync } from 'node:zlib';
 import { readChunkedBuild, manifestOf, placeAssets, contentTypeOf, sendMissingChunks, MANIFEST_TYPE } from '../lib/lagoon-bundle.mjs';
 
@@ -182,8 +182,24 @@ function publishFile(slug) {
   return resolve(REPO_ROOT, '.motu/publish', `lagoon-${slug}.html`);
 }
 
+/**
+ * A PUBLISHED LAGOON IS SEALED: it runs with nothing behind it. Baked, because its native islands would
+ * otherwise look for a renderer on the host that serves them, as a page served from the project does. The
+ * same lagoon with a machine behind it is another address, which only a host can serve (`lagoon tether`).
+ * `--live` leaves it open, for a page that drives THIS computer's renderer (a crawl, a recording): never sent.
+ */
+const sealed = (html) => `<script>window.__MOTU_SEALED__=true</script>\n${html}`;
+
 export async function lagoonPublishCommand(argv) {
   const json = !!argv.json;
+  if (argv['native-server'] !== undefined && argv['native-server'] !== false) {
+    console.error(color.red('✗ --native-server is gone: a published lagoon is sealed. To run its app on this machine, publish it to a private repo, then `motu lagoon tether`'));
+    process.exit(1);
+  }
+  if (argv.live && argv.remote) {
+    console.error(color.red('✗ --live builds a page for the renderer of this computer, and --remote publishes one, sealed: pass one'));
+    process.exit(1);
+  }
   let resolved;
   try {
     resolved = resolveTarget(argv);
@@ -211,8 +227,19 @@ export async function lagoonPublishCommand(argv) {
   // keeps the one-file upload, for a host older than the chunk protocol.
   const hostCfgEarly = loadHostConfig();
   const remoteEarly = argv.remote === true ? process.env.MOTU_HOST_URL || hostCfgEarly.url : argv.remote;
+  // --pr <n>: a pull request's build, at its own address, `latest` left where it is.
+  let pr;
+  try {
+    pr = prNumber(argv);
+    if (pr && !remoteEarly) throw new Error('--pr is a place on a lagoon host: pass --remote too');
+    if (pr) await assertHostTakesPr(remoteEarly);
+  } catch (err) {
+    if (json) console.log(JSON.stringify({ ok: false, error: err.message }, null, 2));
+    else console.error(color.red(`✗ ${err.message}`));
+    process.exit(1);
+  }
   if (remoteEarly && argv.single !== true) {
-    return publishChunked({ argv, remote: remoteEarly, entry, target, fit, slug, title, json });
+    return publishChunked({ argv, pr, remote: remoteEarly, entry, target, fit, slug, title, json });
   }
 
   if (!json) console.log(color.dim(`building ${target || 'all archipelagos'} (mock fixtures, one chunk)…`));
@@ -220,6 +247,7 @@ export async function lagoonPublishCommand(argv) {
   let page = inlineToArtifact(built, title);
   try {
     page = await withRecording(page, argv, json);
+    if (!argv.live) page = sealed(page);
   } catch (err) {
     console.error(color.red(`✗ ${err.message}`));
     process.exit(1);
@@ -236,7 +264,7 @@ export async function lagoonPublishCommand(argv) {
   // happened. uploadPublished owns the json shape for its own leg.
   const hostCfg = loadHostConfig();
   const remote = argv.remote === true ? process.env.MOTU_HOST_URL || hostCfg.url : argv.remote;
-  if (remote) return uploadPublished({ remote, token: typeof argv.token === 'string' ? argv.token : null, page, slug, title, out, bytes, json });
+  if (remote) return uploadPublished({ pr, remote, token: typeof argv.token === 'string' ? argv.token : null, page, slug, title, out, bytes, json });
 
   if (json) {
     console.log(JSON.stringify({ ok: true, file: out, title, target: target || null, fit: fit || null, bytes }, null, 2));
@@ -338,7 +366,7 @@ function declaredBrand() {
  * The manifest is also written beside the single-file artifact's stable path, so what was published
  * can be read back without the host.
  */
-async function publishChunked({ argv, remote, entry, target, fit, slug, title, json }) {
+async function publishChunked({ argv, pr, remote, entry, target, fit, slug, title, json }) {
   const url = remote === true ? null : String(remote);
   if (!url || !/^https?:\/\//.test(url)) {
     console.error(color.red('✗ --remote needs a host URL — pass one, set MOTU_HOST_URL, or put {"url","token"} in ~/.config/motu/host.json'));
@@ -362,22 +390,42 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   }
   // --native-web <dir>: the native renderer's staged web build goes with the lagoon, and its native
   // islands run the app in the viewer's browser instead of asking a renderer process (lib/native-web.mjs).
-  // Both can be DECLARED instead, in lagoon.config.json's `native` — `{ "web": "<dir, from the config
-  // file>", "server": "<url>" }` — so a publish keeps what the lagoon offers without anyone retyping
-  // it: a publish that forgot `--native-server` used to drop the renderer process silently, and the
-  // viewer's bezel lost its choice. A flag still wins; `--no-native-web` / `--no-native-server` leave
-  // the declared one out for this publish.
+  // It can be DECLARED instead, in lagoon.config.json's `native` — `{ "web": "<dir, from the config
+  // file>" }` — so a publish keeps what the lagoon offers without anyone retyping it. A flag still
+  // wins; `--no-native-web` leaves the declared one out for this publish.
   const declaredNative = readLagoonConfig()?.native ?? {};
-  // A RECORDED lagoon answers from its recording and nothing else (rendererUrl): neither the in-browser
-  // build nor a renderer process goes with it — sending a build nobody runs, or demanding it be staged,
+  // A RECORDED lagoon answers from its recording and nothing else (rendererUrl): not even the in-browser
+  // build goes with it — sending a build nobody runs, or demanding it be staged,
   // is what this skips.
   const recorded = typeof argv['native-recorded'] === 'string'
     || (argv['native-recorded'] !== false && typeof declaredNative.recorded === 'string' && existsSync(resolve(paths.lagoonDir, declaredNative.recorded)));
   let refs = {};
   let nativeWeb = null;
-  const nativeWebDir = recorded ? null : typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
+  // --keep-native-web: the page anew, on the in-browser build its `latest` already runs, for a machine
+  // that has no build of it. What changed inside the renderer since does not reach it.
+  const kept = argv['keep-native-web'] === true && !recorded;
+  if (kept && typeof argv['native-web'] === 'string') {
+    console.error(color.red('✗ --keep-native-web and --native-web <dir> are two different builds: pass one'));
+    process.exit(1);
+  }
+  const nativeWebDir = recorded || kept ? null : typeof argv['native-web'] === 'string' ? resolve(process.cwd(), argv['native-web'])
     : argv['native-web'] !== false && typeof declaredNative.web === 'string' ? resolve(paths.lagoonDir, declaredNative.web)
     : null;
+  if (kept) {
+    const from = `${url.replace(/\/+$/, '')}/${id.repo}/latest/${slug}`;
+    try {
+      // --native-page <dir>: with today's page scripts (packages/android-browser/wjasm/page) on that same engine.
+      const build = await publishedNativeWeb(from, typeof argv['native-page'] === 'string' ? resolve(process.cwd(), argv['native-page']) : null);
+      const sent = await sendNativeWeb({ base: url.replace(/\/+$/, ''), token, blobs: build.blobs });
+      if (!json) console.log(color.dim(`native web build: the one ${from} runs, ${(build.bytes / 1048576).toFixed(0)} MB, kept`));
+      refs = Object.fromEntries(build.hashes.map((h) => [`__native/${h}`, h]));
+      bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_URL__=${JSON.stringify(build.rendererUrl)}</script>\n${bundle.html}` };
+      nativeWeb = { sent: sent.sent, sentBytes: sent.sentBytes, reused: build.hashes.length - sent.sent, total: build.hashes.length, bytes: build.bytes, renderer: build.rendererUrl };
+    } catch (err) {
+      console.error(color.red(`✗ --keep-native-web: ${err.message}`));
+      process.exit(1);
+    }
+  }
   const unavailable = nativeWebDir && nativeWebUnavailable(nativeWebDir);
   if (unavailable) {
     // Staged as unavailable (the app ships native libraries): the bezel shows the in-browser renderer
@@ -402,19 +450,9 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
       process.exit(1);
     }
   }
-  // --native-server <url>: a renderer PROCESS (wss://, or a path on the lagoon host the host forwards to
-  // one) beside — or instead of — the in-browser build; the viewer picks on the phone's bezel.
-  const nativeServer = recorded ? null : typeof argv['native-server'] === 'string' ? argv['native-server']
-    : argv['native-server'] !== false && typeof declaredNative.server === 'string' ? declaredNative.server
-    : null;
-  if (nativeServer) {
-    if (!/^(wss?:\/\/|\/)/i.test(nativeServer)) {
-      const from = typeof argv['native-server'] === 'string' ? '--native-server' : 'lagoon.config.json native.server';
-      console.error(color.red(`✗ ${from}: "${nativeServer}" is neither a ws:// / wss:// address nor a path on the host`));
-      process.exit(1);
-    }
-    bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_SERVER__=${JSON.stringify(nativeServer)}</script>\n${bundle.html}` };
-  }
+  if (declaredNative.server !== undefined && !json)
+    console.log(color.yellow('  lagoon.config.json `native.server` is ignored: a published lagoon is sealed. Remove it, and see `motu lagoon tether`'));
+  bundle = { ...bundle, html: sealed(bundle.html) };
   try {
     bundle = { ...bundle, html: await withRecording(bundle.html, argv, json) };
   } catch (err) {
@@ -429,7 +467,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
 
   let res;
   try {
-    res = await uploadManifest({ url, token, repo: id.repo, slug, title, sha: id.sha, branch: id.branch, brand: declaredBrand(), bundle, manifest });
+    res = await uploadManifest({ url, token, repo: id.repo, slug, title, sha: id.sha, branch: id.branch, brand: declaredBrand(), bundle, manifest, pr });
   } catch (err) {
     if (json) {
       console.log(JSON.stringify({ ok: false, file: out, bytes, error: err.message }, null, 2));
@@ -438,11 +476,12 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
     console.error(color.red(`✗ ${err.message}`));
     return 1;
   }
-  const latest = `${res.base}${res.urls.latest}`;
+  // Where this publish is found again: the pull request's address, or the bookmark.
+  const stable = `${res.base}${pr ? res.urls.pr : res.urls.latest}`;
   const immutable = `${res.base}${res.urls.immutable}`;
   const chunks = res.chunks;
   if (json) {
-    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), ...(nativeServer ? { nativeServer } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
+    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { [pr ? 'pr' : 'latest']: stable, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
     return 0;
   }
   console.log('');
@@ -450,10 +489,9 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
     color.dim(` · sent ${chunks.sent}, ${chunks.reused} already on the host (${(res.sentBytes / 1024).toFixed(0)} kB gzipped)${res.deduped ? ' · unchanged, deduped' : ''}`));
   if (nativeWeb)
     console.log(color.dim(`  native islands run in the viewer's browser: ${(nativeWeb.bytes / 1048576).toFixed(0)} MB build, sent ${nativeWeb.sent} part(s) (${(nativeWeb.sentBytes / 1048576).toFixed(0)} MB gzipped), ${nativeWeb.reused} already on the host`));
-  if (nativeServer) console.log(color.dim(`  native islands can also run on a renderer process: ${nativeServer}${nativeWeb ? ' — the viewer picks on the bezel' : ''}`));
-  console.log(`  ${latest}   ${color.dim('(the bookmark — always current)')}`);
+  console.log(`  ${stable}   ${color.dim(pr ? `(pull request ${pr} — its newest build; \`latest\` did not move)` : '(the bookmark — always current)')}`);
   console.log(`  ${immutable}   ${color.dim('(this build, forever)')}`);
-  if (res.live)
+  if (res.live && !pr)
     console.log(color.yellow('  a live lagoon is registered for this slug — it is what the `latest` URL serves right now.\n') +
       color.yellow('  stop it (`motu lagoon serve --stop`) to see THIS build there, or use the immutable URL above.'));
   if (id.dirty) console.log(color.yellow('  working tree is dirty — the immutable URL is keyed by content, not by HEAD'));
@@ -462,7 +500,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   return 0;
 }
 
-async function uploadPublished({ remote, token: flagToken, page, slug, title, out, bytes, json }) {
+async function uploadPublished({ pr, remote, token: flagToken, page, slug, title, out, bytes, json }) {
   const url = remote === true ? null : String(remote);
   if (!url || !/^https?:\/\//.test(url)) {
     console.error(color.red('✗ --remote needs a host URL — pass one, set MOTU_HOST_URL, or put {"url","token"} in ~/.config/motu/host.json'));
@@ -480,7 +518,7 @@ async function uploadPublished({ remote, token: flagToken, page, slug, title, ou
 
   let res;
   try {
-    res = await uploadLagoon({ url, token, repo: id.repo, slug, title, sha: id.sha, branch: id.branch, brand: declaredBrand(), body: page, });
+    res = await uploadLagoon({ url, token, repo: id.repo, slug, title, sha: id.sha, branch: id.branch, brand: declaredBrand(), body: page, pr });
   } catch (err) {
     if (json) {
       console.log(JSON.stringify({ ok: false, file: out, bytes, error: err.message }, null, 2));
@@ -491,22 +529,23 @@ async function uploadPublished({ remote, token: flagToken, page, slug, title, ou
     return 1;
   }
 
-  const latest = `${res.base}${res.urls.latest}`;
+  // Where this publish is found again: the pull request's address, or the bookmark.
+  const stable = `${res.base}${pr ? res.urls.pr : res.urls.latest}`;
   const immutable = `${res.base}${res.urls.immutable}`;
   if (json) {
-    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
+    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { [pr ? 'pr' : 'latest']: stable, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
     return 0;
   }
   console.log('');
   console.log(`${color.green('✓')} ${color.bold(title)} — ${(bytes / 1024).toFixed(0)} kB` +
     color.dim(` (${(res.sentBytes / 1024).toFixed(0)} kB gzipped)${res.deduped ? ' · unchanged, deduped' : ''}`));
-  console.log(`  ${latest}   ${color.dim('(the bookmark — always current)')}`);
+  console.log(`  ${stable}   ${color.dim(pr ? `(pull request ${pr} — its newest build; \`latest\` did not move)` : '(the bookmark — always current)')}`);
   console.log(`  ${immutable}   ${color.dim('(this build, forever)')}`);
   // A LIVE LAGOON IS SERVING THAT FIRST URL, not this build. The host proxies a registered
   // `lagoon serve --watch` ahead of the store for `latest` — deliberately — so publishing mid-session
   // hands back a bookmark that shows the watcher's build. Indistinguishable from a publish that never
   // landed, until you stop it. The immutable URL is never shadowed, so point at it.
-  if (res.live)
+  if (res.live && !pr)
     console.log(color.yellow('  a live lagoon is registered for this slug — it is what the `latest` URL serves right now.\n') +
       color.yellow('  stop it (`motu lagoon serve --stop`) to see THIS build there, or use the immutable URL above.'));
   if (res.verified === null)

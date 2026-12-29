@@ -1,4 +1,5 @@
 {
+  "title": "Rooftop Inspect",
   "about": "Rooftop Inspect, a Java/XML/Fragments app, run by the shared Robolectric renderer (motu/android). Start it first: motu/android/run-renderer.sh",
     "web": "../../android/build/lagoon-web",
   "transport": "mock",
@@ -7,7 +8,6 @@
   "stations": {},
   "native": {
     "renderer": "../../android/run-renderer.sh",
-    "web": "../../android/build/lagoon-web",
-    "server": "/__motu_renderer"
+    "web": "../../android/build/lagoon-web"
   }
 }

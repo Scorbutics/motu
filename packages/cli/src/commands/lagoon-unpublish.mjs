@@ -2,7 +2,7 @@
 //
 // Without --yes nothing is removed: it says which builds would go and how much room they hold. The host's
 // own retention forgets old builds only when a repo passes its cap; this is the removal a person decides.
-import { gitIdentity, loadHostConfig } from '../lib/remote.mjs';
+import { gitIdentity, loadHostConfig, prNumber } from '../lib/remote.mjs';
 import { REPO_ROOT, color, paths } from '../lib/util.mjs';
 
 const mb = (n) => `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`;
@@ -27,8 +27,16 @@ export async function lagoonUnpublishCommand(argv) {
   if (argv.old && argv.build !== undefined) return fail(1, '--old and --build are two different removals: pass one');
   if (argv.build !== undefined && typeof argv.build !== 'string') return fail(1, '--build needs a commit or a content hash');
 
+  let pr;
   try {
-    if (!slug) {
+    pr = prNumber(argv);
+  } catch (err) {
+    return fail(1, err.message);
+  }
+  if (pr && (argv.old || argv.build !== undefined)) return fail(1, '--pr takes every build of the pull request: no --old or --build with it');
+
+  try {
+    if (!slug && !pr) {
       const res = await fetch(`${base}/api/repos`, { headers: auth });
       if (!res.ok) return fail(2, `${base} answered ${res.status}`);
       const repos = (await res.json()).repos.filter((r) => !named || r.repo === named);
@@ -42,20 +50,22 @@ export async function lagoonUnpublishCommand(argv) {
     const repo = named ?? paths.publishAs?.repo ?? gitIdentity(REPO_ROOT).repo;
     if (!repo) return fail(1, 'which repo? pass --repo <owner/name>');
     const builds = argv.old ? 'old' : argv.build ?? 'all';
-    const q = new URLSearchParams({ repo, slug: String(slug), builds, ...(argv.yes ? {} : { dryRun: '1' }) });
+    const what = pr ? { pr: String(pr), ...(slug ? { slug: String(slug) } : {}) } : { slug: String(slug), builds };
+    const q = new URLSearchParams({ repo, ...what, ...(argv.yes ? {} : { dryRun: '1' }) });
     const res = await fetch(`${base}/api/unpublish?${q}`, { method: 'POST', headers: auth });
     const body = await res.json().catch(() => null);
+    if (pr && res.status === 400 && /builds/.test(body?.error ?? '')) return fail(2, `${base} is a host from before --pr: update it first`);
     if (!body) return fail(2, `${base} answered ${res.status}: a host from before \`unpublish\`? Update it`);
     if (!res.ok) return fail(res.status >= 500 ? 2 : 1, body.error ?? `${base} answered ${res.status}`);
     if (argv.json) {
       console.log(JSON.stringify(body, null, 2));
       return 0;
     }
-    for (const r of body.removed) console.log(`  ${r.hash.slice(0, 12)}  ${r.publishedAt.slice(0, 16).replace('T', ' ')}  ${r.sha.slice(0, 10)}${r.branch ? `  ${r.branch}` : ''}`);
-    const what = `${body.removed.length} build(s) of ${repo} ${slug}, ${mb(body.bytes)} no other lagoon uses${body.kept ? `; ${body.kept} kept` : ''}`;
-    if (!body.removed.length) console.log(`nothing to remove: ${what}`);
-    else if (body.dryRun) console.log(`${color.yellow('would remove')} ${what}. ${builds === 'all' ? 'Its URLs stop working. ' : ''}Add --yes to do it.`);
-    else console.log(`${color.green('✓')} removed ${what}`);
+    for (const r of body.removed) console.log(`  ${r.hash.slice(0, 12)}  ${r.publishedAt.slice(0, 16).replace('T', ' ')}  ${r.sha.slice(0, 10)}${pr ? `  ${r.slug}` : ''}${r.branch ? `  ${r.branch}` : ''}`);
+    const said = `${body.removed.length} build(s) of ${repo} ${[pr && `pull request ${pr}`, slug].filter(Boolean).join(', ')}, ${mb(body.bytes)} no other lagoon uses${body.kept ? `; ${body.kept} kept` : ''}`;
+    if (!body.removed.length) console.log(`nothing to remove: ${said}`);
+    else if (body.dryRun) console.log(`${color.yellow('would remove')} ${said}. ${pr || builds === 'all' ? 'Its URLs stop working. ' : ''}Add --yes to do it.`);
+    else console.log(`${color.green('✓')} removed ${said}`);
     return 0;
   } catch (err) {
     return fail(2, `${base} could not be asked: ${err.message}`);

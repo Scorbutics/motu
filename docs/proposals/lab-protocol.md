@@ -513,6 +513,11 @@ ordinary declared actions. Decided on the way:
 - **`flows` may be a function**, because evidence lives where `@motujs/lab` does not resolve.
 - **JS got `listen()` and `adapters/js`**: a server's stdout is its logs, so stdio was not usable.
 
+- **`hold` / `release` rather than a verb** (2026-12-29). A first long-running product (an analysis of about ten
+  model calls) had to write its own action for "the server still answers while an import is stuck", and one
+  for "die after two answers". A whole delivery as the frame hid both, and any race between two requests.
+  They stay declared actions, opt-in like `clock`, because only the environment can keep a call waiting.
+
 First product: a payment pipeline of four chained requests, on its real schema. The sweep of its declared
 calls reached a failure its tests had not, swallowed with no retry, and the ledger of one state showed a
 write its assay declaration was missing.

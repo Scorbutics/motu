@@ -172,6 +172,99 @@ test('a Python backend: knobs, refusals, an unanswered call, and nothing before 
   assert.match(r.out, /nothing is queued/);
 });
 
+test('a Python backend stops halfway on a held call, breaks a later one, and settles', { skip: PYTHON_SKIP }, () => {
+  const CALL = '"call":"POST pay.test/charges/{id}"';
+  const r = motu('try', '--spawn', `${PYTHON_SHOP} --holds`, '--tcp', 'enter ordered {"amount":12}', `fire hold {${CALL}}`, 'fire settle', 'fire release {"times":2}', 'fire release {"times":1}', 'fire by-itself {"ends":true}', 'fire by-itself {"ends":false}',
+    'enter ordered {"amount":5}', `fire fail {${CALL},"outcome":"503","times":1,"after":1}`, 'fire settle');
+  const [, , , stopped, , released, settled, , , , skipped] = r.out.split(/^(?=enter |fire )/m);
+  assert.match(stopped, /held = \["POST pay\.test\/charges\/42"\]/, r.out);
+  assert.match(stopped, /charges = \[\]/);
+  assert.match(r.out, /refused \(refused\): fire: only 1 call\(s\) are held/);
+  assert.match(released, /order\.state = "done"/, r.out);
+  assert.match(settled, /order\.state = "over"/, r.out);
+  assert.match(skipped, /charges = \[5\]/, r.out);
+  assert.match(skipped, /faults\.unmet = \["POST/, r.out);
+});
+
+// The three adapters outside JS, each asked by two clients at once.
+const WATCHERS = { ruby: [!HAS_RUBY && 'no ruby', 'ruby', 'game.rb'], python: [PYTHON_SKIP, 'python3', 'game.py'] };
+for (const [runtime, [skip, bin, file]] of Object.entries(WATCHERS)) {
+  test(`${runtime}: each client watches for itself`, { skip }, async () => {
+    const { LabClient } = await import('@motujs/lab');
+    const { spawnTcpChannel, connectChannel } = await import('@motujs/lab/node');
+    const channel = await spawnTcpChannel(bin, [join(FIXTURES, file)]);
+    const [a, b] = [new LabClient(channel), new LabClient(await connectChannel('127.0.0.1', channel.port))];
+    const got = { a: [], b: [] };
+    a.onEvent((e) => got.a.push(e.value));
+    b.onEvent((e) => got.b.push(e.value));
+    try {
+      await a.subscribe('map.id');
+      await b.subscribe('map.id');
+      await b.unsubscribe('map.id');
+      await a.enter('warp', { map: 5, x: 1, y: 1 });
+      for (let i = 0; i < 40 && !got.a.length; i++) await new Promise((r) => setTimeout(r, 25));
+      assert.equal(got.a.at(-1), 5);
+      assert.deepEqual(got.b, []);
+    } finally { b.close(); a.close(); }
+  });
+}
+
+test('describe, health, check and console say whether the product answers, and what is real around it', { skip: PYTHON_SKIP }, () => {
+  // Port 9 (discard): nothing listens there.
+  const down = `${PYTHON_SHOP} --site=http://127.0.0.1:9/`;
+  const described = motu('describe', '--spawn', down, '--tcp');
+  assert.equal(described.code, 0, described.out);
+  assert.match(described.out, /Orders +replaced +in memory/);
+  assert.match(described.out, /Payments +mocked +POST pay\.test/);
+  assert.match(described.out, /✗ site http:\/\/127\.0\.0\.1:9\//);
+  assert.equal(motu('health', '--spawn', down, '--tcp').code, 2);
+  const none = motu('health', '--spawn', PYTHON_SHOP, '--tcp');
+  assert.equal(none.code, 2, 'nothing asked is not a pass');
+  assert.match(none.out, /declares no `endpoints`/);
+  const ev = shopSweep();
+  const checked = motu('check', ev, '--spawn', down, '--tcp', '--no-mutate');
+  assert.equal(checked.code, 2, checked.out);
+  const cached = JSON.parse(readFileSync(join(dirname(ev), 'shop-py.manifest.generated.json'), 'utf8'));
+  assert.deepEqual([cached.endpoints, cached.world.Mail.is], [undefined, 'mocked'], 'a port is not committed, what is mocked is');
+  const session = spawnSync(process.execPath, [CLI, 'lab', 'console', '--spawn', down, '--tcp'], { input: 'health\nworld\nquit\n', encoding: 'utf8', timeout: 30000 });
+  assert.equal(session.stdout.match(/Payments/g).length, 2, session.stdout);
+  assert.equal(session.stdout.match(/site http/g).length, 2, session.stdout);
+});
+
+test('--timeout holds for --connect too, and must be a number of seconds', { skip: PYTHON_SKIP }, async () => {
+  const { spawnTcpChannel } = await import('@motujs/lab/node');
+  const channel = await spawnTcpChannel('python3', [join(FIXTURES, 'shop.py'), '--holds']);
+  try {
+    const steps = ['enter ordered {"amount":1}', 'fire by-itself {"ends":false}'];
+    const short = motu('try', '--connect', `127.0.0.1:${channel.port}`, '--timeout', '1', ...steps);
+    assert.equal(short.code, 2, short.out);
+    assert.match(short.out, /no answer within 1000ms/);
+    assert.match(motu('try', '--connect', `127.0.0.1:${channel.port}`, '--timeout', '9', ...steps).out, /did not settle within 3s/);
+    assert.match(motu('try', '--connect', '127.0.0.1:1', '--timeout', 'soon').out, /--timeout wants seconds/);
+  } finally { channel.close(); }
+});
+
+test('motu interrupted stops the product it started', { skip: PYTHON_SKIP }, async () => {
+  const { spawn } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 'motu-int-'));
+  const pidFile = join(dir, 'pid');
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  const until = async (ok) => { for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 50)); return ok(); };
+  try {
+    for (const signal of ['SIGINT', 'SIGTERM']) {
+      rmSync(pidFile, { force: true });
+      const run = spawn(process.execPath, [CLI, 'lab', 'try', '--tcp', '--spawn', `sh -c 'echo $$ > ${pidFile}; exec sleep 60'`], { stdio: 'ignore' });
+      const ended = new Promise((r) => run.once('exit', (_code, s) => r(s)));
+      assert.ok(await until(() => existsSync(pidFile) && readFileSync(pidFile, 'utf8').trim()));
+      const pid = Number(readFileSync(pidFile, 'utf8'));
+      assert.ok(alive(pid));
+      run.kill(signal);
+      assert.equal(await ended, signal, 'and ends as that signal ends a process');
+      assert.ok(await until(() => !alive(pid)), `the product outlived ${signal}`);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('a Python product without reset, driven over --connect: a second flow could not run (exit 2)', { skip: PYTHON_SKIP }, async () => {
   const { spawn } = await import('node:child_process');
   const dir = mkdtempSync(join(tmpdir(), 'motu-py-'));
@@ -338,4 +431,58 @@ test('evidence may export `flows` as a function, which is handed what builds the
   };\n`;
   assert.equal(motu('check', scratchEvidence(flow(12)), '--no-mutate', '--spawn', GAME).code, 0);
   assert.equal(motu('check', scratchEvidence(flow(13)), '--no-mutate', '--spawn', GAME).code, 1);
+});
+
+test('a served backend: nothing to deliver, `settle` waits for what started by itself, and a call nobody answers is read, not thrown', { skip: PYTHON_SKIP }, () => {
+  const r = motu('try', '--spawn', `${PYTHON_SHOP} --served --reaches`, '--tcp', 'enter ordered {"amount":12}', 'fire settle');
+  assert.equal(r.code, 0, r.out);
+  const settled = r.out.slice(r.out.indexOf('fire settle'));
+  assert.match(settled, /order\.state = "done"/);
+  assert.match(settled, /calls\.received = \[\{"call":"GET nobody\.test\/secret","answer":"unanswered"\},\{"call":"POST pay\.test\/charges\/42","answer":"200"\}/);
+  assert.doesNotMatch(r.out, /queue|deliveries/);
+  assert.match(motu('try', '--spawn', `${PYTHON_SHOP} --served`, '--tcp', 'enter ordered {"amount":1}', 'fire deliver {"copies":1}').out, /refused/);
+});
+
+test('open: the page drives the product, for this computer and for the page it served only', async () => {
+  const { serveLab } = await import('../src/commands/lab/open.mjs');
+  const { LabClient } = await import('@motujs/lab');
+  const { spawnChannel } = await import('@motujs/lab/node');
+  const flow = (x, seen) => ({ enter: { state: 'warp', params: { map: 5, x, y: 12 } }, steps: [{ expect: { 'player.position': { x: seen, y: 12 } } }] });
+  let opened = 0;
+  let client;
+  const lab = await serveLab({
+    open: async () => { opened++; client = new LabClient(spawnChannel(process.execPath, [join(FIXTURES, 'game.mjs')])); return client; },
+    flows: { lands: flow(10, 10), 'does not': flow(10, 11) },
+  });
+  try {
+    const page = await (await fetch(lab.url)).text();
+    const secret = /"secret":"([\w-]+)"/.exec(page)[1];
+    const ask = async (path, body, headers = { 'x-motu-lab': secret }) => {
+      const r = await fetch(new URL(path, lab.url), { headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+      return { status: r.status, ...(await r.json()) };
+    };
+    assert.equal((await ask('view', null, {})).status, 403);
+    assert.equal((await ask('act', { verb: 'reset' }, { 'x-motu-lab': 'guess' })).status, 403);
+    // A name of another site pointed at this address: fetch cannot forge Host, a plain request can.
+    const { request } = await import('node:http');
+    const elsewhere = await new Promise((done) => request(lab.url, { headers: { host: 'evil.example' } }, (res) => { res.resume(); done(res.statusCode); }).end());
+    assert.equal(elsewhere, 403);
+    assert.equal(opened, 0, 'none of them reached the product');
+
+    assert.deepEqual(await ask('act', { verb: 'enter', name: 'warp', params: { map: 5, x: 3, y: 4 } }), { status: 200, ok: true });
+    const view = await ask('view');
+    assert.deepEqual(view.facts['player.position'], { value: { x: 3, y: 4 } });
+    assert.deepEqual(view.flows.map((f) => f.name), ['lands', 'does not']);
+    assert.match((await ask('act', { verb: 'enter', name: 'warp', params: { map: 5 } })).error, /x/);
+    assert.match((await ask('act', { verb: 'describe' })).error, /not something/);
+    assert.deepEqual((await ask('act', { play: 'lands' })).played, 'held');
+    const wrong = await ask('act', { play: 'does not' });
+    assert.equal(wrong.played, 'failed');
+    assert.match(wrong.why.join(), /player\.position.*11/);
+    assert.equal(opened, 1, 'a replay uses the page\'s own connection');
+    client.close();
+    await ask('view');
+    assert.equal((await ask('view')).status, 200, 'the product started again is found again');
+    assert.equal(opened, 2);
+  } finally { await lab.close(); }
 });

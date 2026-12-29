@@ -772,6 +772,7 @@ class MotuRenderer {
             soften(v.foreground)
             if (v is android.widget.CompoundButton) soften(v.buttonDrawable)
             if (v is android.widget.ImageView) soften(v.drawable)
+            if (v is android.widget.AbsListView) soften(v.selector) // a list's pressed row: drawn by the list, no view's background
             if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
         walk(root)
@@ -1258,7 +1259,7 @@ class MotuRenderer {
         s.ticks++
         val (out, surface, sync) = try {
             // The app's navigation in the last tick (a click its time delivered) is followed first.
-            if (appInFront) app.followIfPending()
+            if (appInFront) app.followIfPending(moving = live?.animating ?: false)
             liveFrame(-1, JSONObject().put("dtMs", dt).put("wake", waking))
         } catch (e: Throwable) {
             println("motu: a streamed frame failed (${e.javaClass.simpleName}: ${e.message}); the stream stops")
@@ -1302,7 +1303,7 @@ class MotuRenderer {
 
     private fun tick(seq: Int, m: JSONObject): JSONObject {
         val started = System.nanoTime()
-        if (appInFront) app.followIfPending()
+        if (appInFront) app.followIfPending(moving = live?.animating ?: false)
         val (out, surface, sync) = liveFrame(seq, m)
         if (appInFront && seq >= 0 && m.optBoolean("news", true)) app.news(moving = finger.held || out.optBoolean("animating"))?.let { out.put("app", it) }
         if (sync == -1) return out.put("frame", "none").put("ms", (System.nanoTime() - started) / 1_000_000) // the page keeps what it shows
@@ -1390,6 +1391,9 @@ class MotuRenderer {
         // rather than ticking a rest period through for a result that cannot come. A SurfaceView's
         // producer keeps a wake, so such a page is never idle.
         if (!surface.animating && !settling && wake == null && !finger.held && !appThreadsBusy()) out.put("idle", true)
+        // A screen the app has started is still to come (the press that opened it plays first): the frames go on,
+        // and the page is told, since the one that makes that screen is a long one.
+        if (appInFront && app.opening) { out.put("opening", true).put("animating", true); out.remove("idle") }
         out.put("keyboard", keyboard.wanted(view)) // the app asked for a keyboard: the page shows its own
         if (benchKind == "text") out.put("text", FrameBench.text)
         if (benchKind == "timer") out.put("timer", JSONObject().put("delay", FrameBench.delayTicks).put("handler", FrameBench.handlerTicks))

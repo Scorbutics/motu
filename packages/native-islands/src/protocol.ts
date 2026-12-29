@@ -14,6 +14,8 @@ export interface SemanticsNode {
   selected?: boolean | null;
   /** A toggle's state (a checkbox, a switch), when it has one: Compose's `ToggleableState`. */
   checked?: 'on' | 'off' | 'indeterminate' | null;
+  /** A text field a person can type in, when the renderer says so (a View one has the role `TextField`). */
+  editable?: boolean;
   /** [left, top, width, height] in device pixels, relative to the slot. */
   bounds: [number, number, number, number];
 }
@@ -134,6 +136,8 @@ export interface NativeBoot {
   failed?: string;
   /** What has come down the wire so far (an in-browser renderer's count), and the rate of late, bytes/s. */
   bytes?: number;
+  /** How much there is to load in all, when the renderer knows: a whole download, never a part of one. */
+  total?: number;
   rate?: number;
   /** How busy the in-browser renderer's thread was over the last second (0–1): the CPU's share of the wait. */
   cpu?: number;

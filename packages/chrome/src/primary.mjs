@@ -202,6 +202,43 @@ export function normalisePrimary(hex, opts = {}) {
 }
 
 /**
+ * The primary of an app that shows its colour in an IMAGE: a phone app, by its icon. Its lagoon has no
+ * page of the app's own to read; the app is a picture on a canvas, and a screen of it is mostly white.
+ *
+ * ONLY A CLEAR IDENTITY. A quarter of the icon in colour, and half of that colour one hue; a grey icon, or
+ * one of every colour, is null and the chrome stays motu's. Unlike a page's, a grey answer is not one here:
+ * a black icon on white says nothing of the app.
+ */
+export function primaryOfIcon(data) {
+  const found = dominantPrimary(data);
+  if (!found || found.neutral || found.chromaticFraction < 0.25) return null;
+  const { h } = rgbToHsl(...parseHex(found.hex));
+  let coloured = 0, near = 0;
+  for (let i = 0; i + 3 < data.length; i += 4) {
+    if (data[i + 3] < 200) continue;
+    const p = rgbToHsl(data[i], data[i + 1], data[i + 2]);
+    if (p.s < 0.18 || p.l < 0.08 || p.l > 0.95) continue;
+    coloured++;
+    const off = Math.abs(p.h - h) % 360;
+    if (Math.min(off, 360 - off) <= 30) near++;
+  }
+  return near >= coloured / 2 ? { ...underWhite(found.hex), raw: found.hex, chromaticFraction: found.chromaticFraction } : null;
+}
+
+/**
+ * An app's colour, dark enough for WHITE BODY TEXT (4.5:1). The shell around a phone writes white at 13 to
+ * 16 px on it, so 3:1 will not do, and a yellow app gets a deep amber shell rather than one with black words.
+ */
+export function underWhite(hex) {
+  const usual = normalisePrimary(hex);
+  if (!usual) return null;
+  let rgb = parseHex(usual.primary);
+  const { h, s, l } = rgbToHsl(...rgb);
+  for (let light = l; contrastRatio(rgb, [255, 255, 255]) < 4.5 && light > 0.1; light -= 0.01) rgb = hslToRgb(h, s, light);
+  return { primary: hexOf(...rgb), onPrimary: '#ffffff', neutral: false };
+}
+
+/**
  * The CSS custom properties a detected primary should set.
  *
  * The SAME RAMP applyMotuChrome builds, expressed as data so a page that has no access to

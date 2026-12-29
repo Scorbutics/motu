@@ -85,7 +85,9 @@ and its own facts; everything generic is already there:
 | `fail {call, outcome, times}` | what a third party does next: `unreachable`, `reply-lost` (it took effect, we never heard), or a status |
 | `advance(n)`, `deliver {copies}`, `settle`, `settle-duplicated {copies}` | when queued requests arrive, and how often at once |
 | `tick {job}`, `elapse {minutes}` | a scheduled job; time passing, when the environment can move it |
-| `queue`, `deliveries`, `faults.unmet` | facts about the above |
+| `hold {call, after?}`, `release {times?}` | with `holds`: a call kept waiting, so its delivery stops halfway |
+| `queue`, `deliveries`, `faults.unmet`, `held` | facts about the above |
+| `calls.received` | with `served`: each call that arrived, and what it was answered |
 | `effects.writes`, `effects.calls` | what the operations touched since the state was entered |
 
 **The knobs come from assay.** `call` is an enum of the third-party calls `.assay/operations.json` declares
@@ -121,6 +123,23 @@ same lab: same names, so the same sweep and evidence. assay has no Python seam, 
 facts and no gate, and the declaration is one you write (`operations.<name>.calls`). Only `undeclared` keeps
 it honest. The environment is synchronous; its methods are listed at the top of the file.
 
+**Stopping halfway.** A delivery normally runs from end to end, so nothing shows what it looks like in the
+middle, and nothing else can happen meanwhile. With `holds: true`, `hold` keeps every matching call waiting
+(after the first `after` of them): `settle`, `deliver` and `advance` then answer once everything started is
+over *or waits on a held call*, and the fact `held` lists those calls. Read the progress, cancel, send a
+second request, choose a `fail` for the waiting call, then `release` one answer (`{"times": 1}`) or all of
+them, which also stops holding. The environment adds `hold`, `release` and `held`; when one delivery makes
+several calls at once, also `busy`. In Python it adds `start` and `busy` as well: see the top of the file.
+
+**Which call fails.** With `after: true`, `fail` takes `after`: how many matching calls go through first.
+`{"times": 1, "after": 4}` breaks the fifth. The environment's `fail` receives it as a fourth argument.
+
+**Work that goes on by itself**, as on a server running in real time: a state's or an action's handler gets
+`settled` last (`(params, env, { settled })`; in Python, a handler that takes one more parameter gets
+`ctx`), as in any lab. `settleDeadlineMs` (`settle_deadline` in Python) bounds it, 30 s by default. Give
+motu a longer `--timeout` than that, or the wire gives up first. A Python product with a loop of its own
+calls `backend.listen()` once and `backend.frame()` in the loop, instead of `serve()`.
+
 **A process that dies** is one more outcome, `killed`, which an environment opts into by passing
 `outcomes: [...OUTCOMES, KILLED]`. Nothing after the call may run, `finally` included, and open transactions
 roll back. Offer it when work outlives its request: that is what a redeploy does to it. In one process, stop
@@ -147,6 +166,10 @@ Each flow also expects `faults.unmet: []`, so a call the scenario never makes fa
 with a reason. `known` pins an unfixed defect to what really happens; fixing it breaks the flow. Run a
 sweep with `--no-mutate`: it already varies the input.
 
+It breaks the FIRST call that matches. When a scenario makes the same call several times, `after: [0, 4]` also
+breaks the fifth (`after: { 'POST …': [0, 4] }` for that call only), in a lab that declares `after`. A
+position the scenario never reaches fails on `faults.unmet`.
+
 It breaks ONE call at a time and compares only the facts in `expect`. A failure the operation swallows
 holds unless a fact shows what was lost, so look at the flows that recovered with no retry.
 
@@ -157,6 +180,41 @@ faults are chosen from outside, one at a time, by an agent or a person who has n
 That pays for multi-step flows with money or mail at the end. For an operation that reads and answers,
 write the test.
 
+### Served to a browser
+
+With `served: true` the product is up for a person to use, and its operations start by themselves. There is then
+no `queue`, `deliver` or `advance`; `settle` waits until the environment's `busy()` is false, and `received()`
+gives `calls.received`. A call nothing here answers is `"unanswered"` in that list, not a failed step: a click may
+have made it before the step. `motu lab open` is the page for it.
+
+Run the product in a process of its own when you can. Entering a state then starts it on fresh data, `killed` is a
+real stop, and `reset` must put it back up, or every check after it is could-not-run.
+
+## Is it there, and what is real
+
+Two optional parts of the manifest, given to `createLab`, `createBackendLab`, or the Python `Lab` / `BackendLab`:
+
+```js
+endpoints: { site: 'http://127.0.0.1:3001', api: { url: 'http://127.0.0.1:8000', health: 'http://127.0.0.1:8000/health' } },
+world: {
+  Payments: { is: 'mocked', calls: ['POST pay.test/charges'] },
+  Database: { is: 'replaced', note: 'SQLite; PostgreSQL in production' },
+},
+```
+
+**`endpoints`** are the product's own addresses, when it is served. The lab has its own socket, so it can answer
+while the site is down, and every fact would then read as the product being wrong. `motu lab check` asks each
+address before every run and again after a flow that fails: one that does not answer is exit 2, not 1. Below
+400 is up. `motu lab health` asks once. Announce the lab only when the addresses answer (`listen()` last), and
+pass a function when a port is known late. They are left out of the cached manifest, since a port changes.
+
+**`world`** says what each part of the surroundings is: `real` (what production runs), `replaced` (a real thing,
+not production's), `mocked` (a stand-in answers) or `off`. In a backend's lab each declared call must be under
+one entry's `calls`, so the list cannot leave one out. It is kept in the cached manifest: a part going from
+real to mocked shows in review. The rest is the product's word, as facts are.
+
+The Ruby and Kotlin adapters do not send either yet.
+
 ## Transport
 
 JSON messages, one per line, each with an `id` the answer echoes:
@@ -165,7 +223,10 @@ JSON messages, one per line, each with an `id` the answer echoes:
 - `--spawn "<cmd>" --tcp`: for a product that owns its stdio (a game's terminal, a Gradle run). The
   adapter listens on `MOTU_LAB_PORT` (0: any port) and writes the port it got to `MOTU_LAB_PORT_FILE`.
   `--timeout <s>` bounds the start; a Gradle-started renderer needs several minutes the first time.
-- `--connect host:port`: a product already listening. Runs reuse it, so it must declare `reset`.
+  Interrupting motu stops the product too.
+- `--connect host:port`: a product already listening. Runs reuse it, so it must declare `reset`, which is
+  used before the first flow too: someone may have been using it. Closing motu leaves it running.
+- With each of them, `--timeout <s>` is also how long one answer may take (10 s; 60 s with `--tcp`).
 - In-process: the Kotlin adapter's `submit(line, reply)` queues a request as if it came over a socket,
   answered in the product's frame. The Android renderer uses it to pass on a page's lab requests (NRP
   `lab`, [16 — Android](16-android.md#the-lab-on-android)) without a second connection.
@@ -228,9 +289,11 @@ repair).
 
 | | |
 |---|---|
-| `motu lab describe` | the manifest; `--write <evidence>` refreshes the cached copy |
+| `motu lab describe` | the manifest, what is real, and whether its addresses answer; `--write <evidence>` refreshes the cached copy |
+| `motu lab health` | do the product's own addresses answer: 0 all do, 2 one does not, or it declares none |
 | `motu lab try … [step…]` | explore: `enter <state> [json]`, `fire <action> [json]`, `advance <n>`. After each step every fact is read and what moved is shown. Assertions stay yours to write. |
 | `motu lab check <evidence>` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product) |
+| `motu lab open [<evidence>]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay. `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
 | `motu lab console [<evidence>]` | a session from the manifest: Tab completion, `watch` for pushed facts, `expect`, and `keep "<name>"`, which writes the flow into the evidence only when every step asserts something and all of it held |
 | `motu lab probe --spawn "<cmd>"` | what channels a product already has, read from its system calls (strace), for the survey before writing a lab |
 

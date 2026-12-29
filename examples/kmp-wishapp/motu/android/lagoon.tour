@@ -1,0 +1,17 @@
+# What the lagoon's in-browser snapshot is warmed on (packages/android-browser/wjasm/robo/lagoon.sh; the steps are
+# robo/tour.js's): the islands and a person's visit, recorded from the lagoon's page, then the phone turned both ways, so that the
+# first turn waits for no code.
+app ru.vitaliy.belyaev.wishapp.debug
+display 412x795
+recording ../../../../packages/android-browser/wjasm/robo/warm-wishapp.nrp
+
+turn 412x795
+turn 795x412
+turn 412x795
+
+# Beyond the snapshot: the other sizes the lagoon's setup sheet offers, sent to the page in the background.
+snapshot
+turn 360x640
+turn 800x1280
+turn 1280x800
+turn 412x795

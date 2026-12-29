@@ -211,27 +211,32 @@ function block(text, at) {
  * no renderer, no build, or not exactly one application module: there is then nothing to hold it to.
  */
 export function nativeAppId(lagoonDir) {
-  const script = declaredRendererScript(lagoonDir);
-  const root = script && rendererBuildRoot(lagoonDir, script);
-  if (!root) return null;
   const ids = new Set();
-  let modules;
-  try {
-    modules = readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && !SKIP_DIRS.has(e.name));
-  } catch {
-    return null;
-  }
-  for (const m of modules) {
-    for (const name of ['build.gradle', 'build.gradle.kts']) {
-      const file = resolve(root, m.name, name);
-      if (!existsSync(file)) continue;
-      const text = readFileSync(file, 'utf8');
-      if (!/com\.android\.application|android\.application|androidApplication/.test(text)) continue;
-      const id = /\bapplicationId\s*(?:=\s*)?["']([\w.]+)["']/.exec(text) ?? /\bnamespace\s*(?:=\s*)?["']([\w.]+)["']/.exec(text);
-      if (id) ids.add(id[1] + debugSuffix(text));
-    }
+  for (const module of androidAppModules(lagoonDir)) {
+    const text = readFileSync(moduleBuild(module), 'utf8');
+    const id = /\bapplicationId\s*(?:=\s*)?["']([\w.]+)["']/.exec(text) ?? /\bnamespace\s*(?:=\s*)?["']([\w.]+)["']/.exec(text);
+    if (id) ids.add(id[1] + debugSuffix(text));
   }
   return ids.size === 1 ? [...ids][0] : null;
+}
+
+const moduleBuild = (dir) => ['build.gradle', 'build.gradle.kts'].map((n) => resolve(dir, n)).find((f) => existsSync(f));
+
+/** The application modules of the Gradle build the declared renderer runs: their folders. */
+export function androidAppModules(lagoonDir) {
+  const script = declaredRendererScript(lagoonDir);
+  const root = script && rendererBuildRoot(lagoonDir, script);
+  if (!root) return [];
+  let modules;
+  try {
+    modules = readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && !SKIP_DIRS.has(e.name)).map((e) => resolve(root, e.name));
+  } catch {
+    return [];
+  }
+  return modules.filter((m) => {
+    const file = moduleBuild(m);
+    return file && /com\.android\.application|android\.application|androidApplication/.test(readFileSync(file, 'utf8'));
+  });
 }
 
 /**

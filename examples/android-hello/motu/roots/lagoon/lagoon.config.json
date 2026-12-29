@@ -1,4 +1,5 @@
 {
+  "title": "Settle",
   "about": "The Android example app's islands, rendered by its own Compose code in a Robolectric renderer (motu/android). Start the renderer first: motu/android/run-renderer.sh",
   "transport": "mock",
   "defaultTheme": "motu",
@@ -6,7 +7,6 @@
   "stations": {},
   "native": {
     "renderer": "../../android/run-renderer.sh",
-    "web": "../../android/build/lagoon-web",
-    "server": "/__motu_renderer"
+    "web": "../../android/build/lagoon-web"
   }
 }

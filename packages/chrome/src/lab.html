@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f5f2; --card: #fff; --ink: #1d1c1a; --soft: #6a665f; --line: #dedad2; --accent: #1f5f8b;
+  --real: #1e6b3c; --replaced: #8a5a00; --mocked: #7a3aa0; --off: #6a665f; --bad: #b3261e; --moved: #fff3c4; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #201f1d; --ink: #ece9e3; --soft: #a09b92; --line: #37352f; --accent: #7db8e0;
+  --real: #7fcf9b; --replaced: #e3b25a; --mocked: #cfa0ee; --off: #a09b92; --bad: #ff8a80; --moved: #4a3f12; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+.band { background: #7a3b00; color: #fff; padding: 7px 20px; font-weight: 600; font-size: 13px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 18px; margin: 0; }
+h2 { font-size: 13px; margin: 0 0 10px; color: var(--soft); font-weight: 600; }
+.grow { flex: 1; }
+a { color: var(--accent); }
+.up::before, .down::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--real); }
+.down::before { background: var(--bad); }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 16px; padding: 16px 20px 40px; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+.col { display: grid; gap: 16px; min-width: 0; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.part { padding: 10px 0; border-top: 1px solid var(--line); }
+.part:first-of-type { border-top: 0; padding-top: 0; }
+.head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.kind { font-size: 12px; font-weight: 700; min-width: 62px; }
+.kind[data-is=real] { color: var(--real); } .kind[data-is=replaced] { color: var(--replaced); }
+.kind[data-is=mocked] { color: var(--mocked); } .kind[data-is=off] { color: var(--off); }
+.note { color: var(--soft); font-size: 13px; }
+.call { margin: 8px 0 0 72px; }
+@media (max-width: 600px) { .call { margin-left: 0; } }
+code, pre { font: 12px/1.45 ui-monospace, monospace; overflow-wrap: anywhere; white-space: pre-wrap; margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; margin-top: 6px; }
+#states { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: end; }
+#states .verb { padding: 0; border: 0; }
+#states .row, .knobs .row { margin: 0; }
+.knobs { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 6px; }
+.waiting { background: var(--moved); margin: 0 -16px; padding: 10px 16px; }
+.verb { padding: 8px 0; border-top: 1px solid var(--line); }
+.verb:first-of-type { border-top: 0; }
+label { display: grid; gap: 2px; font-size: 12px; color: var(--soft); }
+input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; max-width: 220px; }
+input[type=number] { width: 76px; }
+button { font: inherit; font-weight: 600; color: var(--accent); background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 4px 11px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.now { background: var(--accent); color: var(--card); border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.answers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.answer { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.answer.bad, .bad { color: var(--bad); } .answer.bad { border-color: var(--bad); }
+.answer.held { color: var(--replaced); border-color: var(--replaced); }
+table { width: 100%; border-collapse: collapse; }
+td { border-top: 1px solid var(--line); padding: 5px 6px 5px 0; vertical-align: top; }
+tr:first-child td { border-top: 0; }
+td:first-child { color: var(--soft); width: 38%; overflow-wrap: anywhere; }
+tr.moved td:last-child { background: var(--moved); }
+#log li { margin: 2px 0; overflow-wrap: anywhere; } #log { margin: 0; padding-left: 20px; max-height: 220px; overflow: auto; }
+</style>
+<div class="band" id="band">Tethered lagoon: opening…</div>
+<header><h1 id="product">Lab</h1><span id="health"></span><span class="grow"></span><span id="state" class="note" role="status"></span></header>
+<main>
+  <div class="col">
+    <section><h2>Put the product in a state</h2><div id="states"></div></section>
+    <section id="world-box"><h2>What is real, and what is not</h2><div id="world"></div></section>
+    <section><h2>Actions</h2><div id="actions"></div></section>
+  </div>
+  <div class="col">
+    <section><h2>What the product says</h2><table><tbody id="facts"></tbody></table></section>
+    <section id="flows-box" hidden><h2>Saved flows</h2><div id="flows"></div></section>
+    <section><h2>Done from this page</h2><ol id="log"></ol><div class="row"><button id="copy" type="button" disabled>Copy as a flow</button></div></section>
+  </div>
+</main>
+<script>
+const { at: AT, secret: SECRET, until: UNTIL } = __MOTU_LAB__;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const ask = async (path, body) => {
+  const r = await fetch(AT + path, { method: body ? 'POST' : 'GET', headers: { 'x-motu-lab': SECRET }, body: body && JSON.stringify(body) });
+  const said = await r.json();
+  if (!r.ok) throw new Error(said.error);
+  return said;
+};
+// The generic knobs of a backend's stand-ins: shown beside the call they act on, not among the actions.
+const KNOBS = ['fail', 'hold', 'release'];
+const SHOWN = ['calls.received', 'held', 'faults.unmet'];
+let drawn = null, busy = false, session = [], last = {}, answersOf = new Map(), heldBox = null;
+
+const optional = (t) => (typeof t === 'string' && t.endsWith('?')) || (t && typeof t === 'object' && 'optional' in t);
+/** A field for one declared param: `[element, read()]`. */
+function field(name, type) {
+  const label = el('label', '', name + (optional(type) ? ' (optional)' : ''));
+  const inner = type && typeof type === 'object' && 'optional' in type ? type.optional : type;
+  const choices = Array.isArray(inner) ? inner : /^bool\??$/.test(inner) ? [true, false] : null;
+  if (choices) {
+    const s = el('select');
+    if (optional(type)) s.append(new Option('', ''));
+    choices.forEach((c) => s.append(new Option(String(c), String(c))));
+    label.append(s);
+    return [label, () => (s.value === '' ? undefined : choices.find((c) => String(c) === s.value))];
+  }
+  const i = el('input');
+  const number = typeof inner === 'string' && /^(int|number)\??$/.test(inner);
+  i.type = number ? 'number' : 'text';
+  if (number) i.step = /^int/.test(inner) ? '1' : 'any';
+  if (typeof inner !== 'string') i.placeholder = 'JSON';
+  label.append(i);
+  return [label, () => (i.value === '' ? undefined : number ? Number(i.value) : typeof inner === 'string' ? i.value : JSON.parse(i.value))];
+}
+/** Fields and a button. `fixed` params are given, not asked. */
+function form(verb, name, params, text, fixed = {}, preset = {}) {
+  const row = el('div', 'row');
+  const reads = [];
+  for (const [p, t] of Object.entries(params ?? {})) {
+    if (p in fixed) continue;
+    const [e, read] = field(p, t);
+    if (p in preset) e.querySelector('input,select').value = preset[p];
+    row.append(e);
+    reads.push([p, read]);
+  }
+  const b = el('button', '', text);
+  b.type = 'button';
+  b.addEventListener('click', () => {
+    const given = { ...fixed };
+    try { for (const [p, read] of reads) { const v = read(); if (v !== undefined) given[p] = v; } } catch { return tell('not JSON', true); }
+    act({ verb, name, params: given });
+  });
+  row.append(b);
+  return row;
+}
+/** An address of the product's: a link, unless it is of a computer this page is not on. */
+const link = (url, text) => {
+  if (UNTIL && /^https?:\/\/(localhost|127\.|\[::1\])/.test(url)) return el('span', '', text);
+  const a = el('a', '', text);
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  return a;
+};
+const tell = (text, bad) => { $('state').textContent = text; $('state').classList.toggle('bad', !!bad); };
+
+async function act(step) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll('main button').forEach((b) => { if (!b.closest('[data-free]')) b.disabled = true; });
+  const label = step.play !== undefined ? 'replay ' + step.play : step.verb + ' ' + (step.name ?? '') + (Object.keys(step.params ?? {}).length ? ' ' + JSON.stringify(step.params) : '');
+  tell(label + '…');
+  const line = el('li', '', label);
+  $('log').append(line);
+  try {
+    const said = await ask('act', step);
+    if (said.error) { line.append(el('span', 'bad', ' — ' + said.error)); tell(said.error, true); }
+    else if (said.played) { const ok = said.played === 'held'; line.append(el('span', ok ? '' : 'bad', ok ? ' — held' : ' — ' + said.played + ': ' + said.why.join('; '))); tell(ok ? 'It held' : 'It did not hold', !ok); session = []; }
+    else {
+      tell('Done');
+      if (step.verb === 'enter') { session = [step]; document.querySelectorAll('#states button').forEach((b) => b.classList.toggle('now', b.dataset.name === step.name)); }
+      else if (session.length) session.push(step);
+    }
+  } catch (e) { line.append(el('span', 'bad', ' — ' + e.message)); tell(e.message, true); }
+  busy = false;
+  document.querySelectorAll('main button').forEach((b) => { b.disabled = false; });
+  $('copy').disabled = !session.length;
+  $('log').scrollTop = 1e9;
+  refresh();
+}
+
+function draw(v) {
+  const m = v.manifest;
+  document.title = m.product + ' lab';
+  $('product').textContent = m.product;
+  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => {
+    const box = el('div', 'verb');
+    const row = form('enter', name, d.params, name);
+    row.querySelector('button').dataset.name = name;
+    box.append(row);
+    return box;
+  }));
+  const has = (a) => m.actions[a];
+  answersOf = new Map();
+  heldBox = null;
+  $('world-box').hidden = !m.world;
+  const order = ['mocked', 'replaced', 'off', 'real'];
+  $('world').replaceChildren(...Object.entries(m.world ?? {}).sort((a, b) => order.indexOf(a[1].is) - order.indexOf(b[1].is)).map(([name, w]) => {
+    const part = el('div', 'part');
+    const head = el('div', 'head');
+    const kind = el('span', 'kind', w.is);
+    kind.dataset.is = w.is;
+    head.append(kind, el('strong', '', name), el('span', 'note', w.note ?? ''));
+    part.append(head);
+    for (const call of w.calls ?? []) {
+      const c = el('div', 'call');
+      c.append(el('code', '', call));
+      const answers = el('div', 'answers');
+      answersOf.set(call, answers);
+      c.append(answers);
+      const knobs = el('div', 'knobs');
+      if (has('fail')) knobs.append(form('fire', 'fail', m.actions.fail.params, 'Break it', { call }, { times: 1 }));
+      if (has('hold')) knobs.append(form('fire', 'hold', m.actions.hold.params, 'Keep it waiting', { call }));
+      c.append(knobs);
+      part.append(c);
+    }
+    return part;
+  }));
+  if (m.facts['calls.received']) {
+    // A call nobody taught an answer to belongs to no entry: it has its own, and only when it happens.
+    const other = el('div', 'part');
+    other.hidden = true;
+    const answers = el('div', 'answers');
+    other.append(el('strong', 'bad', 'Calls nothing here answers'), answers);
+    answersOf.set(null, answers);
+    $('world').prepend(other);
+  }
+  if (has('release')) {
+    heldBox = el('div', 'part');
+    heldBox.append(el('strong', '', ''), form('fire', 'release', m.actions.release.params, 'Let them go'));
+    $('world').prepend(heldBox);
+  }
+  $('actions').replaceChildren(...Object.entries(m.actions).filter(([a]) => !(m.world && KNOBS.includes(a))).map(([name, d]) => {
+    const box = el('div', 'verb');
+    box.append(form('fire', name, d.params, name));
+    return box;
+  }));
+  if (m.capabilities.includes('advance')) { const b = el('div', 'verb'); b.append(form('advance', undefined, { n: 'int' }, 'advance', {}, { n: 1 })); $('actions').append(b); }
+  $('flows-box').hidden = !v.flows.length;
+  $('flows').replaceChildren(...v.flows.map((f) => {
+    const box = el('div', 'verb');
+    const b = el('button', '', 'Replay');
+    b.type = 'button';
+    b.addEventListener('click', () => act({ play: f.name }));
+    const row = el('div', 'row');
+    row.append(b, el('span', '', f.name));
+    box.append(row, el('div', 'note', [f.enter.state, ...f.steps.map((s) => s.fire?.action ?? 'advance ' + s.advance)].join(' → ')));
+    return box;
+  }));
+}
+
+/** A declared call (`GET host/orders/{id}`) as a pattern on the real one. */
+const matches = (declared, real) => new RegExp('^' + declared.split(/\{\w+\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]+') + '$').test(real);
+/** A call as `faults.unmet` may name it (its pattern, as Python or JS writes one) or as it is declared. */
+const plain = (call) => call.replace(/^\^|\\Z$|\$$/g, '').replace(/\{\w+\}|\[\^\\?\/\]\+/g, '*').replace(/\\/g, '');
+function drawCalls(facts) {
+  const received = facts['calls.received']?.value;
+  const held = facts.held?.value ?? [];
+  const unmet = facts['faults.unmet']?.value ?? [];
+  if (heldBox) {
+    heldBox.querySelector('strong').textContent = held.length ? `${held.length} call${held.length === 1 ? ' is' : 's are'} waiting` : 'No call is waiting';
+    heldBox.classList.toggle('waiting', held.length > 0);
+  }
+  if (!received) return;
+  const declared = [...answersOf.keys()].filter(Boolean);
+  for (const [call, box] of answersOf) {
+    const mine = received.filter((r) => (call ? matches(call, r.call) : !declared.some((d) => matches(d, r.call))));
+    box.replaceChildren();
+    if (call === null) { box.parentElement.hidden = !mine.length; mine.forEach((r) => box.append(el('span', 'answer bad', r.call))); continue; }
+    box.append(el('span', 'note', mine.length ? `${mine.length} received:` : 'none received'));
+    // The same answer several times in a row is one mark.
+    const runs = [];
+    for (const r of mine) if (runs.at(-1)?.answer === r.answer) runs.at(-1).n++; else runs.push({ answer: r.answer, n: 1 });
+    if (runs.length > 12) box.append(el('span', 'note', '…'));
+    for (const r of runs.slice(-12)) box.append(el('span', 'answer' + (/^2\d\d$/.test(r.answer) ? '' : /^[45]\d\d$|un|lost|killed/.test(r.answer) ? ' bad' : ' held'), r.answer + (r.n > 1 ? ' ×' + r.n : '')));
+  }
+  if (unmet.length && answersOf.size) for (const [call, box] of answersOf) if (call && unmet.some((u) => plain(u) === plain(call))) box.append(el('span', 'answer held', 'next one breaks'));
+}
+function drawFacts(facts) {
+  const rows = Object.entries(facts).filter(([n]) => !SHOWN.includes(n) || !drawn.manifest.world);
+  $('facts').replaceChildren(...rows.map(([name, f]) => {
+    const tr = el('tr');
+    const text = f.error ?? (Array.isArray(f.value) ? f.value.map((x) => (typeof x === 'string' ? x : x && typeof x === 'object' && !Array.isArray(x) ? Object.entries(x).map(([k, y]) => `${k}: ${typeof y === 'string' ? y : JSON.stringify(y)}`).join(', ') : JSON.stringify(x))).join('\n') || 'none' : f.value === null ? 'nothing yet' : typeof f.value === 'string' ? f.value : JSON.stringify(f.value));
+    tr.className = name in last && last[name] !== text ? 'moved' : '';
+    last[name] = text;
+    const td = el('td');
+    if (/^https?:\/\//.test(text)) td.append(link(text, text));
+    else td.append(el('code', f.error ? 'bad' : '', text));
+    tr.append(el('td', '', name), td);
+    return tr;
+  }));
+}
+let reading = false, seen = '';
+async function refresh() {
+  if (reading) return;
+  reading = true;
+  try {
+    const v = await ask('view');
+    const shape = JSON.stringify([v.manifest, v.flows]);
+    if (shape !== seen) { drawn = v; draw(v); seen = shape; }
+    const left = Math.max(1, Math.round((UNTIL - Date.now()) / 60000));
+    $('band').textContent = `Tethered lagoon: this is running on ${v.machine}, ` + (UNTIL ? `for ${left} more minute${left === 1 ? '' : 's'}. Its own addresses open on that computer only` : 'and opens on that computer only');
+    $('health').replaceChildren(...v.health.flatMap((h) => { const a = link(h.url, h.name + (h.ok ? '' : ' does not answer')); a.className = h.ok ? 'up' : 'down'; a.title = h.why ?? h.url; return [a, ' ']; }));
+    // Unchanged facts keep their row, so a value being selected is not taken from under the pointer.
+    const now = JSON.stringify(v.facts);
+    if (now !== refresh.facts) { drawFacts(v.facts); drawCalls(v.facts); refresh.facts = now; }
+    if ($('state').dataset.lost) { delete $('state').dataset.lost; tell('It answers again'); }
+  } catch (e) {
+    if (!busy) { $('state').dataset.lost = '1'; tell(e.message === 'Failed to fetch' ? 'This page\'s command has ended' : 'The product does not answer: ' + e.message, true); }
+  }
+  reading = false;
+}
+$('copy').addEventListener('click', async () => {
+  const [enter, ...steps] = session;
+  const one = (s) => (s.verb === 'advance' ? { advance: s.params.n ?? 1 } : { fire: { action: s.name, params: s.params } });
+  const flow = { enter: { state: enter.name, params: enter.params }, steps: steps.filter((s) => s.verb !== 'reset').map((s) => ({ ...one(s), expect: {} })) };
+  await navigator.clipboard.writeText(`'name this flow': ${JSON.stringify(flow, null, 2)},\n`);
+  tell('Copied: write what each step must show in its `expect`');
+});
+refresh();
+setInterval(refresh, UNTIL ? 2000 : 1000);
+</script>
+</html>

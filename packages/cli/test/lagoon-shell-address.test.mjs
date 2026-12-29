@@ -26,21 +26,27 @@ window.subscribed = function () { return subs.length > 0; };
 window.moveTo = function (q) { var u = new URL(location.href); u.search = q; history.replaceState(null, '', u); subs.forEach(function (f) { f(); }); };
 </script></body></html>`;
 
+// What the host sends for a lagoon whose app runs in the browser: without it the shell leaves for that lagoon's own page.
+const ISOLATED = { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless' };
+
 /** `withQuery`: the node host's shape, where the opened lagoon's href already carries the page's query. */
 function serve(withQuery) {
   const server = createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname.endsWith('/__motu_frame')) {
-      res.writeHead(200, { 'content-type': 'text/html' });
-      return res.end(STUB);
+      res.writeHead(200, { 'content-type': 'text/html', ...ISOLATED });
+      // A lagoon that runs its app in the browser names its renderer in its first lines (publish writes it).
+      return res.end(u.pathname.includes('/phone-') ? STUB.replace('<body>', '<body><script>window.__MOTU_NATIVE_URL__ = "/r"</script>') : STUB);
     }
     if (u.pathname === '/acme/one/latest/all') {
-      res.writeHead(200, { 'content-type': 'text/html' });
+      res.writeHead(200, { 'content-type': 'text/html', ...ISOLATED });
       return res.end(lagoonPage({
-        docTitle: 'acme/one/all', live: true, focus: 0,
+        docTitle: 'acme/one/all', isolated: true, live: true, focus: 0,
         members: [
           { repo: 'acme/one', slug: 'all', title: 'One', frameHref: '/acme/one/latest/all/__motu_frame' + (withQuery ? u.search : '') },
           { repo: 'acme/two', slug: 'all', title: 'Two', frameHref: '/acme/two/latest/all/__motu_frame' },
+          { repo: 'acme/one', slug: 'phone-a', title: 'Phone A', frameHref: '/acme/one/latest/phone-a/__motu_frame' },
+          { repo: 'acme/one', slug: 'phone-b', title: 'Phone B', frameHref: '/acme/one/latest/phone-b/__motu_frame' },
         ],
       }));
     }
@@ -135,3 +141,20 @@ for (const withQuery of [false, true]) {
     assert.equal(await bar(page), '/acme/one/latest/all?region=fiche&flow=y');
   });
 }
+
+test('one phone at a time: picking another app that runs in the browser closes the one before, and only that', { timeout: 60000 }, async (t) => {
+  const page = await open(t, false, '/acme/one/latest/all');
+  if (!page) return;
+  const mounted = () => page.evaluate(() => [...document.querySelectorAll('#stage iframe')].map((f) => f.contentWindow.location.pathname.split('/')[4] + f.contentWindow.location.search));
+  const ready = () => page.waitForFunction(() => [...document.querySelectorAll('#stage iframe')].find((f) => f.style.display !== 'none').contentWindow.subscribed?.(), null, { timeout: 15000 });
+  const pick = async (i) => { await page.click(`button.member[data-i="${i}"]`); await ready(); };
+  await pick(2);
+  await page.evaluate(() => document.querySelectorAll('#stage iframe')[1].contentWindow.moveTo('?screen=list'));
+  await pick(3);
+  assert.deepEqual(await mounted(), ['all', 'phone-b'], 'the first phone is gone, the page beside it is kept');
+  await pick(1);
+  assert.deepEqual(await mounted(), ['all', 'phone-b', 'all'], 'a lagoon that runs no phone closes nothing');
+  await pick(2);
+  assert.deepEqual(await mounted(), ['all', 'all', 'phone-a?screen=list'], 'picked again, it opens where it was left');
+  assert.equal(await bar(page), '/acme/one/latest/phone-a?screen=list');
+});

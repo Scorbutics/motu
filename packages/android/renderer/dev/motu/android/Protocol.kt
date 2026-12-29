@@ -21,7 +21,9 @@ import org.json.JSONObject
  *                         window the device shows (window px), as touchscreen MotionEvents (see Finger). Live.
  *                       app {seq, action: "launch" {activity?, fresh?} | "tap" {node | text} | "back" | "state"
  *                         | "pointer" {phase, x, y}} — a pointer's down and moves are live ({live:true}); its up
- *                         answers like a tap, settling only if the app started or finished an Activity.
+ *                         answers at once too, unless the app started or finished an Activity with nothing moving. A
+ *                         screen that opens while the press still shows comes up in a later tick: until then ticks
+ *                         say {opening:true}, and the one that brings it carries the app's state (`app`).
  *                         → settled {slot:"app", stack[], activity, title, density, semantics, happened[]}: the APP
  *                         itself, its real Activities (see AppMode). happened: {kind:"finished", activity,
  *                         result}, {kind:"toast", text}, {kind:"intent", chooser, action, type, extras} (left

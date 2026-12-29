@@ -102,6 +102,8 @@ if (PART > 0 && snapSize > PART) {
     let kept = false;
     try { kept = fs.readFileSync(f).equals(bytes) && zlib.brotliDecompressSync(fs.readFileSync(f + ".br")).equals(bytes); } catch { /* not there, or damaged */ }
     if (!kept) {
+      // Another app's staged build may hold these very files (place() links them): new ones, never written over.
+      for (const old of [f, f + ".br"]) fs.rmSync(old, { force: true });
       fs.writeFileSync(f, bytes);
       // As aot/compress-site.js: quality 9, a 16 MB window.
       fs.writeFileSync(f + ".br", zlib.brotliCompressSync(bytes, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } }));

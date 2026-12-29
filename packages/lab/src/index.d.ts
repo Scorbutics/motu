@@ -19,7 +19,18 @@ export interface Manifest {
   actions: Record<string, { params: Record<string, LabType> }>;
   facts: Record<string, { type: LabType; push?: boolean }>;
   capabilities: Capability[];
+  /** The product's own addresses, asked before judging. */
+  endpoints?: Record<string, { url: string; health?: string }>;
+  world?: LabWorld;
 }
+
+/** What each part of a lab's surroundings is, next to production. `calls`: the outside calls it answers. */
+export type LabWorld = Record<string, { is: 'real' | 'replaced' | 'mocked' | 'off'; note?: string; calls?: string[] }>;
+export type LabEndpoints = Record<string, string | { url: string; health?: string }>;
+export const WORLD_KINDS: string[];
+export interface EndpointHealth { name: string; url: string; ok: boolean; why?: string }
+export function checkHealth(manifest: Manifest, opts?: { timeoutMs?: number }): Promise<EndpointHealth[]>;
+export function whyDown(manifest: Manifest, opts?: { timeoutMs?: number }): Promise<string | null>;
 
 export interface LabStep {
   fire?: { action: string; params?: Record<string, unknown> };
@@ -85,8 +96,8 @@ export class LabClient {
 export class Refuse extends Error { constructor(message: string, param?: string) }
 
 export interface Lab {
-  state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean): void }) => unknown): Lab;
-  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean): void }) => unknown): Lab;
+  state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown): Lab;
+  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown): Lab;
   fact(name: string, type: LabType, read: () => unknown, opts?: { push?: boolean }): Lab;
   reset(fn: () => unknown): Lab;
   advance(fn: (n: number) => unknown): Lab;
@@ -106,6 +117,8 @@ export function createLab(opts: {
   onDescribe?: () => void;
   /** An open family of facts (`render.<slot>`): asked for a name not registered. */
   resolveFact?: (name: string) => { type: LabType; read: () => unknown } | null;
+  endpoints?: LabEndpoints | (() => LabEndpoints);
+  world?: LabWorld;
 }): Lab;
 
 export interface LabReport {
@@ -124,6 +137,8 @@ export interface LabReport {
 export function runLabFlows(opts: {
   open: () => LabClient | Promise<LabClient>;
   restartable?: boolean;
+  /** The first `open()` finds the product where the flows start: no `reset` before the first run. Default: `restartable`. */
+  fresh?: boolean;
   flows: LabFlows;
   mutate?: boolean;
   trace?: boolean;

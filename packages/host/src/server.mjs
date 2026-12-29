@@ -7,12 +7,15 @@
 // there must not be one: Playwright runs on the publisher's machine, as it already does.
 //
 // ROUTES
-//   POST /api/publish?repo=&slug=&title=&sha=&branch=   body: the fragment (text/html, gzip ok)
+//   POST /api/publish?repo=&slug=&title=&sha=&branch=[&pr=<n>]   body: the fragment (text/html, gzip ok);
+//                                                       with pr, served at /<repo>/pr-<n>/<slug> and `latest` stays
 //   POST /api/unpublish?repo=&slug=&builds=all|old|<sha>[&dryRun=1]   take a lagoon, or builds of it, down
+//   POST /api/unpublish?repo=&pr=<n>[&slug=][&dryRun=1]   take a pull request's builds down
 //   GET  /                                              every repository
 //   GET  /<repo>/                                       one repo: latest per slug, plus history
 //   GET  /<repo>/<ref>/<slug>                           the lagoon: a shell, a rail, and the page framed
 //   GET  /<repo>/<ref>/<slug>/__motu_frame              the page's own bytes (the frame src)
+//   GET  /<repo>/tethered/<slug>                        the lagoon with its app on somebody's machine (tether.mjs)
 //   POST /api/blobs/missing        body {hashes}           which chunks of a chunked lagoon are not here
 //   PUT  /api/blobs/<sha256>       body: the chunk          store one chunk (gzip ok), checked against its hash
 //   GET  /__motu_assets/<manifest>/<file>                   one chunk of a chunked lagoon, cached forever
@@ -25,12 +28,14 @@ import { createServer } from 'node:http';
 import { connect as netConnect } from 'node:net';
 import { gunzipSync, brotliDecompressSync } from 'node:zlib';
 import { timingSafeEqual } from 'node:crypto';
-import { openStore, normalizeRepo, normalizeSegment, DEFAULT_MAX_RECORDS, DEFAULT_MAX_BYTES } from './store.mjs';
-import { wrapFragment, withRepoMeta } from './document.mjs';
+import { openStore, normalizeRepo, normalizeSegment, normalizePr, prRef, DEFAULT_MAX_RECORDS, DEFAULT_MAX_BYTES } from './store.mjs';
+import { LAB_HEADERS, labPage } from '@motujs/chrome/lab';
+import { LAB_ASKS, MAX_MINUTES, TETHER_PROTOCOL, refuseSocket, tetherRegistry } from './tether.mjs';
+import { wrapFragment, withRepoMeta, withTether } from './document.mjs';
 import { parseManifest, manifestPage, contentTypeOf, MANIFEST_TYPE, parseTree, parseRange } from './manifest.mjs';
 import { hashBytes } from './store.mjs';
 import { lagoonPage, rootIndexPage, repoIndexPage, errorPage } from './views.mjs';
-import { loadAccess, isPublic, canRead, canIngest, ingestRepoOf, cookieValue, readSecretFrom, READ_COOKIE, digest } from './access.mjs';
+import { loadAccess, isPublic, canRead, canControl, canIngest, ingestRepoOf, cookieValue, readSecretFrom, READ_COOKIE, CONTROL_COOKIE, DRIVER_COOKIE, digest } from './access.mjs';
 import { randomBytes } from 'node:crypto';
 import { readFileSync as readFileSyncFs, writeFileSync as writeFileSyncFs } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
@@ -324,11 +329,31 @@ const IN_TREE = { 'cross-origin-embedder-policy': 'require-corp', 'cross-origin-
 /** Whether a lagoon's page runs its app in the viewer's browser (the CLI names its renderer so: lagoon.mjs). */
 const runsInBrowser = (page) => String(page).includes('window.__MOTU_NATIVE_URL__=');
 
-export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DEFAULT_MAX_BYTES, token = null } = {}) {
+export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxBytes = DEFAULT_MAX_BYTES, token = null, tetherTimes = {} } = {}) {
   const store = openStore({ dir, maxRecords, maxBytes });
   const live = liveRegistry();
   const drafts = draftRegistry();
   const reload = reloadChannels();
+  const tethers = tetherRegistry(tetherTimes);
+
+  /** Who is asking, against the policy as it is now: pages and sockets are held to the same answer. */
+  function readerOf(req) {
+    // `store.root`, NOT the `dir` parameter. The parameter is undefined whenever the directory comes
+    // from MOTU_HOST_DIR instead of --dir — which is exactly how the systemd unit runs this — and
+    // `resolve(undefined, …)` throws, so EVERY request became a 500. The store already resolved it
+    // through the same precedence; asking it is the only way the two cannot disagree.
+    const access = loadAccess(store.root);
+    const bearer = String(req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
+    const adminOk = Boolean(token) && tokenMatches(bearer, token);
+    const readSecret = readSecretFrom({ cookieHeader: req.headers.cookie, bearer });
+    return {
+      access, bearer, adminOk,
+      /** A reader's verdict for one repo, and the 404 that hides a private one's existence. */
+      readable: (repo) => localOpen(req) || canRead(access, repo, { adminOk, readSecret }),
+      controls: (repo) => canControl(access, repo, { adminOk, controlSecret: cookieValue(req.headers.cookie, CONTROL_COOKIE) }),
+      driver: cookieValue(req.headers.cookie, DRIVER_COOKIE),
+    };
+  }
 
   /**
    * Hand a request to whatever dev server is serving this member, and hand its answer straight back.
@@ -452,16 +477,10 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     // THE ACCESS POLICY, re-read per request so editing it does not need a restart. See access.mjs;
     // absent, every repo is public and the global token admits every write, which is what the host
     // did before any of this existed.
-    // `store.root`, NOT the `dir` parameter. The parameter is undefined whenever the directory comes
-    // from MOTU_HOST_DIR instead of --dir — which is exactly how the systemd unit runs this — and
-    // `resolve(undefined, …)` throws, so EVERY request became a 500. The store already resolved it
-    // through the same precedence; asking it is the only way the two cannot disagree.
-    const access = loadAccess(store.root);
-    const bearer = String(req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
-    const adminOk = Boolean(token) && tokenMatches(bearer, token);
-    const readSecret = readSecretFrom({ cookieHeader: req.headers.cookie, bearer });
-    /** A reader's verdict for one repo, and the 404 that hides a private one's existence. */
-    const readable = (repo) => localOpen(req) || canRead(access, repo, { adminOk, readSecret });
+    const { access, bearer, adminOk, readable, controls, driver } = readerOf(req);
+
+    const asked = path.split('/').filter(Boolean);
+    if (asked.at(-2) === '__motu_lab' && asked.at(-4) === 'tethered') return labAsk(req, res, asked);
 
     // UNLOCKING A PRIVATE LINK. A browser following a URL cannot set a header, so the secret arrives
     // once as `?k=`, becomes an HttpOnly cookie, and is redirected away — so it stops appearing in the
@@ -478,7 +497,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     }
 
     if (path === '/favicon.ico') return void res.writeHead(204).end();
-    if (path === '/api/health') return json(res, 200, { ok: true, ...store.stats() });
+    if (path === '/api/health') return json(res, 200, { ok: true, features: ['pr'], ...store.stats() });
     // The two read APIs the CLI needs to build a gallery without scraping the HTML index.
     if (path === '/api/repos')
       return json(res, 200, { repos: store.listRepos().filter((r) => readable(r.repo)) });
@@ -636,6 +655,16 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       if (path === '/api/unpublish') {
         const repo = normalizeRepo(url.searchParams.get('repo'));
         const slug = normalizeSegment(url.searchParams.get('slug'));
+        // A PULL REQUEST'S BUILDS, all of them, when it closes. None left is not an error: a request that
+        // never published, or one cleaned up twice, has nothing to take down.
+        if (url.searchParams.has('pr')) {
+          const pr = normalizePr(url.searchParams.get('pr'));
+          if (!repo || !pr) return json(res, 400, { error: 'repo and pr (a number) are required' });
+          if (url.searchParams.has('builds')) return json(res, 400, { error: 'pr and builds are two different removals: pass one' });
+          if (url.searchParams.has('slug') && !slug) return json(res, 400, { error: 'slug must be [A-Za-z0-9._-]' });
+          const dryRun = url.searchParams.get('dryRun') === '1';
+          return json(res, 200, { ok: true, dryRun, repo, pr, ...(slug ? { slug } : {}), ...store.unpublishPr(repo, pr, { slug, dryRun }) });
+        }
         const builds = normalizeSegment(url.searchParams.get('builds'));
         if (!repo || !slug || !builds) return json(res, 400, { error: 'repo, slug and builds (all, old, or a build\'s commit or hash) are required' });
         if (builds !== 'all' && builds !== 'old' && builds.length < 7) return json(res, 400, { error: 'name a build by at least 7 characters' });
@@ -981,6 +1010,8 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
         // are now the same string, which is the property the 404 was chosen for in the first place.
         if (!readable(repo)) return html(res, 404, errorPage(404, `nothing at ${repo}/${ref}/${slug}`), NO_STORE);
 
+        if (ref === 'tethered') return tetheredPage({ req, res, url, repo, slug, isFrame, isReload, controls, driver, access });
+
         // LIVE ON THE CANONICAL URL, not only inside a gallery.
         //
         // `latest` already means "always current"; it just meant current as of the last publish. A
@@ -1113,6 +1144,97 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
   }
 
   /**
+   * The tethered address of a lagoon: the published page, told that its app is reached through here
+   * (tether.mjs). The caller has checked that this reader may see the repo.
+   */
+  function tetheredPage({ req, res, url, repo, slug, isFrame, isReload, controls, driver, access }) {
+    const rec = store.resolveRef(repo, 'latest', slug);
+    // A public repo has none, and says what a miss says.
+    const t = tethers.get(repo, slug);
+    if (isPublic(access, repo) || !(rec || t || controls(repo)) || isReload) return html(res, 404, errorPage(404, `nothing at ${repo}/tethered/${slug}`), NO_STORE);
+    const root = `/${repo}/tethered/`;
+    const here = `${root}${slug}`;
+    // Seen by this host over plain HTTP even when the viewer's side is not: the proxy in front says so.
+    const cookie = (name, value) => `${name}=${encodeURIComponent(value)}; Path=${root}; HttpOnly; SameSite=Lax; Max-Age=2592000${req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`;
+    if (url.searchParams.has('c')) {
+      const clean = new URL(url.href);
+      clean.searchParams.delete('c');
+      res.writeHead(302, { location: clean.pathname + clean.search, 'set-cookie': cookie(CONTROL_COOKIE, url.searchParams.get('c') ?? ''), 'cache-control': 'no-store' });
+      return void res.end();
+    }
+    const no = (status, message, subtitle) => html(res, status, errorPage(status, message, subtitle), NO_STORE);
+    if (!t) return no(503, `${repo} ${slug} is tethered to no machine at the moment.${rec ? ` Its sealed lagoon, at /${repo}/latest/${slug}, needs none.` : ''}`, 'offline');
+    if (!controls(repo)) return no(403, `This lagoon runs on ${t.machine}. Driving it takes the repository's control link, which reading it does not give.`, 'not yours to drive');
+    const who = driver || randomBytes(16).toString('hex');
+    if (!tethers.free(t, who)) return no(409, `Somebody else is driving this lagoon on ${t.machine}. Reload once they have left.`, 'in use');
+    if (t.lab) {
+      if (isFrame) return no(404, 'this one is a page of its own');
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', ...LAB_HEADERS, ...(driver ? {} : { 'set-cookie': cookie(DRIVER_COOKIE, who) }) });
+      return void res.end(labPage({ at: `${here}/__motu_lab/`, secret: 'tethered', until: t.until }));
+    }
+    if (isFrame) {
+      const bytes = store.read(repo, rec.id, rec.hash);
+      if (!bytes) return no(410, 'the object behind this URL has been swept');
+      return html(res, 200, withTether(withRepoMeta(wrapFragment(pageOf(bytes, rec.hash), { title: rec.title }), repo), `${here}/__motu_renderer`), NO_STORE);
+    }
+    const self = { repo, slug, hash: rec.hash, title: rec.title ?? slug, sha: rec.sha ?? null, live: null, brand: null, frameHref: `${here}/__motu_frame${url.search}` };
+    const left = Math.max(1, Math.round((t.until - Date.now()) / 60_000));
+    return html(res, 200, lagoonPage({ members: [self], focus: 0, live: true, docTitle: `${self.title} (tethered)`, notice: `Tethered: this app is running on ${t.machine}, for ${left} more minute${left === 1 ? '' : 's'}` }),
+      { ...NO_STORE, ...(driver ? {} : { 'set-cookie': cookie(DRIVER_COOKIE, who) }) });
+  }
+
+  /** One of the two requests of a tethered lab's page: `<repo>/tethered/<slug>/__motu_lab/<what>`. */
+  async function labAsk(req, res, segs) {
+    const [what, slug] = [segs.at(-1), normalizeSegment(segs.at(-3))];
+    const repo = normalizeRepo(segs.slice(0, -4).join('/'));
+    const { readable, controls, driver } = readerOf(req);
+    const t = repo && slug && readable(repo) ? tethers.get(repo, slug) : null;
+    if (!t?.lab || req.method !== LAB_ASKS[what]) return json(res, 404, { error: 'nothing is tethered here any more' });
+    if (!controls(repo) || !driver) return json(res, 403, { error: 'driving this lagoon takes its control link' });
+    // A header no other site's page can send here: this host answers no preflight.
+    if (req.headers['x-motu-lab'] !== 'tethered') return json(res, 403, { error: 'asked from another page' });
+    if (!tethers.free(t, driver)) return json(res, 409, { error: `somebody else is driving this lagoon on ${t.machine}` });
+    let body;
+    try { body = what === 'act' ? await readBody(req, 1_000_000) : undefined; } catch (e) { return json(res, e.status ?? 400, { error: e.message }); }
+    try {
+      const said = await tethers.ask(t, driver, what, body);
+      res.writeHead(said.status, { 'content-type': 'application/json', ...LAB_HEADERS });
+      return void res.end(said.body);
+    } catch {
+      return json(res, 502, { error: `${t.machine} did not answer` });
+    }
+  }
+
+  /** A machine offering itself, or its connection for one viewer. The admin token's, as a publish is. */
+  function tetherSocket(url, req, socket, head) {
+    const { adminOk, access } = readerOf(req);
+    if (!adminOk) return refuseSocket(socket, 401, 'a tether needs this host\'s token');
+    if (url.pathname === '/api/tether/dial') return tethers.dialled({ id: url.searchParams.get('id'), socket, head });
+    const repo = normalizeRepo(url.searchParams.get('repo'));
+    const slug = normalizeSegment(url.searchParams.get('slug'));
+    const minutes = Number(url.searchParams.get('minutes'));
+    if (!repo || !slug) return refuseSocket(socket, 400, 'repo and slug are required');
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_MINUTES) return refuseSocket(socket, 400, `minutes: wants 1 to ${MAX_MINUTES}`);
+    if (isPublic(access, repo)) return refuseSocket(socket, 403, `${repo} is public, and a tethered lagoon runs on your machine: make it private first (motu-host access --repo ${repo} --private)`);
+    const lab = url.searchParams.get('lab') === '1'; // it has a page of its own: nothing to publish first
+    if (!lab && !store.resolveRef(repo, 'latest', slug)) return refuseSocket(socket, 404, `nothing is published at ${repo}/latest/${slug}: publish it first`);
+    tethers.open({ repo, slug, minutes, lab, machine: String(url.searchParams.get('machine') || 'a machine').slice(0, 64), socket });
+  }
+
+  /** A viewer's socket to the app of a tethered lagoon. */
+  function viewerSocket(repo, slug, req, socket) {
+    const { readable, controls, driver } = readerOf(req);
+    const t = repo && slug && readable(repo) ? tethers.get(repo, slug) : null;
+    if (!t || t.lab) return refuseSocket(socket, 404, 'nothing is tethered here');
+    if (!controls(repo) || !driver) return refuseSocket(socket, 403, 'driving this lagoon takes its control link');
+    // A page of another site cannot drive it with this browser's cookies.
+    let from = null;
+    try { from = new URL(req.headers.origin).host; } catch { /* no origin, or not an address */ }
+    if (from !== req.headers.host) return refuseSocket(socket, 403, 'asked from another site');
+    tethers.join(t, driver, req, socket);
+  }
+
+  /**
    * Accept a coverage corpus for one repo and fold it into what is already stored.
    *
    * FOLDED HERE, NOT APPENDED. A corpus is a set of distinct states with counts, and two corpora for
@@ -1155,6 +1277,8 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     const title = (url.searchParams.get('title') || slug).slice(0, 200);
     const sha = normalizeSegment(url.searchParams.get('sha') || '') || null;
     const branch = normalizeSegment(url.searchParams.get('branch') || '') || null;
+    const pr = url.searchParams.has('pr') ? normalizePr(url.searchParams.get('pr')) : null;
+    if (url.searchParams.has('pr') && !pr) return json(res, 400, { error: 'pr must be a pull request number' });
     // A CSS COLOUR, not a segment: the value is whatever the project declared, which can be a hex, an
     // hsl() or a color-mix(). Bounded and screened for the two characters that could break out of the
     // custom-property declaration it ends up in; anything else is the project's business, not ours.
@@ -1175,7 +1299,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       const refs = Object.values(manifest.files);
       const missing = store.missingBlobs(refs);
       if (missing.length) return json(res, 422, { error: `manifest names ${missing.length} chunk(s) this host does not have — send them first`, missing });
-      const out = store.publish(repo, slug, body, { title, sha, branch, brand, refs });
+      const out = store.publish(repo, slug, body, { title, sha, branch, brand, refs, pr });
       return json(res, 200, {
         ok: true,
         repo,
@@ -1186,9 +1310,9 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
         chunks: refs.length,
         live: !!live.endpointFor(repo, slug),
         urls: {
-          latest: `/${repo}/latest/${slug}`,
+          ...(pr ? { pr: `/${repo}/${prRef(pr)}/${slug}` } : { latest: `/${repo}/latest/${slug}` }),
           immutable: `/${repo}/${out.sha}/${slug}`,
-          ...(branch ? { branch: `/${repo}/${branch}/${slug}` } : {}),
+          ...(branch && !pr ? { branch: `/${repo}/${branch}/${slug}` } : {}),
         },
       });
     }
@@ -1214,7 +1338,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       .filter((u) => !u.startsWith('/assets/'))
       .slice(0, 10);
 
-    const out = store.publish(repo, slug, body, { title, sha, branch, brand });
+    const out = store.publish(repo, slug, body, { title, sha, branch, brand, pr });
     return json(res, 200, {
       ok: true,
       repo,
@@ -1235,9 +1359,9 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       live: !!live.endpointFor(repo, slug),
       ...(absolute.length ? { warnings: [`references ${absolute.length} absolute path(s) that will 404 when hosted: ${absolute.join(', ')}`] } : {}),
       urls: {
-        latest: `/${repo}/latest/${slug}`,
+        ...(pr ? { pr: `/${repo}/${prRef(pr)}/${slug}` } : { latest: `/${repo}/latest/${slug}` }),
         immutable: `/${repo}/${out.sha}/${slug}`,
-        ...(branch ? { branch: `/${repo}/${branch}/${slug}` } : {}),
+        ...(branch && !pr ? { branch: `/${repo}/${branch}/${slug}` } : {}),
       },
     });
   }
@@ -1324,14 +1448,18 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     try {
       const url = new URL(req.url ?? '/', 'http://placeholder');
       const segs = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+      if (req.headers.upgrade === TETHER_PROTOCOL && (url.pathname === '/api/tether' || url.pathname === '/api/tether/dial')) return tetherSocket(url, req, socket, head);
+      if (segs.at(-1) === '__motu_renderer' && segs.at(-3) === 'tethered')
+        return viewerSocket(normalizeRepo(segs.slice(0, -3).join('/')), normalizeSegment(segs.at(-2)), req, socket);
       if (segs[segs.length - 1] !== '__motu_hmr' || segs.length < 4) return fail();
       const parts = segs.slice(0, -1);
       const slug = normalizeSegment(parts[parts.length - 1]);
       const ref = normalizeSegment(parts[parts.length - 2]);
-      const repo = parts.slice(0, -2).join('/');
+      const repo = normalizeRepo(parts.slice(0, -2).join('/'));
       // `latest` only, exactly as the page route decides: an immutable URL is never live, and a
       // socket that ignored that would be a live channel hanging off a frozen address.
-      const target = ref === 'latest' ? live.endpointFor(repo, slug) : null;
+      // And only for a reader who may see the page: this channel says what is being edited.
+      const target = ref === 'latest' && repo && readerOf(req).readable(repo) ? live.endpointFor(repo, slug) : null;
       if (!target) return fail();
       const dest = new URL(target);
       const upstream = netConnect(
@@ -1340,7 +1468,8 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
           // The dev server's own path, not ours: Vite matches on what it was configured with.
           const head1 = `GET ${url.pathname}${url.search} HTTP/1.1\r\n`;
           const headers = Object.entries(req.headers)
-            .filter(([k]) => k.toLowerCase() !== 'host')
+            // Nor what opened this repo to its reader: that is between them and this host.
+            .filter(([k]) => !/^(host|cookie|authorization)$/i.test(k))
             .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}\r\n`)
             .join('');
           upstream.write(`${head1}host: ${dest.host}\r\n${headers}\r\n`);
@@ -1356,5 +1485,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     }
   });
 
-  return { server, store };
+  server.on('close', () => tethers.close());
+
+  return { server, store, tethers };
 }

@@ -29,8 +29,8 @@ Then `/?screen=app` is the app itself on its first launch, and `/?region=wishes`
 `/?region=classic-list` its parts.
 
 Published, running in the viewer's own browser (about 126 MB on a first visit):
-<https://motu.bulgarelli.dev/Scorbutics/motu/latest/kmp-wishapp>. To publish it again, take the snapshot as
-`packages/android-browser/wjasm/README.md` says, with the tour recorded here (`robo/warm-wishapp.nrp`) and
+<https://motu.bulgarelli.dev/Scorbutics/motu/latest/kmp-wishapp>. To publish it again, rebuild it from
+`motu/android/lagoon.tour` ("Rebuild an app's lagoon" in `packages/android-browser/wjasm/README.md`) with
 `APP=<…>/upstream`, `MOTU_APP_ROOT=<…>/upstream`, `MOTU_HOME=<…>/motu/android`. WjASM must have `snap/web/pipes.js`:
 the app holds a pipe open.
 

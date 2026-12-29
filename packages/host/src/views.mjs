@@ -51,6 +51,8 @@ const when = (iso) => escapeHtml(iso.slice(0, 16).replace('T', ' '));
 const SHELL_CSS = `
 html, body { height: 100%; overflow: hidden; }
 .wrap { display: flex; height: 100%; }
+.notice { box-sizing: border-box; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: center; background: #7a3b00; color: #fff; font: 600 13px/1 system-ui, sans-serif; white-space: nowrap; overflow: hidden; }
+.notice + .wrap { height: calc(100% - 32px); }
 aside {
   width: 268px;
   flex: none;
@@ -242,6 +244,8 @@ aside .motu-home .motu-mark { width: 22px; height: 22px; border-radius: 6px; }
  * Lazy because a composed lagoon is N × ~430 kB of inlined bundle and nobody looks at all of it;
  * kept because re-pointing a single frame would throw away whatever state you had just driven the
  * region into, which is the one thing you opened it to look at.
+ *
+ * EXCEPT A PHONE THAT RUNS IN THIS BROWSER: one at a time (onePhone, below).
  */
 // `docTitle` defaults to '' rather than null so its inferred type is a STRING. These files are plain
 // .mjs read through allowJs, and a `= null` default infers as `null | undefined` — which makes every
@@ -270,7 +274,7 @@ if (!self.crossOriginIsolated && !/(^|; )motu-coep=/.test(document.cookie)) {
 </script>
 `;
 
-export function lagoonPage({ members, live = false, focus = 0, docTitle = '', isolated = false }) {
+export function lagoonPage({ members, live = false, focus = 0, docTitle = '', isolated = false, notice = '' }) {
   const byRepo = new Map();
   members.forEach((m, i) => {
     if (!byRepo.has(m.repo)) byRepo.set(m.repo, []);
@@ -319,7 +323,7 @@ export function lagoonPage({ members, live = false, focus = 0, docTitle = '', is
 ${isolated ? COEP_FALLBACK : ''}<style>${motuChromeCss()}${SHELL_CSS}</style>
 </head>
 <body>
-<div class="wrap">
+${notice ? `<div class="notice" role="status">${escapeHtml(notice)}</div>` : ''}<div class="wrap">
   <header class="topbar">
     <a class="motu-home" href="/" aria-label="All repositories">${motuMark()}</a>
     <div class="who">
@@ -394,6 +398,32 @@ ${PRIMARY_DETECT_JS}
   var stage = document.getElementById('stage');
   var frames = {};
   var current = null;
+  // --- one phone at a time -------------------------------------------------------------------------
+  //
+  // A lagoon that runs its app IN THIS BROWSER holds a whole Java and Android: about 1 GB in use, and up to
+  // 4 GB of address space. Kept mounted behind the next one, the second or third did not start at all
+  // ("WebAssembly.Memory.grow(): Unable to grow instance memory"). So once the lagoon on screen turns out to
+  // be such a one, the others leave, each with its address: picked again, it reopens where it was, its app
+  // started afresh. Any other lagoon stays mounted, and leaving a phone for one of those does not close it.
+  var left = {};
+  function runsAPhone(f) {
+    try { return !!(f && f.contentWindow && f.contentWindow.__MOTU_NATIVE_URL__); } catch (e) { return false; }
+  }
+  function onePhone() {
+    if (!runsAPhone(frames[current])) return;
+    Object.keys(frames).forEach(function (k) {
+      if (+k === current || !runsAPhone(frames[k])) return;
+      left[k] = frames[k].src.split('?')[0] + frameSearch(frames[k]);
+      frames[k].remove();
+      delete frames[k];
+    });
+  }
+  // Asked while the document arrives, not on its load event: by then the new phone may already be asking
+  // for its memory (the page names its renderer in its first lines).
+  function watchForAPhone(f) {
+    var poll = setInterval(function () { if (f.isConnected) onePhone(); else clearInterval(poll); }, 50);
+    f.addEventListener('load', function () { clearInterval(poll); onePhone(); }, { once: true });
+  }
   function show(i) {
     if (current === i) return;
     if (!frames[i]) {
@@ -404,15 +434,23 @@ ${PRIMARY_DETECT_JS}
       f.setAttribute('loading', 'lazy');
       // The member's own address when it has one, otherwise this view's relative frame.
       var chosenBtn = document.querySelector('button.member[data-i="' + i + '"]');
-      f.src = (chosenBtn && chosenBtn.dataset.href) ? chosenBtn.dataset.href + arrivedWith(i, chosenBtn.dataset.href) : 'f/' + i;
+      f.src = left[i] ? left[i] : (chosenBtn && chosenBtn.dataset.href) ? chosenBtn.dataset.href + arrivedWith(i, chosenBtn.dataset.href) : 'f/' + i;
+      // AN APP THAT RUNS IN THIS BROWSER WANTS AN ISOLATED SHELL (server.mjs, isolatedShell), and this one
+      // was served for the lagoon it was opened on. Picked from a shell that is not, such a lagoon is
+      // opened at its own address, which is; the one this page was opened on never is, so it cannot loop.
+      if (i !== FOCUS && !self.crossOriginIsolated) f.addEventListener('load', function () {
+        try { if (current === i && f.contentWindow.__MOTU_NATIVE_URL__ && pageAddress(i)) location.replace(pageAddress(i)); } catch (e) { /* not ours */ }
+      }, { once: true });
       stage.appendChild(f);
       frames[i] = f;
+      watchForAPhone(f);
     }
     Object.keys(frames).forEach(function (k) { frames[k].style.display = (+k === i) ? 'block' : 'none'; });
     Array.prototype.forEach.call(document.querySelectorAll('button.member'), function (b) {
       b.setAttribute('aria-current', String(+b.dataset.i === i));
     });
     current = i;
+    onePhone();
     var chosen = document.querySelector('button.member[data-i="' + i + '"]');
     // querySelector('.name'), NOT childNodes[0] — which is the GAUGE span, and has no text. The topbar
     // has been setting itself to an empty string since it was written; nobody saw it because that
@@ -684,7 +722,8 @@ ${PRIMARY_DETECT_JS}
       // paid for, so prefer it and only rasterise for an artifact too old to have done it.
       var own = null;
       try { own = f.contentWindow && f.contentWindow.__motuPrimary; } catch (e) { /* not ours */ }
-      if (own && own.primary) {
+      if (own && !own.primary) return; // it looked, and wears motu's
+      if (own) {
         try { if (key) sessionStorage.setItem(key, JSON.stringify(own)); } catch (e) { /* private mode */ }
         return paint(own);
       }
@@ -1018,10 +1057,10 @@ export function repoIndexPage({ repo, aliases, history, liveSlugs = [] }) {
   });
 }
 
-export function errorPage(status, message) {
+export function errorPage(status, message, subtitle = 'nothing here') {
   return motuPage({
     title: String(status),
-    bay: motuBay({ title: String(status), subtitle: 'nothing here' }),
+    bay: motuBay({ title: String(status), subtitle }),
     body: motuPanel({ caption: 'What happened', rows: [], empty: message }) + `<p><a href="/">all repositories</a></p>`,
   });
 }

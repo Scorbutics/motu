@@ -4,7 +4,7 @@ import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate
 import { RecordedSocket } from './recorded.js';
 import { BROWSER_BOOT, IOS_BROWSER_BOOT, JAVA_KEPT_LABEL, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
 import { browserHealth, type NativeRequest } from './drawing.js';
-import { LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, watchForLocal, pageDisplay } from './renderers.js';
+import { LOCAL_RENDERER_COMMAND, SEALED, type NrpSocket, expectedApp, renderer, renderers, watchForLocal, pageDisplay } from './renderers.js';
 
 const OPEN = 1;
 /** No heartbeat (every 3 s) for this long: the link is gone. */
@@ -40,7 +40,7 @@ export class FrameSocket implements NrpSocket {
   /** An answer, and its picture already decoded when the page sends one (see the ready message). */
   onmessage: ((e: { data: unknown; bitmap?: ImageBitmap }) => void) | null = null;
   onprogress: ((step: string, label?: string) => void) | null = null;
-  onbytes: ((bytes: number) => void) | null = null;
+  onbytes: ((bytes: number, total?: number) => void) | null = null;
   /** Files of the app fetched while the renderer waited for them. */
   onfetched: (() => void) | null = null;
   oncredit: ((credit: NativeCredit) => void) | null = null;
@@ -70,7 +70,7 @@ export class FrameSocket implements NrpSocket {
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
       const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpPicture?: { seq?: unknown; width?: unknown; height?: unknown };
-        motuNrpLayer?: { id?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown; fetched?: unknown; kept?: unknown };
+        motuNrpLayer?: { id?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; total?: unknown; cpu?: unknown; heap?: unknown; fetched?: unknown; kept?: unknown };
         motuNrpCredit?: { text?: unknown; href?: unknown } };
       if (d?.motuNrpCredit) {
         const { text, href } = d.motuNrpCredit;
@@ -80,7 +80,10 @@ export class FrameSocket implements NrpSocket {
         }
       } else if (d?.motuNrpProgress) {
         if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step, d.motuNrpProgress.kept === true ? JAVA_KEPT_LABEL : undefined);
-        if (typeof d.motuNrpProgress.bytes === 'number') this.onbytes?.(d.motuNrpProgress.bytes);
+        if (typeof d.motuNrpProgress.bytes === 'number') {
+          const { bytes, total } = d.motuNrpProgress;
+          this.onbytes?.(bytes, typeof total === 'number' && total > 0 ? total : undefined);
+        }
         if (typeof d.motuNrpProgress.fetched === 'number') this.onfetched?.();
         const { cpu, heap } = d.motuNrpProgress;
         if (typeof cpu === 'number') this.onload?.({ cpu, ...(typeof heap === 'number' ? { heap } : {}) });
@@ -122,7 +125,20 @@ export class FrameSocket implements NrpSocket {
   }
 }
 
+/** A sealed page with nothing to run its app: says so, as a renderer that cannot be reached would. */
+class SealedSocket implements NrpSocket {
+  readyState = 3;
+  readonly failure = 'this lagoon is sealed and carries nothing that runs its app here: publish it with the app\'s in-browser build or a recording, or open its tethered address';
+  onopen: NrpSocket['onopen'] = null;
+  onerror: NrpSocket['onerror'] = null;
+  onclose: NrpSocket['onclose'] = null;
+  onmessage: NrpSocket['onmessage'] = null;
+  constructor() { setTimeout(() => { this.onerror?.(); this.onclose?.(); }); }
+  send(): void { /* nobody to hear it */ }
+}
+
 function openSocket(url: string): NrpSocket {
+  if (url === SEALED) return new SealedSocket();
   if (url.startsWith('recorded:')) return new RecordedSocket(url.slice('recorded:'.length));
   if (!/^wss?:/i.test(url)) return new FrameSocket(url);
   const ws = new WebSocket(url);
@@ -481,12 +497,13 @@ export class NrpClient {
   }
 
   /** The renderer's download so far; the rate is over the last few seconds. */
-  #bootBytes(bytes: number) {
+  #bootBytes(bytes: number, total?: number) {
     const now = performance.now();
     const s = this.#byteSamples;
     s.push([now, bytes]);
     while (s.length > 2 && now - s[0][0] > 4000) s.shift();
     this.boot.bytes = bytes;
+    if (total) this.boot.total = total;
     this.boot.rate = s.length > 1 && now > s[0][0] ? ((bytes - s[0][1]) * 1000) / (now - s[0][0]) : undefined;
     this.#emitBoot();
   }
@@ -608,7 +625,7 @@ export class NrpClient {
     this.#open = new Promise<NrpSocket>((resolve, reject) => {
       const ws = openSocket(this.url);
       ws.onprogress = (step, label) => this.#bootStep(step, label);
-      ws.onbytes = (bytes) => this.#bootBytes(bytes);
+      ws.onbytes = (bytes, total) => this.#bootBytes(bytes, total);
       ws.onfetched = () => { this.#fetchedAt = performance.now(); };
       ws.onload = ({ cpu, heap }) => {
         this.boot.cpu = cpu;

@@ -185,19 +185,25 @@ class _Peer:
     def __init__(self, sock: socket.socket) -> None:
         self.sock = sock
         self.lock = threading.Lock()
+        self.watching: Dict[str, str] = {}  # fact -> last JSON sent to this peer
 
 
 class Lab:
     """A product's lab. ``frame``: a callable answering the product's step number — declares the
-    ``frames`` capability. ``settle_deadline``: seconds a ``settled`` condition may take."""
+    ``frames`` capability. ``settle_deadline``: seconds a ``settled`` condition may take. ``endpoints``: the
+    product's own addresses (``{"site": "http://…"}`` or ``{"api": {"url", "health"}}``, or a callable when a
+    port is known only later), asked before motu judges. ``world``: what is real around the product here,
+    ``{name: {"is": "real" | "replaced" | "mocked" | "off", "note"?, "calls"?}}``."""
 
     def __init__(self, product: str, frame: Optional[Callable[[], int]] = None,
-                 settle_deadline: float = 5.0, log: Optional[TextIO] = sys.stderr) -> None:
+                 settle_deadline: float = 5.0, log: Optional[TextIO] = sys.stderr,
+                 endpoints: Any = None, world: Optional[Dict[str, Any]] = None) -> None:
         self.product = product
         self.port: Optional[int] = None
         self._frame = frame
         self._settle_deadline = settle_deadline
         self._log = log
+        self._endpoints, self._world = endpoints, world
         self._states: Dict[str, Dict[str, Any]] = {}
         self._actions: Dict[str, Dict[str, Any]] = {}
         self._facts: Dict[str, Dict[str, Any]] = {}
@@ -205,7 +211,6 @@ class Lab:
         self._advance: Optional[Callable[[int], Any]] = None
         self._queue: "queue.Queue[Tuple[_Peer, Any]]" = queue.Queue()
         self._settling: List[Dict[str, Any]] = []
-        self._subscriptions: Dict[str, str] = {}
         self._peers: List[_Peer] = []
         self._peers_lock = threading.Lock()
 
@@ -267,7 +272,7 @@ class Lab:
             caps.append("advance")
         if self._frame:
             caps.append("frames")
-        return {
+        out = {
             "protocol": PROTOCOL,
             "product": self.product,
             "states": {k: {"params": s["params"]} for k, s in self._states.items()},
@@ -275,6 +280,11 @@ class Lab:
             "facts": {k: dict({"type": f["type"]}, **({"push": True} if f["push"] else {})) for k, f in self._facts.items()},
             "capabilities": caps,
         }
+        if self._endpoints:
+            out["endpoints"] = self._endpoints() if callable(self._endpoints) else self._endpoints
+        if self._world:
+            out["world"] = self._world
+        return out
 
     def listen(self, port: Optional[int] = None) -> "Lab":
         """Listen on 127.0.0.1. Port 0 (the default) lets the system choose; the chosen one is announced on
@@ -420,10 +430,10 @@ class Lab:
                 if verb == "read":
                     self._answer(peer, id_, {"value": value})
                 else:
-                    self._subscriptions[name] = _json(value)
+                    peer.watching[name] = _json(value)
                     self._answer(peer, id_)
             elif verb == "unsubscribe":
-                self._subscriptions.pop(msg.get("fact"), None)
+                peer.watching.pop(msg.get("fact"), None)
                 self._answer(peer, id_)
         except Refuse as e:
             self._refuse(peer, id_, "refused", e.message, e.param)
@@ -456,16 +466,15 @@ class Lab:
                 self._refuse(s["peer"], s["id"], "unsettled", f'"{s["state"]}" did not settle within {self._settle_deadline}s')
 
     def _push_changes(self) -> None:
-        for name, last in list(self._subscriptions.items()):
+        with self._peers_lock:
+            peers = list(self._peers)
+        for name in dict.fromkeys(name for p in peers for name in p.watching):
             try:
                 value = self._facts[name]["read"]()
                 encoded = _json(value)
-                if encoded == last:
-                    continue
-                self._subscriptions[name] = encoded
-                with self._peers_lock:
-                    peers = list(self._peers)
                 for p in peers:
-                    self._send(p, {"event": "fact", "fact": name, "value": value, **self._at()})
+                    if p.watching.get(name, encoded) != encoded:
+                        p.watching[name] = encoded
+                        self._send(p, {"event": "fact", "fact": name, "value": value, **self._at()})
             except Exception:  # noqa: BLE001 — a fact that cannot be read now is retried next frame
                 continue

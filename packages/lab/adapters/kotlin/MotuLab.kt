@@ -47,7 +47,8 @@ class MotuLab(
 ) {
     private class Entry(val params: Map<String, Any?>, val run: (Map<String, Any?>, Settle) -> Unit)
     private class Fact(val type: Any, val read: () -> Any?)
-    private class Peer(val socket: Socket?, val out: Writer)
+    /** [watching]: fact -> last JSON sent to this peer. */
+    private class Peer(val socket: Socket?, val out: Writer) { val watching = LinkedHashMap<String, String>() }
     private class Settling(val peer: Peer, val id: Any?, val what: String, val until: () -> Boolean, val deadline: Long)
 
     private val states = LinkedHashMap<String, Entry>()
@@ -57,7 +58,6 @@ class MotuLab(
     private var advanceFn: ((Int) -> Unit)? = null
     private val queue = ConcurrentLinkedQueue<Pair<Peer, Map<String, Any?>>>()
     private val settling = ArrayList<Settling>()
-    private val subscriptions = LinkedHashMap<String, String>()
     private val peers = CopyOnWriteArrayList<Peer>()
     var port: Int = -1
         private set
@@ -191,9 +191,9 @@ class MotuLab(
                 "subscribe" -> {
                     val name = msg["fact"] as? String
                     val f = facts[name] ?: return refuse(peer, id, "unknown-fact", "no fact \"$name\"")
-                    subscriptions[name!!] = Json.write(f.read()); answer(peer, id)
+                    peer.watching[name!!] = Json.write(f.read()); answer(peer, id)
                 }
-                "unsubscribe" -> { subscriptions.remove(msg["fact"]); answer(peer, id) }
+                "unsubscribe" -> { peer.watching.remove(msg["fact"] as? String); answer(peer, id) }
             }
         } catch (e: Refuse) {
             refuse(peer, id, "refused", e.message ?: "refused", e.param)
@@ -217,12 +217,13 @@ class MotuLab(
     }
 
     private fun pushChanges() {
-        for ((name, last) in subscriptions.toMap()) {
+        for (name in peers.flatMap { it.watching.keys }.distinct()) {
             val value = try { facts.getValue(name).read() } catch (_: Throwable) { continue }
             val json = Json.write(value)
-            if (json == last) continue
-            subscriptions[name] = json
-            for (p in peers) send(p, linkedMapOf<String, Any?>("event" to "fact", "fact" to name, "value" to value) + at())
+            for (p in peers) if (p.watching.getOrDefault(name, json) != json) {
+                p.watching[name] = json
+                send(p, linkedMapOf<String, Any?>("event" to "fact", "fact" to name, "value" to value) + at())
+            }
         }
     }
 

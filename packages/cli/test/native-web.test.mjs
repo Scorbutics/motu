@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createLagoonHost } from '../../host/src/server.mjs';
-import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, sendNativeWeb, PART } from '../src/lib/native-web.mjs';
+import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, publishedNativeWeb, sendNativeWeb, PART } from '../src/lib/native-web.mjs';
 
 const put = (root, rel, body) => {
   mkdirSync(dirname(join(root, rel)), { recursive: true });
@@ -192,6 +192,49 @@ test('a large file of a one-directory build has an address of its own: two build
     assert.equal((await at(one, '../../site/java.js')).status, 200, 'a script stays beside what it loads');
     assert.equal((await at(one, '../../site/small.bin')).status, 200, 'a small file is not worth a request more');
     assert.equal((await at(one, '')).status, 200, 'the page stays');
+  } finally {
+    server.close();
+  }
+});
+
+test('a republish can keep the build a lagoon already runs, and names all of it', async () => {
+  const { SHARED_AT } = await import('../src/lib/native-web.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'motu-native-keep-'));
+  put(dir, 'snap/web/index.html', '<!doctype html><p>app</p>');
+  put(dir, 'snap/web/motu/motu.js', 'old');
+  put(dir, 'site/java.wasm', Buffer.alloc(SHARED_AT + 5, 7));
+  put(dir, 'motu-web.json', JSON.stringify({ motu: 'native-web-tree/1', renderer: 'snap/web/index.html?a=1&plugin=motu/motu.js&bridge' }));
+  const build = nativeWebTrees(dir);
+  const { server } = createLagoonHost({ dir: mkdtempSync(join(tmpdir(), 'motu-native-host-')), token: 'T' });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const publish = async (slug, html, files) => {
+    const res = await fetch(`${base}/api/publish?repo=o/r&slug=${slug}`, {
+      method: 'POST', headers: { authorization: 'Bearer T', 'content-type': 'application/vnd.motu.lagoon+json' },
+      body: JSON.stringify({ motu: 'lagoon-manifest/1', html, files }),
+    });
+    assert.equal(res.status, 200, await res.clone().text());
+  };
+  try {
+    await sendNativeWeb({ base, token: 'T', blobs: build.blobs });
+    const page = `<script>window.__MOTU_NATIVE_URL__=${JSON.stringify(build.rendererUrl)}</script><script src="__MOTU_ASSETS__/main.js"></script>`;
+    await publish('app', page, Object.fromEntries([...build.blobs.keys()].map((h) => [`__native/${h}`, h])));
+    const kept = await publishedNativeWeb(`${base}/o/r/latest/app`);
+    assert.equal(kept.rendererUrl, build.rendererUrl);
+    assert.deepEqual(kept.hashes.sort(), [...build.blobs.keys()].sort());
+    // The same engine with other page scripts: one file and the tree that names it are new, the rest is kept.
+    const scripts = mkdtempSync(join(tmpdir(), 'motu-native-page-'));
+    await assert.rejects(publishedNativeWeb(`${base}/o/r/latest/app`, scripts), /no page plugin for this build/);
+    put(scripts, 'motu.js', 'new');
+    const redone = await publishedNativeWeb(`${base}/o/r/latest/app`, scripts);
+    assert.equal(redone.blobs.size, 2);
+    await sendNativeWeb({ base, token: 'T', blobs: redone.blobs });
+    const read = async (rel) => (await fetch(new URL(rel, new URL(redone.rendererUrl, base)))).text();
+    assert.equal(await read('motu/motu.js'), 'new');
+    assert.equal(await read(''), '<!doctype html><p>app</p>');
+    assert.match(redone.rendererUrl, /\?a=1&plugin=motu\/motu\.js&bridge$/);
+    await publish('plain', '<script src="__MOTU_ASSETS__/main.js"></script>', {});
+    await assert.rejects(publishedNativeWeb(`${base}/o/r/latest/plain`), /runs no in-browser build/);
   } finally {
     server.close();
   }

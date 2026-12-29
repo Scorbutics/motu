@@ -9,12 +9,40 @@ The environment ``open(params)`` returns is synchronous (an asyncio product driv
 
     queued() -> list[str]                 the operations waiting, oldest first
     deliver(copies)                       run the oldest, ``copies`` times at once
-    fail(target, outcome, times)          target: a compiled pattern, to ``match`` on "POST host/path";
-                                          outcome: an int status, "unreachable", "reply-lost", or an extra
+    fail(target, outcome, times[, after]) target: a compiled pattern, to ``match`` on "POST host/path";
+                                          outcome: an int status, "unreachable", "reply-lost", or an extra;
+                                          after (with ``after=True``): how many matching calls go through first
     unmet_faults() -> list[str]           faults no call has met yet
     close()
     undeclared() -> list[str]             optional: calls nothing answered
     tick(job), elapse(minutes)            optional: with ``jobs`` / ``clock``
+
+With ``holds=True`` a call can be kept waiting, so what a delivery looks like halfway can be read, and
+another request sent meanwhile. ``deliver`` is then not used; the environment has instead:
+
+    start(copies)                         start the oldest, ``copies`` times at once, and return
+    hold(target, after)                   once ``after`` matching calls went through, the next ones wait
+    release(times)                        answer the ``times`` oldest held calls; None: all, and hold no more
+    held() -> list[str]                   the calls waiting, oldest first, as "POST host/path"
+    busy() -> bool                        is anything started still moving, neither over nor waiting on a held
+                                          call? Raises what a delivery raised. Asked between requests until it
+                                          is False: an environment with its own loop turns it a little here
+
+With ``served=True`` the product is up for a person to use: its operations start by themselves, so nothing is
+queued, and there is no ``deliver``. ``settle`` waits until nothing moves. The environment has, instead of
+``queued`` / ``deliver`` / ``start``:
+
+    busy() -> bool                        as above
+    received() -> list[dict]              each call that arrived, oldest first: {"call": "POST host/path",
+                                          "answer": "200"}. An environment that nobody taught an answer says
+                                          "unanswered" there: a step cannot fail for what a click did before it
+
+``world`` says what is real here; every declared call must be under one of its entries' ``calls``, so the list
+cannot leave one out.
+
+A handler that takes one more parameter is given ``ctx``: ``ctx.settled(fn)`` delays the answer until ``fn()``
+holds. A product with a loop of its own calls ``backend.listen()`` once and ``backend.frame()`` in its loop,
+instead of ``serve()``.
 
     backend = BackendLab(product="shop", declaration=json.load(f), operations=["checkout"])
     backend.state("ordered", {"amount": "int"}, lambda p: Environment(p["amount"]))
@@ -24,11 +52,12 @@ The environment ``open(params)`` returns is synchronous (an asyncio product driv
 
 from __future__ import annotations
 
+import inspect
 import re
 import time
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
-from motu_lab import Lab, Params, Refuse
+from motu_lab import Lab, Params, Refuse, Settle
 
 #: ``reply-lost``: it arrived and took effect, and we never heard back.
 OUTCOMES = ("unreachable", "reply-lost", "404", "429", "500", "503")
@@ -57,42 +86,74 @@ def call_pattern(call: str) -> "re.Pattern[str]":
 
 class BackendLab:
     def __init__(self, product: str, declaration: Dict[str, Any], operations: Optional[Sequence[str]] = None,
-                 jobs: Sequence[str] = (), clock: bool = False, outcomes: Sequence[str] = OUTCOMES) -> None:
+                 jobs: Sequence[str] = (), clock: bool = False, outcomes: Sequence[str] = OUTCOMES,
+                 after: bool = False, holds: bool = False, served: bool = False, settle_deadline: float = 30.0,
+                 endpoints: Any = None, world: Optional[Dict[str, Any]] = None) -> None:
         self.env: Any = None
         self._deliveries = 0
-        self.lab = Lab(product=product, frame=lambda: self._deliveries)
+        self._after, self._holds, self._gated = after, holds, False
+        self._served = served
+        self.lab = Lab(product=product, frame=lambda: self._deliveries, settle_deadline=settle_deadline,
+                       endpoints=endpoints, world=world)
         calls = declared_calls(declaration, operations)
+        if world:
+            covered = {c for w in world.values() for c in w.get("calls", ())}
+            if set(calls) - covered:
+                raise ValueError(f"world: nothing says what answers {', '.join(sorted(set(calls) - covered))}")
+            if covered - set(calls):
+                raise ValueError(f"world: {', '.join(sorted(covered - set(calls)))} is not a declared call")
         if calls:
-            self.action("fail", {"call": calls, "outcome": list(outcomes), "times": "int"}, self._fail)
+            skips = {"after": "int?"} if after else {}
+            self.action("fail", {"call": calls, "outcome": list(outcomes), "times": "int", **skips}, self._fail)
             self.fact("faults.unmet", {"optional": {"list": "string"}}, lambda e: e.unmet_faults())
-        self.action("settle", {}, lambda p, e: self._settle(1))
-        self.action("settle-duplicated", {"copies": "int"}, lambda p, e: self._settle(_positive(p, "copies")))
-        self.action("deliver", {"copies": "int"}, lambda p, e: self._deliver_one(_positive(p, "copies")))
-        self.lab.advance(self._advance)
+            if holds:
+                self.action("hold", {"call": calls, "after": "int?"}, self._hold)
+                self.action("release", {"times": "int?"}, self._release)
+                self.fact("held", {"optional": {"list": "string"}}, lambda e: list(e.held()))
+        if served:
+            self.action("settle", {}, lambda p, e, ctx: ctx.settled(lambda: not e.busy()))
+            self.fact("calls.received", {"optional": {"list": {"record": {"call": "string", "answer": "string"}}}},
+                      lambda e: list(e.received()))
+        else:
+            self._queue()
         if jobs:
             self.action("tick", {"job": list(jobs)}, lambda p, e: e.tick(p["job"]))
         if clock:
             self.action("elapse", {"minutes": "int"}, lambda p, e: e.elapse(_positive(p, "minutes")))
         self.lab.reset(lambda ctx: self.close())
+
+    def _queue(self) -> None:
+        """The operations waiting to be delivered, and the ways to deliver them."""
+        self.action("settle", {}, lambda p, e, ctx: self._settle(1, ctx))
+        self.action("settle-duplicated", {"copies": "int"}, lambda p, e, ctx: self._settle(_positive(p, "copies"), ctx))
+        self.action("deliver", {"copies": "int"}, lambda p, e, ctx: self._deliver_one(_positive(p, "copies"), ctx))
+        self.lab.advance(self._advance)
         self.fact("queue", {"optional": {"list": "string"}}, lambda e: list(e.queued()))
         self.fact("deliveries", "int?", lambda e: self._deliveries)
 
     # ── what the product declares ──
 
-    def state(self, name: str, params: Params, open: Callable[[Params], Any]) -> "BackendLab":
-        """``open(params)`` returns the environment. The previous one is closed first."""
-        def enter(p: Params, _ctx: Any) -> None:
+    def state(self, name: str, params: Params, open: Callable[..., Any]) -> "BackendLab":
+        """``open(params[, ctx])`` returns the environment. The previous one is closed first."""
+        wants_ctx = _takes(open, 2)
+
+        def enter(p: Params, ctx: Settle) -> None:
             self.close()
-            self.env = open(p)
+            self.env = open(p, ctx) if wants_ctx else open(p)
             self._all_answered()
+            self._watch(ctx)
         self.lab.state(name, params, enter)
         return self
 
-    def action(self, name: str, params: Params, fire: Callable[[Params, Any], Any]) -> "BackendLab":
-        """``fire(params, env)``"""
-        def run(p: Params, _ctx: Any) -> None:
-            fire(p, self._inside())
+    def action(self, name: str, params: Params, fire: Callable[..., Any]) -> "BackendLab":
+        """``fire(params, env[, ctx])``"""
+        wants_ctx = _takes(fire, 3)
+
+        def run(p: Params, ctx: Settle) -> None:
+            env = self._inside()
+            fire(p, env, ctx) if wants_ctx else fire(p, env)
             self._all_answered()
+            self._watch(ctx)
         self.lab.action(name, params, run)
         return self
 
@@ -103,13 +164,21 @@ class BackendLab:
 
     def serve(self) -> None:
         """Listen, and handle requests on this thread until motu ends the process."""
-        self.lab.listen()
+        self.listen()
         while True:
-            self.lab.frame()
+            self.frame()
             time.sleep(0.002)
 
+    def listen(self, port: Optional[int] = None) -> "BackendLab":
+        self.lab.listen(port)
+        return self
+
+    def frame(self) -> None:
+        """Handle what arrived, answer what settled, push what moved. On the thread the environment lives on."""
+        self.lab.frame()
+
     def close(self) -> None:
-        last, self.env, self._deliveries = self.env, None, 0
+        last, self.env, self._deliveries, self._gated = self.env, None, 0, False
         if last is not None:
             last.close()
 
@@ -123,26 +192,76 @@ class BackendLab:
     # An operation may swallow the error of a call nothing answers, and carry on. Silence there would let a
     # flow hold over a call its author never knew about.
     def _all_answered(self) -> None:
-        undeclared = getattr(self.env, "undeclared", None)
+        undeclared = None if self._served else getattr(self.env, "undeclared", None)
         missing = undeclared() if undeclared else []
         if missing:
             raise RuntimeError(f"nothing in this environment answers {', '.join(sorted(set(missing)))}")
 
+    # What a settling step ends on must have been answered too.
+    def _watch(self, ctx: Settle) -> None:
+        until = ctx.until
+        if until is None:
+            return
+
+        def answered() -> Any:
+            done = until()
+            if done:
+                self._all_answered()
+            return done
+        ctx.until = answered
+
     def _fail(self, p: Params, env: Any) -> None:
         outcome = p["outcome"]
-        env.fail(call_pattern(p["call"]), int(outcome) if outcome.isdigit() else outcome, _positive(p, "times"))
+        skipped = (_skipped(p),) if self._after else ()
+        env.fail(call_pattern(p["call"]), int(outcome) if outcome.isdigit() else outcome, _positive(p, "times"), *skipped)
+
+    def _hold(self, p: Params, env: Any) -> None:
+        env.hold(call_pattern(p["call"]), _skipped(p))
+        self._gated = True
+
+    def _release(self, p: Params, env: Any, ctx: Settle) -> None:
+        times, waiting = p.get("times"), len(env.held())
+        if times is not None:
+            _positive(p, "times")
+        if waiting < times if times is not None else not (self._gated or waiting):
+            raise Refuse(f"only {waiting} call(s) are held" if waiting else "nothing is held",
+                         None if times is None else "times")
+        env.release(times)
+        if times is None:
+            self._gated = False
+        ctx.settled(lambda: not env.busy())
 
     def _deliver(self, copies: int) -> None:
-        self._inside().deliver(copies)
+        env = self._inside()
+        env.start(copies) if self._holds else env.deliver(copies)
         self._deliveries += copies
 
-    def _deliver_one(self, copies: int) -> None:
-        if not self._inside().queued():
+    def _deliver_one(self, copies: int, ctx: Settle) -> None:
+        env = self._inside()
+        if not env.queued():
             raise Refuse("nothing is queued")
         self._deliver(copies)
+        if self._holds:
+            ctx.settled(lambda: not env.busy())
 
-    def _settle(self, copies: int) -> None:
+    def _settle(self, copies: int, ctx: Settle) -> None:
         n = 0
+        if self._holds:  # a started delivery is watched between requests, so the lab still answers meanwhile
+            env = self._inside()
+
+            def still() -> bool:
+                nonlocal n
+                if env.busy():
+                    return False
+                if not env.queued():
+                    return True
+                if n == MAX_DELIVERIES:
+                    raise RuntimeError(f"still not settled after {MAX_DELIVERIES} deliveries")
+                self._deliver(copies)
+                n += 1
+                return False
+            ctx.settled(still)
+            return
         while self._inside().queued():
             if n == MAX_DELIVERIES:
                 raise RuntimeError(f"still not settled after {MAX_DELIVERIES} deliveries")
@@ -154,7 +273,25 @@ class BackendLab:
             if not self._inside().queued():
                 raise Refuse("nothing is queued" if i == 0 else f"only {i} request(s) were queued")
             self._deliver(1)
+            while self._holds and self._inside().busy():
+                time.sleep(0.001)
         self._all_answered()
+
+
+def _takes(fn: Callable[..., Any], count: int) -> bool:
+    """Does ``fn`` ask for ``count`` positional arguments? One with a default (``name=name``) is its own."""
+    try:
+        params = inspect.signature(fn).parameters.values()
+    except (TypeError, ValueError):
+        return False
+    return sum(p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) and p.default is p.empty for p in params) >= count
+
+
+def _skipped(params: Params) -> int:
+    after = params.get("after") or 0
+    if after < 0:
+        raise Refuse("after wants at least 0", "after")
+    return after
 
 
 def _positive(params: Params, name: str) -> int:

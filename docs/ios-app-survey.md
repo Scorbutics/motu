@@ -1460,6 +1460,37 @@ build and open. (First counted 24: the download had left Core Data's models out.
 what is public: a missing file or key of the app's own, a closed library (WebRTC, Realm's core, Google Cast), iOS 26's SDK (48 of 528
 ordinary apps). A package's macros are compiled and run inside the compiler, with no network.
 
+### Twenty more unseen apps beside iOS (2026-12-29)
+
+All twenty of the 25 that compile whose main task can be done alone, their tasks written down first; the Linux screens were frozen before iOS's were
+seen, and nothing was mended for them. iOS: run [52525879179](https://github.com/Scorbutics/motu/actions/runs/52525879179). The bar is the same: 90 % of the matched items within 4 points,
+nothing missing to the eye, the main task done, a second at most for a tap.
+
+| App | Within 4 points | Seen | Meets the bar |
+| --- | --- | --- | --- |
+| STDiscreteSlider | 6/6 | alike | **yes** |
+| MazeAlgorithms | all that is not chance | each side draws its own maze; "Connec-tions!" is cut with a hyphen there, without here | **yes** |
+| Clock | nothing to match | alike | **yes** |
+| memory-card-matching-game | all that is not chance | the cards are shuffled | **yes** |
+| DunbleNews | 16/16 | 1.4 s to launch; 0.8 s a tap | **yes** |
+| video-yfsa1-materials | 11/11 | `kerning` is not drawn: a line is narrower | **yes** |
+| SwiftUICustomFonts | 11/11 | alike | **yes** |
+| BetterSlider | 12/12 | alike | **yes** |
+| zoom-motion-blur | 2/2 | a tap does nothing on either | **yes** |
+| ReactiveForm | 30/30 | alike | **yes** |
+| SleepTracker | 52/52 | the chart's "Goal" is in the middle, on iOS at its start | **yes** |
+| PokemonBattle | 28/28 | the attack works here; on iOS the robot's tap changed nothing, which the code does not explain: recorded again | to settle |
+| SwiftUIWebSockets | 7/10 | one button 4.3 points too narrow (a space at its end), three times | no |
+| swift-ai-agent-demo | 8/29 | `lineLimit(3...6)` keeps three lines on iOS, one here | no |
+| PathMapper | 11/31 | the menu's choice is not kept: the way is never found; the menu 16 points off | no |
+| Touchdown-SwiftUI | 0/56 | `UIApplication.windows.first.safeAreaInsets` is nothing here: all is 62 points too high; a lazy grid's section header is laid in a cell | no |
+| stebe | 0/44 | has no launch screen, so iOS shows it in an old iPhone's 320 by 480; here the whole screen. `backpack.fill` is not drawn | no |
+| swiftui-app-switcher | 26/26 | the switcher crashed here, one time in two; Apple's logo is not drawn, and cannot be | no |
+| DeveloperSignatureKit, Habit | not recorded | the first wants a newer Xcode, the second lists a file left out of its repository | |
+
+**11 of the 18 that can be compared meet the bar (61 %), 12 if PokemonBattle does, against 70 % agreed**; it was 6 of 20, then 9 of 19 (47 %). These
+apps are small, and a small app passes more easily.
+
 ### What others have already made (2026-12-29)
 
 - **OpenSwiftUIProject** tests beside Apple's own frameworks, on a Mac and the simulator; on Linux, its logic alone. No UIKit or other.

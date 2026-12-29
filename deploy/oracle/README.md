@@ -195,37 +195,23 @@ from a computer with the key:
 ssh ubuntu@<ip> sudo bash /opt/motu/deploy/oracle/update.sh
 ```
 
-## A renderer for the lagoon
+## Running a lagoon's app on another machine
 
-A published lagoon's native islands can run in the viewer's browser (`--native-web`), which is slow to
-start on a phone, or on a native renderer PROCESS that streams the frames. This host is too small to
-run one, so another machine lends it through an SSH reverse tunnel:
+A published lagoon is sealed: its native islands run in the viewer's browser (`--native-web`) or from a
+recording, and this host is asked for nothing but files. To drive the app itself, running on a machine that
+can, a PRIVATE repo has a second address, `/<repo>/tethered/<slug>`, while that machine lends itself
+(docs/08-lagoon.md, "Sealed and tethered"):
 
-    examples/android-hello/motu/android/run-renderer.sh -Pmotu.renderer.public=true   # on that machine
-    deploy/oracle/renderer-tunnel.sh ubuntu@<host>                                     # same machine
-    motu lagoon publish --remote --native-web motu/android/build/lagoon-web --native-server /__motu_renderer
+    motu-host access --repo <r> --control             # on this box, once: the secret its drivers open it with
+    motu renderer hub --public <motu project>…        # on the machine that has the app
+    motu lagoon tether --minutes 60                   # same machine: it dials this host; Ctrl-C ends it
 
-The Caddyfile forwards `/__motu_renderer` to the tunnel's end (127.0.0.1:8788). The strip above the phone
-then offers "Server" and "In this browser"; the browser is the default. On the server, one person can hold
-the live phone at a time (a second is told it
-is busy; a phone left idle for two minutes may be taken). A public renderer refuses `shutdown`,
-`bench` and `frames`: stop it on its own machine.
+Nothing listens on this box for it. A box provisioned before this forwarded `/__motu_renderer` to port 8788
+for anybody; `update.sh` takes that route out of its Caddyfile (a copy stays beside it).
 
-### Several apps' renderers behind the one tunnel
-
-A renderer process runs one app, and the host has one tunnel. The tunnel ends at a renderer HUB
-(docs/16-android.md, "One port for every app"): every page says its app (`?app=<applicationId>`, the
-host keeps the query), and the hub starts that app's renderer on its first connection, on a port of its
-own. A page from before the hub names none and goes to `--default`:
-
-    MOTU_RENDERER_PORT=8786 motu renderer hub --public --default dev.example.hello --warm dev.example.hello \
-      examples/android-hello/motu examples/android-legacy/motu       # every app this machine serves
-    deploy/oracle/renderer-tunnel.sh ubuntu@<host> 8786              # the tunnel ends at the hub
-    motu lagoon publish --remote --native-server /__motu_renderer    # in each app: no port, no app to name
-
-`--public` starts every renderer with `-Pmotu.renderer.public=true`. An app the hub does not know is
-answered 404 with the ones it serves; a lagoon published as `?app=<slug>` reaches its app by its
-`publishAs.slug`.
+One person drives at a time. A public renderer refuses `shutdown`, `bench` and `frames`: stop it on its own
+machine. A hub starts each app's renderer on its first connection (`?app=<applicationId>`, or the lagoon's
+`publishAs.slug`), and answers 404 with the ones it serves to an app it does not know.
 
 With `ffmpeg` (libvpx-vp9) on the renderer's machine, live frames go to a page that can decode them
 (WebCodecs) as VP9: 10–35x fewer bytes than the PNG rectangles, which is what a phone's link waits for.

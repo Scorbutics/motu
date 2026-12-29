@@ -182,8 +182,19 @@ function publishFile(slug) {
   return resolve(REPO_ROOT, '.motu/publish', `lagoon-${slug}.html`);
 }
 
+/**
+ * A PUBLISHED LAGOON IS SEALED: it runs with nothing behind it. Baked, because its native islands would
+ * otherwise look for a renderer on the host that serves them, as a page served from the project does. The
+ * same lagoon with a machine behind it is another address, which only a host can serve (`lagoon tether`).
+ */
+const sealed = (html) => `<script>window.__MOTU_SEALED__=true</script>\n${html}`;
+
 export async function lagoonPublishCommand(argv) {
   const json = !!argv.json;
+  if (argv['native-server'] !== undefined && argv['native-server'] !== false) {
+    console.error(color.red('✗ --native-server is gone: a published lagoon is sealed. To run its app on this machine, publish it to a private repo, then `motu lagoon tether`'));
+    process.exit(1);
+  }
   let resolved;
   try {
     resolved = resolveTarget(argv);
@@ -219,7 +230,7 @@ export async function lagoonPublishCommand(argv) {
   const built = buildSingleFile({ entry, target, fit });
   let page = inlineToArtifact(built, title);
   try {
-    page = await withRecording(page, argv, json);
+    page = sealed(await withRecording(page, argv, json));
   } catch (err) {
     console.error(color.red(`✗ ${err.message}`));
     process.exit(1);
@@ -362,14 +373,12 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   }
   // --native-web <dir>: the native renderer's staged web build goes with the lagoon, and its native
   // islands run the app in the viewer's browser instead of asking a renderer process (lib/native-web.mjs).
-  // Both can be DECLARED instead, in lagoon.config.json's `native` — `{ "web": "<dir, from the config
-  // file>", "server": "<url>" }` — so a publish keeps what the lagoon offers without anyone retyping
-  // it: a publish that forgot `--native-server` used to drop the renderer process silently, and the
-  // viewer's bezel lost its choice. A flag still wins; `--no-native-web` / `--no-native-server` leave
-  // the declared one out for this publish.
+  // It can be DECLARED instead, in lagoon.config.json's `native` — `{ "web": "<dir, from the config
+  // file>" }` — so a publish keeps what the lagoon offers without anyone retyping it. A flag still
+  // wins; `--no-native-web` leaves the declared one out for this publish.
   const declaredNative = readLagoonConfig()?.native ?? {};
-  // A RECORDED lagoon answers from its recording and nothing else (rendererUrl): neither the in-browser
-  // build nor a renderer process goes with it — sending a build nobody runs, or demanding it be staged,
+  // A RECORDED lagoon answers from its recording and nothing else (rendererUrl): not even the in-browser
+  // build goes with it — sending a build nobody runs, or demanding it be staged,
   // is what this skips.
   const recorded = typeof argv['native-recorded'] === 'string'
     || (argv['native-recorded'] !== false && typeof declaredNative.recorded === 'string' && existsSync(resolve(paths.lagoonDir, declaredNative.recorded)));
@@ -402,19 +411,9 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
       process.exit(1);
     }
   }
-  // --native-server <url>: a renderer PROCESS (wss://, or a path on the lagoon host the host forwards to
-  // one) beside — or instead of — the in-browser build; the viewer picks on the phone's bezel.
-  const nativeServer = recorded ? null : typeof argv['native-server'] === 'string' ? argv['native-server']
-    : argv['native-server'] !== false && typeof declaredNative.server === 'string' ? declaredNative.server
-    : null;
-  if (nativeServer) {
-    if (!/^(wss?:\/\/|\/)/i.test(nativeServer)) {
-      const from = typeof argv['native-server'] === 'string' ? '--native-server' : 'lagoon.config.json native.server';
-      console.error(color.red(`✗ ${from}: "${nativeServer}" is neither a ws:// / wss:// address nor a path on the host`));
-      process.exit(1);
-    }
-    bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_SERVER__=${JSON.stringify(nativeServer)}</script>\n${bundle.html}` };
-  }
+  if (declaredNative.server !== undefined && !json)
+    console.log(color.yellow('  lagoon.config.json `native.server` is ignored: a published lagoon is sealed. Remove it, and see `motu lagoon tether`'));
+  bundle = { ...bundle, html: sealed(bundle.html) };
   try {
     bundle = { ...bundle, html: await withRecording(bundle.html, argv, json) };
   } catch (err) {
@@ -442,7 +441,7 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
   const immutable = `${res.base}${res.urls.immutable}`;
   const chunks = res.chunks;
   if (json) {
-    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), ...(nativeServer ? { nativeServer } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
+    console.log(JSON.stringify({ ok: true, file: out, bytes, repo: id.repo, slug, chunks, ...(nativeWeb ? { nativeWeb } : {}), deduped: !!res.deduped, verified: res.verified, live: !!res.live, urls: { latest, immutable, ...(res.urls.branch ? { branch: `${res.base}${res.urls.branch}` } : {}) } }, null, 2));
     return 0;
   }
   console.log('');
@@ -450,7 +449,6 @@ async function publishChunked({ argv, remote, entry, target, fit, slug, title, j
     color.dim(` · sent ${chunks.sent}, ${chunks.reused} already on the host (${(res.sentBytes / 1024).toFixed(0)} kB gzipped)${res.deduped ? ' · unchanged, deduped' : ''}`));
   if (nativeWeb)
     console.log(color.dim(`  native islands run in the viewer's browser: ${(nativeWeb.bytes / 1048576).toFixed(0)} MB build, sent ${nativeWeb.sent} part(s) (${(nativeWeb.sentBytes / 1048576).toFixed(0)} MB gzipped), ${nativeWeb.reused} already on the host`));
-  if (nativeServer) console.log(color.dim(`  native islands can also run on a renderer process: ${nativeServer}${nativeWeb ? ' — the viewer picks on the bezel' : ''}`));
   console.log(`  ${latest}   ${color.dim('(the bookmark — always current)')}`);
   console.log(`  ${immutable}   ${color.dim('(this build, forever)')}`);
   if (res.live)

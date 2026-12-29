@@ -51,6 +51,8 @@ const when = (iso) => escapeHtml(iso.slice(0, 16).replace('T', ' '));
 const SHELL_CSS = `
 html, body { height: 100%; overflow: hidden; }
 .wrap { display: flex; height: 100%; }
+.notice { box-sizing: border-box; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: center; background: #7a3b00; color: #fff; font: 600 13px/1 system-ui, sans-serif; white-space: nowrap; overflow: hidden; }
+.notice + .wrap { height: calc(100% - 32px); }
 aside {
   width: 268px;
   flex: none;
@@ -270,7 +272,7 @@ if (!self.crossOriginIsolated && !/(^|; )motu-coep=/.test(document.cookie)) {
 </script>
 `;
 
-export function lagoonPage({ members, live = false, focus = 0, docTitle = '', isolated = false }) {
+export function lagoonPage({ members, live = false, focus = 0, docTitle = '', isolated = false, notice = '' }) {
   const byRepo = new Map();
   members.forEach((m, i) => {
     if (!byRepo.has(m.repo)) byRepo.set(m.repo, []);
@@ -319,7 +321,7 @@ export function lagoonPage({ members, live = false, focus = 0, docTitle = '', is
 ${isolated ? COEP_FALLBACK : ''}<style>${motuChromeCss()}${SHELL_CSS}</style>
 </head>
 <body>
-<div class="wrap">
+${notice ? `<div class="notice" role="status">${escapeHtml(notice)}</div>` : ''}<div class="wrap">
   <header class="topbar">
     <a class="motu-home" href="/" aria-label="All repositories">${motuMark()}</a>
     <div class="who">
@@ -1018,10 +1020,10 @@ export function repoIndexPage({ repo, aliases, history, liveSlugs = [] }) {
   });
 }
 
-export function errorPage(status, message) {
+export function errorPage(status, message, subtitle = 'nothing here') {
   return motuPage({
     title: String(status),
-    bay: motuBay({ title: String(status), subtitle: 'nothing here' }),
+    bay: motuBay({ title: String(status), subtitle }),
     body: motuPanel({ caption: 'What happened', rows: [], empty: message }) + `<p><a href="/">all repositories</a></p>`,
   });
 }

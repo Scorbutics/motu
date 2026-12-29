@@ -171,10 +171,10 @@ motu renderer stop [<id>]           # stop one (the next connection starts it ag
 One renderer runs one app. A check whose page meets another app's lone renderer, or no renderer at
 all, exits 2 and names what it found. Behind a hub, the check starts this project's renderer itself.
 
-In `lagoon.config.json`, `native.renderer` points at the app's `run-renderer.sh`, `native.server` is
-the path the lagoon host proxies to a public renderer, and `native.web` is the staged in-browser build.
-With both, ONE published lagoon offers both, above the phone, and opens in the browser unless the person
-chose the server: an app needs no second lagoon for its in-browser build.
+In `lagoon.config.json`, `native.renderer` points at the app's `run-renderer.sh` and `native.web` is
+the staged in-browser build a publish sends. A published lagoon is sealed and names no renderer process; the
+viewer may still choose one they started on their own computer. To let somebody drive the app running on
+yours, see "Sealed and tethered" in docs/08-lagoon.md.
 `native.gradle` names the app's Gradle root when the app is not above its motu project (one fetched beside it).
 
 ### How a state is reached: recipes, and the reachability check

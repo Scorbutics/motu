@@ -4,7 +4,7 @@ import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate
 import { RecordedSocket } from './recorded.js';
 import { BROWSER_BOOT, IOS_BROWSER_BOOT, JAVA_KEPT_LABEL, type BootingNotice, type NativeBoot, type NativeCredit, type NativeDisplay, type NrpEvent, PROCESS_BOOT, type Settled, type Terminal } from './protocol.js';
 import { browserHealth, type NativeRequest } from './drawing.js';
-import { LOCAL_RENDERER_COMMAND, type NrpSocket, expectedApp, renderer, renderers, watchForLocal, pageDisplay } from './renderers.js';
+import { LOCAL_RENDERER_COMMAND, SEALED, type NrpSocket, expectedApp, renderer, renderers, watchForLocal, pageDisplay } from './renderers.js';
 
 const OPEN = 1;
 /** No heartbeat (every 3 s) for this long: the link is gone. */
@@ -122,7 +122,20 @@ export class FrameSocket implements NrpSocket {
   }
 }
 
+/** A sealed page with nothing to run its app: says so, as a renderer that cannot be reached would. */
+class SealedSocket implements NrpSocket {
+  readyState = 3;
+  readonly failure = 'this lagoon is sealed and carries nothing that runs its app here: publish it with the app\'s in-browser build or a recording, or open its tethered address';
+  onopen: NrpSocket['onopen'] = null;
+  onerror: NrpSocket['onerror'] = null;
+  onclose: NrpSocket['onclose'] = null;
+  onmessage: NrpSocket['onmessage'] = null;
+  constructor() { setTimeout(() => { this.onerror?.(); this.onclose?.(); }); }
+  send(): void { /* nobody to hear it */ }
+}
+
 function openSocket(url: string): NrpSocket {
+  if (url === SEALED) return new SealedSocket();
   if (url.startsWith('recorded:')) return new RecordedSocket(url.slice('recorded:'.length));
   if (!/^wss?:/i.test(url)) return new FrameSocket(url);
   const ws = new WebSocket(url);

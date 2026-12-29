@@ -56,10 +56,21 @@ export function escapeHtml(s) {
  */
 export function withRepoMeta(bytes, repo) {
   if (!repo) return bytes;
+  return intoHead(bytes, `<meta name="motu-repo" content="${escapeHtml(repo)}" />`);
+}
+
+/**
+ * Tell a served page that it is TETHERED, and where its app is reached. Said by the host as it serves the
+ * tethered address, never written into the stored bytes: the published artifact stays sealed.
+ */
+export function withTether(bytes, path) {
+  return intoHead(bytes, `<script>window.__MOTU_TETHERED__=${JSON.stringify(path).replace(/</g, '\\u003c')}</script>`);
+}
+
+function intoHead(bytes, tag) {
   const html = typeof bytes === 'string' ? bytes : bytes.toString('utf8');
   const at = html.search(/<head[^>]*>/i);
   if (at < 0) return bytes;
   const insert = html.indexOf('>', at) + 1;
-  const tag = `\n<meta name="motu-repo" content="${escapeHtml(repo)}" />`;
-  return Buffer.from(html.slice(0, insert) + tag + html.slice(insert), 'utf8');
+  return Buffer.from(`${html.slice(0, insert)}\n${tag}` + html.slice(insert), 'utf8');
 }

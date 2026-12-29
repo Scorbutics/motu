@@ -29,6 +29,7 @@ import { islandDefaultsCommand } from './commands/defaults.mjs';
 import { syncCommand } from './commands/sync.mjs';
 import { removalCheckCommand } from './commands/removal-check.mjs';
 import { lagoonPublishCommand, lagoonServeCommand, lagoonEjectCommand, lagoonStatesCommand } from './commands/lagoon.mjs';
+import { lagoonTetherCommand } from './commands/lagoon-tether.mjs';
 import { lagoonUnpublishCommand } from './commands/lagoon-unpublish.mjs';
 import { lagoonCrawlCommand } from './commands/lagoon-crawl.mjs';
 import { lagoonTryCommand } from './commands/lagoon-try.mjs';
@@ -99,6 +100,7 @@ ${color.bold('Usage:')}
   motu lagoon publish ... --native-recorded <file>  ...its native islands answered from what a renderer recorded
                                                     (MOTU_RECORD while checks ran; lagoon.config.json native.recorded)
   motu lagoon publish ... --slug <slug>             ...under another name (a recorded lagoon beside the live one)
+  motu lagoon tether [<slug>] [--minutes 60] [--port 8787] [--repo <r>]   run a private lagoon's app on this machine
   motu lagoon unpublish [<slug>] [--old|--build <sha>] [--repo <r>] [--yes]
                                                     take a lagoon (or its old builds, or one) off the host; says what
                                                     would go until --yes. No slug: what is published
@@ -207,12 +209,8 @@ ${color.bold('lagoon publish flags:')}
   --single             with --remote: upload one self-contained page instead (a host without chunks)
   --native-web <dir>   with --remote: send a native renderer's staged web build too (the Android one:
                        motu/android/build/lagoon-web), so native islands run in the viewer's browser
-  --native-server <url> with --remote: a native renderer process the lagoon can use too (wss://…, or a
-                       path on the lagoon host such as /__motu_renderer); with --native-web the viewer
-                       picks either above the phone (the browser by default)
-                       Both can be declared once in lagoon.config.json, "native": { "web": <dir from
-                       that file>, "server": <url> }; a flag wins, --no-native-web/--no-native-server
-                       leave the declared one out
+                       It can be declared once in lagoon.config.json, "native": { "web": <dir from that
+                       file> }; the flag wins, --no-native-web leaves the declared one out
   --token <secret>     the host's upload token (or $MOTU_HOST_TOKEN)
   --json          machine-readable report
   ${color.dim('no target => every archipelago, with the switcher. Always mock-backed: an artifact has no backend.')}
@@ -387,6 +385,7 @@ async function main() {
     if (sub === 'crawl') return process.exit(await lagoonCrawlCommand(argv));
     if (sub === 'eject') return lagoonEjectCommand(argv);
     if (sub === 'publish') return lagoonPublishCommand(argv);
+    if (sub === 'tether') return process.exit(await lagoonTetherCommand(argv));
     if (sub === 'unpublish') return process.exit(await lagoonUnpublishCommand(argv));
     if (sub === 'serve') return lagoonServeCommand(argv);
     console.error(color.red(`unknown: motu lagoon ${sub ?? ''}`));

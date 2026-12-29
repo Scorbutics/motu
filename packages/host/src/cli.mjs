@@ -160,6 +160,16 @@ if (argv._[0] === 'access') {
     out.repos[repo] = { ...(out.repos[repo] ?? {}), ingestHash: digest(secret).toString('hex') };
     minted.push([`ingest token for ${repo}`, secret]);
   }
+  let control = null;
+  if (argv.control) {
+    if (!repo) {
+      console.error(color.red('✗ --control needs --repo <owner/name>: it lets its holder drive an app on the machine that repo is tethered to'));
+      process.exit(1);
+    }
+    control = randomBytes(32).toString('hex');
+    out.repos[repo] = { ...(out.repos[repo] ?? {}), controlHash: digest(control).toString('hex') };
+    minted.push([`control secret for ${repo} (drives its tethered lagoons; the one before it stops working)`, control]);
+  }
   if (argv.private || argv.public) {
     if (!repo) {
       console.error(color.red('✗ --private/--public needs --repo <owner/name>'));
@@ -186,6 +196,7 @@ if (argv._[0] === 'access') {
     console.log('  motu-host access --read                      mint the secret that opens EVERY private lagoon');
     console.log('  motu-host access --repo <r> --read           mint one that opens only that repo');
     console.log('  motu-host access --repo <r> --ingest         mint a write-only coverage token for one repo');
+    console.log('  motu-host access --repo <r> --control        mint the secret that drives its tethered lagoons');
     console.log('  motu-host access --repo <r> --private        stop serving that repo to strangers');
     console.log('  motu-host access --repo <r> --public         serve it again');
     console.log('  motu-host access --default private           close every repo nobody decided about');
@@ -224,6 +235,7 @@ if (argv._[0] === 'access') {
   if (minted.length) {
     console.log('');
     console.log(color.dim('  Shown once. Only the digest is stored, so this cannot be read back — mint a new one if it is lost.'));
+    if (control) console.log(color.dim(`  A driver opens /${repo}/tethered/<slug>?c=<secret> once; the repo must be private, and readable to them.`));
     if (argv.read) console.log(color.dim('  A reader opens a private link by visiting it with ?k=<secret> once.'));
   }
   console.log(color.dim(`  ${file}`));

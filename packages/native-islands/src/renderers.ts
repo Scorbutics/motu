@@ -32,12 +32,23 @@ export function rendererUrl(): string {
   // all, the answers a renderer gave while the checks drove it (recorded.ts). It is the only one such a
   // lagoon has.
   const recorded = (globalThis as { __MOTU_NATIVE_RECORDED__?: string }).__MOTU_NATIVE_RECORDED__;
-  if (recorded) return `recorded:${recorded}`;
+  if (recorded && !tethered()) return `recorded:${recorded}`;
   const r = renderers();
   const chosen = renderer();
   if (chosen === 'local' && r.local) return r.local;
   if (r.browser && (chosen === 'browser' || !r.server)) return gpu() ? r.browser : withoutGpu(r.browser);
-  return r.server!;
+  return r.server ?? SEALED;
+}
+
+/** The address of a renderer that is not there: a sealed page carrying nothing that runs its app. */
+export const SEALED = 'sealed:';
+
+/**
+ * Where a TETHERED page's app is reached: a path on the lagoon host, which joins it to somebody's machine.
+ * Said by that host as it serves `/<repo>/tethered/<slug>`, never by a published page itself.
+ */
+function tethered(): string | undefined {
+  return (globalThis as { __MOTU_TETHERED__?: string }).__MOTU_TETHERED__ || undefined;
 }
 
 export type RendererKind = 'server' | 'browser' | 'local';
@@ -63,28 +74,35 @@ function hubApp(): string | undefined {
 }
 
 /**
- * The renderers this page can use. A lagoon may carry BOTH: the in-browser renderer
- * (`__MOTU_NATIVE_URL__`, any non-`ws:` address) and a renderer process (`__MOTU_NATIVE_SERVER__`, a
- * `ws:`/`wss:` address or a path on this page's own host). With neither, the server is port 8787 on the
- * host that served the page. `browserUnavailable` (`__MOTU_NATIVE_BROWSER_UNAVAILABLE__`, baked by a
+ * The renderers this page can use. Three kinds of page, and which one it is decides:
+ *
+ * - TETHERED (`__MOTU_TETHERED__`): the machine it is tethered to, and nothing else.
+ * - SEALED (`__MOTU_SEALED__`, baked by every publish): the in-browser renderer it carries
+ *   (`__MOTU_NATIVE_URL__`), or one the viewer starts on their own computer and chooses. It names no
+ *   renderer process and looks for none, whatever else is on the page.
+ * - Served from the project, neither: a renderer process it is told of (`__MOTU_NATIVE_SERVER__`), or
+ *   port 8787 on the host that served the page. `browserUnavailable` (`__MOTU_NATIVE_BROWSER_UNAVAILABLE__`, baked by a
  * publish whose app cannot run in a browser — it ships native libraries) says why there is no in-browser
  * renderer: the strip above the phone shows it greyed out with that reason rather than leaving it unexplained.
  */
 export function renderers(): { server?: string; browser?: string; local?: string; browserUnavailable?: string } {
   const g = globalThis as { __MOTU_NATIVE_URL__?: string; __MOTU_NATIVE_SERVER__?: string; __MOTU_NATIVE_BROWSER_UNAVAILABLE__?: string; location?: Location };
+  const sealed = !!(g as { __MOTU_SEALED__?: boolean }).__MOTU_SEALED__;
+  const absolute = (path: string) => (path.startsWith('/') && g.location ? `${g.location.protocol === 'https:' ? 'wss' : 'ws'}://${g.location.host}${path}` : path);
+  const tether = tethered();
+  if (tether) return { server: forApp(absolute(tether)) };
   const env = (import.meta as { env?: Record<string, string | undefined> }).env;
   const url = g.__MOTU_NATIVE_URL__ ?? env?.VITE_MOTU_NATIVE_URL;
-  let server = g.__MOTU_NATIVE_SERVER__;
-  if (server?.startsWith('/') && g.location) server = `${g.location.protocol === 'https:' ? 'wss' : 'ws'}://${g.location.host}${server}`;
-  if (url && /^wss?:/i.test(url)) server ??= url;
+  let server = !sealed && g.__MOTU_NATIVE_SERVER__ ? absolute(g.__MOTU_NATIVE_SERVER__) : undefined;
+  if (!sealed && url && /^wss?:/i.test(url)) server ??= url;
   const browserUnavailable = g.__MOTU_NATIVE_BROWSER_UNAVAILABLE__ || undefined;
   const browser = url && !/^wss?:/i.test(url) && !browserUnavailable ? url : undefined;
   // A lagoon that names a renderer is a HOSTED one: a renderer on the viewer's own computer
   // (`motu renderer`) is offered beside it — never looked for unless chosen, because reaching localhost
   // from a public page makes a browser ask the person first. A lagoon naming none is served from the
   // project, and its default (port 8787 on its own host) already IS this computer's renderer.
-  let local = server || browser ? `ws://127.0.0.1:${DEFAULT_PORT}` : undefined;
-  if (!server && !browser) server = `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
+  let local = sealed || server || browser ? `ws://127.0.0.1:${DEFAULT_PORT}` : undefined;
+  if (!sealed && !server && !browser) server = `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
   server = forApp(server);
   local = local && forApp(local);
   return { server, browser, local, browserUnavailable };

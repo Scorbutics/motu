@@ -899,6 +899,38 @@ Without a token the host accepts no uploads at all — every POST is `503`
 
 ---
 
+### Sealed and tethered
+
+**A published lagoon is sealed.** It runs with nothing behind it: its native islands play in the viewer's
+browser (`--native-web`) or from a recording, and it neither names a renderer process nor looks for one.
+That is what lets its address be handed to anybody and still mean the same thing next year. The only
+renderer a sealed page offers beyond what it carries is one the viewer starts on their OWN computer, and
+chooses. `--native-server` and `lagoon.config.json`'s `native.server` are gone for this reason.
+
+**A tethered lagoon runs on somebody's machine**, and is another address: `/<repo>/tethered/<slug>`.
+
+    motu-host access --repo <r> --private              # on the host: only a private repo has one
+    motu-host access --repo <r> --control              # mints the secret that drives it
+    motu renderer hub --public <motu project>…         # on the machine that runs the app
+    motu lagoon tether [<slug>] --minutes 60           # there too; it is over with this command
+
+The page is `latest`'s, under a band that names the machine and the time left. Without a machine it says
+"offline".
+
+| | Sealed | Tethered |
+| --- | --- | --- |
+| Address | `/<repo>/<ref>/<slug>` | `/<repo>/tethered/<slug>` |
+| Needs | nothing | a machine, switched on, running `motu lagoon tether` |
+| Repos | any | private only |
+| To open it | the repo's read secret, if private | the read secret AND the control one (`?c=<secret>`, once) |
+| Drivers | everybody has their own | one browser at a time |
+| Can be cited | yes: a sha's address never changes | no: it is whatever that machine does now |
+
+The machine dials the host and listens to nothing. The host passes on a viewer's WebSocket only, from its own
+pages only, to `/__motu_renderer` on the port that command was given, without their cookies; anything else
+that machine answers is out of reach. What a driver CAN do is whatever the app can: tether a public
+renderer (`--public`), and give the control link to people you would hand the phone to.
+
 ## Visual baselines
 
 Two models. Pick one per project and do not mix them.

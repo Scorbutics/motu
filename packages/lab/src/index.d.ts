@@ -15,8 +15,8 @@ export type Capability = 'reset' | 'advance' | 'frames';
 export interface Manifest {
   protocol: number;
   product: string;
-  states: Record<string, { params: Record<string, LabType> }>;
-  actions: Record<string, { params: Record<string, LabType> }>;
+  states: Record<string, { params: Record<string, LabType>; note?: string }>;
+  actions: Record<string, { params: Record<string, LabType>; note?: string }>;
   facts: Record<string, { type: LabType; push?: boolean }>;
   capabilities: Capability[];
   /** The product's own addresses, asked before judging. */
@@ -96,8 +96,8 @@ export class LabClient {
 export class Refuse extends Error { constructor(message: string, param?: string) }
 
 export interface Lab {
-  state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown): Lab;
-  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown): Lab;
+  state(name: string, params: Record<string, LabType>, enter: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown, about?: { note?: string }): Lab;
+  action(name: string, params: Record<string, LabType>, fire: (params: any, ctx: { settled(until: () => boolean | Promise<boolean>): void }) => unknown, about?: { note?: string }): Lab;
   fact(name: string, type: LabType, read: () => unknown, opts?: { push?: boolean }): Lab;
   reset(fn: () => unknown): Lab;
   advance(fn: (n: number) => unknown): Lab;

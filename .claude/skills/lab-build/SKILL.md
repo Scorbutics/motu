@@ -60,6 +60,8 @@ for whatever a swallowed failure would lose. Work that makes several calls wants
   `MOTU_RENDERER_PORT=0 motu lab … --spawn "./motu/android/run-renderer.sh --no-daemon" --tcp --timeout 900`.
 - **Loaded only when motu starts it**: gate on `MOTU_LAB` AND on the product's own "not a release
   build" check. A lab that can ship is a backdoor.
+- **Give each state and action a `note`**, in the product's language: what a person finds there, not how the
+  handler does it.
 - **The evidence lives with the product**, conventionally `motu/<product>.evidence.mjs`; motu caches
   `<product>.manifest.generated.json` beside it.
 - **Someone else's repository**: do not switch or create branches, do not edit files the owner has

@@ -43,8 +43,9 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
   const at = () => (frame ? { at: frame() } : {});
 
   const lab = {
-    state(name, params, enter) { states.set(name, { params, $params: parseType({ record: params }), enter }); return lab; },
-    action(name, params, fire) { actions.set(name, { params, $params: parseType({ record: params }), fire }); return lab; },
+    /** `note`: one line for a person, what this state or action is. */
+    state(name, params, enter, { note } = {}) { states.set(name, { params, note, $params: parseType({ record: params }), enter }); return lab; },
+    action(name, params, fire, { note } = {}) { actions.set(name, { params, note, $params: parseType({ record: params }), fire }); return lab; },
     fact(name, type, read, { push = false } = {}) { facts.set(name, { type, $type: parseType(type), read, push }); return lab; },
     reset(fn) { resetFn = fn; return lab; },
     advance(fn) { advanceFn = fn; return lab; },
@@ -57,8 +58,8 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
       const raw = {
         protocol: PROTOCOL,
         product,
-        states: Object.fromEntries([...states].map(([k, s]) => [k, { params: s.params }])),
-        actions: Object.fromEntries([...actions].map(([k, a]) => [k, { params: a.params }])),
+        states: Object.fromEntries([...states].map(([k, s]) => [k, { params: s.params, ...(s.note ? { note: s.note } : {}) }])),
+        actions: Object.fromEntries([...actions].map(([k, a]) => [k, { params: a.params, ...(a.note ? { note: a.note } : {}) }])),
         facts: Object.fromEntries([...facts].map(([k, f]) => [k, { type: f.type, ...(f.push ? { push: true } : {}) }])),
         capabilities,
         ...(endpoints ? { endpoints: typeof endpoints === 'function' ? endpoints() : endpoints } : {}),

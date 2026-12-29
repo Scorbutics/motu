@@ -216,24 +216,26 @@ class Lab:
 
     # ── registration: each works as a decorator, or as a call with the handler (then it chains) ──
 
-    def state(self, name: str, params: Optional[Params] = None, enter: Optional[Handler] = None) -> Any:
-        """A state the product can be put into. ``enter(params, ctx)``; ``ctx.settled(fn)`` delays the answer."""
+    def state(self, name: str, params: Optional[Params] = None, enter: Optional[Handler] = None,
+              *, note: Optional[str] = None) -> Any:
+        """A state the product can be put into; ``note``: what it is, in one line, for a person. ``enter(params, ctx)``; ``ctx.settled(fn)`` delays the answer."""
         params = params or {}
         Types.normalize({"record": params})
 
         def register(fn: Handler) -> Handler:
-            self._states[str(name)] = {"params": params, "run": fn}
+            self._states[str(name)] = {"params": params, "run": fn, "note": note}
             return fn
 
         return self._register(register, enter)
 
-    def action(self, name: str, params: Optional[Params] = None, fire: Optional[Handler] = None) -> Any:
+    def action(self, name: str, params: Optional[Params] = None, fire: Optional[Handler] = None,
+               *, note: Optional[str] = None) -> Any:
         """An event the product accepts while it runs. ``fire(params, ctx)``, settling like a state."""
         params = params or {}
         Types.normalize({"record": params})
 
         def register(fn: Handler) -> Handler:
-            self._actions[str(name)] = {"params": params, "run": fn}
+            self._actions[str(name)] = {"params": params, "run": fn, "note": note}
             return fn
 
         return self._register(register, fire)
@@ -264,6 +266,10 @@ class Lab:
         register(fn)
         return self
 
+    @staticmethod
+    def _verb(v: Dict[str, Any]) -> Dict[str, Any]:
+        return dict({"params": v["params"]}, **({"note": v["note"]} if v["note"] else {}))
+
     def manifest(self) -> Dict[str, Any]:
         caps = []
         if self._reset:
@@ -275,8 +281,8 @@ class Lab:
         out = {
             "protocol": PROTOCOL,
             "product": self.product,
-            "states": {k: {"params": s["params"]} for k, s in self._states.items()},
-            "actions": {k: {"params": a["params"]} for k, a in self._actions.items()},
+            "states": {k: self._verb(s) for k, s in self._states.items()},
+            "actions": {k: self._verb(a) for k, a in self._actions.items()},
             "facts": {k: dict({"type": f["type"]}, **({"push": True} if f["push"] else {})) for k, f in self._facts.items()},
             "capabilities": caps,
         }

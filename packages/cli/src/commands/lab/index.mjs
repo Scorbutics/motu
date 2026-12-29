@@ -206,7 +206,7 @@ async function describe(argv) {
       console.log(`${color.bold(manifest.product)} · protocol ${manifest.protocol} · capabilities: ${manifest.capabilities.join(', ') || '(none)'}`);
       for (const [kind, o] of [['states', manifest.states], ['actions', manifest.actions]]) {
         console.log(color.bold(kind));
-        for (const [n, d] of Object.entries(o)) console.log(`  ${n} ${JSON.stringify(d.params)}`);
+        for (const [n, d] of Object.entries(o)) console.log(`  ${n} ${JSON.stringify(d.params)}${d.note ? color.dim(`  ${d.note}`) : ''}`);
       }
       console.log(color.bold('facts'));
       for (const [n, d] of Object.entries(manifest.facts)) console.log(`  ${n}: ${JSON.stringify(d.type)}${d.push ? ' (pushed)' : ''}`);

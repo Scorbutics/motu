@@ -30,7 +30,7 @@ def party(p, ctx):
     g["party"] = p["members"]
 
 
-@lab.action("press", {"button": ["UP", "DOWN"]})
+@lab.action("press", {"button": ["UP", "DOWN"]}, note="one step")
 def press(p, ctx):
     g["y"] += 1 if p["button"] == "DOWN" else -1
 

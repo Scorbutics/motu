@@ -32,6 +32,11 @@ parameter at fault when there is one. A handler that throws is a **failure**. Se
 handler's job: the adapters let it say when the state has really been applied (`settled { … }`)
 instead of letting motu guess with a sleep.
 
+A state or an action may carry a `note`, one line for a person ("two offers with their prices, none read yet"):
+`motu lab open` shows it under the name, `describe` and the console beside it. Nothing is judged on it. In JS it is the
+last argument, `{ note }`; in Python `note=`; in Ruby and Kotlin a string after the params. A backend's own
+actions (`settle`, `fail`…) have theirs already.
+
 ## Adapters, in the product
 
 motu ships one small adapter per runtime. Each frames the messages, dispatches them to the product's

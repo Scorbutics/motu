@@ -107,6 +107,15 @@ test('try over TCP runs every step — none is taken as a flag\'s value — and 
   assert.match(c.out, /refused \(failed\): fire: fire threw: RuntimeError: boom/);
 });
 
+test('a note reaches the manifest and describe, from the adapters of the products that give one', () => {
+  for (const [spawn, ...tcp] of [[GAME], ...(HAS_RUBY ? [[RUBY_GAME, '--tcp']] : []), ...(spawnSync('python3', ['--version']).status === 0 ? [[`python3 ${join(FIXTURES, 'game.py')}`, '--tcp']] : [])]) {
+    const m = JSON.parse(motu('describe', '--spawn', spawn, ...tcp, '--json').out);
+    assert.equal(m.actions.press.note, 'one step', spawn);
+    assert.ok(!('note' in m.states.warp), `${spawn}: none given, none said`);
+    assert.match(motu('describe', '--spawn', spawn, ...tcp).out, /press .*one step/);
+  }
+});
+
 // ── The Python adapter, over TCP (packages/lab/adapters/python/motu_lab.py) ───────────────────────────
 const HAS_PYTHON = spawnSync('python3', ['--version']).status === 0;
 const PYTHON_SKIP = !HAS_PYTHON && 'no python3';
@@ -413,6 +422,12 @@ test('a Kotlin product over TCP: held with its mutants killed, and a param it ig
   const bad = motu('check', ev, '--spawn', `${KOTLIN.cmd} --ignore-y`, '--tcp', '--no-mutate');
   assert.equal(bad.code, 1, bad.out);
   assert.match(bad.out, /player\.position is \{"x":10,"y":0\}, expected \{"x":10,"y":12\}/);
+});
+
+test('a Kotlin product\'s note reaches the manifest', { skip: KOTLIN_SKIP || (KOTLIN?.error && 'does not compile') }, () => {
+  const m = JSON.parse(motu('describe', '--spawn', KOTLIN.cmd, '--tcp', '--json').out);
+  assert.equal(m.actions.press.note, 'one step');
+  assert.ok(!('note' in m.states.warp));
 });
 
 test('a Kotlin product refuses as the protocol says: bad params, its own refusal, a handler that throws', { skip: KOTLIN_SKIP || (KOTLIN?.error && 'does not compile') }, () => {

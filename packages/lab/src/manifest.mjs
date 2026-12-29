@@ -68,6 +68,7 @@ export function readManifest(raw) {
     for (const [name, def] of Object.entries(raw[kind] ?? {})) {
       if (!/^[a-z0-9][\w.-]*$/i.test(name)) fail(`${kind}.${name}: not a usable name`);
       const $params = params(`${kind}.${name}`, def);
+      if (def?.note !== undefined && typeof def.note !== 'string') fail(`${kind}.${name}.note: wants a string`);
       into[name] = { ...def, params: def?.params ?? {}, $params };
     }
   }

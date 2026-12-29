@@ -157,13 +157,13 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
 
   const backend = {
     /** `open(params, { settled })` returns the environment: see BackendEnvironment. The previous one is closed first. */
-    state(name, params, open) {
-      lab.state(name, params, async (p, ctx) => { await close(); env = await open(p, watched(ctx)); allAnswered(); });
+    state(name, params, open, about) {
+      lab.state(name, params, async (p, ctx) => { await close(); env = await open(p, watched(ctx)); allAnswered(); }, about);
       return backend;
     },
     /** `fire(params, env, { settled })`: `settled(fn)` delays the answer until `fn` holds. */
-    action(name, params, fire) {
-      lab.action(name, params, async (p, ctx) => { await fire(p, inside(), watched(ctx)); allAnswered(); });
+    action(name, params, fire, about) {
+      lab.action(name, params, async (p, ctx) => { await fire(p, inside(), watched(ctx)); allAnswered(); }, about);
       return backend;
     },
     /** `read(env)`. Null before any state is entered, so declare the type optional. */
@@ -182,13 +182,13 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
       positive(times, 'times');
       notNegative(skipped ?? 0, 'after');
       return e.fail(callPattern(call), /^\d+$/.test(outcome) ? { status: Number(outcome) } : outcome, times, ...(after ? [skipped ?? 0] : []));
-    });
+    }, { note: "The call's next answers are this failure instead of the real one" });
     if (holds) {
       backend.action('hold', { call: calls, after: 'int?' }, async ({ call, after: skipped }, e) => {
         notNegative(skipped ?? 0, 'after');
         await e.hold(callPattern(call), skipped ?? 0);
         gated = true;
-      });
+      }, { note: "The call's next request waits, unanswered, until released" });
       backend.action('release', { times: 'int?' }, async ({ times }, e) => {
         if (times != null) positive(times, 'times');
         const waiting = e.held().length;
@@ -196,29 +196,29 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
         await e.release(times ?? null);
         if (times == null) gated = false;
         await quiet();
-      });
+      }, { note: 'Answer the calls held back: all of them, or this many' });
       backend.fact('held', { optional: { list: 'string' } }, (e) => [...e.held()]);
     }
     backend.fact('faults.unmet', { optional: { list: 'string' } }, (e) => e.unmetFaults());
   }
   if (served) {
-    backend.action('settle', {}, (_p, e, { settled }) => settled(() => !e.busy()));
+    backend.action('settle', {}, (_p, e, { settled }) => settled(() => !e.busy()), { note: "Wait until the product's own work is over" });
     backend.fact('calls.received', { optional: { list: { record: { call: 'string', answer: 'string' } } } }, (e) => [...e.received()]);
   } else queue();
-  if (jobs.length) backend.action('tick', { job: jobs }, ({ job }, e) => e.tick(job));
-  if (clock) backend.action('elapse', { minutes: 'int' }, ({ minutes }, e) => { positive(minutes, 'minutes'); return e.elapse(minutes); });
+  if (jobs.length) backend.action('tick', { job: jobs }, ({ job }, e) => e.tick(job), { note: 'Run a scheduled job now' });
+  if (clock) backend.action('elapse', { minutes: 'int' }, ({ minutes }, e) => { positive(minutes, 'minutes'); return e.elapse(minutes); }, { note: "Move the product's clock forward" });
   lab.reset(close);
 
   /** The operations waiting to be delivered, and the ways to deliver them. */
   function queue() {
-    backend.action('settle', {}, () => settle(1));
+    backend.action('settle', {}, () => settle(1), { note: 'Deliver what is queued, until nothing is' });
     // Its own action, not an option of `settle`: at-least-once delivery is a promise worth a flow of its own.
-    backend.action('settle-duplicated', { copies: 'int' }, ({ copies }) => { positive(copies, 'copies'); return settle(copies); });
+    backend.action('settle-duplicated', { copies: 'int' }, ({ copies }) => { positive(copies, 'copies'); return settle(copies); }, { note: 'The same, each request delivered several times' });
     backend.action('deliver', { copies: 'int' }, async ({ copies }) => {
       positive(copies, 'copies');
       if (!(await inside().queued()).length) throw new Refuse('nothing is queued');
       await deliver(copies);
-    });
+    }, { note: 'Deliver the first queued request, once or more' });
     lab.advance(async (n) => {
       const waiting = (await inside().queued()).length;
       if (!waiting) throw new Refuse('nothing is queued');

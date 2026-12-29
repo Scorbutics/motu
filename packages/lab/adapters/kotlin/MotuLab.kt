@@ -45,7 +45,9 @@ class MotuLab(
     private val settleDeadlineMs: Long = 5000,
     private val log: PrintStream? = System.err,
 ) {
-    private class Entry(val params: Map<String, Any?>, val run: (Map<String, Any?>, Settle) -> Unit)
+    private class Entry(val params: Map<String, Any?>, val note: String?, val run: (Map<String, Any?>, Settle) -> Unit) {
+        val declared get() = if (note == null) mapOf("params" to params) else mapOf("params" to params, "note" to note)
+    }
     private class Fact(val type: Any, val read: () -> Any?)
     /** [watching]: fact -> last JSON sent to this peer. */
     private class Peer(val socket: Socket?, val out: Writer) { val watching = LinkedHashMap<String, String>() }
@@ -63,10 +65,17 @@ class MotuLab(
         private set
 
     fun state(name: String, params: Map<String, Any?> = emptyMap(), enter: (Map<String, Any?>, Settle) -> Unit) = apply {
-        Types.normalize(mapOf("record" to params)); states[name] = Entry(params, enter)
+        Types.normalize(mapOf("record" to params)); states[name] = Entry(params, null, enter)
+    }
+    /** [note]: one line for a person, what this state is. */
+    fun state(name: String, params: Map<String, Any?>, note: String, enter: (Map<String, Any?>, Settle) -> Unit) = apply {
+        Types.normalize(mapOf("record" to params)); states[name] = Entry(params, note, enter)
     }
     fun action(name: String, params: Map<String, Any?> = emptyMap(), fire: (Map<String, Any?>, Settle) -> Unit) = apply {
-        Types.normalize(mapOf("record" to params)); actions[name] = Entry(params, fire)
+        Types.normalize(mapOf("record" to params)); actions[name] = Entry(params, null, fire)
+    }
+    fun action(name: String, params: Map<String, Any?>, note: String, fire: (Map<String, Any?>, Settle) -> Unit) = apply {
+        Types.normalize(mapOf("record" to params)); actions[name] = Entry(params, note, fire)
     }
     fun fact(name: String, type: Any, read: () -> Any?) = apply { Types.normalize(type); facts[name] = Fact(type, read) }
     fun reset(fn: (Settle) -> Unit) = apply { resetFn = fn }
@@ -75,8 +84,8 @@ class MotuLab(
     fun manifest(): Map<String, Any?> = linkedMapOf(
         "protocol" to PROTOCOL,
         "product" to product,
-        "states" to states.mapValues { mapOf("params" to it.value.params) },
-        "actions" to actions.mapValues { mapOf("params" to it.value.params) },
+        "states" to states.mapValues { it.value.declared },
+        "actions" to actions.mapValues { it.value.declared },
         "facts" to facts.mapValues { mapOf("type" to it.value.type) },
         "capabilities" to listOfNotNull(resetFn?.let { "reset" }, advanceFn?.let { "advance" }, frame?.let { "frames" }),
     )

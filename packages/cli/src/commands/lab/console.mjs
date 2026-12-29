@@ -94,7 +94,7 @@ export async function consoleCommand(argv, { opener, usage, worldLines, healthLi
     before = after;
     out(lines.length ? lines.join('\n') : color.dim('  (no fact moved)'));
   };
-  const declared = (kind) => Object.entries(manifest[kind]).map(([n, d]) => `  ${n} ${color.dim(show(d.$params ?? d.$type))}`).join('\n') || color.dim('  (none)');
+  const declared = (kind) => Object.entries(manifest[kind]).map(([n, d]) => `  ${n} ${color.dim(show(d.$params ?? d.$type) + (d.note ? `  ${d.note}` : ''))}`).join('\n') || color.dim('  (none)');
 
   out(`${color.bold(manifest.product)} · protocol ${manifest.protocol} · capabilities: ${manifest.capabilities.join(', ') || 'none'}`);
   out(color.dim(`${Object.keys(manifest.states).length} state(s), ${Object.keys(manifest.actions).length} action(s), ${factNames.length} fact(s) — "help" lists the commands${evidence ? ` · keeping into ${evidence}` : ''}`));

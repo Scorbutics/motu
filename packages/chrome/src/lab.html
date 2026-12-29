@@ -89,6 +89,8 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
 .row > .name { flex: 1 1 64px; min-width: 0; font-weight: 700; }
 .row:has(label:not(.inline)) { align-items: end; }
 .row.wide > .name { flex-basis: 100%; }
+.name > code { font-weight: 700; }
+.name > .note { font-weight: 400; line-height: 1.4; }
 .verb label.inline { display: flex; align-items: center; gap: 8px; } .verb label.inline input[type=number] { width: 86px; padding-right: 2px; }
 .flow { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid var(--line); } .flow > div { flex: 1; min-width: 0; }
 .picks { display: grid; gap: 6px; margin-bottom: 14px; }
@@ -320,8 +322,16 @@ function draw(v) {
   const m = v.manifest, world = Object.entries(m.world ?? {});
   document.title = m.product + ' lab';
   $('product').textContent = m.product;
-  const verb = (row, name) => { const box = el('div', 'verb'); box.dataset.name = name; box.append(row); return box; };
-  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => verb(form('enter', name, d.params, 'Start'), name)));
+  const verb = (row, name, note) => { const box = el('div', 'verb'); box.dataset.name = name; box.append(row); if (note) explain(row, note); return box; };
+  /** What the product says a state or an action is, under its name; beside a field there is no room for it. */
+  const explain = (row, note) => {
+    const name = row.querySelector('.name'), about = el('div', 'name');
+    name.replaceWith(about);
+    name.className = '';
+    about.append(name, el('div', 'note', note));
+    if (row.querySelector('label')) row.classList.add('wide');
+  };
+  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => verb(form('enter', name, d.params, 'Start'), name, d.note)));
 
   // Every call that can be seen or broken: those of a part of the world, then those only a knob names.
   const named = [m.actions.fail, m.actions.hold].flatMap((a) => (Array.isArray(a?.params?.call) ? a.params.call : []));
@@ -349,7 +359,7 @@ function draw(v) {
   $('release').replaceChildren(...(m.actions.release && doors.length ? [el('h3', '', 'Calls held back'), lets()] : []));
   $('waiting').replaceChildren(...(m.actions.release ? [el('div'), lets()] : []));
 
-  const actions = Object.entries(m.actions).filter(([a]) => !(doors.length && KNOBS.includes(a))).map(([name, d]) => verb(form('fire', name, d.params, 'Run'), name));
+  const actions = Object.entries(m.actions).filter(([a]) => !(doors.length && KNOBS.includes(a))).map(([name, d]) => verb(form('fire', name, d.params, 'Run'), name, d.note));
   if (m.capabilities.includes('advance')) actions.push(verb(form('advance', undefined, { n: 'int' }, 'Advance', { title: 'advance' }), 'advance'));
   $('actions').replaceChildren(...(actions.length ? actions : [el('p', 'note', 'This product declares no action.')]));
 

@@ -104,36 +104,44 @@ class BackendLab:
                 raise ValueError(f"world: {', '.join(sorted(covered - set(calls)))} is not a declared call")
         if calls:
             skips = {"after": "int?"} if after else {}
-            self.action("fail", {"call": calls, "outcome": list(outcomes), "times": "int", **skips}, self._fail)
+            self.action("fail", {"call": calls, "outcome": list(outcomes), "times": "int", **skips}, self._fail,
+                       note="The call's next answers are this failure instead of the real one")
             self.fact("faults.unmet", {"optional": {"list": "string"}}, lambda e: e.unmet_faults())
             if holds:
-                self.action("hold", {"call": calls, "after": "int?"}, self._hold)
-                self.action("release", {"times": "int?"}, self._release)
+                self.action("hold", {"call": calls, "after": "int?"}, self._hold,
+                           note="The call's next request waits, unanswered, until released")
+                self.action("release", {"times": "int?"}, self._release,
+                           note="Answer the calls held back: all of them, or this many")
                 self.fact("held", {"optional": {"list": "string"}}, lambda e: list(e.held()))
         if served:
-            self.action("settle", {}, lambda p, e, ctx: ctx.settled(lambda: not e.busy()))
+            self.action("settle", {}, lambda p, e, ctx: ctx.settled(lambda: not e.busy()),
+                       note="Wait until the product's own work is over")
             self.fact("calls.received", {"optional": {"list": {"record": {"call": "string", "answer": "string"}}}},
                       lambda e: list(e.received()))
         else:
             self._queue()
         if jobs:
-            self.action("tick", {"job": list(jobs)}, lambda p, e: e.tick(p["job"]))
+            self.action("tick", {"job": list(jobs)}, lambda p, e: e.tick(p["job"]), note="Run a scheduled job now")
         if clock:
-            self.action("elapse", {"minutes": "int"}, lambda p, e: e.elapse(_positive(p, "minutes")))
+            self.action("elapse", {"minutes": "int"}, lambda p, e: e.elapse(_positive(p, "minutes")),
+                       note="Move the product's clock forward")
         self.lab.reset(lambda ctx: self.close())
 
     def _queue(self) -> None:
         """The operations waiting to be delivered, and the ways to deliver them."""
-        self.action("settle", {}, lambda p, e, ctx: self._settle(1, ctx))
-        self.action("settle-duplicated", {"copies": "int"}, lambda p, e, ctx: self._settle(_positive(p, "copies"), ctx))
-        self.action("deliver", {"copies": "int"}, lambda p, e, ctx: self._deliver_one(_positive(p, "copies"), ctx))
+        self.action("settle", {}, lambda p, e, ctx: self._settle(1, ctx), note="Deliver what is queued, until nothing is")
+        self.action("settle-duplicated", {"copies": "int"}, lambda p, e, ctx: self._settle(_positive(p, "copies"), ctx),
+                    note="The same, each request delivered several times")
+        self.action("deliver", {"copies": "int"}, lambda p, e, ctx: self._deliver_one(_positive(p, "copies"), ctx),
+                    note="Deliver the first queued request, once or more")
         self.lab.advance(self._advance)
         self.fact("queue", {"optional": {"list": "string"}}, lambda e: list(e.queued()))
         self.fact("deliveries", "int?", lambda e: self._deliveries)
 
     # ── what the product declares ──
 
-    def state(self, name: str, params: Params, open: Callable[..., Any]) -> "BackendLab":
+    def state(self, name: str, params: Params, open: Callable[..., Any],
+              note: Optional[str] = None) -> "BackendLab":
         """``open(params[, ctx])`` returns the environment. The previous one is closed first."""
         wants_ctx = _takes(open, 2)
 
@@ -142,10 +150,11 @@ class BackendLab:
             self.env = open(p, ctx) if wants_ctx else open(p)
             self._all_answered()
             self._watch(ctx)
-        self.lab.state(name, params, enter)
+        self.lab.state(name, params, enter, note=note)
         return self
 
-    def action(self, name: str, params: Params, fire: Callable[..., Any]) -> "BackendLab":
+    def action(self, name: str, params: Params, fire: Callable[..., Any],
+               note: Optional[str] = None) -> "BackendLab":
         """``fire(params, env[, ctx])``"""
         wants_ctx = _takes(fire, 3)
 
@@ -154,7 +163,7 @@ class BackendLab:
             fire(p, env, ctx) if wants_ctx else fire(p, env)
             self._all_answered()
             self._watch(ctx)
-        self.lab.action(name, params, run)
+        self.lab.action(name, params, run, note=note)
         return self
 
     def fact(self, name: str, type_: Any, read: Callable[[Any], Any]) -> "BackendLab":

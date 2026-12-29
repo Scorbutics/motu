@@ -12,7 +12,7 @@ test('addresses are links, and what changed between two runs is lit line by line
   try { browser = await (await import('playwright')).chromium.launch(); } catch (e) { return t.skip(`no chromium: ${e.message.split('\n')[0]}`); }
   let facts = { address: URL_1, files: ['a.pdf', 'b.pdf'], count: 0 };
   const next = [{ address: URL_2, files: ['a.pdf', 'c.pdf'], count: 0 }, { address: URL_2, files: ['a.pdf', 'c.pdf'], count: 1 }];
-  const manifest = { product: 'shop', states: { cart: { params: {} } }, actions: { pay: { params: {} } }, facts: {}, capabilities: [], world: { Bank: { is: 'mocked', note: 'says yes' }, Site: { is: 'real' } } };
+  const manifest = { product: 'shop', states: { cart: { params: {}, note: 'one book in it' } }, actions: { pay: { params: {} } }, facts: {}, capabilities: [], world: { Bank: { is: 'mocked', note: 'says yes' }, Site: { is: 'real' } } };
   const server = createServer((req, res) => {
     if (req.url === '/') return res.setHeader('content-type', 'text/html; charset=utf-8').end(labPage({ at: '/', secret: 's', until: Date.now() + 6e5 }));
     if (req.url === '/act') { facts = next.shift() ?? facts; return res.end('{"ok":true}'); }
@@ -31,6 +31,7 @@ test('addresses are links, and what changed between two runs is lit line by line
     assert.equal(await row('address').locator('a').getAttribute('href'), URL_1);
     assert.equal(await page.locator('#health a').getAttribute('href'), 'http://localhost:3011/');
     assert.match(await row('address').textContent(), /opens on box only/);
+    assert.match(await page.locator('#states .verb').textContent(), /cart.*one book in it/);
     assert.deepEqual(await lit(), [], 'nothing is lit before anything changed');
     assert.equal(await page.locator('#helm').isVisible(), false);
 

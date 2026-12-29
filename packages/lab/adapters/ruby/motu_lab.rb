@@ -130,15 +130,16 @@ module MotuLab
       @peers_lock = Mutex.new
     end
 
-    def state(name, params = {}, &enter)
+    # +note+: one line for a person, what this state or action is. Not a keyword: params may be written without braces.
+    def state(name, params = {}, note = nil, &enter)
       Types.normalize({ 'record' => params })
-      @states[name.to_s] = { params: params, enter: enter }
+      @states[name.to_s] = { params: params, note: note, enter: enter }
       self
     end
 
-    def action(name, params = {}, &fire)
+    def action(name, params = {}, note = nil, &fire)
       Types.normalize({ 'record' => params })
-      @actions[name.to_s] = { params: params, fire: fire }
+      @actions[name.to_s] = { params: params, note: note, fire: fire }
       self
     end
 
@@ -166,8 +167,8 @@ module MotuLab
       {
         'protocol' => PROTOCOL,
         'product' => @product,
-        'states' => @states.transform_values { |s| { 'params' => s[:params] } },
-        'actions' => @actions.transform_values { |a| { 'params' => a[:params] } },
+        'states' => @states.transform_values { |s| { 'params' => s[:params], 'note' => s[:note] }.compact },
+        'actions' => @actions.transform_values { |a| { 'params' => a[:params], 'note' => a[:note] }.compact },
         'facts' => @facts.transform_values { |f| { 'type' => f[:type] }.merge(f[:push] ? { 'push' => true } : {}) },
         'capabilities' => caps
       }

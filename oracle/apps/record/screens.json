@@ -179,6 +179,7 @@
       "xcode": "26", "ios": "17.0",
       "copies": { "Config/Secrets.xcconfig": "Config/Secrets.xcconfig.example" },
       "project": "Cronica.xcodeproj", "scheme": "Cronica (EN-US)", "bundle": "dev.alexandremadeira.Story",
+      "recorded": "52427408436",
       "screens": [
         { "name": "welcome" },
         { "name": "home", "ios": ["Continue"], "linux": "Continue" },

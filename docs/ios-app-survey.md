@@ -1429,3 +1429,30 @@ page whose bar holds an empty item in its middle; 20 points too much under a row
 **The tool flung where iOS does not**: `launch.mjs` never acknowledged a live frame, so the host stopped drawing and its clock with it; a finger's
 rest before it lifted was no time at all. It does now, and a touch happens when it comes, not at the last frame. Left: iOS moves 390.7 for
 a finger's 400 there.
+
+Beside its second recording (run 52427408436, 27 screens): 308 pairs, the two alike by eye. Left on Linux: the keyboard stays up
+after a search result is opened; the bar's share and more buttons are 3 to 11 points off; some stand-in symbols; "Create a List" on
+one line where iOS has two; the film's rating row is not read aloud.
+
+### What stops an unseen app compiling (2026-12-29)
+
+| Apps | Before anything was mended for them | Now, seen |
+| --- | --- | --- |
+| 49 ordinary ones, never seen | **15 (31 %)** | 30 (61 %) |
+| 24 fresh ones after that | **13 (54 %)**; two of them are Mac apps | 14 |
+| 185 surveyed before | | 110 (59 %) |
+
+**The unseen figure is 54 % of a small batch, against 80 % agreed.** Of those that still fail, a good part cannot be compiled by anybody from
+what is public: a missing file or key of the app's own, a closed library (WebRTC, Realm's core, Google Cast), iOS 26's SDK (48 of 528
+ordinary apps). A package's macros are compiled and run inside the compiler, with no network.
+
+### What others have already made (2026-12-29)
+
+- **OpenSwiftUIProject** tests beside Apple's own frameworks, on a Mac and the simulator; on Linux, its logic alone. No UIKit or other.
+- **[QuillUI](https://github.com/Lore-Hex/QuillUI)** (Apache 2.0), for Linux desktops over GTK and Qt: its UIKit has 364 types, ours 1,126; MapKit, Core Data,
+  WidgetKit and 40 more it has not. Taken from it, adapted: Core Media's sample and block buffers, `notify`. Worth taking later: its SceneKit
+  software renderer (28 of 1,140 apps draw a scene, blank here).
+- **[OpenUIKit](https://github.com/Vercantez/openuikit)**: the same aim as ours, another way (an app's Mach-O run by a loader of its own, with the Objective-C runtime). It has no
+  licence we found, so none of its code was opened: only its README.
+
+Testing the buffers showed that **every `CMTime` an app made was zero**. Time is now counted as Core Media documents it.

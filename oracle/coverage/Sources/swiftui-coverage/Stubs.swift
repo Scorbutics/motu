@@ -911,7 +911,7 @@ final class StubWriter {
         if keyword == "class", isRootClass(id) { fileScope.append("extension \(id): _StubMakeable {}") }
         // `catch CKError.networkFailure`: an error is caught by its code, as an imported one is.
         if keyword == "struct", errorCode(id, node) != nil { fileScope.append("extension \(id).Code { public static func ~= (code: \(id).Code, error: any Swift.Error) -> Bool { (error as? \(id))?.code == code } }") }
-        if keyword == "struct", rawType(id) == nil, !isGeneric(id) { fileScope.append("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }") }
+        if keyword == "struct", rawType(id) == nil, !isGeneric(id), !dropped.contains("\(id): StubDefault") { fileScope.append("extension \(id): StubDefault { public static var stubDefault: \(id) { \(id)() } }") }
         // An enum's first case that carries nothing, for what is asked of an app's stand-in and nobody answers (an enum of numbers
         // has its zero).
         if let e = node.as(EnumDeclSyntax.self), !isGeneric(id), !["Int", "UInt", "Int8", "UInt8", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Double", "Float"].contains(e.inheritanceClause?.inheritedTypes.first.map { simpleName($0.type.trimmedDescription) } ?? ""),

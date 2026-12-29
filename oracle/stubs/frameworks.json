@@ -52,7 +52,7 @@
     { "name": "ActivityKit", "kind": "B", "apps": 3 },
     { "name": "CoreText", "kind": "C", "apps": 2 },
     { "name": "CoreMotion", "kind": "B", "apps": 2 },
-    { "name": "CoreMedia", "imports": ["CoreAudioTypes"], "kind": "C", "apps": 2 },
+    { "name": "CoreMedia", "imports": ["CoreAudioTypes"], "leave": ["CMTime: StubDefault"], "kind": "C", "apps": 2 },
     { "name": "CoreLocation", "kind": "B", "apps": 2 },
     { "name": "CoreHaptics", "kind": "B", "apps": 2 },
     { "name": "CoreTransferable", "kind": "C", "apps": 2 },

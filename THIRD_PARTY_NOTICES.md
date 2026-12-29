@@ -9,5 +9,7 @@ listed beside the package that does it:
 - [`packages/android-browser/THIRD_PARTY_NOTICES.md`](packages/android-browser/THIRD_PARTY_NOTICES.md) —
   the experimental in-browser renderer: `motu_native.wasm` (AOSP, Skia, ICU, HarfBuzz, FreeType… compiled
   to WebAssembly and **served to browsers**) and CheerpJ (loaded from its CDN).
+- [`swift/linux-renderer/THIRD_PARTY_NOTICES.md`](swift/linux-renderer/THIRD_PARTY_NOTICES.md) — the Linux renderer's
+  two files adapted from QuillUI (Apache License 2.0).
 
 The JavaScript packages' npm dependencies carry their own licences in `node_modules`.

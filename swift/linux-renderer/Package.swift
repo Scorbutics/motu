@@ -259,7 +259,7 @@ package.products.append(.library(name: "SQLite3", targets: ["SQLite3"]))
 package.targets.append(.target(name: "zlib", dependencies: ["CMotuZ"], path: "Sources/Device/zlib"))
 package.products.append(.library(name: "zlib", targets: ["zlib"]))
 // The small system frameworks apps and their packages reach, by hand (each says what it answers).
-for (name, dependencies) in [("CFNetwork", ["AppleAdditions"]), ("MachO", ["AppleAdditions"]), ("QuickLookThumbnailing", ["AppleAdditions", "MotuCoreGraphics", "UIKit"]), ("CoreAudio", ["CoreAudioTypes"]), ("CoreServices", ["AppleAdditions", "UniformTypeIdentifiers"]), ("MobileCoreServices", ["CoreServices"]), ("SystemConfiguration", ["AppleAdditions", "AppleStubs"]), ("Accelerate", []), ("CoreTransferable", ["AppleAdditions", "UniformTypeIdentifiers"]), ("VisionKit", ["AppleAdditions", "UIKit", "Vision"]), ("NotificationCenter", ["AppleAdditions", "UIKit", "UserNotifications"])] as [(String, [String])] {
+for (name, dependencies) in [("CFNetwork", ["AppleAdditions"]), ("MachO", ["AppleAdditions"]), ("notify", []), ("QuickLookThumbnailing", ["AppleAdditions", "MotuCoreGraphics", "UIKit"]), ("CoreAudio", ["CoreAudioTypes"]), ("CoreServices", ["AppleAdditions", "UniformTypeIdentifiers"]), ("MobileCoreServices", ["CoreServices"]), ("SystemConfiguration", ["AppleAdditions", "AppleStubs"]), ("Accelerate", []), ("CoreTransferable", ["AppleAdditions", "UniformTypeIdentifiers"]), ("VisionKit", ["AppleAdditions", "UIKit", "Vision"]), ("NotificationCenter", ["AppleAdditions", "UIKit", "UserNotifications"])] as [(String, [String])] {
     package.targets.append(.target(name: name, dependencies: dependencies.map { .target(name: $0) }, path: "Sources/Device/\(name)"))
     package.products.append(.library(name: name, targets: [name]))
 }
@@ -289,7 +289,7 @@ package.targets.append(.macro(name: "SwiftDataMacros", dependencies: [
 ], path: "Sources/Device/SwiftDataMacros"))
 package.targets.append(.target(name: "SwiftData", dependencies: ["AppleAdditions", "SwiftDataMacros", "SwiftUI", "Observation", "AppleStubs"], path: "Sources/Device/SwiftData"))
 package.products.append(.library(name: "SwiftData", targets: ["SwiftData"]))
-package.targets.append(.testTarget(name: "EverydayTests", dependencies: ["AppleAdditions", "CloudKit", "Compression", "HealthKit", "MotuImageIO", "Security", "SQLite3", "SwiftData"]))
+package.targets.append(.testTarget(name: "EverydayTests", dependencies: ["AppleAdditions", "CloudKit", "Compression", "CoreMedia", "HealthKit", "MotuImageIO", "Security", "SQLite3", "SwiftData"]))
 package.targets.append(.testTarget(name: "SwiftDataTests", dependencies: ["SwiftData"]))
 // The keychain, in memory, and the system's random bytes (Sources/Device/Security).
 package.targets.append(.target(name: "Compression", dependencies: ["CMotuZ"], path: "Sources/Device/Compression"))

@@ -1430,8 +1430,8 @@ page whose bar holds an empty item in its middle; 20 points too much under a row
 rest before it lifted was no time at all. It does now, and a touch happens when it comes, not at the last frame. Left: iOS moves 390.7 for
 a finger's 400 there.
 
-Beside its second recording (run 52427408436, 27 screens): 308 pairs, the two alike by eye. Left on Linux: the keyboard stays up
-after a search result is opened; the bar's share and more buttons are 3 to 11 points off; some stand-in symbols; "Create a List" on
+Beside its second recording (run 52427408436, 27 screens): 308 pairs, the two alike by eye. Mended since: the keyboard stayed up
+after a search result was opened. Left on Linux: the bar's share and more buttons are 3 to 11 points off; some stand-in symbols; "Create a List" on
 one line where iOS has two; the film's rating row is not read aloud.
 
 ### What stops an unseen app compiling (2026-12-29)

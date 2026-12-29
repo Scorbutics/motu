@@ -78,7 +78,7 @@ async function build(appsDir, work, apps, page = false) {
     const linkC = (u) => { if (cTargets.has(u.name)) return; cTargets.add(u.name); const to = join(work, 'Sources', `C_${u.name}`); cpSync(u.c.base, to, { recursive: true, filter: (f) => !/\/\.git(\/|$)/.test(f) });
       if (u.c.system) { targets.push(`.systemLibrary(name: "${u.name}", path: "Sources/C_${u.name}")`); return; }
       const list = (l) => `[${l.map((x) => JSON.stringify(x)).join(', ')}]`;
-      targets.push(`.target(name: "${u.name}", dependencies: ${list(u.c.needs.filter((n) => units.some((x) => x.name === n && x.c)))}, path: "Sources/C_${u.name}", exclude: ${list(u.c.exclude.filter((e) => existsSync(join(to, e))))}, publicHeadersPath: ${JSON.stringify(relative(u.c.base, u.c.include))}, cSettings: [${u.c.search.map((s) => `.headerSearchPath(${JSON.stringify(s)})`).join(', ')}])`); };
+      targets.push(`.target(name: "${u.name}", dependencies: ${list(u.c.needs.filter((n) => units.some((x) => x.name === n && x.c)))}, path: "Sources/C_${u.name}", exclude: ${list(u.c.exclude.filter((e) => existsSync(join(to, e))))}, publicHeadersPath: ${JSON.stringify(relative(u.c.base, u.c.include))}, cSettings: [${[...u.c.search.map((s) => `.headerSearchPath(${JSON.stringify(s)})`), ...(u.c.defines ?? []).map(([n, to]) => `.define(${JSON.stringify(n)}${to === null ? '' : `, to: ${JSON.stringify(to)}`})`)].join(', ')}], linkerSettings: [${(u.c.links ?? []).map((l) => `.linkedLibrary(${JSON.stringify(l)})`).join(', ')}])`); };
     for (const u of units) {
       if (u.c) { linkC(u); continue; }
       const as = u.app ? self : linked.get(u.name), dir = join(work, 'Sources', as); mkdirSync(dir, { recursive: true });
@@ -110,7 +110,7 @@ async function build(appsDir, work, apps, page = false) {
       }
       described.push({ name: as, of: own, uses: [...uses], defines: u.defines, modules: [...linked].map(([m, n]) => `${m}=${n}`), regex: !!(u.app && t.bareSlashRegex), app: !!u.app, coreData: !!(u.app && t.models.length) });
       const quoted = (l) => `[${[...l].map((x) => `"${x}"`).join(', ')}]`;
-      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted([...(u.features ?? []).flatMap((f) => f.split(' ')), ...plugins.flatMap((p) => ['-load-plugin-library', p])])})`);
+      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted([...(u.features ?? []).flatMap((f) => f.split(' ')), ...plugins.flatMap((p) => ['-load-plugin-library', p])])}, without: ${quoted(u.without ?? [])})`);
       // Its bundle: on iOS every resource is at the top of the app's folder.
       for (const r of u.resources) { const model = /^.*\.xcdatamodeld(?=\/|$)/.exec(r)?.[0]; if (model) { packaged.add(model); continue; } if (r.endsWith('.xcstrings')) { catalogs[u.app ? 'unshift' : 'push']({ file: r, table: basename(r, '.xcstrings') }); continue; } const lproj = /\/([\w-]+\.lproj)\//.exec(r)?.[1]; if (existsSync(r) && (!statSync(r).isDirectory() || r.endsWith('.xcassets'))) { const to = join(bundle, lproj ?? '', basename(r)); cpSync(r, existsSync(to) ? join(bundle, lproj ?? '', `${u.name}~${basename(r)}`) : to, { recursive: true }); } }
     }
@@ -140,10 +140,10 @@ let engine: Package.Dependency = ProcessInfo.processInfo.environment["MOTU_OPENS
     ?? .package(url: "https://github.com/Scorbutics/OpenSwiftUI.git", branch: "linux/text")
 let aliases = [${Object.entries(aliases).map(([k, v]) => `"${k}=${v}"`).join(', ')}].flatMap { ["-module-alias", $0] }
 // What Foundation and SwiftUI bring on iOS (units.mjs).
-let implicit = [${implicitImports.map((m) => `"${m}"`).join(', ')}].flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] } + [${solverLimits.map((f) => `"${f}"`).join(', ')}]
-func app(_ name: String, of own: [String], uses: [String], defines: [String], modules: [String], regex: Bool, crypto: Bool, features: [String]) -> Target {
+func implicit(_ without: [String]) -> [String] { [${implicitImports.map((m) => `"${m}"`).join(', ')}].filter { !without.contains($0) }.flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] } + [${solverLimits.map((f) => `"${f}"`).join(', ')}] }
+func app(_ name: String, of own: [String], uses: [String], defines: [String], modules: [String], regex: Bool, crypto: Bool, features: [String], without: [String]) -> Target {
     .target(name: name, dependencies: own.map { .target(name: $0) } + (uses + ["MotuRenderer"]).map { .product(name: $0, package: "linux-renderer") } + (crypto ? [.product(name: "Crypto", package: "swift-crypto")] : []), swiftSettings: [
-        .swiftLanguageMode(.v5), .unsafeFlags(aliases + modules.flatMap { ["-module-alias", $0] } + implicit + defines.map { "-D\\($0)" } + (regex ? ["-enable-bare-slash-regex"] : []) + features + ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", name + "_main"]),
+        .swiftLanguageMode(.v5), .unsafeFlags(aliases + modules.flatMap { ["-module-alias", $0] } + implicit(without) + defines.map { "-D\\($0)" } + (regex ? ["-enable-bare-slash-regex"] : []) + features + ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", name + "_main"]),
     ])
 }
 let package = Package(

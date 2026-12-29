@@ -1483,7 +1483,7 @@ nothing missing to the eye, the main task done, a second at most for a tap.
 | Habit | 11/11 | alike; its colour is chance | **yes** |
 | SwiftUIWebSockets | 7/10 | one button 4.3 points too narrow (a space at its end), three times | no |
 | swift-ai-agent-demo | 8/29 | `lineLimit(3...6)` keeps three lines on iOS, one here | no |
-| PathMapper | 11/31 | the menu's choice is not kept: the way is never found; the menu 16 points off | no |
+| PathMapper | 11/31 | the menu 16 points off. The way is found when the room tapped is one the menu shows (first said not to be: the script had tapped a row hidden under the menu's edge) | no |
 | Touchdown-SwiftUI | 0/56 | `UIApplication.windows.first.safeAreaInsets` is nothing here: all is 62 points too high; a lazy grid's section header is laid in a cell | no |
 | stebe | 0/44 | has no launch screen, so iOS shows it in an old iPhone's 320 by 480; here the whole screen. `backpack.fill` is not drawn | no |
 | swiftui-app-switcher | 26/26 | the switcher crashed here, one time in two; Apple's logo is not drawn, and cannot be | no |

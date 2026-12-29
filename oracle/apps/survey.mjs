@@ -62,7 +62,6 @@ shared.push('-I', modules, '-Xfrontend', '-load-plugin-executable', '-Xfrontend'
 // DO NOT GIVE THE LAST TWO: each is an implicit import to add there.
 // SQLite, the system's own: SQLite3 hands its C module on.
 for (const c of ['CMotuSQLite', 'CMotuZ']) shared.push('-Xcc', `-fmodule-map-file=${join(repo, `swift/linux-renderer/Sources/${c}/module.modulemap`)}`);
-for (const m of implicitImports) shared.push('-Xfrontend', '-import-module', '-Xfrontend', m);
 for (const [name, module] of Object.entries(aliases)) shared.push('-module-alias', `${name}=${module}`);
 shared.push('-parse-as-library', '-suppress-warnings');
 
@@ -103,7 +102,8 @@ async function survey(app) {
   for (const u of order) {
     if (u.c) continue;
     // Swift 6 apps too are read as Swift 5: concurrency checks are not what stops them on Linux.
-    const flags = ['-I', join(work, 'modules'), ...shared, ...cFlags, '-package-name', u.third ? identifier(u.third) : 'app', ...(u.features ?? []).flatMap((f) => f.split(' ')), '-swift-version', '5', '-module-name', u.name, ...u.defines.map((c) => `-D${c}`)];
+    const given = [...shared, ...implicitImports.filter((m) => !u.without?.includes(m)).flatMap((m) => ['-Xfrontend', '-import-module', '-Xfrontend', m])];
+    const flags = ['-I', join(work, 'modules'), ...given, ...cFlags, '-package-name', u.third ? identifier(u.third) : 'app', ...(u.features ?? []).flatMap((f) => f.split(' ')), '-swift-version', '5', '-module-name', u.name, ...u.defines.map((c) => `-D${c}`)];
     if (target.bareSlashRegex) flags.push('-enable-bare-slash-regex');
     for (const p of plugins) flags.push('-load-plugin-library', p);
     // One unit, going on after errors: in batches the compiler stops at the first file that fails, and

@@ -254,3 +254,11 @@ test('a backend handler can settle, on an async condition too, and an unanswered
   await assert.rejects(client.fire('reaching'), /nothing in this environment answers GET nobody\.test\/late/);
   client.close();
 });
+
+test('a backend says what is real around it, and cannot leave out a call it makes', () => {
+  const make = (world) => createBackendLab({ product: 'x', declaration, operations: ['checkout'], world }).state('s', {}, () => ({})).lab.manifest();
+  const world = { Payments: { is: 'mocked', calls: [CHARGE, CUSTOMER] }, Mail: { is: 'mocked', calls: [MAIL] }, Database: { is: 'replaced', note: 'SQLite, PostgreSQL in production' } };
+  assert.deepEqual(make(world).world, world);
+  assert.throws(() => make({ Payments: world.Payments }), /nothing says what answers POST mail\.test\/send/);
+  assert.throws(() => make({ ...world, Old: { is: 'off', calls: ['GET gone.test/x'] } }), /GET gone\.test\/x is not a declared call/);
+});

@@ -13,6 +13,7 @@
 import { LabRefusal, LabUnreachable } from './client.mjs';
 import { checkFlows, flowList } from './evidence.mjs';
 import { has } from './manifest.mjs';
+import { whyDown } from './health.mjs';
 import { mutants } from './types.mjs';
 import { judgeExpect, mutantOutcome, mutationVerdict } from './verdict.mjs';
 
@@ -50,6 +51,12 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
   // motu merely connected to may have been used, so it is reset before the first run too, when it can be.
   let first = true;
   const start = async () => {
+    const why = await backToStart();
+    if (why) return why;
+    const down = await whyDown(manifest);
+    return down && `the product is ${down}`;
+  };
+  const backToStart = async () => {
     const skip = first && (fresh || !has(manifest, 'reset'));
     first = false;
     if (skip) return null;
@@ -74,6 +81,11 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
       continue;
     }
     const real = await runOnce(flow, { budgetMs, trace });
+    if (real.status === 'failed') {
+      // It answered when the flow started. Whatever stopped it, what was read since proves nothing.
+      const down = await whyDown(manifest);
+      if (down) Object.assign(real, { status: 'could-not-run', error: `during the flow, the product stopped answering — ${down}` });
+    }
     const result = { name: flow.name, ...real };
     if (mutate && real.status === 'held') result.mutation = await mutateFlow(flow, real);
     report.flows.push(result);

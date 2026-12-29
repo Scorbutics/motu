@@ -22,6 +22,17 @@ export const VERBS = ['describe', 'enter', 'fire', 'advance', 'read', 'subscribe
  */
 export const CAPABILITIES = ['reset', 'advance', 'frames'];
 
+/**
+ * What a part of the world a lab runs in IS, next to production. "Mocked or real" is not enough: a real
+ * SQLite where production has PostgreSQL is neither.
+ *
+ *   real      — what production runs
+ *   replaced  — a real thing, not production's (another database, a local disk)
+ *   mocked    — a stand-in answers
+ *   off       — not there: nothing in this lab reaches it
+ */
+export const WORLD_KINDS = ['real', 'replaced', 'mocked', 'off'];
+
 /** The refusal codes an answer may carry. */
 export const ERRORS = {
   'unknown-verb': 'the verb is not one of the protocol\'s',
@@ -71,6 +82,28 @@ export function readManifest(raw) {
     if (!CAPABILITIES.includes(c)) fail(`capabilities: "${c}" is not one (${CAPABILITIES.join(', ')})`);
     else out.capabilities.push(c);
   }
+  // Both optional, and absent from the result when absent: a game has neither.
+  const table = (key) => {
+    const t = raw[key];
+    if (t === undefined || t === null) return [];
+    if (typeof t !== 'object' || Array.isArray(t)) { fail(`${key}: wants an object keyed by name`); return []; }
+    out[key] = {};
+    return Object.entries(t);
+  };
+  for (const [name, def] of table('endpoints')) {
+    const e = typeof def === 'string' ? { url: def } : def ?? {};
+    for (const k of ['url', 'health']) {
+      if (k === 'health' && e.health === undefined) continue;
+      if (typeof e[k] !== 'string' || !/^https?:$/.test(URL.canParse(e[k]) ? new URL(e[k]).protocol : '')) fail(`endpoints.${name}.${k}: wants an http(s) address, got ${JSON.stringify(e[k])}`);
+    }
+    out.endpoints[name] = { url: e.url, ...(e.health === undefined ? {} : { health: e.health }) };
+  }
+  for (const [name, def] of table('world')) {
+    if (!WORLD_KINDS.includes(def?.is)) fail(`world.${name}.is: wants one of ${WORLD_KINDS.join(', ')}, got ${JSON.stringify(def?.is)}`);
+    if (def?.note !== undefined && typeof def.note !== 'string') fail(`world.${name}.note: wants a string`);
+    if (def?.calls !== undefined && !(Array.isArray(def.calls) && def.calls.every((c) => typeof c === 'string'))) fail(`world.${name}.calls: wants a list of strings`);
+    out.world[name] = { ...def };
+  }
   if (!Object.keys(out.states).length) fail('states: a product with no state cannot be put anywhere — declare at least one');
   if (problems.length) {
     const err = new Error(`the product's manifest is not usable:\n  - ${problems.join('\n  - ')}`);
@@ -83,7 +116,7 @@ export function readManifest(raw) {
 /** The manifest without the parsed types — what is written to the generated file. */
 export function plainManifest(m) {
   const strip = (o) => Object.fromEntries(Object.entries(o).map(([k, { $params, $type, ...rest }]) => [k, rest]));
-  return { protocol: m.protocol, product: m.product, states: strip(m.states), actions: strip(m.actions), facts: strip(m.facts), capabilities: [...m.capabilities] };
+  return { protocol: m.protocol, product: m.product, states: strip(m.states), actions: strip(m.actions), facts: strip(m.facts), capabilities: [...m.capabilities], ...(m.endpoints ? { endpoints: m.endpoints } : {}), ...(m.world ? { world: m.world } : {}) };
 }
 
 export const has = (manifest, capability) => manifest.capabilities.includes(capability);

@@ -190,15 +190,20 @@ class _Peer:
 
 class Lab:
     """A product's lab. ``frame``: a callable answering the product's step number — declares the
-    ``frames`` capability. ``settle_deadline``: seconds a ``settled`` condition may take."""
+    ``frames`` capability. ``settle_deadline``: seconds a ``settled`` condition may take. ``endpoints``: the
+    product's own addresses (``{"site": "http://…"}`` or ``{"api": {"url", "health"}}``, or a callable when a
+    port is known only later), asked before motu judges. ``world``: what is real around the product here,
+    ``{name: {"is": "real" | "replaced" | "mocked" | "off", "note"?, "calls"?}}``."""
 
     def __init__(self, product: str, frame: Optional[Callable[[], int]] = None,
-                 settle_deadline: float = 5.0, log: Optional[TextIO] = sys.stderr) -> None:
+                 settle_deadline: float = 5.0, log: Optional[TextIO] = sys.stderr,
+                 endpoints: Any = None, world: Optional[Dict[str, Any]] = None) -> None:
         self.product = product
         self.port: Optional[int] = None
         self._frame = frame
         self._settle_deadline = settle_deadline
         self._log = log
+        self._endpoints, self._world = endpoints, world
         self._states: Dict[str, Dict[str, Any]] = {}
         self._actions: Dict[str, Dict[str, Any]] = {}
         self._facts: Dict[str, Dict[str, Any]] = {}
@@ -267,7 +272,7 @@ class Lab:
             caps.append("advance")
         if self._frame:
             caps.append("frames")
-        return {
+        out = {
             "protocol": PROTOCOL,
             "product": self.product,
             "states": {k: {"params": s["params"]} for k, s in self._states.items()},
@@ -275,6 +280,11 @@ class Lab:
             "facts": {k: dict({"type": f["type"]}, **({"push": True} if f["push"] else {})) for k, f in self._facts.items()},
             "capabilities": caps,
         }
+        if self._endpoints:
+            out["endpoints"] = self._endpoints() if callable(self._endpoints) else self._endpoints
+        if self._world:
+            out["world"] = self._world
+        return out
 
     def listen(self, port: Optional[int] = None) -> "Lab":
         """Listen on 127.0.0.1. Port 0 (the default) lets the system choose; the chosen one is announced on

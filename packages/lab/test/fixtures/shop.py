@@ -116,8 +116,12 @@ class Shop:
         pass
 
 
+SITE = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--site=")), None)
+WORLD = {"Payments": {"is": "mocked", "calls": [CHARGE]}, "Mail": {"is": "mocked", "calls": [MAIL]},
+         "Orders": {"is": "replaced", "note": "in memory"}}
 backend = BackendLab(product="shop-py", declaration=DECLARATION, operations=["checkout"], jobs=["retry"],
-                     outcomes=(*OUTCOMES, KILLED), after=HOLDS, holds=HOLDS, settle_deadline=3)
+                     outcomes=(*OUTCOMES, KILLED), after=HOLDS, holds=HOLDS, settle_deadline=3,
+                     endpoints=lambda: {"site": SITE} if SITE else None, world=WORLD if SITE else None)
 backend.state("ordered", {"amount": "int"}, lambda p: Shop(p["amount"]))
 backend.fact("order.state", "string?", lambda e: e.state)
 backend.fact("charges", {"optional": {"list": "int"}}, lambda e: e.charges)

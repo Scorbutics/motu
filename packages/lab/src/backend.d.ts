@@ -1,4 +1,4 @@
-import type { Lab, LabFlow, LabStep, LabType } from './index';
+import type { Lab, LabEndpoints, LabFlow, LabStep, LabType, LabWorld } from './index';
 
 export type Outcome = 'unreachable' | 'reply-lost' | 'killed' | { status: number };
 export const OUTCOMES: string[];
@@ -61,6 +61,9 @@ export function createBackendLab<E extends BackendEnvironment>(o: {
   after?: boolean;
   /** The environments can keep a call waiting: `hold`, `release`, `held`. */
   holds?: boolean;
+  /** What is real here. Every declared call must be under one entry's `calls`. */
+  world?: LabWorld;
+  endpoints?: LabEndpoints | (() => LabEndpoints);
   seam?: AssaySeam | null;
   rpcWrites?: Record<string, string[]>;
   corpus?: string | null;

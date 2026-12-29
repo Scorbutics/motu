@@ -24,8 +24,11 @@ export class Refuse extends Error {
  *   on what is loaded (the web lagoon: the mounted region's keys and slots) registers it here.
  * @param {(name: string) => ({ type: any, read: () => any } | null)} [o.resolveFact]  an OPEN family of
  *   facts (`render.<slot>`): a name not registered is asked of this before it is refused as unknown.
+ * @param {object | (() => object)} [o.endpoints]  the product's own addresses, `{ site: 'http://…' }` or
+ *   `{ api: { url, health } }`: motu asks them before judging. A function when a port is known only later.
+ * @param {object} [o.world]  what is real around the product here: `{ name: { is, note?, calls? } }`
  */
-export function createLab({ product, frameDriven = false, frame = null, settleDeadlineMs = 5000, pollMs = 16, onDescribe = null, resolveFact = null } = {}) {
+export function createLab({ product, frameDriven = false, frame = null, settleDeadlineMs = 5000, pollMs = 16, onDescribe = null, resolveFact = null, endpoints = null, world = null } = {}) {
   const states = new Map();
   const actions = new Map();
   const facts = new Map();
@@ -58,6 +61,8 @@ export function createLab({ product, frameDriven = false, frame = null, settleDe
         actions: Object.fromEntries([...actions].map(([k, a]) => [k, { params: a.params }])),
         facts: Object.fromEntries([...facts].map(([k, f]) => [k, { type: f.type, ...(f.push ? { push: true } : {}) }])),
         capabilities,
+        ...(endpoints ? { endpoints: typeof endpoints === 'function' ? endpoints() : endpoints } : {}),
+        ...(world ? { world } : {}),
       };
       readManifest(raw); // a product whose registrations are not a usable manifest finds out at startup
       return raw;

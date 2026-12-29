@@ -67,13 +67,23 @@ export function callPattern(call) {
  * @param {boolean} [o.after]        `fail` takes `after`: how many matching calls go through first
  * @param {boolean} [o.holds]        the environments can keep a call waiting: `hold`, `release`, `held`
  * @param {number} [o.settleDeadlineMs=30000]  how long a handler's `settled` may take
+ * @param {object} [o.world]         what is real here: `{ Payments: { is: 'mocked', calls: ['POST …'] } }`. Every
+ *   declared call must be under one, so the list cannot leave one out
+ * @param {object|Function} [o.endpoints]  the product's own addresses, when it is served: see createLab
  * @param {object} [o.seam]          `@scorbutics/assay-seam`; without it there are no `effects.*` facts
  * @param {object} [o.rpcWrites]     `.assay/rpc-writes.json`'s `writes`: what each database function writes
  * @param {string} [o.corpus]        file to write the ledger to, for `assay check`
  */
-export function createBackendLab({ product, declaration, operations, jobs = [], clock = false, outcomes = OUTCOMES, after = false, holds = false, seam = null, rpcWrites = {}, corpus = null, settleDeadlineMs = 30000 }) {
+export function createBackendLab({ product, declaration, operations, jobs = [], clock = false, outcomes = OUTCOMES, after = false, holds = false, world = null, endpoints = null, seam = null, rpcWrites = {}, corpus = null, settleDeadlineMs = 30000 }) {
   const calls = declaredCalls(declaration, operations);
   if (corpus && !seam) throw new Error('a corpus is the seam\'s ledger: pass `seam` too');
+  if (world) {
+    const covered = new Set(Object.values(world).flatMap((w) => w.calls ?? []));
+    const silent = calls.filter((c) => !covered.has(c));
+    const unknown = [...covered].filter((c) => !calls.includes(c));
+    if (silent.length) throw new Error(`world: nothing says what answers ${silent.join(', ')}`);
+    if (unknown.length) throw new Error(`world: ${unknown.join(', ')} is not a declared call`);
+  }
   let env = null;
   let deliveries = 0;
   let entries = [];
@@ -82,7 +92,7 @@ export function createBackendLab({ product, declaration, operations, jobs = [], 
   let broken = [];
   let gated = false;
 
-  const lab = createLab({ product, frame: () => deliveries, settleDeadlineMs });
+  const lab = createLab({ product, frame: () => deliveries, settleDeadlineMs, world, endpoints });
 
   if (corpus) { mkdirSync(dirname(corpus), { recursive: true }); writeFileSync(corpus, ''); }
   if (seam) {

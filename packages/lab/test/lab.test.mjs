@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseType, check, mutants, readManifest, checkFlows, LabClient, createLab, Refuse, channelPair, runLabFlows, formatReport,
-  matches, unknownMatchers, mutantOutcome, mutationVerdict, judgeExpect,
+  matches, unknownMatchers, mutantOutcome, mutationVerdict, judgeExpect, checkHealth, plainManifest,
 } from '../src/index.mjs';
 
 // A FAKE GAME, shaped like PSDK where it matters: a warp only REQUESTS a transfer, which the loop
@@ -446,4 +446,56 @@ test('a product already used is reset before the first flow too, unless it was p
   assert.equal((await run({ fresh: true })).exit, 1);
   assert.equal(product.get(), 2, 'nothing reset it');
   product.lab.close();
+});
+
+// ── the product's own addresses, and what is real around it ──
+
+const { createServer } = await import('node:http');
+async function site() {
+  const s = { status: 200, asked: 0 };
+  const server = createServer((_q, a) => { s.asked++; a.writeHead(s.status, { location: '/login' }); a.end(); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  s.url = `http://127.0.0.1:${server.address().port}/`;
+  s.stop = () => new Promise((r) => { server.closeAllConnections(); server.close(r); });
+  return s;
+}
+const served = (endpoints, onEnter = () => {}) => {
+  const lab = createLab({ product: 'served', endpoints }).state('s', { n: 'int' }, onEnter).reset(() => {}).fact('n', 'int', () => 1);
+  return () => { const [motuEnd, productEnd] = channelPair(); lab.serve(productEnd); return new LabClient(motuEnd, { timeoutMs: 2000 }); };
+};
+const N = (n) => ({ f: { enter: { state: 's', params: { n: 1 } }, steps: [{ expect: { n } }] } });
+
+test('health: an answer is up, a redirect included; an error or silence is not', async () => {
+  const s = await site();
+  const m = { endpoints: { site: { url: s.url } } };
+  assert.deepEqual(await checkHealth(m), [{ name: 'site', url: s.url, ok: true }]);
+  s.status = 302;
+  assert.equal((await checkHealth(m))[0].ok, true);
+  s.status = 503;
+  assert.match((await checkHealth(m))[0].why, /answered 503/);
+  await s.stop();
+  assert.match((await checkHealth(m))[0].why, /ECONNREFUSED/);
+  assert.deepEqual(await checkHealth({}), []);
+});
+
+test('a dead site is could-not-run, before a flow or during it, and a wrong fact on a live one still fails', async () => {
+  const s = await site();
+  const run = (n, onEnter) => runLabFlows({ open: served({ site: s.url }, onEnter), flows: N(n), mutate: false, budgetMs: 20 });
+  assert.equal((await run(1)).exit, 0);
+  assert.equal((await run(2)).exit, 1);
+  const during = await run(2, () => s.stop());
+  assert.deepEqual([during.exit, during.flows[0].status], [2, 'could-not-run']);
+  assert.match(during.flows[0].error, /during the flow, the product stopped answering — not answering: site/);
+  const before = await run(1);
+  assert.equal(before.exit, 2, 'every fact would have held: the lab alone answered');
+});
+
+test('the manifest carries addresses and what is real, and refuses what it cannot mean', () => {
+  const raw = (extra) => ({ protocol: 1, product: 'x', states: { s: {} }, ...extra });
+  const m = readManifest(raw({ endpoints: { site: 'http://127.0.0.1:3001', api: { url: 'http://127.0.0.1:8000', health: 'http://127.0.0.1:8000/health' } }, world: { Mail: { is: 'mocked', note: 'kept in memory' }, Database: { is: 'replaced' } } }));
+  assert.deepEqual(m.endpoints.site, { url: 'http://127.0.0.1:3001' });
+  assert.deepEqual(readManifest(plainManifest(m)), m);
+  assert.equal('world' in readManifest(raw()), false);
+  assert.throws(() => readManifest(raw({ endpoints: { site: 'file:///etc/passwd', api: {} }, world: { Mail: { is: 'fake' } } })),
+    (e) => e.problems.length === 3 && /world\.Mail\.is: wants one of real, replaced, mocked, off/.test(e.message));
 });

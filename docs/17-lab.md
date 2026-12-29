@@ -179,6 +179,31 @@ faults are chosen from outside, one at a time, by an agent or a person who has n
 That pays for multi-step flows with money or mail at the end. For an operation that reads and answers,
 write the test.
 
+## Is it there, and what is real
+
+Two optional parts of the manifest, given to `createLab`, `createBackendLab`, or the Python `Lab` / `BackendLab`:
+
+```js
+endpoints: { site: 'http://127.0.0.1:3001', api: { url: 'http://127.0.0.1:8000', health: 'http://127.0.0.1:8000/health' } },
+world: {
+  Payments: { is: 'mocked', calls: ['POST pay.test/charges'] },
+  Database: { is: 'replaced', note: 'SQLite; PostgreSQL in production' },
+},
+```
+
+**`endpoints`** are the product's own addresses, when it is served. The lab has its own socket, so it can answer
+while the site is down, and every fact would then read as the product being wrong. `motu lab check` asks each
+address before every run and again after a flow that fails: one that does not answer is exit 2, not 1. Below
+400 is up. `motu lab health` asks once. Announce the lab only when the addresses answer (`listen()` last), and
+pass a function when a port is known late. They are left out of the cached manifest, since a port changes.
+
+**`world`** says what each part of the surroundings is: `real` (what production runs), `replaced` (a real thing,
+not production's), `mocked` (a stand-in answers) or `off`. In a backend's lab each declared call must be under
+one entry's `calls`, so the list cannot leave one out. It is kept in the cached manifest: a part going from
+real to mocked shows in review. The rest is the product's word, as facts are.
+
+The Ruby and Kotlin adapters do not send either yet.
+
 ## Transport
 
 JSON messages, one per line, each with an `id` the answer echoes:
@@ -253,7 +278,8 @@ repair).
 
 | | |
 |---|---|
-| `motu lab describe` | the manifest; `--write <evidence>` refreshes the cached copy |
+| `motu lab describe` | the manifest, what is real, and whether its addresses answer; `--write <evidence>` refreshes the cached copy |
+| `motu lab health` | do the product's own addresses answer: 0 all do, 2 one does not, or it declares none |
 | `motu lab try … [step…]` | explore: `enter <state> [json]`, `fire <action> [json]`, `advance <n>`. After each step every fact is read and what moved is shown. Assertions stay yours to write. |
 | `motu lab check <evidence>` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product) |
 | `motu lab console [<evidence>]` | a session from the manifest: Tab completion, `watch` for pushed facts, `expect`, and `keep "<name>"`, which writes the flow into the evidence only when every step asserts something and all of it held |

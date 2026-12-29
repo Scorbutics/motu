@@ -209,6 +209,28 @@ for (const [runtime, [skip, bin, file]] of Object.entries(WATCHERS)) {
   });
 }
 
+test('describe, health, check and console say whether the product answers, and what is real around it', { skip: PYTHON_SKIP }, () => {
+  // Port 9 (discard): nothing listens there.
+  const down = `${PYTHON_SHOP} --site=http://127.0.0.1:9/`;
+  const described = motu('describe', '--spawn', down, '--tcp');
+  assert.equal(described.code, 0, described.out);
+  assert.match(described.out, /Orders +replaced +in memory/);
+  assert.match(described.out, /Payments +mocked +POST pay\.test/);
+  assert.match(described.out, /✗ site http:\/\/127\.0\.0\.1:9\//);
+  assert.equal(motu('health', '--spawn', down, '--tcp').code, 2);
+  const none = motu('health', '--spawn', PYTHON_SHOP, '--tcp');
+  assert.equal(none.code, 2, 'nothing asked is not a pass');
+  assert.match(none.out, /declares no `endpoints`/);
+  const ev = shopSweep();
+  const checked = motu('check', ev, '--spawn', down, '--tcp', '--no-mutate');
+  assert.equal(checked.code, 2, checked.out);
+  const cached = JSON.parse(readFileSync(join(dirname(ev), 'shop-py.manifest.generated.json'), 'utf8'));
+  assert.deepEqual([cached.endpoints, cached.world.Mail.is], [undefined, 'mocked'], 'a port is not committed, what is mocked is');
+  const session = spawnSync(process.execPath, [CLI, 'lab', 'console', '--spawn', down, '--tcp'], { input: 'health\nworld\nquit\n', encoding: 'utf8', timeout: 30000 });
+  assert.equal(session.stdout.match(/Payments/g).length, 2, session.stdout);
+  assert.equal(session.stdout.match(/site http/g).length, 2, session.stdout);
+});
+
 test('--timeout holds for --connect too, and must be a number of seconds', { skip: PYTHON_SKIP }, async () => {
   const { spawnTcpChannel } = await import('@motujs/lab/node');
   const channel = await spawnTcpChannel('python3', [join(FIXTURES, 'shop.py'), '--holds']);

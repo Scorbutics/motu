@@ -28,6 +28,9 @@ another request sent meanwhile. ``deliver`` is then not used; the environment ha
                                           call? Raises what a delivery raised. Asked between requests until it
                                           is False: an environment with its own loop turns it a little here
 
+``world`` says what is real here; every declared call must be under one of its entries' ``calls``, so the list
+cannot leave one out.
+
 A handler that takes one more parameter is given ``ctx``: ``ctx.settled(fn)`` delays the answer until ``fn()``
 holds. A product with a loop of its own calls ``backend.listen()`` once and ``backend.frame()`` in its loop,
 instead of ``serve()``.
@@ -75,12 +78,20 @@ def call_pattern(call: str) -> "re.Pattern[str]":
 class BackendLab:
     def __init__(self, product: str, declaration: Dict[str, Any], operations: Optional[Sequence[str]] = None,
                  jobs: Sequence[str] = (), clock: bool = False, outcomes: Sequence[str] = OUTCOMES,
-                 after: bool = False, holds: bool = False, settle_deadline: float = 30.0) -> None:
+                 after: bool = False, holds: bool = False, settle_deadline: float = 30.0,
+                 endpoints: Any = None, world: Optional[Dict[str, Any]] = None) -> None:
         self.env: Any = None
         self._deliveries = 0
         self._after, self._holds, self._gated = after, holds, False
-        self.lab = Lab(product=product, frame=lambda: self._deliveries, settle_deadline=settle_deadline)
+        self.lab = Lab(product=product, frame=lambda: self._deliveries, settle_deadline=settle_deadline,
+                       endpoints=endpoints, world=world)
         calls = declared_calls(declaration, operations)
+        if world:
+            covered = {c for w in world.values() for c in w.get("calls", ())}
+            if set(calls) - covered:
+                raise ValueError(f"world: nothing says what answers {', '.join(sorted(set(calls) - covered))}")
+            if covered - set(calls):
+                raise ValueError(f"world: {', '.join(sorted(covered - set(calls)))} is not a declared call")
         if calls:
             skips = {"after": "int?"} if after else {}
             self.action("fail", {"call": calls, "outcome": list(outcomes), "times": "int", **skips}, self._fail)

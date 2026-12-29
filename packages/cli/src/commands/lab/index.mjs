@@ -21,7 +21,7 @@ import { createInterface } from 'node:readline';
 import { dirname, join, resolve, basename } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, formatReport, LabRefusal, createProbe, formatProbe, straceArgs } from '@motujs/lab';
+import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, formatReport, checkHealth, LabRefusal, createProbe, formatProbe, straceArgs } from '@motujs/lab';
 import { spawnChannel, spawnTcpChannel, connectChannel } from '@motujs/lab/node';
 import { declaredCalls, faultSweep } from '@motujs/lab/backend';
 import { color } from '../../lib/util.mjs';
@@ -29,9 +29,18 @@ import { consoleCommand } from './console.mjs';
 
 const CLI_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
+/** What is real around the product, and whether its own addresses answer: lines for a person. */
+export function worldLines(manifest) {
+  const paint = { real: color.green, replaced: color.yellow, mocked: color.yellow, off: color.dim };
+  const wide = Math.max(0, ...Object.keys(manifest.world ?? {}).map((n) => n.length));
+  return Object.entries(manifest.world ?? {}).map(([n, w]) => `  ${n.padEnd(wide)}  ${paint[w.is](w.is.padEnd(8))}${w.note ? `  ${w.note}` : ''}${w.calls?.length ? color.dim(`  ${w.calls.join(', ')}`) : ''}`);
+}
+export const healthLines = (health) => health.map((e) => `  ${e.ok ? color.green('✓') : color.red('✗')} ${e.name} ${e.url}${e.ok ? '' : color.red(`  ${e.why}`)}`);
+
 export const LAB_USAGE = `motu lab describe (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--write <evidence>] [--json]
 motu lab check <evidence> (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port> | --static) [--no-mutate] [--json]
 motu lab try (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [step…]
+motu lab health (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--json]
 motu lab probe --spawn "<cmd>" [--tcp [--timeout <s>]] [--for <s>] [step…] [--json]
 motu lab console [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>)
 
@@ -52,6 +61,9 @@ motu lab console [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --conne
   console: a session on the product, from its manifest — Tab completes its states, actions, facts and
   a typed params template; watch pushed facts; expect (judged as check judges); keep "<name>" writes
   the session into <evidence> when every step asserted and all held. No eval. Piped, one command a line.
+
+  health: do the product's own addresses answer (the manifest's \`endpoints\`)? 0 all do, 2 one does not.
+  check asks the same before each run and after a flow that fails: a dead site is could-not-run.
 
   probe: the product's CHANNELS, from the system calls it makes (strace, Linux): what could reach in
   (stdin, files read, ports listened on, input) and what could witness (stdout, files written, GPU,
@@ -109,7 +121,9 @@ const cachePath = (evidence, product) => join(dirname(evidence), `${product}.man
 
 function writeCache(evidence, manifest) {
   const file = cachePath(evidence, manifest.product);
-  const body = { $generated: 'by `motu lab` from the product\'s own `describe` — do not edit; refreshed on every run that reaches it', ...plainManifest(manifest) };
+  // Not the addresses: a port may change at every start, and this file is committed.
+  const { endpoints, ...lasting } = plainManifest(manifest);
+  const body = { $generated: 'by `motu lab` from the product\'s own `describe` — do not edit; refreshed on every run that reaches it', ...lasting };
   const text = `${JSON.stringify(body, null, 2)}\n`;
   if (!existsSync(file) || readFileSync(file, 'utf8') !== text) writeFileSync(file, text);
   return file;
@@ -155,10 +169,11 @@ export async function labCommand(sub, rawArgs) {
   }
   try {
     if (sub === 'describe') return await describe(argv);
+    if (sub === 'health') return await healthCommand(argv);
     if (sub === 'check') return await checkCommand(argv);
     if (sub === 'try') return await tryCommand(argv);
     if (sub === 'probe') return await probeCommand(argv);
-    if (sub === 'console') return await consoleCommand(argv, { opener, usage: LAB_USAGE });
+    if (sub === 'console') return await consoleCommand(argv, { opener, usage: LAB_USAGE, worldLines, healthLines });
   } catch (e) {
     console.error(color.red(`✗ ${e.message}`));
     return 2;
@@ -187,11 +202,33 @@ async function describe(argv) {
       }
       console.log(color.bold('facts'));
       for (const [n, d] of Object.entries(manifest.facts)) console.log(`  ${n}: ${JSON.stringify(d.type)}${d.push ? ' (pushed)' : ''}`);
+      if (manifest.world) console.log([color.bold('world'), ...worldLines(manifest)].join('\n'));
+      if (manifest.endpoints) console.log([color.bold('endpoints'), ...healthLines(await checkHealth(manifest))].join('\n'));
     }
     return 0;
   } catch (e) {
     console.error(color.red(`✗ could not describe the product: ${e.message}`));
     return e.problems ? 1 : 2;
+  } finally {
+    client?.close();
+  }
+}
+
+async function healthCommand(argv) {
+  const how = opener(argv);
+  if (!how) { console.log(LAB_USAGE); return 2; }
+  let client;
+  try {
+    client = await how.open();
+    const manifest = await client.describe();
+    const health = await checkHealth(manifest);
+    if (argv.json) console.log(JSON.stringify(health, null, 2));
+    else if (health.length) console.log(healthLines(health).join('\n'));
+    else console.log(color.yellow(`? ${manifest.product} declares no \`endpoints\`: only its lab answered`));
+    return health.length && health.every((e) => e.ok) ? 0 : 2;
+  } catch (e) {
+    console.error(color.yellow(`? could not run: ${e.message}`));
+    return 2;
   } finally {
     client?.close();
   }

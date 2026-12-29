@@ -14,10 +14,10 @@ import { appendLabFlow } from '../../lib/evidence-writer.mjs';
 import { createInterface } from 'node:readline';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { LabRefusal, check, show, judgeExpect, unknownMatchers, isMatcher } from '@motujs/lab';
+import { LabRefusal, check, show, judgeExpect, unknownMatchers, isMatcher, checkHealth } from '@motujs/lab';
 import { color } from '../../lib/util.mjs';
 
-const VERBS = ['enter', 'fire', 'advance', 'reset', 'read', 'watch', 'unwatch', 'expect', 'show', 'keep', 'states', 'actions', 'facts', 'help', 'quit'];
+const VERBS = ['enter', 'fire', 'advance', 'reset', 'read', 'watch', 'unwatch', 'expect', 'show', 'keep', 'states', 'actions', 'facts', 'world', 'health', 'help', 'quit'];
 
 const HELP = `  enter <state> [json]      put the product in a declared state (starts a new session flow)
   fire <action> [json]      a declared action (a step of the flow)
@@ -29,6 +29,8 @@ const HELP = `  enter <state> [json]      put the product in a declared state (s
   show                      the session as a flow
   keep "<name>"             write the flow into the evidence (every step asserts, all held)
   states | actions | facts  what the product declares, with their types
+  world                     what is real, replaced, mocked or off around the product
+  health                    do the product's own addresses answer?
   quit
   Tab completes verbs, names, and a typed params template.`;
 
@@ -55,7 +57,7 @@ function parseJson(text, what) {
   try { return JSON.parse(text); } catch { throw new Error(`${what}: ${text} is not JSON`); }
 }
 
-export async function consoleCommand(argv, { opener, usage }) {
+export async function consoleCommand(argv, { opener, usage, worldLines, healthLines }) {
   const how = opener(argv);
   if (!how) { console.log(usage); return 2; }
   const evidence = argv._[0] ? resolve(argv._[0]) : null;
@@ -97,12 +99,19 @@ export async function consoleCommand(argv, { opener, usage }) {
   out(`${color.bold(manifest.product)} · protocol ${manifest.protocol} · capabilities: ${manifest.capabilities.join(', ') || 'none'}`);
   out(color.dim(`${Object.keys(manifest.states).length} state(s), ${Object.keys(manifest.actions).length} action(s), ${factNames.length} fact(s) — "help" lists the commands${evidence ? ` · keeping into ${evidence}` : ''}`));
 
+  const world = () => out(manifest.world ? worldLines(manifest).join('\n') : color.dim('  (the product does not say what is real around it)'));
+  const health = async () => out(manifest.endpoints ? healthLines(await checkHealth(manifest)).join('\n') : color.dim('  (the product declares no endpoints)'));
+  if (manifest.world) world();
+  if (manifest.endpoints) await health();
+
   async function run(line) {
     const { verb, name, rest } = words(line);
     if (!verb || verb.startsWith('#')) return true;
     switch (verb) {
       case 'help': out(HELP); return true;
       case 'quit': case 'exit': return false;
+      case 'world': world(); return true;
+      case 'health': await health(); return true;
       case 'states': case 'actions': case 'facts': out(declared(verb)); return true;
       case 'enter': case 'fire': {
         const kind = verb === 'enter' ? 'states' : 'actions';

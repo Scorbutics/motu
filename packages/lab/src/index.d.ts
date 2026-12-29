@@ -19,7 +19,18 @@ export interface Manifest {
   actions: Record<string, { params: Record<string, LabType> }>;
   facts: Record<string, { type: LabType; push?: boolean }>;
   capabilities: Capability[];
+  /** The product's own addresses, asked before judging. */
+  endpoints?: Record<string, { url: string; health?: string }>;
+  world?: LabWorld;
 }
+
+/** What each part of a lab's surroundings is, next to production. `calls`: the outside calls it answers. */
+export type LabWorld = Record<string, { is: 'real' | 'replaced' | 'mocked' | 'off'; note?: string; calls?: string[] }>;
+export type LabEndpoints = Record<string, string | { url: string; health?: string }>;
+export const WORLD_KINDS: string[];
+export interface EndpointHealth { name: string; url: string; ok: boolean; why?: string }
+export function checkHealth(manifest: Manifest, opts?: { timeoutMs?: number }): Promise<EndpointHealth[]>;
+export function whyDown(manifest: Manifest, opts?: { timeoutMs?: number }): Promise<string | null>;
 
 export interface LabStep {
   fire?: { action: string; params?: Record<string, unknown> };
@@ -106,6 +117,8 @@ export function createLab(opts: {
   onDescribe?: () => void;
   /** An open family of facts (`render.<slot>`): asked for a name not registered. */
   resolveFact?: (name: string) => { type: LabType; read: () => unknown } | null;
+  endpoints?: LabEndpoints | (() => LabEndpoints);
+  world?: LabWorld;
 }): Lab;
 
 export interface LabReport {

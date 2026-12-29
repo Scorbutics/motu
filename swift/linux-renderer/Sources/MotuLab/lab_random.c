@@ -51,10 +51,15 @@ static void fill(void *buf, size_t n) {
     }
 }
 
-/// Whether the code at `address` is Swift's runtime.
+/// Whether the code at `address` is Swift's runtime. The runtime asks from one place: the answer for it is kept, for
+/// `dladdr` searches a whole symbol table (an app that draws a million random colours took over a minute).
 static int in_swift_runtime(const void *address) {
+    static const void *known;
+    if (address == __atomic_load_n(&known, __ATOMIC_RELAXED)) return 1;
     Dl_info info;
-    return dladdr(address, &info) && info.dli_fname && strstr(info.dli_fname, "libswiftCore");
+    if (!(dladdr(address, &info) && info.dli_fname && strstr(info.dli_fname, "libswiftCore"))) return 0;
+    __atomic_store_n(&known, address, __ATOMIC_RELAXED);
+    return 1;
 }
 
 #ifdef MOTU_LAB_INTERPOSE

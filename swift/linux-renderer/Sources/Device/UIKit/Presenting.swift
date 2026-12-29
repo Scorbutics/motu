@@ -23,20 +23,41 @@ import Foundation
         return root
     }
 
-    static func present(_ shown: UIViewController, over controller: UIViewController, completion: (() -> Void)?) {
-        guard controller.presentedViewController == nil else { return }
+    /// From a controller inside another's view (one a SwiftUI page holds, a tab's, a navigation controller's), over the
+    /// window's root, or what is presented over it already: as UIKit takes it up to who fills the window.
+    static func present(_ shown: UIViewController, over asked: UIViewController, completion: (() -> Void)?) {
+        guard asked.presentedViewController == nil else { return }
+        var controller = asked
+        if let root = root, asked !== root, presenting(asked) == nil {
+            controller = root
+            while let next = controller.presentedViewController {
+                if next === shown { return }
+                controller = next
+            }
+        }
         controller._stubValues.set("UIViewController.presentedViewController", shown as UIViewController?)
+        // Both know what they present (`presentedViewController`: "by this view controller, or one of its ancestors").
+        if asked !== controller {
+            asked._stubValues.set("UIViewController.presentedViewController", shown as UIViewController?)
+            shown._stubValues.set("UIViewController.askedBy", Weak(asked))
+        }
         shown._stubValues.set("UIViewController.presenting", Weak(controller))
         changed()
         completion?()
     }
 
+    /// The root of the window that shows.
+    static var root: UIViewController? { UIApplication.shared.windows.first?.rootViewController }
+
     /// What it presents goes; it goes itself when it presents nothing.
     public static func dismiss(_ controller: UIViewController, completion: (() -> Void)? = nil) {
-        let over = controller.presentedViewController != nil ? controller : presenting(controller)
-        if let over, let shown = over.presentedViewController {
+        let shown = controller.presentedViewController ?? (presenting(controller) != nil ? controller : nil)
+        if let shown, let over = presenting(shown) {
             shown._stubValues.set("UIViewController.presenting", Weak<UIViewController>(nil))
             over._stubValues.set("UIViewController.presentedViewController", nil as UIViewController?)
+            if let asked = (shown._stubValues.stored("UIViewController.askedBy") as? Weak<UIViewController>)?.object {
+                asked._stubValues.set("UIViewController.presentedViewController", nil as UIViewController?)
+            }
             changed()
         }
         completion?()

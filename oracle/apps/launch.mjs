@@ -208,7 +208,10 @@ async function start(work, app) {
   const stop = async () => { if (/Backtracing from/.test(log)) await until(() => /Backtrace took/.test(log), 90000); child.kill('SIGKILL'); await exited; rmSync(home, { recursive: true, force: true }); };
   if (!await until(() => log.includes('MOTU_RENDERER_READY'), 60000)) { console.error(`${app}: the host did not start\n${log.slice(-600)}`); await stop(); process.exit(2); }
   const ws = new WebSocket(`ws://127.0.0.1:${port}`); const answers = new Map(); let seq = 0;
-  ws.onmessage = (m) => { if (typeof m.data !== 'string') return; const j = JSON.parse(m.data); if (j.seq !== undefined) answers.set(j.seq, j); };
+  // A live frame is acknowledged, as a page that drew it does: the host stops drawing at a few that are not, and its clock with it.
+  ws.binaryType = 'arraybuffer';
+  const drawn = (bytes) => { const b = Buffer.from(bytes); if (b.toString('latin1', 0, 4) === 'MOTF') ws.send(JSON.stringify({ type: 'ack', frame: JSON.parse(b.toString('utf8', 8, 8 + b.readUInt32BE(4))).frame })); };
+  ws.onmessage = (m) => { if (typeof m.data !== 'string') return drawn(m.data); const j = JSON.parse(m.data); if (j.seq !== undefined) answers.set(j.seq, j); };
   await new Promise((ok) => { ws.onopen = ok; ws.onerror = ok; });
   // A crash is said by the first line the runtime prints; the host then takes its time to write the backtrace.
   const crash = () => log.match(/^.*Fatal error.*$|^.*(?:Program crashed|Signal \d+).*$/m)?.[0]?.trim() ?? null;
@@ -229,7 +232,8 @@ async function drag(host, [x0, y0, x1, y1], held = 0, rest = 0, scale = 3) {
   // It answers while it waits: a held finger is a move to where it is.
   for (const until = Date.now() + held; Date.now() < until;) await finger({ phase: 'move', pointers: [{ id: 1, ...at(0) }] });
   for (let i = 1; i <= 12; i++) await finger({ phase: 'move', pointers: [{ id: 1, ...at(i) }] });
-  for (const until = Date.now() + rest; Date.now() < until;) await finger({ phase: 'move', pointers: [{ id: 1, ...at(12) }] });
+  // (At least four times: a page slow to draw would be told once, and what follows a finger would think it still moves.)
+  for (let n = 0, until = Date.now() + rest; rest && (n < 4 || Date.now() < until); n++) await finger({ phase: 'move', pointers: [{ id: 1, ...at(12) }] });
   await finger({ phase: 'up', id: 1, ...at(12) });
   await host.ask({ type: 'stream', slot: 'app', on: false });
 }
@@ -305,7 +309,7 @@ async function walk(work, app, out, seconds) {
   const said = (path) => path.map((c) => c.text.replace(/\n/g, ' ').slice(0, 40) + (c.nth ? `#${c.nth + 1}` : '')).join(' > ');
   const add = (a, path) => { const filled = path.at(-1)?.fill; const k = (filled ? 'filled|' : '') + key(a); if (seen.has(k)) return; seen.set(k, true);
     const n = report.screens.length; writeFileSync(join(out, `${n}.png`), Buffer.from(a.png, 'base64'));
-    report.screens.push({ n, path: said(path), says: readable(a.semantics.nodes).slice(0, 400) });
+    report.screens.push({ n, path: said(path), says: readable(a.semantics.nodes).slice(0, 400), size: a.png.length });
     // Of rows alike (a long list's), three stand for all.
     const alike = new Map(); const mine = controls(a).filter((c) => { const same = c.text.split(/[,\n]/).length > 1 ? 'row' + c.text.split(/[,\n]/).length : c.nth > 2 ? c.text : null;
       if (!same) return true; const m = alike.get(same) ?? 0; alike.set(same, m + 1); return m < 3; });

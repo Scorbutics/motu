@@ -68,7 +68,9 @@ export function assetSymbols(catalogs, bundle, extensions) {
 export async function appUnits(app, { appsDir, work, have, codegen }) {
   const root = join(appsDir, app.replace('/', '__'));
   const projects = []; walk(root, (p, dir) => { if (!dir) return; if (/\/(Pods|Carthage)$/.test(p)) return false; if (p.endsWith('.xcodeproj')) { if (existsSync(join(p, 'project.pbxproj'))) projects.push(p); return false; } });
-  const target = projects.flatMap(appTargets).sort((a, b) => b.swiftFiles.length - a.swiftFiles.length)[0];
+  // The largest of those that make their window in Swift: a storyboard, which is not read here, opens nothing.
+  const opens = (t) => t.swiftFiles.some((f) => /@main\s+(?:@\w+\s+|(?:public|final)\s+)*(?:struct|class|enum)\s+\w+[^{]*\bApp\b|\brootViewController\s*=/.test(readFileSync(f, 'utf8')));
+  const target = projects.flatMap(appTargets).map((t) => [t, opens(t)]).sort(([a, x], [b, y]) => y - x || b.swiftFiles.length - a.swiftFiles.length)[0]?.[0];
   if (!target) return { error: 'no iOS application target' };
   const rewriting = { objc: 0, osIOS: 0 };
   const copy = (files, dir, beside) => {

@@ -904,6 +904,21 @@ private struct ChartFrame: Layout {
     }
 }
 
+/// The curves last drawn, by what they go through: a chart is worked out several times while the page round it settles,
+/// and what strokes, measures and writes a path knows one it had.
+@MainActor private enum Curves {
+    struct Key: Hashable { let tops: [CGPoint], lows: [CGPoint], kind: InterpolationMethod.Kind }
+    static var last: [Key: Path] = [:], current: [Key: Path] = [:]
+    static func path(_ tops: [CGPoint], _ lows: [CGPoint], _ kind: InterpolationMethod.Kind, _ make: () -> Path) -> Path {
+        let key = Key(tops: tops, lows: lows, kind: kind)
+        if let kept = current[key] { return kept }
+        let path = last[key] ?? make()
+        if current.count >= 32 { last = current; current = [:] }
+        current[key] = path
+        return path
+    }
+}
+
 /// The plot's drawing: the grid behind, the marks in the order they were written, their notes.
 private struct PlotArea: View {
     let plan: ChartPlan, size: CGSize, xs: [(Datum, [_AxisPart])], ys: [(Datum, [_AxisPart])]
@@ -972,7 +987,7 @@ private struct PlotArea: View {
         for m in plan.marks where m.kind == .line || m.kind == .area { lines[Line(kind: m.kind, group: m.group), default: []].append(m) }
         for m in plan.marks {
             let style = m.style ?? AnyShapeStyle(ChartLook.palette[0])
-            func add(_ path: Path, stroke: StrokeStyle? = nil, frame: CGRect? = nil, view: (AnyView, CGPoint)? = nil) { out.append(Drawn(path: path.offsetBy(dx: m.offset.width, dy: m.offset.height), style: style, stroke: stroke, opacity: m.opacity, blur: m.blur, notes: m.notes.map { ($0, (frame ?? path.boundingRect).offsetBy(dx: m.offset.width, dy: m.offset.height)) }, view: view)) }
+            func add(_ path: Path, stroke: StrokeStyle? = nil, frame: CGRect? = nil, view: (AnyView, CGPoint)? = nil) { out.append(Drawn(path: m.offset == .zero ? path : path.offsetBy(dx: m.offset.width, dy: m.offset.height), style: style, stroke: stroke, opacity: m.opacity, blur: m.blur, notes: m.notes.map { ($0, (frame ?? path.boundingRect).offsetBy(dx: m.offset.width, dy: m.offset.height)) }, view: view)) }
             // A channel's place, and the interval it covers.
             func center(_ c: _Mark.Channel?, _ s: PlotScale?) -> CGFloat? { guard let c, let a = s?.position(c.from) else { return nil }; return c.bin ? (a + (c.to.flatMap { s?.position($0) } ?? a)) / 2 : a }
             func extent(_ c: _Mark.Channel?, _ s: PlotScale?, _ full: CGFloat, _ d: MarkDimension) -> (CGFloat, CGFloat)? {
@@ -1002,10 +1017,10 @@ private struct PlotArea: View {
                 if let mine = lines.removeValue(forKey: Line(kind: m.kind, group: m.group)) {
                     let tops: [CGPoint] = mine.compactMap { n in center(n.x, x).flatMap { a in y?.position(m.kind == .area ? n.y!.to ?? n.y!.from : n.y!.from).map { CGPoint(x: a, y: $0) } } }
                     let kind = m.interpolation?.kind ?? .linear
-                    if m.kind == .line { add(Path { join(tops, kind, &$0, start: true) }, stroke: m.line ?? StrokeStyle(lineWidth: ChartLook.lineWidth, lineCap: .round, lineJoin: .round)) }
+                    if m.kind == .line { add(Curves.path(tops, [], kind) { Path { join(tops, kind, &$0, start: true) } }, stroke: m.line ?? StrokeStyle(lineWidth: ChartLook.lineWidth, lineCap: .round, lineJoin: .round)) }
                     else {
                         let lows: [CGPoint] = mine.compactMap { n in center(n.x, x).flatMap { a in (n.y!.to == nil ? y?.position(.number(0)) : y?.position(n.y!.from)).map { CGPoint(x: a, y: $0) } } }
-                        add(Path { p in guard !tops.isEmpty else { return }; join(tops, kind, &p, start: true); if let l = lows.last { p.addLine(to: l) }; join(lows.reversed(), kind, &p, start: false); p.closeSubpath() })
+                        add(Curves.path(tops, lows, kind) { Path { p in guard !tops.isEmpty else { return }; join(tops, kind, &p, start: true); if let l = lows.last { p.addLine(to: l) }; join(lows.reversed(), kind, &p, start: false); p.closeSubpath() } })
                     }
                 }
                 if m.kind == .line, m.symbol != nil || m.symbolView != nil, let px = center(m.x, x), let py = center(m.y, y) { symbol(m, CGPoint(x: px, y: py), add) }

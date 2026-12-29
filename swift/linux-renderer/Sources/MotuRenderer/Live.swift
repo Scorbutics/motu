@@ -31,6 +31,8 @@ final class LiveStream {
     // The main thread's: the clock and what the last frame handed to the worker drew.
     /// When the last frame was rendered (the engine's clock moves by the time since).
     private var rendered = Date()
+    /// The time on the engine's clock the last touch was given.
+    private var touched = 0.0
     /// When the next frame is due; while still, when to look again for what the app posted.
     private var due = Date()
     private var still = false
@@ -84,6 +86,15 @@ final class LiveStream {
         woken = true
         still = false
         due = Date()
+    }
+
+    /// When a touch that comes now happens, on the engine's clock, which moves with the frames: later than the last one by
+    /// the time since. A page slow to draw would have a finger's whole rest at one moment, and fling when it lifts.
+    func touchTime(_ clock: Double) -> Double {
+        let now = Date()
+        let since = now.timeIntervalSince(moved) >= Self.quiet ? 0 : min(max(now.timeIntervalSince(rendered), 0), 0.25)
+        touched = max(clock + since, touched < clock + 1 ? touched : 0)
+        return touched
     }
 
     /// Seconds until the next tick.
@@ -453,7 +464,7 @@ extension Renderer {
         let phase = msg["phase"] as? String ?? ""
         let streamed = slots[live.key] ?? slot
         if streamed.touches, let engine = streamed.renderer {
-            engine.touch(msg)
+            engine.touch(msg, time: live.touchTime(engine.currentTime))
             live.forceFrame(whole: false)
             return
         }

@@ -94,7 +94,8 @@ function rank(out) {
   each('walked', (app, r) => {
     walked++;
     for (const c of r.crashes) add('crash', c.why.replace(/^.*?(?=Fatal error|Program crashed|Signal)/, '').replace(/: Backtracing from.*/, ' (its backtrace is in its crash file)').replace(/\d{3,}/g, '#').slice(0, 160), app, c.path);
-    if (r.screens.length && r.screens.every((s) => !s.says.trim())) add('blank', 'nothing is on its first screen', app, '(launch)');
+    // (A picture of one colour is 20 KB of base64 and more by a status bar's; a clock of circles says nothing, and is no blank page.)
+    if (r.screens.length && r.screens.every((s) => !s.says.trim() && !(s.size > 40000))) add('blank', 'nothing is on its first screen', app, '(launch)');
     if (r.screens.length === 1 && r.still.length) add('stuck', 'no tap leads anywhere', app, r.still.slice(0, 3).join('; '));
     for (const f of r.untyped ?? []) add('typing', 'what is typed does not show', app, f);
     for (const s of r.slow) if (s.engine > 1000) add('slow', 'the engine takes over a second', app, `${s.path} (${s.ms} ms)`);

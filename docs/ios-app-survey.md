@@ -1400,3 +1400,32 @@ for some stand-in symbols. **The screens with films are not compared with iOS ye
 | It no longer built: `#if canImport(EventKit)` was false until EventKit had once been built | What motu gives counts as there, built or not |
 | A page of photographs took 350 ms to draw, each time | 110 to 130 ms, the same to the pixel: a large shadow is blurred once and kept (14 ms, then 1), and a page wholly covered by another is not drawn, as on iOS |
 | A picture made from data was read aloud by its file's path | It has no name, and says none |
+
+## The finish line (2026-12-29)
+
+Agreed with the project's owner: **80 % of ordinary unseen apps compile, and 70 % of the unseen ones that open meet the bar
+untouched** (90 % within 4 points, nothing missing by eye, the main task done, a second at most for a tap). Now: 63 % (138 of
+220) and 47 % (9 of 19). It is measured on apps nothing was fixed for, and never on those it was fixed for.
+
+**The 63 % is not such a figure**: those 220 were surveyed more than once and mended for in between. The unseen one is below.
+
+### The faulty apps of the sweep
+
+Eleven of the 127 that the sweep opened were said faulty. **Six were not our fault**: one stops without its own test's argument, one opens
+a signed-in iCloud's folder without asking whether there is one, two have buttons that do nothing, one shows no text at all, one worked. The
+sweep now says "blank" only of a small picture, and an app's target is the one that makes its window in Swift. Of the others:
+
+| App | Was | Now |
+| --- | --- | --- |
+| swiftui-lazycollectionview | a million items: no answer in 40 s | 77 ms: who asks for a random number is looked up once |
+| Welcome-Sheet | "Show sheet" did nothing: a controller held in a page's background presents | over the window's root, as UIKit takes it up |
+| SwiftUI-Data-Visualization | 2.9 s to open its time series | 1.0 s: the same curve, outline and bounds are worked out once while the page slides in |
+| crustacean, CVAG | said slow | 0.3 s and 0.7 to 0.9 s alone: slow only beside others |
+
+### Cronica with films
+
+Compared with run 52423495380 (its later steps found nothing there: they are recorded again). Mended: no "Home" beside the back button of a
+page whose bar holds an empty item in its middle; 20 points too much under a row of cards whose tallest is not yet seen.
+**The tool flung where iOS does not**: `launch.mjs` never acknowledged a live frame, so the host stopped drawing and its clock with it; a finger's
+rest before it lifted was no time at all. It does now, and a touch happens when it comes, not at the last frame. Left: iOS moves 390.7 for
+a finger's 400 there.

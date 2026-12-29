@@ -166,7 +166,7 @@ extension _HeadlessRenderer {
 
     /// One phase of the finger as touches: `down` and `up` (and `cancel`) carry the finger, `move` every finger
     /// that moved (`pointers`). Device pixels on the page, points in the view, which is `offset` down its frame.
-    func touch(_ msg: Nrp.Message, offset: CGFloat = 0) {
+    func touch(_ msg: Nrp.Message, offset: CGFloat = 0, time: Double? = nil) {
         let phase: TouchPhase
         var fingers: [[String: Any]] = [msg]
         switch msg["phase"] as? String {
@@ -179,7 +179,7 @@ extension _HeadlessRenderer {
         case "scroll": return wheel(msg, at: Self.point(msg, offset))
         default: return
         }
-        for finger in fingers { touch(phase, id: finger["id"] as? Int ?? 0, at: Self.point(finger, offset)) }
+        for finger in fingers { touch(phase, id: finger["id"] as? Int ?? 0, at: Self.point(finger, offset), time: time) }
     }
 
     /// How far a turn of the wheel (one notch: `vscroll` or `hscroll` 1) moves the content, in points.

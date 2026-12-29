@@ -150,4 +150,21 @@ final class DrawingTests: XCTestCase {
         alert.dismiss(animated: true)
         XCTAssertNil(root.presentedViewController)
     } }
+
+    /// From a controller a SwiftUI page holds (Welcome-Sheet), as from one inside another: the window's root presents.
+    func testAControllerInsideAPagePresentsOverTheRoot() { MainActor.assumeIsolated {
+        let root = UIKitWindow.open(), held = UIViewController(), sheet = UIViewController()
+        held.present(sheet, animated: true)
+        XCTAssertTrue(root.presentedViewController === sheet && sheet.presentingViewController === root)
+        XCTAssertTrue(held.presentedViewController === sheet)
+        // Over the sheet, and gone from both by who asked for it.
+        let other = UIViewController(), above = UIViewController()
+        other.present(above, animated: true)
+        XCTAssertTrue(sheet.presentedViewController === above)
+        other.dismiss(animated: true)
+        XCTAssertNil(sheet.presentedViewController)
+        held.dismiss(animated: true)
+        XCTAssertNil(root.presentedViewController)
+        XCTAssertNil(held.presentedViewController)
+    } }
 }

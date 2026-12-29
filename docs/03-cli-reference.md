@@ -986,6 +986,7 @@ motu lagoon publish [island] [--archipelago <id>] [--fit native|legacy] [--out <
 | `--out` | Where to write the page | `.motu/publish/lagoon-<slug>.html` — stable per target, so republishing keeps one URL (`:143-145`, `:174`) |
 | `--title` | Name in the host's listing. Prefer `title` in `lagoon.config.json`: a republish that forgets the flag renames the project back (`:160-167`) | declared title, else derived |
 | `--remote [url]` | Upload to a lagoon host as CHUNKS: only the chunks the host lacks are sent, then the manifest. Writes `.motu/publish/lagoon-<slug>.manifest.json` instead of the page | `MOTU_HOST_URL`, then `host.json` |
+| `--pr <n>` | With `--remote`: a pull request's build, served at `/<repo>/pr-<n>/<slug>`. `latest` and the branch's address do not move, and the rail does not list it. A host from before `--pr` is refused before anything is sent | off |
 | `--single` | With `--remote`: build and upload one self-contained page, for a host older than chunks | chunks |
 | `--token` | Upload token | `MOTU_HOST_TOKEN`, then `host.json` (`:255`) |
 | `--json` | Machine-readable report — and it is emitted **after** the upload, so `--json --remote` cannot report a success that never happened (`:180-190`) | off |
@@ -1017,6 +1018,7 @@ motu lagoon unpublish                                  # what is published
 motu lagoon unpublish wasm-side --repo Scorbutics/motu # the whole lagoon: every build, every URL (add --yes)
 motu lagoon unpublish all --old --yes                  # the builds neither `latest` nor a branch serves
 motu lagoon unpublish all --build 71690440cca6 --yes   # one build, by its commit or content hash
+motu lagoon unpublish --pr 12 --yes                    # every lagoon pull request 12 published (add a slug for one)
 ```
 
 `--repo` defaults to this project's. A build that `latest` or a branch serves is refused on its own. The

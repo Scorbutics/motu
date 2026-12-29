@@ -693,6 +693,9 @@ importers:
 
   packages/native-islands:
     dependencies:
+      '@motujs/chrome':
+        specifier: workspace:*
+        version: link:../chrome
       '@motujs/core':
         specifier: workspace:*
         version: link:../core

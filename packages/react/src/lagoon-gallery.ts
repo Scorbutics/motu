@@ -16,7 +16,7 @@ import { MockTransport, type Fixture } from '@motujs/runtime/mock';
 import { bindEntries, isElementRoot, setDefaultIsolation, applyMotuChrome, markSandbox, liveCalls, subscribeCalls, regionRefGraph, regionRefProblems, disposeArchipelago, defineArchipelago, pinRegionKeys, dockGraph, dockStates } from '@motujs/core';
 import { installMotuChrome } from '@motujs/chrome/css';
 import { PAGE_SHELL_CSS } from '@motujs/chrome/html';
-import { detectPrimarySettled, primaryVars } from '@motujs/chrome/primary';
+import { detectPrimarySettled, primaryOfIcon, primaryVars, underWhite } from '@motujs/chrome/primary';
 import type { DeclaredChannel } from '@motujs/core';
 import type { ReactNode } from 'react';
 import type { ArchipelagoConfig, Channel, HostBridge, IslandIsolation, MotuChromeTheme, MotuTheme } from '@motujs/core';
@@ -277,6 +277,37 @@ function installLagoonShell(): void {
  * And it never blocks the boot: detection is asynchronous and the page renders motu's colour until an
  * answer arrives, which is a moment of default chrome rather than a delay in seeing the region.
  */
+declare const __MOTU_NATIVE_IDENTITY__: { name?: string; icon?: string; color?: string } | undefined;
+type Found = Awaited<ReturnType<typeof detectPrimarySettled>>;
+
+/**
+ * A PHONE APP'S OWN COLOUR: its icon's, else its theme's, else motu's. Undefined for a lagoon that shows no
+ * such app. Never read from the page: the app is a picture on a canvas the raster cannot see, so what it would
+ * find is motu's own shell around it.
+ *
+ * From the image's load event, not `decode()`: the page's own load waits for that one, and a shell framing
+ * this page asks for the colour then.
+ */
+function appPrimary(): Promise<Found> | undefined {
+  const app = typeof __MOTU_NATIVE_IDENTITY__ === 'object' ? __MOTU_NATIVE_IDENTITY__ : undefined;
+  if (!app?.name && !app?.icon && !app?.color) return undefined;
+  const themed = app.color ? underWhite(app.color) : null;
+  const other: Found = themed && { ...themed, raw: app.color!, chromaticFraction: 0 };
+  if (!app.icon?.startsWith('data:image/')) return Promise.resolve(other);
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onerror = () => ok(other);
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = c.getContext('2d', { willReadFrequently: true })!;
+      g.drawImage(img, 0, 0, 64, 64);
+      ok(primaryOfIcon(g.getImageData(0, 0, 64, 64).data) ?? other);
+    };
+    img.src = app.icon!;
+  });
+}
+
 function wearOwnColour(config: LagoonConfig): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
   // A declared colour is a decision; this is only for its absence.
@@ -286,8 +317,12 @@ function wearOwnColour(config: LagoonConfig): void {
   } catch {
     // A page with no parsable search string is a page nobody is driving.
   }
-  void detectPrimarySettled(document).then((found) => {
-    if (!found) return;
+  void (appPrimary() ?? detectPrimarySettled(document)).then((found) => {
+    if (!found) {
+      // Said too: a shell must not go looking in the pixels of a page that has no colour to find.
+      (window as unknown as { __motuPrimary?: unknown }).__motuPrimary = { primary: null };
+      return;
+    }
     const vars = primaryVars(found.primary, found.onPrimary);
     for (const [name, value] of Object.entries(vars)) {
       document.documentElement.style.setProperty(name, value);

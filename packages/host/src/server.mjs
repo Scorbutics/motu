@@ -7,8 +7,10 @@
 // there must not be one: Playwright runs on the publisher's machine, as it already does.
 //
 // ROUTES
-//   POST /api/publish?repo=&slug=&title=&sha=&branch=   body: the fragment (text/html, gzip ok)
+//   POST /api/publish?repo=&slug=&title=&sha=&branch=[&pr=<n>]   body: the fragment (text/html, gzip ok);
+//                                                       with pr, served at /<repo>/pr-<n>/<slug> and `latest` stays
 //   POST /api/unpublish?repo=&slug=&builds=all|old|<sha>[&dryRun=1]   take a lagoon, or builds of it, down
+//   POST /api/unpublish?repo=&pr=<n>[&slug=][&dryRun=1]   take a pull request's builds down
 //   GET  /                                              every repository
 //   GET  /<repo>/                                       one repo: latest per slug, plus history
 //   GET  /<repo>/<ref>/<slug>                           the lagoon: a shell, a rail, and the page framed
@@ -26,7 +28,7 @@ import { createServer } from 'node:http';
 import { connect as netConnect } from 'node:net';
 import { gunzipSync, brotliDecompressSync } from 'node:zlib';
 import { timingSafeEqual } from 'node:crypto';
-import { openStore, normalizeRepo, normalizeSegment, DEFAULT_MAX_RECORDS, DEFAULT_MAX_BYTES } from './store.mjs';
+import { openStore, normalizeRepo, normalizeSegment, normalizePr, prRef, DEFAULT_MAX_RECORDS, DEFAULT_MAX_BYTES } from './store.mjs';
 import { MAX_MINUTES, TETHER_PROTOCOL, refuseSocket, tetherRegistry } from './tether.mjs';
 import { wrapFragment, withRepoMeta, withTether } from './document.mjs';
 import { parseManifest, manifestPage, contentTypeOf, MANIFEST_TYPE, parseTree, parseRange } from './manifest.mjs';
@@ -491,7 +493,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     }
 
     if (path === '/favicon.ico') return void res.writeHead(204).end();
-    if (path === '/api/health') return json(res, 200, { ok: true, ...store.stats() });
+    if (path === '/api/health') return json(res, 200, { ok: true, features: ['pr'], ...store.stats() });
     // The two read APIs the CLI needs to build a gallery without scraping the HTML index.
     if (path === '/api/repos')
       return json(res, 200, { repos: store.listRepos().filter((r) => readable(r.repo)) });
@@ -649,6 +651,16 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       if (path === '/api/unpublish') {
         const repo = normalizeRepo(url.searchParams.get('repo'));
         const slug = normalizeSegment(url.searchParams.get('slug'));
+        // A PULL REQUEST'S BUILDS, all of them, when it closes. None left is not an error: a request that
+        // never published, or one cleaned up twice, has nothing to take down.
+        if (url.searchParams.has('pr')) {
+          const pr = normalizePr(url.searchParams.get('pr'));
+          if (!repo || !pr) return json(res, 400, { error: 'repo and pr (a number) are required' });
+          if (url.searchParams.has('builds')) return json(res, 400, { error: 'pr and builds are two different removals: pass one' });
+          if (url.searchParams.has('slug') && !slug) return json(res, 400, { error: 'slug must be [A-Za-z0-9._-]' });
+          const dryRun = url.searchParams.get('dryRun') === '1';
+          return json(res, 200, { ok: true, dryRun, repo, pr, ...(slug ? { slug } : {}), ...store.unpublishPr(repo, pr, { slug, dryRun }) });
+        }
         const builds = normalizeSegment(url.searchParams.get('builds'));
         if (!repo || !slug || !builds) return json(res, 400, { error: 'repo, slug and builds (all, old, or a build\'s commit or hash) are required' });
         if (builds !== 'all' && builds !== 'old' && builds.length < 7) return json(res, 400, { error: 'name a build by at least 7 characters' });
@@ -1233,6 +1245,8 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
     const title = (url.searchParams.get('title') || slug).slice(0, 200);
     const sha = normalizeSegment(url.searchParams.get('sha') || '') || null;
     const branch = normalizeSegment(url.searchParams.get('branch') || '') || null;
+    const pr = url.searchParams.has('pr') ? normalizePr(url.searchParams.get('pr')) : null;
+    if (url.searchParams.has('pr') && !pr) return json(res, 400, { error: 'pr must be a pull request number' });
     // A CSS COLOUR, not a segment: the value is whatever the project declared, which can be a hex, an
     // hsl() or a color-mix(). Bounded and screened for the two characters that could break out of the
     // custom-property declaration it ends up in; anything else is the project's business, not ours.
@@ -1253,7 +1267,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       const refs = Object.values(manifest.files);
       const missing = store.missingBlobs(refs);
       if (missing.length) return json(res, 422, { error: `manifest names ${missing.length} chunk(s) this host does not have — send them first`, missing });
-      const out = store.publish(repo, slug, body, { title, sha, branch, brand, refs });
+      const out = store.publish(repo, slug, body, { title, sha, branch, brand, refs, pr });
       return json(res, 200, {
         ok: true,
         repo,
@@ -1264,9 +1278,9 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
         chunks: refs.length,
         live: !!live.endpointFor(repo, slug),
         urls: {
-          latest: `/${repo}/latest/${slug}`,
+          ...(pr ? { pr: `/${repo}/${prRef(pr)}/${slug}` } : { latest: `/${repo}/latest/${slug}` }),
           immutable: `/${repo}/${out.sha}/${slug}`,
-          ...(branch ? { branch: `/${repo}/${branch}/${slug}` } : {}),
+          ...(branch && !pr ? { branch: `/${repo}/${branch}/${slug}` } : {}),
         },
       });
     }
@@ -1292,7 +1306,7 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       .filter((u) => !u.startsWith('/assets/'))
       .slice(0, 10);
 
-    const out = store.publish(repo, slug, body, { title, sha, branch, brand });
+    const out = store.publish(repo, slug, body, { title, sha, branch, brand, pr });
     return json(res, 200, {
       ok: true,
       repo,
@@ -1313,9 +1327,9 @@ export function createLagoonHost({ dir, maxRecords = DEFAULT_MAX_RECORDS, maxByt
       live: !!live.endpointFor(repo, slug),
       ...(absolute.length ? { warnings: [`references ${absolute.length} absolute path(s) that will 404 when hosted: ${absolute.join(', ')}`] } : {}),
       urls: {
-        latest: `/${repo}/latest/${slug}`,
+        ...(pr ? { pr: `/${repo}/${prRef(pr)}/${slug}` } : { latest: `/${repo}/latest/${slug}` }),
         immutable: `/${repo}/${out.sha}/${slug}`,
-        ...(branch ? { branch: `/${repo}/${branch}/${slug}` } : {}),
+        ...(branch && !pr ? { branch: `/${repo}/${branch}/${slug}` } : {}),
       },
     });
   }

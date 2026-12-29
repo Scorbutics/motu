@@ -14,7 +14,8 @@ export function checkHealth(manifest, { timeoutMs = 2000 } = {}) {
     const asked = health ?? url;
     try {
       // A redirect is an answer: a site that sends everyone to its login page is up.
-      const answer = await fetch(asked, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+      // A connection of its own: one kept from the last time belongs to a product that may have restarted since.
+      const answer = await fetch(asked, { redirect: 'manual', headers: { connection: 'close' }, signal: AbortSignal.timeout(timeoutMs) });
       await answer.body?.cancel();
       return answer.status < 400 ? { name, url, ok: true } : { name, url, ok: false, why: `${asked} answered ${answer.status}` };
     } catch (e) {

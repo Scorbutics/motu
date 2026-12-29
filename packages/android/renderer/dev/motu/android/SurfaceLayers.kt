@@ -166,12 +166,13 @@ object SurfaceLayers {
 
     /**
      * A native producer's whole frame for [surface] (ANativeWindow_unlockAndPost, an EGL window's swap), in a Bitmap's own byte
-     * order and the queue's size: queued as [take] queues a buffer, without a canvas, hwui and the reader in between. False
-     * when [surface] is no queue of this renderer's, or another size: the caller draws it through the Surface then.
+     * order: queued as [take] queues a buffer, without a canvas, hwui and the reader in between. Its size need not be the
+     * queue's (an EGL surface keeps the size it was made with when its view is given another, on a phone turned round):
+     * it is scaled to the view, as Android's compositor scales a buffer. False when [surface] is no queue of this renderer's.
      */
     fun post(surface: Surface, pixels: java.nio.ByteBuffer, width: Int, height: Int): Boolean {
         val layer = synchronized(layers) { layers.values.firstOrNull { surfaceOf(it.view) === surface } } ?: return false
-        if (layer.reader.width != width || layer.reader.height != height || !surface.isValid) return false
+        if (!surface.isValid) return false
         if (layer.direct) { page?.layer(layer.id, width, height, pixels.duplicate(), opaque(layer.view)); return true }
         val next = layer.spare(width, height)
         next.copyPixelsFromBuffer(pixels)

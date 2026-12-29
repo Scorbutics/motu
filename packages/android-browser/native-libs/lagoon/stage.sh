@@ -42,16 +42,25 @@ export JVM_MOUNTS=$S,$APP,$HOME/.gradle,$HOME/.m2,$(dirname "$SITE")
 # libraries; sowasm's JIT on.
 export EXTRA_PROPS="-Djit=true -Daot.off=true -Dos.name=Linux -Dos.arch=aarch64 -Djava.library.path=$T/lib -Dsowasm.jit=on ${EXTRA_PROPS:-}"
 R=$P/wjasm/robo
-tour() {  # the messages a lagoon's first visit sends, READY mounted
+tour() {  # the messages a lagoon's first visit sends, READY mounted, and the phone turned both ways: a first turn
+          # whose code is not in the snapshot reads it file by file while the person waits (17 to 25 s for PSDK)
   echo '{"type":"hello","expect":"'"$ID"'","seq":1}'
   echo '{"type":"display","reset":true,"seq":2}'
   echo '{"type":"mount","seq":3,"slot":"ready","target":"'"$READY"'","seed":{},"frame":"none"}'
   echo '{"type":"tick","dtMs":16,"slot":"ready","seq":4}'
+  echo '{"type":"display","width":640,"height":360,"slot":"ready","seq":6}'
+  echo '{"type":"tick","dtMs":16,"slot":"ready","seq":7}'
+  echo '{"type":"display","width":360,"height":640,"slot":"ready","seq":8}'
+  echo '{"type":"tick","dtMs":16,"slot":"ready","seq":9}'
   echo '{"type":"unmount","slot":"ready","seq":5}'
 }
-launch() {  # the app launched as a page launches it, and given 6 s
+launch() {  # the app launched as a page launches it, given 6 s, then turned both ways
   echo '{"type":"app","action":"launch","fresh":true,"picture":true,"slot":"app","seq":10}'
   for i in $(seq 11 70); do echo '{"type":"tick","dtMs":100,"slot":"app","seq":'"$i"'}'; done
+  echo '{"type":"display","width":640,"height":360,"app":true,"slot":"app","seq":71}'
+  for i in $(seq 72 77); do echo '{"type":"tick","dtMs":100,"slot":"app","seq":'"$i"'}'; done
+  echo '{"type":"display","width":360,"height":640,"app":true,"slot":"app","seq":78}'
+  for i in $(seq 79 84); do echo '{"type":"tick","dtMs":100,"slot":"app","seq":'"$i"'}'; done
 }
 { tour; echo '!snapshot'; } > "$T/warm.nrp"
 { tour | sed 's/"seq":\([0-9]*\)/"seq":1\1/'; [[ ${LAUNCH:-0} == 1 ]] && launch | sed 's/"seq":\([0-9]*\)/"seq":2\1/'; echo '{"type":"shutdown","seq":99}'; } > "$T/replay.nrp"

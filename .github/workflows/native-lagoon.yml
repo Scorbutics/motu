@@ -13,13 +13,26 @@
 # `motu lagoon publish --native-recorded`, then crawl the PUBLISHED page with no renderer — every state
 # must replay. Any renderer that speaks NRP records the same JSON lines.
 #
-# Publishing to the lagoon host (`<example>-recorded`) happens on main when MOTU_HOST_URL and
-# MOTU_HOST_TOKEN are set; the page is always kept as an artifact.
+# On main the page is kept as an artifact only: the host's `latest` lagoons run the app itself in the browser.
+#
+# A PULL REQUEST gets its own on the lagoon host, at /<repo>/pr-<n>/<example>-recorded (`publish --pr`), when
+# MOTU_HOST_URL and MOTU_HOST_TOKEN are set.
+# Its links go in the run's summary and in one comment; pr-lagoon-cleanup.yml takes it down when the request
+# closes. A pull request from a fork has no host token, so it keeps the artifact only.
 name: native-lagoon
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'examples/android-*/**'
+      - 'packages/android/**'
+      - 'packages/native-islands/**'
+      - 'packages/cli/**'
+      - 'packages/react/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/native-lagoon.yml'
+  pull_request:
     paths:
       - 'examples/android-*/**'
       - 'packages/android/**'
@@ -34,7 +47,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-lagoon-${{ github.ref }}
+  group: native-lagoon-${{ github.event.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -122,15 +135,30 @@ jobs:
           node ../../../packages/cli/src/cli.mjs lagoon publish --native-recorded "$RECORD" --out "$RUNNER_TEMP/lagoon/index.html"
           node ../../../packages/cli/src/cli.mjs lagoon crawl --page "$RUNNER_TEMP/lagoon/index.html" --timeout 30
 
-      - name: Publish it (<example>-recorded)
-        if: github.ref == 'refs/heads/main'
+      - name: Publish the pull request's
+        if: github.event_name == 'pull_request'
         working-directory: examples/${{ matrix.example }}/motu
         env:
           MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
           MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
+          PR: ${{ github.event.number }}
+          EXAMPLE: ${{ matrix.example }}
         run: |
-          if [ -z "$MOTU_HOST_URL" ] || [ -z "$MOTU_HOST_TOKEN" ]; then echo "no lagoon host configured: kept as an artifact only"; exit 0; fi
-          node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ${{ matrix.example }}-recorded --native-recorded "$RECORD"
+          if [ -z "$MOTU_HOST_URL" ] || [ -z "$MOTU_HOST_TOKEN" ]; then echo "no lagoon host for this pull request: kept as an artifact only"; exit 0; fi
+          set -o pipefail
+          node ../../../packages/cli/src/cli.mjs lagoon publish --remote --pr "$PR" --slug "$EXAMPLE-recorded" --native-recorded "$RECORD" --json | tee "$RUNNER_TEMP/published.json"
+          mkdir -p "$RUNNER_TEMP/link"
+          node -e '
+            const out = require("fs").readFileSync(process.argv[1], "utf8");
+            const { urls } = JSON.parse(out.slice(out.indexOf("{")));
+            console.log(`- ${process.env.EXAMPLE}: [open the app](${urls.pr}) · [this build](${urls.immutable})`);
+          ' "$RUNNER_TEMP/published.json" | tee "$RUNNER_TEMP/link/$EXAMPLE.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: pr-link-${{ matrix.example }}
+          path: ${{ runner.temp }}/link
+          if-no-files-found: ignore
 
       - name: The renderer's log
         if: always()
@@ -145,3 +173,31 @@ jobs:
             ${{ runner.temp }}/recording.jsonl
             ${{ runner.temp }}/renderer.log
           if-no-files-found: warn
+
+  # ONE comment, edited at every push. Apart from the job above, which runs the pull request's own code: only
+  # this one may write to the request, and it runs nothing from it.
+  comment:
+    needs: recorded
+    if: github.event_name == 'pull_request' && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pr-link-*
+          path: links
+          merge-multiple: true
+      - name: Comment the links
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! ls links/*.md > /dev/null 2>&1; then echo "nothing was published"; exit 0; fi
+          mark='<!-- motu-lagoon -->'
+          { echo "$mark"; echo "**Lagoon of this pull request**, at ${SHA:0:7}: the declared states, recorded from the app."; echo; cat links/*.md; } > body.md
+          id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$mark\"))) | .id" | head -n 1)
+          if [ -n "$id" ]; then gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@body.md --silent
+          else gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@body.md --silent; fi

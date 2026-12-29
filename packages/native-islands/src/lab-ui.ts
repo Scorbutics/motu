@@ -232,26 +232,3 @@ export class LabPanel {
     for (const [name, out] of this.#values) this.#show(out, await this.ask({ verb: 'read', fact: name }), true);
   }
 }
-
-export const LAB_CSS = `
-.lab { display: grid; gap: 10px; }
-.lab-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-.lab-status { margin: 0; font-size: 12px; color: #c9d1d9; }
-.lab-status[data-kind="absent"] { color: #f59e0b; }
-.lab-body { display: grid; gap: 10px; }
-.lab-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
-.lab-verb > .lab-row > .dev-btn { margin-left: auto; }
-.lab .dev-btn { white-space: nowrap; }
-.lab select, .lab input { font: 11px system-ui, sans-serif; background: #161b22; color: #e6e8eb; border: 1px solid #30363d; border-radius: 6px; color-scheme: dark; }
-.lab-name { color: #e6e8eb; }
-.lab-type, .lab-used { color: #8b949e; font-size: 11px; }
-.lab-mark { font-weight: 700; color: #f59e0b; }
-.lab-mark[data-ok="true"] { color: #3fb950; }
-.lab-mark[data-ok="false"] { color: #f85149; }
-.dev-sec[data-kind="missing"] { outline: 1px solid #f85149; }
-.lab-verb { display: grid; gap: 4px; padding: 4px 0; border-top: 1px solid #21262d; }
-.lab-params { display: grid; gap: 4px; }
-.lab-out { margin: 0; padding: 4px 6px; border-radius: 6px; background: #161b22; color: #e6e8eb; font: 11px ui-monospace, monospace; white-space: pre-wrap; max-height: 160px; overflow: auto; }
-.lab-out[data-kind="refused"] { color: #f59e0b; }
-.lab-out[hidden] { display: none; }
-`;

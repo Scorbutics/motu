@@ -176,6 +176,21 @@ the staged in-browser build a publish sends. A published lagoon is sealed and na
 viewer may still choose one they started on their own computer. To let somebody drive the app running on
 yours, see "Sealed and tethered" in docs/08-lagoon.md.
 `native.gradle` names the app's Gradle root when the app is not above its motu project (one fetched beside it).
+`motu lagoon publish --remote --keep-native-web` publishes a new page on the build the lagoon already runs, from
+a machine that has none; `--native-page <packages/android-browser/wjasm/page>` puts today's page scripts on it. A fix inside the renderer needs the build itself made again.
+
+**The app's name and icon** are what its phone opens on, and head its top bar and menu. The lagoon build reads
+them from the app's own files: the manifest's label and icon (an adaptive icon is drawn from its layers), or
+the iOS project's one app icon set and display name (`native.project` says where that project is, when the
+renderer's Swift package is not in it). An icon it cannot draw exactly (a gradient, say), or an
+app with none of its own, shows motu's mark. `native.name` and `native.icon` (a PNG, WebP, JPEG or SVG beside
+the config, 400 kB at most) win over both. A lagoon that shows several apps names each by where it starts:
+`"apps": { "Game2048.Game": { "name": "2048", "icon": "2048.png" } }`.
+
+**The lagoon wears the app's colour**: its icon's, when the icon clearly has one (a quarter of it in colour, most
+of that one hue), else its Android theme's `colorPrimary` (not a project template's), darkened until white text
+reads on it; with neither, motu's own. `chrome.primary` in the lagoon's config wins. Checks never see it: they
+open their pages with `autoPrimary=off`, as for a web lagoon.
 
 ### How a state is reached: recipes, and the reachability check
 
@@ -393,7 +408,7 @@ moved to the server renderer.
 ## What the app's own test task runs
 
 `./gradlew testDebugUnitTest` in an app runs the app's tests and `MotuRenderer` (it skips itself
-unless a renderer was asked for). The renderer's own tests (`MediaTest`, `NdkProbeTest`, `OriginsTest`)
+unless a renderer was asked for). The renderer's own tests (`MediaTest`, `NdkProbeTest`, `OriginsTest`, `SurfaceSizeTest` and the others in `packages/android/test`)
 run only with `-Pmotu.selftest=true`. Add `-Pmotu.native=true` to build the NDK probe that
 `NdkProbeTest` needs.
 

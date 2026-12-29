@@ -170,20 +170,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit $status
 
-      - name: Publish the Linux lagoon (<example>-linux)
+      - name: Build the Linux lagoon (<example>-linux)
         if: always()
         working-directory: examples/${{ matrix.example }}/motu
-        env:
-          MOTU_HOST_URL: ${{ secrets.MOTU_HOST_URL }}
-          MOTU_HOST_TOKEN: ${{ secrets.MOTU_HOST_TOKEN }}
         run: |
           RECORD="$RUNNER_TEMP/linux/linux-recording.jsonl"
           test -s "$RECORD" || { echo "::error::the Linux renderer recorded nothing"; exit 1; }
           mkdir -p "$RUNNER_TEMP/linux/lagoon"
           node ../../../packages/cli/src/cli.mjs lagoon publish --slug ${{ matrix.example }}-linux --native-recorded "$RECORD" --out "$RUNNER_TEMP/linux/lagoon/index.html"
-          if [ -n "$MOTU_HOST_URL" ] && [ -n "$MOTU_HOST_TOKEN" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            node ../../../packages/cli/src/cli.mjs lagoon publish --remote --slug ${{ matrix.example }}-linux --native-recorded "$RECORD"
-          fi
 
       - name: The renderer's log
         if: always()

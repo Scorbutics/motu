@@ -26,6 +26,8 @@ export function relativeLuminance(r: number, g: number, b: number): number
 export function contrastRatio(a: [number, number, number], b: [number, number, number]): number
 export function dominantPrimary(data: ArrayLike<number>, opts?: Record<string, number>): DominantPrimary | null
 export function normalisePrimary(hex: string, opts?: Record<string, unknown>): { primary: string; onPrimary: string; neutral: boolean } | null
+export function primaryOfIcon(data: ArrayLike<number>): DetectedPrimary | null
+export function underWhite(hex: string): { primary: string; onPrimary: string; neutral: boolean } | null
 export function primaryVars(primary: string, onPrimary?: string): Record<string, string>
 export const PRIMARY_VAR_NAMES: string[]
 export function rasteriseDocument(doc: Document, opts?: Record<string, number>): Promise<ImageData | null>

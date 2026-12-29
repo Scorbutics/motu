@@ -45,6 +45,8 @@ jobs:
   static:
     name: motu check (static)
     runs-on: ubuntu-latest
+    # Two minutes when it works. A process that never exits otherwise holds the job for GitHub's six hours.
+    timeout-minutes: 15
     if: github.event_name != 'schedule'
     steps:
       - uses: actions/checkout@v4
@@ -146,6 +148,7 @@ jobs:
   runtime:
     name: motu check --runtime
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: static
     if: github.event_name != 'schedule'
     steps:
@@ -202,6 +205,7 @@ jobs:
   audit:
     name: motu check --audit (nightly)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4

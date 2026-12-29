@@ -1,7 +1,8 @@
 // Which renderer a page takes by default, and that it is always one the page offers (the bezel's list shows it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseGpu, expectedApp, gpu, renderer, renderers, rendererUrl } from '../dist/renderers.js';
+import { createServer } from 'node:http';
+import { answers, chooseGpu, expectedApp, gpu, mayLookLocally, renderer, renderers, rendererUrl } from '../dist/renderers.js';
 
 const page = (globals, stored = {}) => {
   delete globalThis.__MOTU_NATIVE_URL__;
@@ -81,4 +82,37 @@ test('the in-browser renderer draws on the GPU unless the person turned it off; 
   chooseGpu(true);
   assert.equal(rendererUrl(), BROWSER);
   assert.equal(reloads, 2);
+});
+
+test('a renderer answers when something listens there, and is asked without a WebSocket', async () => {
+  let status = 404;
+  const asked = [];
+  const s = createServer((req, res) => { asked.push([req.method, req.headers.upgrade]); res.writeHead(status).end(); });
+  await new Promise((r) => s.listen(0, '127.0.0.1', r));
+  const at = `127.0.0.1:${s.address().port}`;
+  try {
+    // This page's own host: a hub says 404 to plain HTTP, the host's proxy 502 when nobody is behind it.
+    page({ location: { origin: `http://${at}`, hostname: '127.0.0.1' } });
+    assert.equal(await answers(`ws://${at}/__motu_renderer?app=a`), true);
+    status = 502;
+    assert.equal(await answers(`ws://${at}/__motu_renderer?app=a`), false);
+    assert.deepEqual(asked, [['GET', undefined], ['GET', undefined]]);
+  } finally {
+    await new Promise((r) => { s.close(r); s.closeAllConnections(); });
+  }
+  page({ location: { origin: 'https://host.example', hostname: 'host.example' } });
+  assert.equal(await answers(`ws://${at}/`), false);
+});
+
+test('this computer is looked at only when the browser would not ask the person', async () => {
+  const permissions = (states) => Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { permissions: {
+    query: async ({ name }) => { if (!(name in states)) throw new TypeError(name); return { state: states[name] }; } } } });
+  page({ location: { hostname: 'localhost' } });
+  assert.equal(await mayLookLocally(), true);
+  page({ location: { hostname: 'host.example' } });
+  for (const [states, may] of [[{}, false], [{ 'local-network-access': 'prompt' }, false], [{ 'local-network-access': 'granted' }, true],
+    [{ 'loopback-network': 'denied', 'local-network-access': 'granted' }, false]]) {
+    permissions(states);
+    assert.equal(await mayLookLocally(), may, JSON.stringify(states));
+  }
 });

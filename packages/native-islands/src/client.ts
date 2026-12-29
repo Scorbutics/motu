@@ -40,7 +40,7 @@ export class FrameSocket implements NrpSocket {
   /** An answer, and its picture already decoded when the page sends one (see the ready message). */
   onmessage: ((e: { data: unknown; bitmap?: ImageBitmap }) => void) | null = null;
   onprogress: ((step: string, label?: string) => void) | null = null;
-  onbytes: ((bytes: number) => void) | null = null;
+  onbytes: ((bytes: number, total?: number) => void) | null = null;
   /** Files of the app fetched while the renderer waited for them. */
   onfetched: (() => void) | null = null;
   oncredit: ((credit: NativeCredit) => void) | null = null;
@@ -70,7 +70,7 @@ export class FrameSocket implements NrpSocket {
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== this.#origin) return;
       const d = e.data as { motuNrp?: string; motuNrpBitmap?: unknown; motuNrpPicture?: { seq?: unknown; width?: unknown; height?: unknown };
-        motuNrpLayer?: { id?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; cpu?: unknown; heap?: unknown; fetched?: unknown; kept?: unknown };
+        motuNrpLayer?: { id?: unknown; width?: unknown; height?: unknown }; motuNrpReady?: boolean; motuNrpFailed?: string; motuNrpProgress?: { step?: unknown; bytes?: unknown; total?: unknown; cpu?: unknown; heap?: unknown; fetched?: unknown; kept?: unknown };
         motuNrpCredit?: { text?: unknown; href?: unknown } };
       if (d?.motuNrpCredit) {
         const { text, href } = d.motuNrpCredit;
@@ -80,7 +80,10 @@ export class FrameSocket implements NrpSocket {
         }
       } else if (d?.motuNrpProgress) {
         if (typeof d.motuNrpProgress.step === 'string') this.onprogress?.(d.motuNrpProgress.step, d.motuNrpProgress.kept === true ? JAVA_KEPT_LABEL : undefined);
-        if (typeof d.motuNrpProgress.bytes === 'number') this.onbytes?.(d.motuNrpProgress.bytes);
+        if (typeof d.motuNrpProgress.bytes === 'number') {
+          const { bytes, total } = d.motuNrpProgress;
+          this.onbytes?.(bytes, typeof total === 'number' && total > 0 ? total : undefined);
+        }
         if (typeof d.motuNrpProgress.fetched === 'number') this.onfetched?.();
         const { cpu, heap } = d.motuNrpProgress;
         if (typeof cpu === 'number') this.onload?.({ cpu, ...(typeof heap === 'number' ? { heap } : {}) });
@@ -494,12 +497,13 @@ export class NrpClient {
   }
 
   /** The renderer's download so far; the rate is over the last few seconds. */
-  #bootBytes(bytes: number) {
+  #bootBytes(bytes: number, total?: number) {
     const now = performance.now();
     const s = this.#byteSamples;
     s.push([now, bytes]);
     while (s.length > 2 && now - s[0][0] > 4000) s.shift();
     this.boot.bytes = bytes;
+    if (total) this.boot.total = total;
     this.boot.rate = s.length > 1 && now > s[0][0] ? ((bytes - s[0][1]) * 1000) / (now - s[0][0]) : undefined;
     this.#emitBoot();
   }
@@ -621,7 +625,7 @@ export class NrpClient {
     this.#open = new Promise<NrpSocket>((resolve, reject) => {
       const ws = openSocket(this.url);
       ws.onprogress = (step, label) => this.#bootStep(step, label);
-      ws.onbytes = (bytes) => this.#bootBytes(bytes);
+      ws.onbytes = (bytes, total) => this.#bootBytes(bytes, total);
       ws.onfetched = () => { this.#fetchedAt = performance.now(); };
       ws.onload = ({ cpu, heap }) => {
         this.boot.cpu = cpu;

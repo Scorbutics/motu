@@ -7,7 +7,7 @@ only the JVM: everything that makes it run motu's Android renderer is here.
 | :-- | :-- |
 | `../aosp-wasm/` | AOSP's graphics natives (hwui, Skia, minikin, SQLite). `build.py --jvm` builds them for WjASM: threads, Emscripten's own exceptions, Android's SQLite |
 | `link/` | `side.sh`: those natives as their own wasm module, `libandroid_runtime.so`. `link.sh`: `java.wasm` through WjASM's `build.sh` (`SHIMS`, `EXTRA_LINK`), loading that module (`ANDROID_SO`; `android_onload_side.c` opens it at start and makes it the library `android_runtime`), or, without `ANDROID_SO`, with the natives linked in (`android_onload.c`) |
-| `robo/` | Robolectric with motu's renderer on WjASM: `run-node.sh` (run, snapshot, restore; `nrp-node.js`, its plugin of WjASM's Node runner), its patches (`build-patches.sh`, `build-direct.sh`, `build-page.sh`), the recorded tours (`*.nrp`), `pack-reads.js` |
+| `robo/` | Robolectric with motu's renderer on WjASM: `run-node.sh` (run, snapshot, restore; `nrp-node.js`, its plugin of WjASM's Node runner), its patches (`build-patches.sh`, `build-direct.sh`, `build-page.sh`), the recorded tours (`*.nrp`), `pack-reads.js`; `lagoon.sh`, which rebuilds an app's lagoon with all of them, and `engine-from-lagoon.js` |
 | `stage-web.js` | A lagoon's build as one directory, for `motu lagoon publish --native-web` |
 | `bench/`, `aot-lists/` | Benches of the example apps, and the hot lists of the ahead-of-time stopgap |
 | `bench/gl-check.js` | Fails unless a lagoon's live view draws on the GPU: run it on every build before publishing (the CPU fallback shows the same screen) |
@@ -44,6 +44,38 @@ program starts, since Chrome compiles nothing over 8 MB on its main thread. `lin
 The natives linked into `java.wasm` instead (`AOSP_LIBS=…/aosp-native AOSP_GL=…/aosp-native-gl`, both built
 without `--side`, and no `ANDROID_SO`) still work, but such a `java.wasm` combines Apache-2.0 code with
 GPL-2.0-only HotSpot in one binary: see WjASM's LICENSES.md before publishing one.
+
+## Rebuild an app's lagoon
+
+After a change to the renderer (`packages/android`) or to the app, the in-browser lagoon needs a new
+snapshot: the old one holds the old code. One command takes it, from the steps the app declares in
+`motu/android/lagoon.tour`:
+
+```sh
+git clone https://github.com/Scorbutics/WjASM ~/dev/WjASM && (cd ~/dev/WjASM && ./setup.sh run)   # once
+export WJASM=~/dev/WjASM ANDROID_HOME=<sdk>
+APP=<motu>/examples/android-legacy <motu>/packages/android-browser/wjasm/robo/lagoon.sh
+cd <motu>/examples/android-legacy/motu && motu lagoon publish --remote <host>
+```
+
+It compiles the app, stages the fonts and ICU data, builds the patches, warms the JVM on the tour, takes
+the snapshot, replays it to know what a page reads, and leaves the build where `motu lagoon publish` looks.
+It publishes nothing: publish to a host of your own first (`node packages/host/src/cli.mjs --port 8830`,
+`MOTU_HOST_TOKEN` set to the same value for both), use the app there, and run `bench/gl-check.js` on it.
+
+- **The engine.** `out/snap-android` in WjASM: built as above, or taken back from a lagoon published with it,
+  `ENGINE_FROM=https://<host>/<owner>/<repo>/latest/<slug>` (checked against that lagoon's SHA256SUMS).
+- **The tour.** What a person does with the app, a step a line (`robo/tour.js` lists them). The more of the app
+  it uses, the less a page waits for later. After its `snapshot` line comes a longer session, whose files the
+  page fetches in the background. A step the app refuses (a label that changed) stops the rebuild.
+  TURN THE PHONE in it, both ways (`turn 795x412`): a tour that never did left WishApp's first turn at 31 s,
+  its code read file by file, against 2 s for the next. It may start from a tour recorded in the page (`recording`).
+- **Node 24.** On Node 22 the tour is killed for memory, at 12 GB.
+- **Not under `/tmp`.** The snapshot keeps the JVM's `/tmp`, and with it any checkout mounted there.
+- **The host's cap.** A host over its bytes per repo deletes, as soon as the new build is published, every
+  build that neither `latest` nor a branch serves any more: the build you replace is not a way back.
+
+What the script does, step by step, and why, is the rest of this page.
 
 ## A lagoon on it
 

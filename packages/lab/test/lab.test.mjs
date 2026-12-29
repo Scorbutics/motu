@@ -478,6 +478,17 @@ test('health: an answer is up, a redirect included; an error or silence is not',
   assert.deepEqual(await checkHealth({}), []);
 });
 
+test('health: each question has a connection of its own, so a product that restarted is not called down', async () => {
+  const { createServer } = await import('node:http');
+  let sockets = 0;
+  const server = createServer((_req, res) => res.end('up')).on('connection', () => sockets++);
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const m = { endpoints: { site: { url: `http://127.0.0.1:${server.address().port}` } } };
+  for (let i = 0; i < 3; i++) assert.equal((await checkHealth(m))[0].ok, true);
+  assert.equal(sockets, 3);
+  await new Promise((r) => server.close(r));
+});
+
 test('a dead site is could-not-run, before a flow or during it, and a wrong fact on a live one still fails', async () => {
   const s = await site();
   const run = (n, onEnter) => runLabFlows({ open: served({ site: s.url }, onEnter), flows: N(n), mutate: false, budgetMs: 20 });

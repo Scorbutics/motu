@@ -837,7 +837,8 @@ directory basename — the only name stable across machines and clones
 | URL | Meaning | Cached |
 |---|---|---|
 | `/<repo>/latest/<slug>` | the bookmark — follows every publish | `no-store` |
-| `/<repo>/<branch>/<slug>` | the PR link | `no-store` |
+| `/<repo>/<branch>/<slug>` | a branch's newest build, published from a checkout of it | `no-store` |
+| `/<repo>/pr-<n>/<slug>` | a pull request's newest build (`publish --pr <n>`); `latest` never moves for it | `no-store` |
 | `/<repo>/<commit>/<slug>` | this build, immutable | one year |
 | `/<repo>/<ref>/<slug>/__motu_frame` | the page's own bytes, for the shell to frame | as its ref |
 

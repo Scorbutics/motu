@@ -101,10 +101,14 @@ ${color.bold('Usage:')}
   motu lagoon publish ... --native-recorded <file>  ...its native islands answered from what a renderer recorded
                                                     (MOTU_RECORD while checks ran; lagoon.config.json native.recorded)
   motu lagoon publish ... --slug <slug>             ...under another name (a recorded lagoon beside the live one)
+  motu lagoon publish ... --keep-native-web         ...the page anew, on the in-browser build it already runs there
+                                                    (--native-page <dir>: with that folder's page scripts on it)
   motu lagoon tether [<slug>] [--minutes 60] [--port 8787] [--repo <r>]   run a private lagoon's app on this machine
   motu lagoon unpublish [<slug>] [--old|--build <sha>] [--repo <r>] [--yes]
                                                     take a lagoon (or its old builds, or one) off the host; says what
                                                     would go until --yes. No slug: what is published
+  motu lagoon publish --remote --pr <n>             a pull request's lagoon, at /<repo>/pr-<n>/<slug>: \`latest\` stays
+  motu lagoon unpublish --pr <n> --yes              every lagoon that pull request published (when it closes)
   motu lagoon crawl [--page <html>]                 open every declared state against the live renderer, once
                                                     (while it records: the recording then replays them all)
   motu lagoon serve [island]                        build that same page and serve it (preview it in a browser)
@@ -207,6 +211,7 @@ ${color.bold('lagoon publish flags:')}
   --title <text>       name this lagoon in the host's listing (default: derived from the target)
   --remote [url]       upload it to a lagoon host (or $MOTU_HOST_URL) as chunks, and print the URLs —
                        only the chunks the host does not already have are sent
+  --pr <n>             with --remote: a pull request's build, at /<repo>/pr-<n>/<slug>; \`latest\` does not move
   --single             with --remote: upload one self-contained page instead (a host without chunks)
   --native-web <dir>   with --remote: send a native renderer's staged web build too (the Android one:
                        motu/android/build/lagoon-web), so native islands run in the viewer's browser

@@ -29,8 +29,8 @@ export interface MotuSeamPalette {
 }
 
 export const MOTU_CHROME: MotuChromePalette
-export const MOTU_WATER: Record<'mock' | 'http' | 'legacy', MotuWaterRamp>
-export const MOTU_SURFACE: Record<'page' | 'panel' | 'panelFlat' | 'row' | 'line', string>
+export const MOTU_WATER: Record<'http' | 'legacy', MotuWaterRamp> & { mock: MotuWaterRamp & { abyss: string; foam: string } }
+export const MOTU_SURFACE: Record<'page' | 'pageLight' | 'card' | 'panel' | 'panelFlat' | 'row' | 'line', string>
 export const MOTU_INK: Record<'body' | 'muted' | 'caption' | 'faint', string>
 export const MOTU_SHADOW: Record<'panel' | 'bay' | 'chip', string>
 export const MOTU_TYPE: Record<'family' | 'mono', string>

@@ -18,6 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { resolveLagoonRoot } from './lagoon-materialize.mjs';
 import { writeIfChanged } from './write-if-changed.mjs';
 import { declaredRendererScript, hubAppId, nativeAppId } from './native-inputs.mjs';
+import { nativeIdentity } from './native-identity.mjs';
 import { motuProvenance } from './provenance-plugin.mjs';
 import { unbundlableIslands } from './bundlability.mjs';
 import { hostAliasEntries } from './util.mjs';
@@ -623,6 +624,8 @@ export async function buildLagoonViteConfig(paths, env = process.env) {
       // The name a renderer hub knows this project's app by, for one with no applicationId (an iOS app):
       // two such projects' renderers share the hub's port, and a page that names neither reaches none.
       __MOTU_NATIVE_HUB_APP__: JSON.stringify(declaredRendererScript(paths.lagoonDir) ? hubAppId(paths.lagoonDir) : ''),
+      // THE APP'S NAME AND ICON, from its own files (or lagoon.config.json `native`): what its phone opens on.
+      __MOTU_NATIVE_IDENTITY__: JSON.stringify(nativeIdentity(paths.lagoonDir)),
       // WHERE THIS COMPUTER'S RENDERER LISTENS: the port `motu renderer` takes from MOTU_RENDERER_PORT,
       // so the same one variable points the page at it (a check against a second renderer, beside 8787).
       __MOTU_RENDERER_PORT__: JSON.stringify(Number(env.MOTU_RENDERER_PORT) || 8787),

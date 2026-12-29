@@ -18,6 +18,14 @@ press More options
 back
 back
 press Due Hollis & Daughters Bakery 3 Quay Street Never inspected
+# Turned both ways, on the screen with the fragments and on the list.
+turn 795x412
+turn 412x795
+back
+turn 795x412
+turn 412x795
+# A row under a finger: its ripple, then the screen it opens.
+tap 0.4 0.22
 back
 
 # Beyond the snapshot: what a longer session needs, sent to the page in the background once the app runs.
@@ -37,6 +45,8 @@ turn 412x795
 press SUBMIT REPORT
 back
 press SYNC
+turn 800x1280
+turn 412x795
 launch
 press Due Hollis & Daughters Bakery 3 Quay Street Never inspected
 press SUBMIT REPORT

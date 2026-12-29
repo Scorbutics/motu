@@ -8,6 +8,7 @@
 //
 // Without a recording the file says what the lagoon's page asks: `app <applicationId>`, `display 412x795` (dp) and
 // `observe <what the page observes, space-separated>`. SIZE is then that display's.
+// With one it may say where it is, `recording <path from this file>` (robo/lagoon.sh reads it); the steps follow it.
 //
 // A step a line ("#" starts a comment), coordinates as fractions of the screen:
 //   launch            the app again, fresh        tap 0.5 0.22          one finger, down and up
@@ -25,7 +26,7 @@ const fs = require("fs");
 const args = process.argv.slice(2), after = args[0] === "--after" && !!args.shift();
 const said = {}, all_steps = [];
 for (const raw of fs.readFileSync(args[1], "utf8").split("\n")) {
-  const l = raw.replace(/(^|\s)#.*/, "").trim(), m = /^(app|display|observe)\s+(.*)$/.exec(l);
+  const l = raw.replace(/(^|\s)#.*/, "").trim(), m = /^(app|display|observe|recording)\s+(.*)$/.exec(l);
   if (m) said[m[1]] = m[2]; else if (l) all_steps.push(l);
 }
 const cut = all_steps.indexOf("snapshot");

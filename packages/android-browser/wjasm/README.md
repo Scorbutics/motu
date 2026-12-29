@@ -68,6 +68,8 @@ It publishes nothing: publish to a host of your own first (`node packages/host/s
 - **The tour.** What a person does with the app, a step a line (`robo/tour.js` lists them). The more of the app
   it uses, the less a page waits for later. After its `snapshot` line comes a longer session, whose files the
   page fetches in the background. A step the app refuses (a label that changed) stops the rebuild.
+  TURN THE PHONE in it, both ways (`turn 795x412`): a tour that never did left WishApp's first turn at 31 s,
+  its code read file by file, against 2 s for the next. It may start from a tour recorded in the page (`recording`).
 - **Node 24.** On Node 22 the tour is killed for memory, at 12 GB.
 - **Not under `/tmp`.** The snapshot keeps the JVM's `/tmp`, and with it any checkout mounted there.
 - **The host's cap.** A host over its bytes per repo deletes, as soon as the new build is published, every

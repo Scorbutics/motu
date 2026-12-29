@@ -76,6 +76,13 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     private var owedSince: Long? = null
     /** An app that never stops animating is told of all the same, this long after the lift. */
     private val OWED_AT_MOST_MS = 3_000L
+    /** The first finger down of the last gesture, and until when its press shows before the screen it opens (the app's clock). */
+    private var pressedAt = 0L
+    private var pressShownUntil = 0L
+    /** No frame has gone out since the finger was lifted: what the lift moved has yet to be drawn. */
+    private var liftUnseen = false
+    /** A press is seen this long before the screen it opens replaces it: what a phone takes to bring one up. */
+    private val PRESS_SHOWN_MS = 200L
     private val context get() = ApplicationProvider.getApplicationContext<android.app.Application>()
 
     /** The window the device shows: the top Activity's, or null when the app is not running. */
@@ -87,15 +94,28 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             "launch" -> launch(m)
             "tap" -> tap(m)
             "pointer" -> {
+                val held = finger.held
+                // A tap that comes while the last one's press still shows is for the screen that one opens: on the
+                // old one, it would open it twice.
+                if (!held && opening) follow(settleFirst = false, live = true)
                 val phase = finger.apply(window ?: throw Contradicted("the app is not running: send app launch first"), m)
                 afterInput()
+                if (!held) pressedAt = android.os.SystemClock.uptimeMillis()
                 if (phase != "up") {
                     return JSONObject().put("type", "settled").put("seq", seq).put("slot", "app").put("live", true).put("phase", phase)
                 }
                 // What the finger did is the app's: a click may start or finish an Activity. Only then is
                 // there something to settle — a scroll's fling keeps going in the ticks.
                 val before = stack.lastOrNull()
-                follow(settleFirst = false, live = true)
+                // The screen a click opens waits for the press to be seen (see [followIfPending]). A press held
+                // past the tap timeout, when a list's row lights up, has been seen for that long already.
+                val now = android.os.SystemClock.uptimeMillis()
+                val seen = maxOf(0, now - pressedAt - android.view.ViewConfiguration.getTapTimeout())
+                pressShownUntil = now + maxOf(0, PRESS_SHOWN_MS - seen)
+                liftUnseen = true
+                runDue()
+                syncFocus()
+                if (!pressShowing(moving = false)) follow(settleFirst = false, live = true)
                 // The whole state (the semantics, the composition's walk) is read once the app comes to
                 // rest, by [news]: read here, it held the first frames of every fling, on any app. What
                 // the lift already did — a screen opened, a toast, a request — is told at once.
@@ -144,16 +164,39 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
 
     /**
+     * What is due NOW on the main looper, and no more. Unpaused, Robolectric's Choreographer moves the clock
+     * by itself for each frame asked for: a row's ripple, animating, ran to its end in here, and the click its
+     * list delivers 64 ms after the lift with it — the next screen was up before the press had one frame.
+     */
+    private fun runDue() {
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        try { shadowOf(Looper.getMainLooper()).idle() } finally { org.robolectric.shadows.ShadowChoreographer.setPaused(false) }
+    }
+
+    /** The app has started a screen, or finished the one in front, and it is not followed yet. */
+    val opening: Boolean get() = stack.lastOrNull()?.let {
+        covered() == null && (it.activity.isFinishing || shadowOf(it.activity).peekNextStartedActivity() != null)
+    } ?: false
+
+    /**
+     * The screen in front still shows the press that opens the next one. On a phone the app comes up beside it,
+     * drawn by a thread of its own; here one thread does both, and once the next screen is being made nothing is
+     * drawn until it is there. So the press plays first, while something moves, for the time a phone would take.
+     */
+    private fun pressShowing(moving: Boolean) =
+        opening && (moving || liftUnseen) && android.os.SystemClock.uptimeMillis() < pressShownUntil
+
+    /**
      * LIVE: after a tick, follow a navigation the app made in it — a click the ticks' time delivered
      * started an Activity, or one finished — so the next frame is the new screen, as on a device.
      */
-    fun followIfPending(): Boolean {
+    fun followIfPending(moving: Boolean): Boolean {
         reap()
         val entry = stack.lastOrNull() ?: return false
         syncFocus() // a dialog or popup the ticks' time opened takes the focus
         if (covered() == null) device.observe(entry.activity)?.let { show(it, entry); return true }
-        val shadow = shadowOf(entry.activity)
-        if (!entry.activity.isFinishing && shadow.peekNextStartedActivity() == null) return false
+        if (!opening) return false
+        if (pressShowing(moving)) { liftUnseen = false; return false }
         follow(settleFirst = false, live = true)
         return true
     }
@@ -470,7 +513,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             // a ListView's click comes after its pressed-state delay, a GestureDetector's single tap after
             // the double-tap window. Live, the ticks' own time does that (see [followIfPending]).
             if (!live) runSoon()
-            shadowOf(Looper.getMainLooper()).idle()
+            if (live && i == 0) runDue() else shadowOf(Looper.getMainLooper()).idle()
             noteToasts()
             val entry = stack.lastOrNull() ?: return
             val activity = entry.activity

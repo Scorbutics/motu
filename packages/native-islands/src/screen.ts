@@ -1264,6 +1264,8 @@ function defineScreen(): void {
         // Ticks in a row the renderer said were IDLE (nothing to come without new input, see MotuRenderer's
         // liveFrame): two end the rest period. A renderer that never says so rests the whole ten, as before.
         let idle = 0;
+        // The app has started a screen that a coming tick will make, in one long go (its press is shown first).
+        let opening = false;
         // A tick's picture that comes after its answer (an in-browser renderer drawing it while this page
         // already sent the next): painted when it comes. A later frame's picture never comes first.
         this.#client ??= clientFor(this.#rendererUrl());
@@ -1284,12 +1286,14 @@ function defineScreen(): void {
             void this.#send({ type: 'input', action: 'pointer', phase: 'move', pointers, t: this.#moveT }, true);
           }
           const now = performance.now();
-          const r = await this.#send({ type: 'tick', ...(wake ? { dtMs: Math.round(now - last), wake: true } : { dtMs: Math.min(100, Math.round(now - last)) }) });
+          const ticked = this.#send({ type: 'tick', ...(wake ? { dtMs: Math.round(now - last), wake: true } : { dtMs: Math.min(100, Math.round(now - last)) }) });
+          const r = await (opening ? this.#whileWorking(ticked) : ticked);
           wake = false;
           last = this.#lastTick = now;
           if (!this.isConnected) break; // this screen went away (another state is shown): nothing to tick
           if (!r || r.type !== 'settled') { console.error(`motu: live tick: ${(r as NrpError | null)?.message}`); break; }
-          const t = r as Settled & { animating?: boolean; idle?: boolean; wakeInMs?: number; keyboard?: boolean; app?: AppReply; layers?: LayerPlace[] };
+          const t = r as Settled & { animating?: boolean; idle?: boolean; opening?: boolean; wakeInMs?: number; keyboard?: boolean; app?: AppReply; layers?: LayerPlace[] };
+          opening = !!t.opening;
           if (t.app) this.#showApp(t.app);
           // A tick that drew nothing (sync -1, a window not laid out yet) keeps the layers where they are.
           if ((t as { sync?: number }).sync !== -1 || t.layers) this.#placeLayers(t.layers);

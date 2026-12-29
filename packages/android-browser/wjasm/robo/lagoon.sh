@@ -43,8 +43,12 @@ unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
 for b in direct patches page; do bash "$R/robo/build-$b.sh"; done
 
 T="$S/out/aot"; mkdir -p "$T/snaps"
+# A recorded tour (`recording`) comes first, at the size it was recorded at; the file's steps follow it.
+REC=$(sed -n 's/^recording  *//p' "$STEPS" | head -1); [[ -z "$REC" ]] || REC="$(realpath "$(dirname "$STEPS")/$REC")"
+[[ -z "$REC" || -f "$REC" ]] || fail "$STEPS: no recording $REC"
 SIZE=$(sed -n 's/^display  *//p' "$STEPS" | head -1 | awk -Fx '{ print $1 * 2 "x" $2 * 2 }')  # pixels, at the renderer's density
-node "$R/robo/tour.js" - "$STEPS" > "$T/tour.nrp"
+[[ -n "$SIZE" ]] || fail "$STEPS says no display (display 412x795)"
+node "$R/robo/tour.js" "${REC:--}" "$STEPS" > "$T/tour.nrp"
 SIZE="$SIZE" node "$R/robo/warm-gestures.js" "$T/tour.nrp" > "$T/lagoon.nrp"
 (grep -v '^!snapshot' "$T/lagoon.nrp"; echo '{"type":"shutdown","seq":999999}') > "$T/lagoon-replay.nrp"
 

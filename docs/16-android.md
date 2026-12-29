@@ -408,7 +408,7 @@ moved to the server renderer.
 ## What the app's own test task runs
 
 `./gradlew testDebugUnitTest` in an app runs the app's tests and `MotuRenderer` (it skips itself
-unless a renderer was asked for). The renderer's own tests (`MediaTest`, `NdkProbeTest`, `OriginsTest`)
+unless a renderer was asked for). The renderer's own tests (`MediaTest`, `NdkProbeTest`, `OriginsTest`, `SurfaceSizeTest` and the others in `packages/android/test`)
 run only with `-Pmotu.selftest=true`. Add `-Pmotu.native=true` to build the NDK probe that
 `NdkProbeTest` needs.
 

@@ -45,7 +45,7 @@ hosts="$hosts $(get silent | tr -d '[]"' | tr ',' ' ')"
 for h in $hosts; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts > /dev/null; echo "blocked: $h"; done
 find "$src" -name 'upload-dsyms*' -type f -exec sh -c 'printf "exit 0\n" > "$1"' _ {} \;
 # Before Swift 5.7 a collection could leave `replaceSubrange` out (the Charts pod); the same is done on Linux
-# (../sources.mjs, moduleSources). It is never called.
+# (Outrigger's apps/sources.mjs, moduleSources). It is never called.
 { grep -rlE '^extension +[A-Za-z]+ *: *RangeReplaceableCollection' "$src" --include='*.swift' || true; } | while read -r f; do
   grep -q 'func replaceSubrange' "$f" || perl -pi -e 's/^(extension\s+\w+\s*:\s*RangeReplaceableCollection\s*\{)/$1 public func replaceSubrange<E: Collection>(_ range: Swift.Range<Index>, with elements: E) where E.Element == Element { fatalError() }/' "$f"
 done

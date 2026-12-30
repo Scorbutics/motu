@@ -1556,3 +1556,23 @@ built from what is public: LanGuard, Make-Books and swiftui-texteditor's example
 | 9 | a library they use: JOSESwift, MarkdownUI (an older one), Splash, Nuke's and Gifu's older ones, TMSyntax, an older Composable Architecture, Lottie not found, Firebase's `@FirestoreQuery` |
 | 8 | the app itself: `toolbar` ambiguous, `ProgressView`-like calls with other arguments, `CFMutableData` from `NSMutableData`, a socket's type, `Animation` called, `.placeholder` as a style |
 | 1 | no source where its project says it is (Threads-Clone) |
+
+**Scored beside iOS** (run [52649427181](https://github.com/Scorbutics/motu/actions/runs/52649427181), iOS 18.5; our screens frozen before anything they showed was mended). 23 were recorded; three did not
+build on the runner (Formidable's packages, ImageCropper's and SSSwiftUISpinnerButton's own examples), so **20 are scored: 9 meet the bar untouched (45 %)**, fewer than the batch before (13 of 20).
+
+| App | Within 4 points | Meets the bar | Why not |
+| --- | --- | --- | --- |
+| AI-Animation-Demo, wordle-clone, SwiftThemeKit, TicTacToe, FidgetText, SaaSDashboard, ASETimerSwiftUI | 100 % | yes | |
+| iOSHelloAnimation | nothing but a drawing | yes, by eye | |
+| MoonWeight | 95 % | yes | |
+| pomodoro-timer-ios, FastingTracker, FastingTimer | 90 to 100 % of the first screen | no | stopped at the timer's start: a text that ticks was not drawn |
+| SwiftDataDecoupled | 100 % | no | Add added nothing: SwiftData never saved by itself |
+| critterclan | 100 % | no | light where its Info.plist asks for dark |
+| SwiftUIColor | 100 % | no | two of the bar's symbols missing |
+| Ebay-Redesign | 85 % | no | a picker's menu 12 points aside and 5 up; 1.09 s for one tap |
+| xkcd | 80 % | no | the title's font, a symbol; its pictures had not come yet |
+| WeatherWithWidgets | 28 % | no | no text: `UIFontMetrics.scaledValue` answered 0 |
+| Detect-Resolution-iOS | 0 % | no | the phone's name was empty, which moves the rest by 10 points |
+| Podcasts | its title only | no | the list is empty: iTunes' server refuses this cloud machine (403, `curl` too), most of the time |
+
+What misses is nearly all something not there; what is there is where iOS puts it. The layout is no longer what stops an app.

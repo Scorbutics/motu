@@ -246,7 +246,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const before = JSON.parse(readFileSync(icons, 'utf8')).icons, taken = {};
     for (const icon of [...new Set([...listed().values()].map((icon) => icon.match(/\((\w+\/.+)\)/)?.[1] ?? icon))].filter((icon) => !icon.includes('(')).sort()) {
       const [set, name] = icon.split('/');
-      if (!process.argv[3] && set !== 'own' && before[icon]) { taken[icon] = before[icon]; continue; }
+      if (set !== 'own' && before[icon] && (!process.argv[3] || !existsSync(join(process.argv[3], sets[set])))) { taken[icon] = before[icon]; continue; }
       const file = [name, name.replace(/-fill$/, '')].map((n) => join(set === 'own' ? own : join(process.argv[3], sets[set]), `${n}.svg`)).find(existsSync);
       if (!file) { console.error(`build: no icon ${icon}`); process.exit(1); }
       taken[icon] = outline(readFileSync(file, 'utf8'), icon);

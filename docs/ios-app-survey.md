@@ -1646,3 +1646,30 @@ Three were not scored for want of a recording: CentSage (no simulator its projec
 **Taken together, the fifth and the sixth: 59 of 108 compile (55 %) and 21 of 37 meet the bar (57 %).** One batch says little by itself: these two are within chance of each other. No rise from one to the other can be claimed.
 
 **After mending (not a score): 38 of the 58 compile.**
+
+### The seventh unseen batch (2026-12-30)
+
+The rest of the list of names, 31 ordinary apps.
+
+**They compile untouched: 17 of 31 (55 %)**; 24 after mending. The seven others cannot be built from what is public: a file of keys kept back (GymGrind), Google's closed libraries (SuHDoku,
+SNMapServices), Dolby's (daaplay), a Rust binary (Monday), iOS 26 (BeatTime), a type of a library that is gone (PackageDelivery).
+
+**Scored beside iOS** (runs [52742219291](https://github.com/Scorbutics/motu/actions/runs/52742219291) and [52749864338](https://github.com/Scorbutics/motu/actions/runs/52749864338); our screens frozen
+before anything was mended). **13 are scored: 8 meet the bar untouched (62 %).** A fourteenth, swiftui-stretchy-header-ui, does not build under that Xcode.
+
+| App | Within 4 points | Meets the bar | Why not |
+| --- | --- | --- | --- |
+| AxisRatingBar, CaffeinePal, ModernSlider, RetroAchievementsUI, goalsapp-swiftui, stylishintro | 100 % | yes | |
+| SwiftUI-Playing-Cards | its cards at random; the rest 100 % | yes | |
+| TicTacToe | 93 % | yes | |
+| Snappable | 96 % | no | its carousels do not move under a finger |
+| redactable-ios | 83 % | no | placeholders: pictures not blanked, bars too faint |
+| Memorize | its deck at random | no | a button of the bar is missing: its symbol has no drawing |
+| InshortsCloneApp | 0 % | no | a bar 5⅓ points too high moves the page |
+| SwiftUI-UrlaunchedMerryChristmasCard | the same layout | no | no falling snow (CAEmitterLayer), another font for Chalkduster |
+
+**After mending (not a score):** Snappable and InshortsCloneApp are at 100 %, redactable-ios looks as iOS does. Snappable's fault was a large one: **no sideways scroll view inside a page or a list that scrolls
+could be moved at all**. The recordings before had looked at such pages without moving a carousel.
+
+**The fifth, sixth and seventh together: 76 of 139 compile (55 %), 29 of 50 meet the bar (58 %).** The finish line is 80 % and 70 %. The three batches do not rise: 56, 53, 55 % and 60, 53, 62 %. About a
+third of the apps that do not compile cannot be built by anyone from public sources; of the others alone, about 66 % compile.

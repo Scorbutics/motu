@@ -1538,3 +1538,12 @@ Looking at the screens found what the measure had not: a fix made for the agent 
   licence we found, so none of its code was opened: only its README.
 
 Testing the buffers showed that **every `CMTime` an app made was zero**. Time is now counted as Core Media documents it.
+
+### The fourth unseen batch (2026-12-30)
+
+**Written before any of them was compiled, on iOS or on Linux.** The walks before are used up, so a new search was made (GitHub, Swift, not archived, mostly 5 to 400 stars, by topics
+beside `swiftui` and by words of the description): 2,166 found, 888 left with a licence, no fork, under 150 MB and in none of the lists above or searches before. The first 240 in the order of the
+SHA-256 of their names; the same sift: 75 are iPhone apps drawn by SwiftUI with a project (46 have no iOS app target, 76 no project, 14 only XcodeGen's, 10 no SwiftUI, 9 are for iOS 26 only, 10 over 30,000 lines), and
+by the same boundary **49 are ordinary**:
+
+mdo91/AI-Animation-Demo · gperretta/pomodoro-timer-ios · erikolsson/wordle-clone · SimformSolutionsPvtLtd/SSSwiftUISpinnerButton · nvwalj/ai-memory-reader · iankoex/UnifiedBlurHash · dekapd99/CovStats · maoyama/SyntaxHighlight · ricocrescenzio95/WaterfallGrids · marshallino16/ImageCropper · shameemreza/FastingTracker · iebb/homem · angelosstampoulisgithub/iOSHelloAnimation · turangarusso/Ebay-Redesign · haplollc/Scrubbers · projectnoa/SwiftUISocketSample · shameemreza/critterclan · dankinsoid/VDAnimation · halilozel1903/MoonWeight · designemail/Podcasts · demola234/rawg_ios · didisouzacosta/Formidable · Kushalbhavsar/FidgetText · garvit-exe/TicTacToe · p-x9/SwiftUIColor · BogdanZyk/Zingo · shameemreza/SaaSDashboard · heyrahulrs/ASETimerSwiftUI · lukereichold/arweave-swift · hcanfly/WeatherWithWidgets · avery-pierce/Cavy · itkhld1/FastingTimer · nssina/xkcd · alfianlosari/FirestoreInventoryTracker · Desbeers/Make-Books · renaudjenny/SoliArt · Septillion/Detect-Resolution-iOS · framna-dk/SwiftDataDecoupled · kaevinio/IONavigation · stolyarenkoks/Social-Feed-SwiftData-Demo · Glob0x17/xfinn · jaywcjlove/swiftui-texteditor · gh123man/ScrollViewLoader · fingerprintjs/fingerprint-device-intelligence-ios-demo · garretthanberg/Threads-Clone · ronan18/DriveLogger · noppefoxwolf/AttributedText · Charlyk/swift-theme-kit · roypadina/LanGuard

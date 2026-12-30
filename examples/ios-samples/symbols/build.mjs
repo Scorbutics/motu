@@ -222,7 +222,7 @@ function drawing(icon, list, drawn) {
 const measured = (name, sizes, more) => [...sizes.filter((s) => !(s.drawn?.[0] === 0 && more.length)), ...more.map(([weight, scale, width, height, baseline, ...drawn]) =>
   ({ pointSize: 17, weight, scale, width, height, baseline, capHeight: 11.74, drawn })).filter((m) => !sizes.some((s) => s.weight === m.weight && s.scale === m.scale && s.pointSize === 17))];
 /** A size as the table holds it: a row, as there are seventeen thousand. What is estimated says so at its end. */
-const row = (s) => [s.pointSize, s.weight, s.scale, s.width, s.height, s.baseline, s.capHeight, ...(s.drawn ?? [0, 0, s.width, s.height]), ...(s.estimated ? ['estimated'] : [])];
+const row = (s) => [s.pointSize, s.weight, s.scale, s.width, s.height, s.baseline, s.capHeight, ...(s.drawn ?? [0, 0, s.width, s.height]), ...(s.exact ?? []), ...(s.estimated ? ['estimated'] : [])];
 /** The side of the square an icon of a set is drawn in. */
 // A composed drawing (`circle(…)`) is a hundred wide, a circle twenty of the twenty-four an icon has.
 const unit = (icon) => icon.includes('(') ? 120 : ({ material: 960, bootstrap: 16, fluent: 24, ionicons: 512, phosphor: 256, own: 24 })[icon.split(/[-/]/)[0]];
@@ -255,6 +255,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const metrics = JSON.parse(readFileSync(join(here, 'metrics.json'), 'utf8'));
   const uikit = JSON.parse(readFileSync(join(here, 'uikit-metrics.json'), 'utf8')).symbols;
+  const exact = JSON.parse(readFileSync(join(here, 'exact-metrics.json'), 'utf8')).symbols;
   const symbols = {};
   const drawn = JSON.parse(readFileSync(icons, 'utf8')).icons;
   const colors = JSON.parse(readFileSync(join(here, 'own-colors.json'), 'utf8')).colors;
@@ -264,7 +265,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { segments, evenOdd } = drawing(icon, list, drawn), box = bounds(segments);
     // Three thousand steps across the icon are more than any screen shows.
     const digits = 10 ** Math.max(0, 3 - Math.floor(Math.log10(Math.max(box[2], box[3])))), at = (v) => Math.round(v * digits) / digits;
-    const sizes = measured(name, metrics.symbols[name] ?? [], uikit[name] ?? []);
+    // What other sizes are scaled from: at 17 points a size is already rounded.
+    const sizes = measured(name, metrics.symbols[name] ?? [], uikit[name] ?? []).map((s) => (s.pointSize === 17 && exact[name]?.[`${s.weight} ${s.scale}`] ? { ...s, exact: exact[name][`${s.weight} ${s.scale}`] } : s));
     symbols[name] = { viewBox: box.map(at), path: segments.map(([c, ...n]) => c + n.map(at).join(' ')).join(' '), ...(evenOdd ? { evenOdd } : {}), ...(ownColor[name] ? { color: ownColor[name] } : {}),
       label: metrics.labels?.[name], sizes: (sizes.length ? completed(sizes) : estimate(box, 24 / unit(icon))).map(row) };
   }

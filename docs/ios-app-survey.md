@@ -1687,6 +1687,8 @@ left out is read from its sources **before it is compiled here**, so that an app
   compiles nowhere, and is left out then, by name.
 - **Outside the target, counted apart**: what needs iOS 26's SDK. Anyone with Xcode 26 builds it; our oracle is iOS 18.5. This is a choice of ours, not a fault of the app's, and is always told beside the score
   (48 of the 528 ordinary apps surveyed, 9 %).
+  **They are the next goal once the finish line is reached** (decided by the project's owner, 2026-12-30: a growing share of the apps). It needs an oracle of iOS 26 beside the one of 18.5, which stays;
+  the bars, buttons and tabs measured again and drawn a second way; and the names iOS 26 added. Until then these apps are listed by name in each batch, to begin from.
 
 Both figures are given for each batch, the new one and the old one over all ordinary apps, so that batches can be compared.
 

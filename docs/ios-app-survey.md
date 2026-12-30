@@ -1512,6 +1512,22 @@ Foundation's `PresentationIntent`; swift-sodium wants a system library not insta
 The 56 ordinary unseen apps, compiled again: **29 (52 %), from 25 (45 %)**, none lost. They have been read since, so 45 % stays the
 figure for unseen apps. At least two of those left (todohub, Issues) keep a file they need out of their repository, and compile nowhere as they are.
 
+### The seven apps that missed the bar, run again (2026-12-30)
+
+They have been worked on since they were scored: **13 of 20 stays the score of unseen apps**.
+
+| App | Within 4 points, before | Now | |
+| --- | --- | --- | --- |
+| SwiftUIWebSockets | 70 % | 100 % | meets the bar |
+| swift-ai-agent-demo | 27 % | 100 % | meets it; another symbol for `brain.head.profile` |
+| PathMapper | 35 % | 94 % | meets it |
+| Touchdown-SwiftUI | 0 % | 92 % | meets it |
+| swiftui-app-switcher | crashed one time in two | 96 % | meets it, no crash in 9 drags; Apple's logo is left blank |
+| DeveloperSignatureKit | layout met | 95 % | **misses**: PencilKit's canvas takes no stroke |
+| stebe | 0 % | 0 % | **misses**: without a launch screen iOS shows it in a 320 x 480 window, which ours does not |
+
+Looking at the screens found what the measure had not: a fix made for the agent demo had stretched the keyboard's keys. Mended in the fork (`d0b48809`).
+
 ### What others have already made (2026-12-29)
 
 - **OpenSwiftUIProject** tests beside Apple's own frameworks, on a Mac and the simulator; on Linux, its logic alone. No UIKit or other.

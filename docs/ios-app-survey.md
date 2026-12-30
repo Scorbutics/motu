@@ -1590,3 +1590,30 @@ stay the figures for unseen apps until another batch is measured.
   and a text view answered nought (AttributedText). UnifiedBlurHash's picture is not in its repository. These ten have been opened, not compared with iOS nor used.
 - **The 13 that do not compile**: five cannot (three Mac apps, two closed libraries), one has no source where its project says; the others are one app each (TMSyntax's C header, `@FirestoreQuery`, an older MarkdownUI's
   text attachments, VDAnimation, an ambiguous `toolbar`), and two whose own code does not fit its libraries (rawg_ios, IONavigation's example).
+
+### The fifth unseen batch (2026-12-30)
+
+Names 241 to 480 of the same list of open-source apps: 240 projects, 75 of them apps, 50 ordinary ones.
+
+**They compile untouched: 28 of 50 (56 %)**, from 53 %. Three of the 22 others cannot be built by anyone (files missing from the repository or moved from where the project says, a Mac-only type), three need a
+library that is closed. 27 link, 26 open (ChargeTrip-GraphQL stopped at launch; Billsly needs a calendar written in Objective-C).
+
+**Scored beside iOS** (run [52689017566](https://github.com/Scorbutics/motu/actions/runs/52689017566), iOS 18.5; our screens frozen before anything was mended). Of the 26, three were left out before scoring (a lone
+"Hello, world!", a copy of Expenso, one of live GitHub data refused here). Two of the 23 did not build on the runner (FSView, OneTapSwiftUI), and Friendface asks for its rows in no order, so its screens cannot be paired.
+**20 are scored: 12 meet the bar untouched (60 %)**, from 45 %; 70 % is the finish line.
+
+| App | Within 4 points | Meets the bar | Why not |
+| --- | --- | --- | --- |
+| BlackJack, ChildContextsForEditing, Foody, Pedometer, Podcast, SwiftUI-Task-Planner, Tagly, YouTube (a chat), an-app-from-scratch, xrello | 100 % | yes | |
+| iNews | 94 % | yes | |
+| SnakeGame | 86 %, its potion at random; the rest 100 % | yes | |
+| PageView.SwiftUI | 100 % | no | 1.1 to 1.2 s for a tap |
+| ExpandableText | 100 % | no | italics drawn upright; Latin lines at the left in a right-to-left layout |
+| swipe-select-swiftui | 100 % | no | a segmented control in the bar, 10 points wide instead of 85 |
+| wordle-swiftUI | 100 % | no | the message "That is not a word" is not drawn |
+| ToDo | 87 % | no | rows 78.5 points tall instead of 79 |
+| iTunesClone | 86 % | no | no button to clear the search; one step went to another control of the same name on each side |
+| Movies | 83 % | no | an indicator beside each poster, which moves them 10 points apart |
+| SlidingPuzzle | its numbers at random | no | the empty tile as low as its empty text |
+
+Twenty apps are few: 60 % of 20 could be 40 % or 80 % of all of them.

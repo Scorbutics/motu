@@ -138,8 +138,8 @@ const sets = {
   'phosphor-bold': '@phosphor-icons/core/assets/bold',
   'phosphor-fill': '@phosphor-icons/core/assets/fill',
 };
-/** Drawn here, where no set has one. */
-const own = join(here, 'own');
+/** Drawn here, where no set has one; and the numbers and currency signs of the Inter font. */
+const local = { own: join(here, 'own'), inter: join(here, 'inter') };
 
 /** An icon's outline as paths: every shape the pool's packages use is filled, or it is refused. */
 function outline(svg, icon) {
@@ -225,7 +225,7 @@ const measured = (name, sizes, more) => [...sizes.filter((s) => !(s.drawn?.[0] =
 const row = (s) => [s.pointSize, s.weight, s.scale, s.width, s.height, s.baseline, s.capHeight, ...(s.drawn ?? [0, 0, s.width, s.height]), ...(s.exact ?? []), ...(s.estimated ? ['estimated'] : [])];
 /** The side of the square an icon of a set is drawn in. */
 // A composed drawing (`circle(…)`) is a hundred wide, a circle twenty of the twenty-four an icon has.
-const unit = (icon) => icon.includes('(') ? 120 : ({ material: 960, bootstrap: 16, fluent: 24, ionicons: 512, phosphor: 256, own: 24 })[icon.split(/[-/]/)[0]];
+const unit = (icon) => icon.includes('(') ? 120 : ({ material: 960, bootstrap: 16, fluent: 24, ionicons: 512, phosphor: 256, own: 24, inter: 24 })[icon.split(/[-/]/)[0]];
 
 const round = (v) => Math.round(v * 1000) / 1000;
 
@@ -246,8 +246,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const before = JSON.parse(readFileSync(icons, 'utf8')).icons, taken = {};
     for (const icon of [...new Set([...listed().values()].map((icon) => icon.match(/\((\w+\/.+)\)/)?.[1] ?? icon))].filter((icon) => !icon.includes('(')).sort()) {
       const [set, name] = icon.split('/');
-      if (set !== 'own' && before[icon] && (!process.argv[3] || !existsSync(join(process.argv[3], sets[set])))) { taken[icon] = before[icon]; continue; }
-      const file = [name, name.replace(/-fill$/, '')].map((n) => join(set === 'own' ? own : join(process.argv[3], sets[set]), `${n}.svg`)).find(existsSync);
+      if (!local[set] && before[icon] && (!process.argv[3] || !existsSync(join(process.argv[3], sets[set])))) { taken[icon] = before[icon]; continue; }
+      const file = [name, name.replace(/-fill$/, '')].map((n) => join(local[set] ?? join(process.argv[3], sets[set]), `${n}.svg`)).find(existsSync);
       if (!file) { console.error(`build: no icon ${icon}`); process.exit(1); }
       taken[icon] = outline(readFileSync(file, 'utf8'), icon);
     }

@@ -1617,3 +1617,32 @@ library that is closed. 27 link, 26 open (ChargeTrip-GraphQL stopped at launch; 
 | SlidingPuzzle | its numbers at random | no | the empty tile as low as its empty text |
 
 Twenty apps are few: 60 % of 20 could be 40 % or 80 % of all of them.
+
+**After mending what they showed (not a score).** PageView takes 0.43 s for a tap, from 1.1; ToDo, ExpandableText, swipe-select-swiftui and Movies' rows are where iOS has them. wordle-swiftUI's missing message stands.
+
+### The sixth unseen batch (2026-12-30)
+
+The next 240 names of the list, 58 ordinary apps.
+
+**They compile untouched: 31 of 58 (53 %)**, from 56 %: no better. About twelve of the 27 others cannot be built as iPhone apps from what is public. 29 link, 25 open.
+
+**Scored beside iOS** (run [52720735771](https://github.com/Scorbutics/motu/actions/runs/52720735771), iOS 18.5; our screens frozen before anything was mended). Twenty were sent; 16 were recorded, and
+NetflixClone stopped here at its Search, which fails whatever iOS shows. **17 are scored: 9 meet the bar untouched (53 %)**, from 60 %; 70 % is the finish line.
+
+| App | Within 4 points | Meets the bar | Why not |
+| --- | --- | --- | --- |
+| DarnWordle, HabitTracking, HangMan, MyMoodz, DraggableGridView, EffortRatingView, SwiftMotionKit, swCalculatorClone, walletui | 99 to 100 % | yes | |
+| CruiseControl | 97 % | no | the symbols of a steering wheel and a gauge missing, a pencil drawn black |
+| amazing-recipes | 94 % | no | the bottom bar's buttons in the middle, at the leading edge on iOS |
+| TwitterClone | 75 % | no | room left for a bar whose title is empty |
+| memento | 26 % | no | page dots 36 points too high, symbols of other heights, a badge missing |
+| Connect-4 | 18 % | no | a Chinese colon too wide by 1.3 points wraps a line, which moves the rest |
+| mint-leaf | 0 % | no | it has no launch screen: iOS runs it 320 by 480 points, enlarged, with black above and below |
+| swiftui-core-data-with-model | 100 % | no | its count stays 0: a cast between controllers of two result types failed |
+| NetflixClone | not recorded | no | stopped at Search: a request over HTTP/2 redirected |
+
+Three were not scored for want of a recording: CentSage (no simulator its project accepts), Lumi (its own code does not build under that Xcode), myreads (a CocoaPods library).
+
+**Taken together, the fifth and the sixth: 59 of 108 compile (55 %) and 21 of 37 meet the bar (57 %).** One batch says little by itself: these two are within chance of each other. No rise from one to the other can be claimed.
+
+**After mending (not a score): 38 of the 58 compile.**

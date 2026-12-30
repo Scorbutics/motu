@@ -9,8 +9,11 @@ of Apple's is here. Which icon stands in for which symbol is in ../stand-ins.txt
   fluent/               Fluent UI System Icons         @fluentui/svg-icons 1.1.348        MIT (LICENSE-fluentui)
   ionicons/             Ionicons                       ionicons 8.1.1                     MIT (LICENSE-ionicons)
   phosphor*/            Phosphor Icons                 @phosphor-icons/core 2.1.1         MIT (LICENSE-phosphor)
+  inter/                 Inter Display Semi Bold       the font, 4.0 (github rsms/inter)   OFL-1.1 (LICENSE-inter)
 
 Circles, rectangles and polygons in those files are written as paths.
+
+The letters, numbers and currency signs in ../inter/ are glyphs of that font as outlines (123.rectangle in ../own/ has some too), under the font's licence.
 
 ../own/ holds drawings no set has (two currency signs, badges, a few marks), drawn for this project. A symbol that is another in a
 circle or a square, or struck through, is put together from these by ../build.mjs.

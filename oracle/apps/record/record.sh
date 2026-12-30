@@ -67,8 +67,9 @@ gen="$(get xcodegen)"; [ -z "$gen" ] || (cd "$src/$gen" && xcodegen generate --q
 # (`pods`: they are kept, and not all of them: fetched again.)
 [ -z "$(get pods)" ] || rm -rf "$src/Pods"
 # (Pods are reached through a workspace: a list beside a project that is built alone is a leftover.)
-if [ -f "$src/Podfile" ] && [ ! -d "$src/Pods" ] && [[ "$project" == *.xcworkspace ]]; then
-  (cd "$src" && LANG=en_US.UTF-8 pod install > "$out/pods.log" 2>&1) || { echo "::error::$app: its pods"; tail -20 "$out/pods.log"; exit 2; }
+podded="$(dirname "$src/$project")"
+if [ -f "$podded/Podfile" ] && [ ! -d "$podded/Pods" ] && [[ "$project" == *.xcworkspace ]]; then
+  (cd "$podded" && LANG=en_US.UTF-8 pod install > "$out/pods.log" 2>&1) || { echo "::error::$app: its pods"; tail -20 "$out/pods.log"; exit 2; }
 fi
 
 case "$project" in *.xcworkspace) kind=-workspace ;; *) kind=-project ;; esac

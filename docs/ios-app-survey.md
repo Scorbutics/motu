@@ -1699,3 +1699,25 @@ drawn by SwiftUI with a project (36 have no iOS app target, 40 no project, 22 on
 **Left out before compiling**, by the rule above: none that nobody can build; four that need iOS 26's SDK (tgpatrick/PeePal, Harshshah6/Melotune-IOS, breathe-OSS/breathe-ios, MeTerminator/MeT-Music_iOS). **68 count**:
 
 angelosstaboulis/SwiftUIQRCodeGenerator · t1chita/Fetch---iOS-Coding-Challange · dipiro/HackerNewsHeadlines · Shakshi3104/BatteryXD · otaviokz/SwiftUICharts · kokoro-aya/asagiri · jdspoone/SwiftUITextFieldValidation · ajaygandecha/pocketchem · unknown1924/DALL-E-ios · newalert/QR-Gen · bengidev/openzone-swifters · angelosstampoulisgithub/SwiftUIMovieFlixNavigationPath · Brsrld/BombNews · ProsperLiao/EmojiArt · angelosstampoulisgithub/SwiftUIMovieFlixUpdated · fyreplace/fyreplace-apple · csbarlas/combi · raulpenya/iOS-DroneApp-Clean-Architecture-MVVM · wanharaderta/Game-Catalogue-v2 · rosst22/studylapse · callstack-internal/rock-brownfield-example · SlayterDev/iOSPlateSolver · magmatti/city-explorer · adrenalinehit/CatCodes · tewha/ItemEditor · cute-catgirl/Loft · Kantagonist/OpenFitnessTracker · Fluent-Health/featbit-ios-sdk · joelzarco/iCalorie-tracker · wmorgue/OnflowStatus · teenagelove/TravelSchedule · Bugrayenidunya/SwiftCharts · Azonaz/GreekWordsA2 · M-Nabeegh/flight-log · mekedron/WeatherWallpapers · angelosstaboulis/ScrollNumber · markhorix/SwiftUI-WeatherApp · vdhamer/SwiftLee-Aggregator · AudioKit/Keyboard · Vatsalya2003/wavlo · lycstar/MusicApp · adpaladines/Recipes · teenagelove/TodoListApp · mshibanami/Popopover · javanli/SwiftUI-Navigator · renaudjenny/WeeklyRecipePlanning · yidev0/ActivityView · wissehes/zermelo-app-ios · asgharas/DecomposeKMPDemo · aaryankotharii/Corona-Widget · gh123man/SwiftUI-RenderLock · rohitpaul1998/Buck-Wise · bekir1184/ApexDash · cassardp/capelo · anish0123/playNLearn · liamlai88/hermes-agent-clients · nealight/gather · muhammedelsami/SwiftUI_GithubDevelopersApp · Shahmaz0/Musicy · angelosstampoulisgithub/WeatherAssignment · markbattistella/PowerKit · muhittincamdali/SwiftExtensions · atereshkov/stock-portfolio-tracker · Julian1612/TeymiaHabit · henriqueotogami/Stanford-CS193p-Apps · PacktPublishing/SwiftUI-Covid19-Statistics-Tracking-with-REST-API-and-Swift-5 · angelosstampoulisgithub/RadarAnimation · angelosstampoulisgithub/SwiftUIViper
+
+**They compile untouched: 43 of 66 (65 %)**; by the old count, over all 72 ordinary apps, 43 (60 %). Two more are left out, found by compiling, for a type their own repository does not hold:
+cassardp/capelo (`Secrets`) and henriqueotogami/Stanford-CS193p-Apps (one of its sources still has Xcode's `<#code#>` in it). **All 43 link and open**, the first batch of which every one does.
+These names have fewer stars than those before (from 1), and may be simpler: the figure is not quite of the same kind.
+
+The survey said 44: rohitpaul1998/Buck-Wise did not build, for an error inside a macro's expansion, which the survey did not count. It does now.
+
+**What stopped the others, mended in Outrigger.** None is keyed on an app:
+
+- a project that says `Models` where the disk has `models`, as a Mac allows (playNLearn);
+- a comment after `@Relationship(...)` on its line, which hid what `@Model` writes of the property (Buck-Wise);
+- `@Query let`, which a macro allows and a property wrapper does not (asagiri);
+- Core Data's generated classes in a project where everything is the main actor's (TodoListApp);
+- `Transaction()`, StoreKit's as well as SwiftUI's, for the stand-in had an empty initializer iOS's has not (ApexDash);
+- the Composable Architecture with `@Bindable`, and an empty module that only says a package's version (openzone-swifters, which got further and still does not build);
+- a notification's closure that calls its own class, before Swift 6 (wavlo); a colour literal where Core Graphics' colour is asked for (Keyboard);
+- names that were missing: Core Data's fetch indexes, a PDF's title and author, encodings by their Internet names, `ShortcutsLink`, a link's archive, Firestore's cursors, Google Sign-In 6's calls, and a stand-in for TOCropViewController.
+
+**With these, 59 of the 66 build** (not a score); 58 open. ApexDash gives no first screen in 40 seconds: it animates six full dashboards at once, too much for software drawing.
+
+Seven stay: openzone-swifters (a macro of the Composable Architecture crashes the compiler here), a Kotlin library (DecomposeKMPDemo), React Native (rock-brownfield-example), gRPC over C libraries (fyreplace-apple), code made by OpenAPI's build plugin (TravelSchedule), video decoding
+(studylapse), and Musicy, which gives an `Expression<UInt64>` to an `Expression<Int64>`: probably it compiles nowhere at this commit, but we count it as a failure.

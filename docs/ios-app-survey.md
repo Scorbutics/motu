@@ -1673,3 +1673,6 @@ could be moved at all**. The recordings before had looked at such pages without 
 
 **The fifth, sixth and seventh together: 76 of 139 compile (55 %), 29 of 50 meet the bar (58 %).** The finish line is 80 % and 70 %. The three batches do not rise: 56, 53, 55 % and 60, 53, 62 %. About a
 third of the apps that do not compile cannot be built by anyone from public sources; of the others alone, about 66 % compile.
+
+**Symbols.** 637 surveyed apps name 1,853 symbols; 144 had no drawing here. iOS knows 76 of them (metrics run [52768330136](https://github.com/Scorbutics/motu/actions/runs/52768330136), one Mac of
+two: the other was cancelled). 53 now have a stand-in in the box iOS gives them, Memorize's among them; the other 23 are mostly Apple's own marks and stay undrawn. The other 68 names do not exist on iOS either.

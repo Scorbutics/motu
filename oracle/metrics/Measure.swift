@@ -5,6 +5,8 @@
 //   Measure text <out.json>      advances by size, weight and design; line metrics; text styles by content size
 //   Measure symbols <names> <out.json>   each symbol's image: its size, alignment rect, baseline and ink, by weight and scale
 //   Measure swiftui <names> <out.json>   what SwiftUI makes of both: lines of text by style, images by scale
+//   Measure large <names> <out.json>     each symbol at 170 points, by weight and scale (what 17 rounds to a pixel), and
+//                                         regular and medium at the sizes apps use: width, height, baseline from the bottom
 //   Measure sheet <names> <out folder>   pictures of the symbols by name, to choose an open icon by
 import CoreText
 import SwiftUI
@@ -180,7 +182,23 @@ func symbols(_ list: [String], _ out: String) {
     }
 }
 
+func large(_ list: [String], _ out: String) {
+    var found: [String: Any] = [:]
+    func size(_ name: String, _ points: CGFloat, _ weight: UIImage.SymbolWeight, _ scale: UIImage.SymbolScale) -> [Double]? {
+        guard let i = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: points, weight: weight, scale: scale)) else { return nil }
+        return [r(i.size.width - i.alignmentRectInsets.left - i.alignmentRectInsets.right), r(i.size.height), r(i.baselineOffsetFromBottom ?? -1)]
+    }
+    for name in list {
+        var measured: [String: [Double]] = [:]
+        for weight in ["light", "regular", "semibold", "bold"] { for (scale, s, _) in scales { measured["\(weight) \(scale)"] = size(name, 170, symbolWeight(weight), s) } }
+        for points in [12, 13, 15, 20, 22, 24, 28, 34, 40, 48, 60] as [CGFloat] { measured["\(Int(points))"] = size(name, points, .regular, .medium) }
+        if !measured.isEmpty { found[name] = measured }
+    }
+    write(["symbols": found], out)
+}
+
 switch args[1] {
+case "large": large(names(args[2]), args[3])
 case "text": text(args[2])
 case "symbols": symbols(names(args[2]), args[3])
 case "swiftui": MainActor.assumeIsolated { swiftui(names(args[2]), args[3]) }

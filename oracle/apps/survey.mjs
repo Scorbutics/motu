@@ -125,7 +125,7 @@ async function survey(app) {
     }
     writeFileSync(join(work, `${u.name}.log`), r.stderr + r.stdout);
     const seen = new Set();
-    for (const m of (r.stderr + r.stdout).matchAll(/^(\/[^\n:]+|<unknown>):(\d+):(\d+): error: (.*)$/gm)) { const k = m[0]; if (seen.has(k)) continue; seen.add(k); errors.push({ unit: u.name, ...(u.third && { third: true }), file: m[1].replace(work + '/', ''), line: +m[2], message: m[4] }); }
+    for (const m of (r.stderr + r.stdout).matchAll(/^(\/[^\n:]+|<unknown>|macro expansion @\w+):(\d+):(\d+): error: (.*)$/gm)) { const k = m[0]; if (seen.has(k)) continue; seen.add(k); errors.push({ unit: u.name, ...(u.third && { third: true }), file: m[1].replace(work + '/', ''), line: +m[2], message: m[4] }); }
     if (!u.app && !existsSync(join(work, 'modules', `${u.name}.swiftmodule`))) crashed ??= `${u.name}: no module emitted`;
     // It failed and said nothing of a file: nothing was checked, so nothing is clean.
     if (r.code && !seen.size && !unchecked.length) unchecked.push(...u.files.map((f) => f.replace(work + '/', '')));

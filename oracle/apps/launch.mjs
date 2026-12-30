@@ -110,7 +110,8 @@ async function build(appsDir, work, apps, page = false) {
       }
       described.push({ name: as, of: own, uses: [...uses], defines: u.defines, modules: [...linked].map(([m, n]) => `${m}=${n}`), regex: !!(u.app && t.bareSlashRegex), app: !!u.app, coreData: !!(u.app && t.models.length) });
       const quoted = (l) => `[${[...l].map((x) => `"${x}"`).join(', ')}]`;
-      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted([...(u.features ?? []).flatMap((f) => f.split(' ')), ...plugins.flatMap((p) => ['-load-plugin-library', p])])}, without: ${quoted(u.without ?? [])})`);
+      // Each package's own name (SwiftPM's would be this one's for all: `packageAccess`): what is a package's is not another's to see.
+      targets.push(`app("${as}", of: ${quoted(own)}, uses: ${quoted(uses)}, defines: ${quoted(u.defines)}, modules: ${quoted([...linked].map(([m, n]) => `${m}=${n}`))}, regex: ${!!(u.app && t.bareSlashRegex)}, crypto: ${u.imports.has('CryptoKit') || u.imports.has('Crypto')}, features: ${quoted(['-package-name', u.third ? u.third.replace(/\W/g, '_') : `${name}_app`, ...(u.features ?? []).flatMap((f) => f.split(' ')), ...plugins.flatMap((p) => ['-load-plugin-library', p])])}, without: ${quoted(u.without ?? [])})`);
       // Its bundle: on iOS every resource is at the top of the app's folder.
       for (const r of u.resources) { const model = /^.*\.xcdatamodeld(?=\/|$)/.exec(r)?.[0]; if (model) { packaged.add(model); continue; } if (r.endsWith('.xcstrings')) { catalogs[u.app ? 'unshift' : 'push']({ file: r, table: basename(r, '.xcstrings') }); continue; } const lproj = /\/([\w-]+\.lproj)\//.exec(r)?.[1]; if (existsSync(r) && (!statSync(r).isDirectory() || r.endsWith('.xcassets'))) { const to = join(bundle, lproj ?? '', basename(r)); cpSync(r, existsSync(to) ? join(bundle, lproj ?? '', `${u.name}~${basename(r)}`) : to, { recursive: true }); } }
     }
@@ -142,7 +143,7 @@ let aliases = [${Object.entries(aliases).map(([k, v]) => `"${k}=${v}"`).join(', 
 // What Foundation and SwiftUI bring on iOS (units.mjs).
 func implicit(_ without: [String]) -> [String] { [${implicitImports.map((m) => `"${m}"`).join(', ')}].filter { !without.contains($0) }.flatMap { ["-Xfrontend", "-import-module", "-Xfrontend", $0] } + [${solverLimits.map((f) => `"${f}"`).join(', ')}] }
 func app(_ name: String, of own: [String], uses: [String], defines: [String], modules: [String], regex: Bool, crypto: Bool, features: [String], without: [String]) -> Target {
-    .target(name: name, dependencies: own.map { .target(name: $0) } + (uses + ["MotuRenderer"]).map { .product(name: $0, package: "linux-renderer") } + (crypto ? [.product(name: "Crypto", package: "swift-crypto")] : []), swiftSettings: [
+    .target(name: name, dependencies: own.map { .target(name: $0) } + (uses + ["MotuRenderer"]).map { .product(name: $0, package: "linux-renderer") } + (crypto ? [.product(name: "Crypto", package: "swift-crypto")] : []), packageAccess: false, swiftSettings: [
         .swiftLanguageMode(.v5), .unsafeFlags(aliases + modules.flatMap { ["-module-alias", $0] } + implicit(without) + defines.map { "-D\\($0)" } + (regex ? ["-enable-bare-slash-regex"] : []) + features + ["-parse-as-library", "-suppress-warnings", "-Xfrontend", "-entry-point-function-name", "-Xfrontend", name + "_main"]),
     ])
 }

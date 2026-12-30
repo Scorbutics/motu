@@ -1676,3 +1676,16 @@ third of the apps that do not compile cannot be built by anyone from public sour
 
 **Symbols.** 637 surveyed apps name 1,853 symbols; 144 had no drawing here. iOS knows 76 of them (metrics run [52768330136](https://github.com/Scorbutics/motu/actions/runs/52768330136), one Mac of
 two: the other was cancelled). 53 now have a stand-in in the box iOS gives them, Memorize's among them; the other 23 are mostly Apple's own marks and stay undrawn. The other 68 names do not exist on iOS either.
+
+### What the compile score leaves out (2026-12-30)
+
+Agreed with the project's owner: an app nobody can build from public sources is not counted. The finish line stays 80 % and 70 %. **Written before the eighth batch was looked for.** Whether an app is
+left out is read from its sources **before it is compiled here**, so that an app which compiles is left out as one that does not:
+
+- **Not buildable by anyone**: its project names a source file its repository does not hold; it wants a library published only as a binary (Google's ads, maps and cast, Mapbox's core, Dolby's, a framework or
+  archive kept in the repository without its source); a repository it depends on is gone. A key or type of its own that turns out to be left out (`Secrets.apiKey`) is found only by compiling: such an app
+  compiles nowhere, and is left out then, by name.
+- **Outside the target, counted apart**: what needs iOS 26's SDK. Anyone with Xcode 26 builds it; our oracle is iOS 18.5. This is a choice of ours, not a fault of the app's, and is always told beside the score
+  (48 of the 528 ordinary apps surveyed, 9 %).
+
+Both figures are given for each batch, the new one and the old one over all ordinary apps, so that batches can be compared.

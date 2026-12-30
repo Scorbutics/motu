@@ -1547,3 +1547,12 @@ SHA-256 of their names; the same sift: 75 are iPhone apps drawn by SwiftUI with 
 by the same boundary **49 are ordinary**:
 
 mdo91/AI-Animation-Demo · gperretta/pomodoro-timer-ios · erikolsson/wordle-clone · SimformSolutionsPvtLtd/SSSwiftUISpinnerButton · nvwalj/ai-memory-reader · iankoex/UnifiedBlurHash · dekapd99/CovStats · maoyama/SyntaxHighlight · ricocrescenzio95/WaterfallGrids · marshallino16/ImageCropper · shameemreza/FastingTracker · iebb/homem · angelosstampoulisgithub/iOSHelloAnimation · turangarusso/Ebay-Redesign · haplollc/Scrubbers · projectnoa/SwiftUISocketSample · shameemreza/critterclan · dankinsoid/VDAnimation · halilozel1903/MoonWeight · designemail/Podcasts · demola234/rawg_ios · didisouzacosta/Formidable · Kushalbhavsar/FidgetText · garvit-exe/TicTacToe · p-x9/SwiftUIColor · BogdanZyk/Zingo · shameemreza/SaaSDashboard · heyrahulrs/ASETimerSwiftUI · lukereichold/arweave-swift · hcanfly/WeatherWithWidgets · avery-pierce/Cavy · itkhld1/FastingTimer · nssina/xkcd · alfianlosari/FirestoreInventoryTracker · Desbeers/Make-Books · renaudjenny/SoliArt · Septillion/Detect-Resolution-iOS · framna-dk/SwiftDataDecoupled · kaevinio/IONavigation · stolyarenkoks/Social-Feed-SwiftData-Demo · Glob0x17/xfinn · jaywcjlove/swiftui-texteditor · gh123man/ScrollViewLoader · fingerprintjs/fingerprint-device-intelligence-ios-demo · garretthanberg/Threads-Clone · ronan18/DriveLogger · noppefoxwolf/AttributedText · Charlyk/swift-theme-kit · roypadina/LanGuard
+
+**They compile untouched: 26 of 49 (53 %)**, from 45 % of the batch before (after the most used libraries, `45fed4a` of Outrigger). Five of the 23 others cannot be iPhone apps
+built from what is public: LanGuard, Make-Books and swiftui-texteditor's example are for the Mac, homem and Fingerprint's demo want closed libraries. Of the other 18:
+
+| Apps | What stops them first |
+| --- | --- |
+| 9 | a library they use: JOSESwift, MarkdownUI (an older one), Splash, Nuke's and Gifu's older ones, TMSyntax, an older Composable Architecture, Lottie not found, Firebase's `@FirestoreQuery` |
+| 8 | the app itself: `toolbar` ambiguous, `ProgressView`-like calls with other arguments, `CFMutableData` from `NSMutableData`, a socket's type, `Animation` called, `.placeholder` as a style |
+| 1 | no source where its project says it is (Threads-Clone) |

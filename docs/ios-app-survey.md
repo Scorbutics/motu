@@ -1576,3 +1576,17 @@ build on the runner (Formidable's packages, ImageCropper's and SSSwiftUISpinnerB
 | Podcasts | its title only | no | the list is empty: iTunes' server refuses this cloud machine (403, `curl` too), most of the time |
 
 What misses is nearly all something not there; what is there is where iOS puts it. The layout is no longer what stops an app.
+
+**After mending what they showed (2026-12-30; not a score: these apps are no longer unseen). 36 of the 49 compile (73 %), all 36 link, open and stay open, and 17 of the 20 scored meet the bar.** 45 % and 53 %
+stay the figures for unseen apps until another batch is measured.
+
+- **Now meeting it**: the three timers (96 to 100 % on every screen), critterclan (dark), WeatherWithWidgets (40 of 40, from 11), Detect-Resolution-iOS, Podcasts (16 of 16 when the server answers), xkcd (27 of 27; its Home symbol is a
+  stand-in of another shape).
+- **Still not**: SwiftUIColor (all in place, but the symbol of an iPod is a product of Apple's, not drawn: its tab has none), Ebay-Redesign (the menu's place, waiting for a probe of several on iOS; 1.03 s for a tap).
+- **Not to be judged from its recording**: SwiftDataDecoupled. After Add, iOS's list is still empty in the picture, ours has its row. The context saves by itself on both, on iOS after a while (the app's list waits for that save), here at once.
+  The table above failed it for a row iOS did not show either.
+- **What the re-run found that no test had**: an app opened whole did not read its Info.plist's dark (only an island did); a finger that rests before it moves scrolls from its tenth point (390 of 400, here and in Night).
+- **What opening the ten new ones found**: a window whose content is one `if` without an `else` was drawn empty (SoliArt); a UIKit view an app wraps was asked its size without being told the room it has,
+  and a text view answered nought (AttributedText). UnifiedBlurHash's picture is not in its repository. These ten have been opened, not compared with iOS nor used.
+- **The 13 that do not compile**: five cannot (three Mac apps, two closed libraries), one has no source where its project says; the others are one app each (TMSyntax's C header, `@FirestoreQuery`, an older MarkdownUI's
+  text attachments, VDAnimation, an ambiguous `toolbar`), and two whose own code does not fit its libraries (rawg_ios, IONavigation's example).

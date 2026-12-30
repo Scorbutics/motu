@@ -100,7 +100,7 @@ async function build(appsDir, work, apps, page = false) {
         writeFileSync(join(dir, basename(f)), text);
       }
       const own = [];
-      for (const m of u.imports.keys()) { if (linked.has(m)) own.push(linked.get(m)); else if (units.some((x) => x.c && x.name === m)) own.push(m); else if (products.has(by[m] ?? m)) uses.add(by[m] ?? m); else if (missing[m]) { console.error(`${app}: ${m} is not there (${missing[m].why ?? 'nothing gives it'})`); process.exit(2); } }
+      for (const m of u.imports.keys()) { if (linked.has(m)) own.push(linked.get(m)); else if (units.some((x) => x.c && x.name === m)) own.push(m); else if ((by[m] ?? m) === 'Crypto') continue; /* `crypto` below: a package's, not the renderer's */ else if (products.has(by[m] ?? m)) uses.add(by[m] ?? m); else if (missing[m]) { console.error(`${app}: ${m} is not there (${missing[m].why ?? 'nothing gives it'})`); process.exit(2); } }
       if (u.app) {
         if (!main && !scene && !delegate) { console.error(`${app}: neither an App, nor a scene delegate, nor an app delegate`); process.exit(2); }
         // Made in the app's own module, where its types need no module's name (Weather has a type Weather).
@@ -252,7 +252,7 @@ async function shoot(work, app, out, taps) {
   mkdirSync(out, { recursive: true });
   const end = async (rc) => { await host.stop(); writeFileSync(join(out, 'log.txt'), host.log()); process.exit(rc); };
   let shot = 0, last = [];
-  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); const drag = /^\((drag|carry) (\d+),(\d+) (\d+),(\d+)\)$/.exec(text); if (drag) return { action: 'drag', path: drag.slice(2).map(Number), wait: drag[1] === 'carry' ? 1200 : undefined }; const finger = FINGER.exec(text); if (finger) return { action: 'finger', finger, text }; return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
+  for (let msg of [{ action: 'launch', activity: host.name, ...(process.env.MOTU_APP_DEVICE && { device: JSON.parse(process.env.MOTU_APP_DEVICE) }) }, ...taps.map((text) => { const [into, typed] = text.split(':='); const drag = /^\((drag|carry) (\d+),(\d+) (\d+),(\d+)\)$/.exec(text); if (drag) return { action: 'drag', path: drag.slice(2).map(Number), wait: drag[1] === 'carry' ? 1200 : 400 /* as AppShots holds it */ }; const finger = FINGER.exec(text); if (finger) return { action: 'finger', finger, text }; return text === '(swipe)' ? { action: 'swipe' } : text === '=\\n' ? { action: 'key', key: 'enter' } : text.startsWith('=') ? { action: 'text', text: text.slice(1) } : typed === undefined ? { action: 'tap', text } : { action: 'type', into, text: typed }; })]) {
     // `[n]`: the n-th control of the last screen, for one that says nothing.
     const nth = msg.action === 'tap' && /^\[(\d+)\]$/.exec(msg.text);
     if (nth) msg = { action: 'tap', node: last.filter((n) => n.clickable)[nth[1]]?.id };

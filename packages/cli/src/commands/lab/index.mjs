@@ -44,7 +44,7 @@ motu lab try (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [
 motu lab health (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--json]
 motu lab probe --spawn "<cmd>" [--tcp [--timeout <s>]] [--for <s>] [step…] [--json]
 motu lab console [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>)
-motu lab open [<evidence>] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--port <n>] [--tether <slug> [--minutes 60] [--repo <r>]]
+motu lab open [<evidence>…] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--port <n>] [--tether <slug> [--minutes 60] [--repo <r>]]
 
   --spawn "<cmd>"       start the product per run, protocol on its stdin/stdout (a fresh process each run)
   --spawn "<cmd>" --tcp  …protocol over TCP instead: the product owns its stdio (a game's terminal) and

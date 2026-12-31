@@ -15,6 +15,12 @@ export const LAB_HEADERS = {
   'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 
+/** On the computer the product runs on, the page may also show the product's own screen, served there too. */
+export const LAB_HEADERS_HERE = {
+  ...LAB_HEADERS,
+  'content-security-policy': `${LAB_HEADERS['content-security-policy']}; frame-src http://localhost:* http://127.0.0.1:*`,
+};
+
 /** The dock's own colours, from the tokens: the page has no stylesheet of motu's to load. */
 const VARS = `${motuRootVars()}\n${motuKitVars()}\n:root { color-scheme: light; --sand: ${MOTU_CHROME.sand}; --on-sand: ${MOTU_CHROME.onSand}; --abyss: ${MOTU_WATER.mock.abyss}; }`;
 

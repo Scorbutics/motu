@@ -54,6 +54,7 @@ the manifest is never a hand-kept list.
 | Ruby | `packages/lab/adapters/ruby/motu_lab.rb` (stdlib only) | `ENV['MOTU_LAB_ADAPTERS']` |
 | Python (3.9+) | `packages/lab/adapters/python/motu_lab.py` (stdlib only; a backend: `motu_lab_backend.py`) | `$MOTU_LAB_ADAPTERS/python` on `sys.path` |
 | Kotlin / JVM (Java too) | `packages/lab/adapters/kotlin/MotuLab.kt` | a source set at `$MOTU_LAB_ADAPTERS/kotlin` |
+| A web front end's screen | `packages/lab/adapters/web/motu_lab_screen.cjs` | `$MOTU_LAB_ADAPTERS/web`, see [the product's own screen](#the-products-own-screen) |
 
 motu sets `MOTU_LAB=1`, `MOTU_LAB_ADAPTERS` and the port variables when it starts the product, so a
 product loads the adapter of the motu driving it, never a copy of its own, and serves a lab only when
@@ -303,9 +304,44 @@ repair).
 | `motu lab health` | do the product's own addresses answer: 0 all do, 2 one does not, or it declares none |
 | `motu lab try … [step…]` | explore: `enter <state> [json]`, `fire <action> [json]`, `advance <n>`. After each step every fact is read and what moved is shown. Assertions stay yours to write. |
 | `motu lab check <evidence>` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product) |
-| `motu lab open [<evidence>]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay. What a step changed is lit, the state it starts from included, with the old value struck out; each step is kept, to look back at, run again or copy as a flow. `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
+| `motu lab open [<evidence>…]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay. What a step changed is lit, the state it starts from included, with the old value struck out; each step is kept, to look back at, run again or copy as a flow. *Replay* sails a flow from step to step, each judged as `lab check` judges it, and stops at the first that does not hold; *Step by step* waits after each for `›`, so the product can be looked at in between; *Pause* does so on the way. An action fired by hand leaves the flow. A fact whose value is an address has *Show here* and *In a window*: the product's own screen, [following each step](#the-products-own-screen). `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
 | `motu lab console [<evidence>]` | a session from the manifest: Tab completion, `watch` for pushed facts, `expect`, and `keep "<name>"`, which writes the flow into the evidence only when every step asserts something and all of it held |
 | `motu lab probe --spawn "<cmd>"` | what channels a product already has, read from its system calls (strace), for the survey before writing a lab |
+
+### The product's own screen
+
+*Show here* puts the address in the page, *In a window* beside it. After each step the page opens it again, so the
+real front end shows where the step left it. The page only sets states and clicks nothing in the product; which
+screen an address leads to is the product's to decide.
+
+Opening an address again loses its scroll, and flickers. `packages/lab/adapters/web` keeps both: a page of the
+product's own origin holds the screen in a frame, loads the next one unseen after a step, gives it the scroll of the
+last, and swaps them. From a Node server, in the lab's launch only (`NODE_OPTIONS=--require`):
+
+```js
+const { answerScreen, letFrame } = require(`${process.env.MOTU_LAB_ADAPTERS}/web/motu_lab_screen.cjs`);
+// for each request, before the application sees it
+if (req.url.startsWith('/__lab/screen')) return answerScreen(req, res, { at: '/orders/12', storage: { token } });
+letFrame(res); // lifts the refusal to be framed, for the pages of this computer
+```
+
+`at` is where the last step can be seen, `storage` what localStorage must hold to see it. Opened by hand, the same
+address goes straight to `at`. Another server serves `motu_lab_screen.js` in a page, and `{ at, storage }` at that same
+address when asked for `application/json`. What a person had opened in the screen (a dialog, a draft) does not outlive
+a step.
+
+Without it, or for a page that shows steps its own way, the lab's page says a step ended and waits 400 ms for an answer
+before it opens the address again:
+
+```js
+addEventListener('message', (e) => {
+  if (e.data?.motu !== 'lab-step') return;   // { motu: 'lab-step', address }
+  e.source.postMessage({ motu: 'lab-shown' }, e.origin);
+});
+```
+
+A product that refuses to be framed (`X-Frame-Options`, `frame-ancestors`) is said to on the page, and the window
+still works. Let the lab's launch lift that refusal, never the application. A tethered page has neither.
 
 `keep` and `motu lagoon try --keep` share one writer (`packages/cli/src/lib/evidence-writer.mjs`). It
 appends the flow at the end of the export it belongs to (`flows` for a lab, `scenarios` for a region)

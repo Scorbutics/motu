@@ -148,6 +148,12 @@ export function runLabFlows(opts: {
   budgetMs?: number;
   onFlow?: (flow: LabReport['flows'][number]) => void;
 }): Promise<LabReport>;
+/** One step of a flow, or its `enter`, on a connected client, judged as `runLabFlows` judges it. Throws `LabUnreachable`. */
+export function runLabStep(
+  client: LabClient,
+  step: LabStep & { enter?: LabFlow['enter'] },
+  opts?: { budgetMs?: number; timeoutMs?: number },
+): Promise<{ refused?: string; settleMs?: number; mismatches: Array<{ fact: string; expected: unknown; actual: unknown }> }>;
 export function formatReport(report: LabReport): string;
 
 /** A text matcher, case-insensitive: every clause must hold, and a fact that is not a string fails it. */

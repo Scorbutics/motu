@@ -53,8 +53,15 @@ instead of ``serve()``.
 from __future__ import annotations
 
 import inspect
+import os
 import re
+import shutil
+import signal
+import sys
+import tempfile
 import time
+import traceback
+from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
 from motu_lab import Lab, Params, Refuse, Settle
@@ -66,6 +73,20 @@ OUTCOMES = ("unreachable", "reply-lost", "404", "429", "500", "503")
 KILLED = "killed"
 
 MAX_DELIVERIES = 200
+
+_endings: List[Callable[[], Any]] = []
+
+
+def at_end(fn: Callable[[], Any]) -> None:
+    """Call ``fn`` when ``serve`` ends, however it ends: what motu started must leave nothing running, and no file."""
+    _endings.append(fn)
+
+
+def scratch() -> Path:
+    """A folder of this run's own, for its database and its files, removed at the end."""
+    folder = Path(tempfile.mkdtemp(prefix="motu-lab-run-"))
+    at_end(lambda: shutil.rmtree(folder, ignore_errors=True))
+    return folder
 
 
 def declared_calls(declaration: Dict[str, Any], operations: Optional[Iterable[str]] = None) -> List[str]:
@@ -175,12 +196,41 @@ class BackendLab:
         self.lab.fact(name, type_, lambda: None if self.env is None else read(self.env))
         return self
 
-    def serve(self) -> None:
-        """Listen, and handle requests on this thread until motu ends the process."""
-        self.listen()
-        while True:
-            self.frame()
-            time.sleep(0.002)
+    def serve(self, port: Optional[int] = None, first: Optional[Callable[[], Any]] = None) -> None:
+        """Listen, and handle requests on this thread until motu ends the process: the environment is then closed, and
+        what ``at_end`` was given is done. ``first()``: the environment it opens on, and goes back to on ``reset``, for a
+        product that must be up before any state is entered."""
+        def over(*_: Any) -> None:
+            for s in stops:  # one end only: a second signal would cut the closing short
+                signal.signal(s, signal.SIG_IGN)
+            raise SystemExit
+
+        def back(_ctx: Any = None) -> None:
+            self.close()
+            self.env = first()
+        stops, code = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP), 1
+        try:
+            for s in stops:
+                signal.signal(s, over)
+            if first:
+                self.lab.reset(back)
+                back()
+            self.listen(port)
+            signal.signal(signal.SIGTERM, over)  # `listen` set its own, which closes nothing
+            while True:
+                self.frame()
+                time.sleep(0.002)
+        except SystemExit:
+            code = 0
+        except BaseException:  # noqa: BLE001 — said, then ended like the rest
+            traceback.print_exc()
+        for ending in (self.close, *reversed(_endings)):
+            try:
+                ending()
+            except Exception:  # noqa: BLE001 — the others must still be done
+                traceback.print_exc()
+        sys.stderr.flush()
+        os._exit(code)  # a thread may still wait for a reply that never comes
 
     def listen(self, port: Optional[int] = None) -> "BackendLab":
         self.lab.listen(port)

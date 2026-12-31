@@ -42,6 +42,13 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
 .fact strong { overflow-wrap: anywhere; }
 .value { max-height: 260px; overflow: auto; }
 .value > * { display: block; width: fit-content; max-width: 100%; }
+.value .follows { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; } .follows button { min-height: 30px; padding: 2px 12px; font-size: 13px; }
+#screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); grid-auto-rows: minmax(300px, 1fr); gap: 14px; min-height: calc(100vh - 44px); }
+.screen { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.screen > .top > div { flex-basis: 120px; } .screen > .top h2 { font: 650 15px/1.4 var(--mono); letter-spacing: 0; }
+.glass { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.glass iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; } .glass p { padding: 16px; }
+body.wide #page { max-width: none; padding-top: 16px; }
 .value a { font: 600 13px/1.5 var(--mono); overflow-wrap: anywhere; }
 .value del { color: #665431; }
 .value mark { padding: 0 5px; margin-left: -5px; border-radius: 5px; background: var(--sand); color: var(--on-sand); } .value mark a { color: inherit; }
@@ -76,6 +83,7 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
 #buoys button { position: absolute; top: 22px; width: 26px; height: 26px; min-height: 0; margin-left: -13px; padding: 6px; border: 0; background: transparent; }
 #buoys button::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--sand); background: var(--motu-primary-deep); }
 #buoys button.past::before { background: var(--sand); }
+#buoys button:disabled { opacity: .55; }
 #buoys button.failed::before { border-color: #ff9d8f; }
 #boat { position: absolute; top: -2px; left: 0; margin-left: -17px; pointer-events: none; transition: left 260ms cubic-bezier(.34, 1.4, .5, 1); }
 @media (prefers-reduced-motion: reduce) { #boat { transition: none; } }
@@ -94,7 +102,9 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
 .name > code { font-weight: 700; }
 .name > .note { font-weight: 400; line-height: 1.4; }
 .verb label.inline { display: flex; align-items: center; gap: 8px; } .verb label.inline input[type=number] { width: 86px; padding-right: 2px; }
-.flow { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid var(--line); } .flow > div { flex: 1; min-width: 0; }
+.state { border-bottom: 1px solid var(--line); } .state .verb { border: 0; }
+.flows { margin: 0 0 10px 10px; border-left: 3px solid var(--sand); } .flows .flow:last-child { border: 0; }
+.flow { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid var(--line); } .flow > div { flex: 1; min-width: 0; } .flow > .ways { flex: none; display: grid; gap: 6px; }
 .picks { display: grid; gap: 6px; margin-bottom: 14px; }
 .picks button { justify-content: space-between; gap: 10px; border-radius: 8px; text-align: left; } .picks span:last-child { flex: none; font-weight: 500; }
 .door { display: grid; gap: 12px; }
@@ -107,10 +117,11 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
   body { display: flex; flex-direction: column; }
   #dock, #page { display: contents; }
   #bay { order: 1; } #tabs { order: 2; } #voyage { order: 3; } #lost, #waiting, #stray { order: 4; margin: 14px 16px 0; } #panel { order: 5; overflow: visible; flex: none; }
+  #screens { order: 5; padding: 18px 16px 0; grid-auto-rows: 80vh; min-height: 0; } #refused { order: 4; margin: 14px 16px 0; }
   #says { order: 5; padding: 18px 16px 32px; }
   #tabs [data-to=says] { display: inline-flex; }
   .fact, .group { grid-template-columns: minmax(0, 1fr); }
-  body[data-tab=says] #panel, body:not([data-tab=says]) #says { display: none; }
+  body[data-tab=says] #panel, body:not([data-tab=says]) :is(#says, #screens) { display: none; }
 }
 </style>
 <body data-tab="states">
@@ -118,6 +129,8 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
   <div class="notice" id="lost" role="status" hidden></div>
   <div class="notice waiting" id="waiting" role="status" hidden></div>
   <div class="notice" id="stray" role="status" hidden></div>
+  <div class="notice" id="refused" role="status" hidden></div>
+  <section id="screens" aria-label="The product's screens" hidden></section>
   <div id="says">
     <div class="top"><div><h2 id="title">Opening the lab…</h2><p class="note" id="moved"></p></div><button id="copy" type="button" hidden>Copy as a flow</button></div>
     <div id="facts"></div>
@@ -134,7 +147,7 @@ input::placeholder { font-size: 13px; color: var(--ink-muted); }
     <div class="helm" id="helm" hidden><button type="button" class="round" id="prev" aria-label="Previous step">‹</button><button type="button" class="sand" id="again">Run again</button><button type="button" class="round" id="next" aria-label="Next step">›</button></div>
   </section>
   <div id="panel">
-    <section data-tab="states"><h3>Start clean from a state</h3><div id="states"></div><div id="flows-box" hidden><h3>Saved flows, checked at every step</h3><div id="flows"></div></div></section>
+    <section data-tab="states"><h3 id="states-are"></h3><div id="states"></div></section>
     <section data-tab="actions" hidden><div id="actions"></div></section>
     <section data-tab="outside" hidden><div class="picks" id="picks"></div><div id="doors"></div><div id="release"></div></section>
   </div>
@@ -155,8 +168,10 @@ const ask = async (path, body) => {
 const KNOBS = ['fail', 'hold', 'release'];
 const KINDS = { mocked: 'a stand-in answers', replaced: 'real, not production\'s', off: 'nothing there', real: 'as in production' };
 const SHOWN = ['calls.received', 'held', 'faults.unmet'];
-/** `steps`: the voyage, each `{ step, label, before, after, error, said }`, the facts as text. `look`: the one shown, or null for the last. */
-let drawn = null, busy = false, steps = [], look = null, first = null, latest = {}, doors = [], settings = [], picked = null, chosen = false;
+/** `steps`: the voyage, each `{ step, label, before, after, error, said }`, the facts as text. `look`: the one shown, or null for the last.
+ *  `ahead`: what is left of the saved flow being replayed. `sailing`: it goes on by itself.
+ *  `screens`: the product's screens that follow the steps, see `follow`. */
+let drawn = null, busy = false, steps = [], ahead = [], sailing = false, screens = [], look = null, first = null, latest = {}, doors = [], settings = [], picked = null, chosen = false;
 
 const optional = (t) => (typeof t === 'string' && t.endsWith('?')) || (t && typeof t === 'object' && 'optional' in t);
 const json = (i) => {
@@ -225,13 +240,112 @@ function form(verb, name, params, text, { fixed = {}, title = name } = {}) {
   return row;
 }
 /** Of the computer the product runs on, seen from a page that may be open on another. */
-const away = (url) => UNTIL && /^https?:\/\/(localhost|127\.|\[::1\])/.test(url);
+const away = (url) => UNTIL && /^https?:\/\/(([\w-]+\.)*localhost|127\.|\[::1\])/.test(url);
 const link = (url, text) => {
   const a = el('a', '', text);
   a.href = url; a.target = '_blank'; a.rel = 'noopener';
   if (away(url)) a.title = `Opens on ${drawn.machine} only`;
   return a;
 };
+const hasAddress = (fact) => !!latest[fact] && !latest[fact].bad && address(latest[fact].text);
+const originOf = (fact) => new URL(latest[fact].text).origin;
+/** The product's own screens, in this page or in windows beside it, following the steps: a step sets the state, the
+ *  product shows it. One per address, so several clients of one product are seen at once. Each is
+ *  `{ fact, where: 'here' | 'window', origin, window }`, and in the page `{ pane, glass, frame, none }`.
+ *  No `noopener`, or a window could not be moved. */
+async function follow(fact, where) {
+  $('refused').hidden = true;
+  const s = { fact, where, origin: originOf(fact) }, n = screens.filter((x) => x.where === 'window').length;
+  if (where === 'window') {
+    s.window = window.open(latest[fact].text, 'motu-lab-beside ' + fact, `popup,left=${n * 60},width=${Math.min(1280, Math.round(screen.availWidth * .6))},height=${screen.availHeight}`);
+    if (!s.window) return refuse('This browser refused to open a window.');
+  } else {
+    // A refused frame looks like an empty one from here: whoever serves this page asks first.
+    const said = await ask('act', { frame: fact, from: location.origin }).catch((e) => ({ error: e.message }));
+    if (said.error) return refuse(`${fact} cannot be shown here: ${said.error}. A window can show it.`);
+    if (screens.some((x) => x.fact === fact && x.where === where)) return; // pressed twice
+  }
+  // A browser keeps one session per origin: a second client there would sign the first one out behind its back.
+  const rival = screens.find((x) => x.fact !== fact && x.origin === s.origin);
+  for (const x of screens.filter((x) => x === rival || x.fact === fact)) leave(x);
+  if (rival) refuse(`${fact} took the place of ${rival.fact}: both are at ${s.origin}, where a browser keeps one session.`);
+  screens.push(s);
+  if (where === 'here') {
+    hang(s);
+    if (screens.filter((x) => x.where === 'here').length === 1) { scrollTo(0, 0); if (document.body.clientWidth <= 900) tab('says'); }
+  }
+  drawFacts();
+}
+const refuse = (why) => { $('refused').textContent = why; $('refused').hidden = false; };
+function leave(s) {
+  screens = screens.filter((x) => x !== s);
+  if (s.where === 'window') s.window.close(); else { s.pane.remove(); arrange(); }
+  drawFacts();
+}
+/** Put a screen in the page, after those there: a frame moved in a page loads again. */
+function hang(s) {
+  const top = el('div', 'top'), name = el('div');
+  s.pane = el('section', 'screen'); s.glass = el('div', 'glass'); s.frame = el('iframe'); s.none = el('p', 'note', 'No address in this state.');
+  s.none.hidden = true;
+  s.frame.title = `${s.fact}, following each step`;
+  s.frame.allow = 'clipboard-write; fullscreen';
+  name.append(el('h2', '', s.fact));
+  top.append(name, ...[['In a window', () => follow(s.fact, 'window')], ['Close', () => leave(s)]].map(([says, does]) => {
+    const b = el('button', '', says);
+    b.type = 'button';
+    b.setAttribute('aria-label', `${says}: ${s.fact}`);
+    b.addEventListener('click', does);
+    return b;
+  }));
+  s.apart = top.children[1];
+  s.glass.append(s.none, s.frame);
+  s.pane.append(top, s.glass);
+  $('screens').append(s.pane);
+  s.window = s.frame.contentWindow;
+  s.frame.src = latest[s.fact].text;
+  new ResizeObserver(() => fit(s)).observe(s.glass);
+  arrange();
+}
+function arrange() {
+  const here = screens.filter((x) => x.where === 'here');
+  $('screens').hidden = !here.length;
+  document.body.classList.toggle('wide', here.length > 0);
+  here.forEach(fit);
+}
+/** The screen as a desktop shows it, made to fit: a product laid out for a phone is not what was asked for. Beside
+ *  another, a narrower desktop, or nothing on it could be read. */
+function fit({ glass, frame }) {
+  if (!glass.clientWidth) return;
+  const scale = Math.min(1, glass.clientWidth / ($('screens').children.length > 1 ? 1024 : 1280));
+  Object.assign(frame.style, { width: glass.clientWidth / scale + 'px', height: glass.clientHeight / scale + 'px', transform: `scale(${scale})` });
+}
+function showScreens() {
+  screens = screens.filter((x) => x.where === 'here' || !x.window.closed);
+  screens.forEach(showAgain);
+}
+/** A step ended. A product that listens shows it as it likes (its scroll kept, say) and answers; the address as it is
+ *  now, since entering a state may have changed it, is opened again for one that does not. */
+function showAgain(s) {
+  const there = hasAddress(s.fact), go = (to) => { if (s.where === 'here') s.frame.src = to; else s.window.location.href = to; };
+  if (s.where === 'here') { s.none.hidden = there; s.frame.hidden = s.apart.disabled = !there; }
+  // A client this state does not have: what it showed of another one would mislead.
+  if (!there) return go('about:blank');
+  const to = latest[s.fact].text;
+  s.origin = originOf(s.fact);
+  const again = setTimeout(() => {
+    removeEventListener('message', heard);
+    if (screens.includes(s)) go(to);
+  }, 400);
+  function heard(e) {
+    if (e.source !== s.window || e.origin !== s.origin || e.data?.motu !== 'lab-shown') return;
+    clearTimeout(again);
+    removeEventListener('message', heard);
+  }
+  addEventListener('message', heard);
+  // Refused by the browser while the window is elsewhere: then nothing answers, and the address is opened again.
+  s.window.postMessage({ motu: 'lab-step', address: to }, s.origin);
+}
+const address = (t) => /^https?:\/\/\S+$/.test(t);
 /** A declared call (`GET host/orders/{id}`) as a pattern on the real one. */
 const matches = (declared, real) => new RegExp('^' + declared.split(/\{\w+\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]+') + '$').test(real);
 /** A call as `faults.unmet` may name it (its pattern, as Python or JS writes one) or as it is declared. */
@@ -240,8 +354,7 @@ const same = (declared, call) => matches(declared, call) || plain(declared) === 
 /** What a call belongs to, as the product names it. */
 const partOf = (call) => doors.find((d) => same(d.call, call))?.name ?? call;
 
-const labelOf = ({ play, verb, name, params = {} }) => {
-  if (play !== undefined) return play;
+const labelOf = ({ verb, name, params = {} }) => {
   const told = Object.entries(params).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]);
   if (verb === 'enter') return ['Start from ' + name, ...told.map(([k, v]) => `${k} ${v}`)].join(', ');
   if (verb === 'fire' && params.call && name === 'fail') return `Break ${partOf(params.call)}${params.outcome ? ' with ' + params.outcome : ''}`;
@@ -259,40 +372,66 @@ async function act(step) {
   if (busy) return false;
   busy = true;
   const s = { step, label: labelOf(step), before: latest, after: null };
-  // Entering starts again; so does an action after a replay, whose steps are not this page's to copy.
-  if (step.verb === 'enter' || step.play !== undefined) steps = [];
+  // Entering starts again. A step of the flow being replayed is no longer ahead; any other leaves that flow.
+  if (step.verb === 'enter') steps = [];
+  ahead = step.flow === undefined ? [] : ahead.slice(1);
   steps.push(s);
   look = null;
   drawVoyage();
   try {
-    const said = await ask('act', step);
+    const said = await ask('act', step.flow === undefined ? step : { flow: step.flow, at: step.at });
     if (said.error) s.error = said.error;
-    else if (said.played) { s.said = said.played === 'held' ? 'It held.' : ''; if (said.played !== 'held') s.error = `${said.played === 'could-not-run' ? 'It could not run' : 'It did not hold'}: ${said.why.join('; ')}`; }
+    else if (step.flow !== undefined) s.said = step.last ? 'It held to the end.' : Object.keys(step.saved.expect ?? {}).length ? 'As expected.' : '';
   } catch (e) { s.error = e.message; }
   await refresh(true);
+  showScreens();
   busy = false;
-  if (step.verb === 'enter' && !s.error && document.body.dataset.tab === 'states') tab('actions');
+  if (step.verb === 'enter' && step.flow === undefined && !s.error && document.body.dataset.tab === 'states') tab('actions');
   drawVoyage();
   drawFacts();
   return !s.error;
 }
 
+/** A saved flow as steps of the voyage. `saved`: as its evidence writes it, to copy it whole. */
+const courseOf = (f) => [{ verb: 'enter', name: f.enter.state, params: f.enter.params ?? {}, saved: f.enter },
+  ...f.steps.map((s) => ({ ...(s.fire ? { verb: 'fire', name: s.fire.action, params: s.fire.params ?? {} } : s.advance !== undefined ? { verb: 'advance', params: { n: s.advance } } : { verb: 'check' }), saved: s }))]
+  .map((s, at, all) => ({ ...s, flow: f.name, at, last: at === all.length - 1 }));
+/** From its first step: to the end, or to stop after each. */
+function replay(f, all) {
+  if (busy) return;
+  steps = [];
+  ahead = courseOf(f);
+  sail(all);
+}
+async function sail(all) {
+  sailing = all;
+  while (ahead.length && await act(ahead[0]) && sailing);
+  sailing = false;
+  drawVoyage();
+}
+/** A step is left to play, and the one before it held. */
+const canSail = () => !busy && ahead.length > 0 && !steps.at(-1)?.error;
+
 function drawVoyage() {
-  const end = steps.length - 1, i = look ?? end, s = steps[i];
+  const end = steps.length - 1, i = look ?? end, s = steps[i], far = end + ahead.length, onwards = i >= end && canSail();
   const back = look !== null && look < end;
   document.querySelectorAll('[data-act]').forEach((b) => { b.disabled = busy; });
   $('prev').disabled = !(i > 0);
-  $('next').disabled = i >= end;
-  $('again').disabled = busy || !steps.some((x) => !x.error || x.step.play !== undefined);
+  $('next').disabled = i >= end && !onwards;
+  $('next').setAttribute('aria-label', onwards ? 'Play the next step' : 'Next step');
+  $('next').title = onwards ? 'Play the next step' : '';
+  $('again').textContent = sailing ? 'Pause' : ahead.length && !steps.at(-1)?.error ? 'Sail on' : 'Run again';
+  $('again').disabled = !sailing && (busy || !steps.some((x) => !x.error || x.step.flow !== undefined));
   $('copy').hidden = !copyable().length;
   $('sea').hidden = $('helm').hidden = !steps.length;
   $('copy').textContent = 'Copy as a flow';
-  $('boat').style.left = (end > 0 ? (i / end) * 100 : 0) + '%';
+  $('boat').style.left = (far > 0 ? (i / far) * 100 : 0) + '%';
   // Past a dozen they would touch: the arrows still reach every step.
-  $('buoys').replaceChildren(...(steps.length > 12 ? [] : steps).map((x, n) => {
+  $('buoys').replaceChildren(...(far > 11 ? [] : [...steps, ...ahead.map((step) => ({ step, label: labelOf(step) }))]).map((x, n) => {
     const b = el('button', [n <= i ? 'past' : '', x.error ? 'failed' : ''].join(' ').trim());
+    b.disabled = n > end;
     b.type = 'button';
-    b.style.left = (end > 0 ? (n / end) * 100 : 0) + '%';
+    b.style.left = (far > 0 ? (n / far) * 100 : 0) + '%';
     b.title = x.label;
     b.setAttribute('aria-label', `Step ${n + 1}: ${x.label}`);
     b.addEventListener('click', () => lookAt(n));
@@ -301,7 +440,7 @@ function drawVoyage() {
   document.querySelectorAll('#states .verb').forEach((b) => b.classList.toggle('now', steps[0]?.step.verb === 'enter' && !steps[0].error && steps[0].step.name === b.dataset.name));
   if (!s) return;
   const names = movedIn(s), running = busy && i === end;
-  $('where').textContent = `${back ? 'Looking back at step' : 'Step'} ${i + 1} of ${steps.length}`;
+  $('where').textContent = `${back ? 'Looking back at step' : 'Step'} ${i + 1} of ${far + 1}${s.step.flow === undefined ? '' : ' · ' + s.step.flow}`;
   $('step').textContent = s.label;
   $('said').className = s.error ? 'bad' : '';
   const text = running ? 'Under way…' : s.error ?? [s.said, s.step.verb === 'enter' && !names.length ? 'A clean start.' : s.step.name === 'hold' && s.step.params.call && !names.length ? 'Its next call will wait until you let it go.' : s.step.name === 'fail' && s.step.params.call && !names.length ? 'Its next call breaks.' : names.length ? `${names.length} changed: ${names.slice(0, 4).join(', ')}${names.length > 4 ? '…' : ''}` : 'Nothing changed.'].filter(Boolean).join(' ');
@@ -333,7 +472,6 @@ function draw(v) {
     about.append(name, el('div', 'note', note));
     if (row.querySelector('label')) row.classList.add('wide');
   };
-  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => verb(form('enter', name, d.params, 'Start'), name, d.note)));
 
   // Every call that can be seen or broken: those of a part of the world, then those only a knob names.
   const named = [...[m.actions.fail, m.actions.hold].flatMap((a) => (Array.isArray(a?.params?.call) ? a.params.call : [])), ...Object.values(m.actions).flatMap((a) => a.calls ?? [])];
@@ -376,17 +514,34 @@ function draw(v) {
   if (m.capabilities.includes('advance')) actions.push(verb(form('advance', undefined, { n: 'int' }, 'Advance', { title: 'advance' }), 'advance'));
   $('actions').replaceChildren(...(actions.length ? actions : [el('p', 'note', 'This product declares no action.')]));
 
-  $('flows-box').hidden = !v.flows.length;
-  $('flows').replaceChildren(...v.flows.map((f) => {
-    const box = el('div', 'flow'), b = el('button', 'sand', 'Replay'), about = el('div');
-    b.type = 'button';
-    b.dataset.act = '';
-    b.setAttribute('aria-label', 'Replay: ' + f.name);
-    b.addEventListener('click', () => act({ play: f.name }));
-    about.append(el('div', '', f.name), el('div', 'note', [f.enter.state, ...f.steps.map((s) => s.fire?.action ?? 'advance ' + s.advance)].join(' → ')));
-    box.append(about, b);
+  const flow = (f) => {
+    const box = el('div', 'flow'), about = el('div'), ways = el('div', 'ways');
+    ways.append(...[['Replay', 'sand', true], ['Step by step', '', false]].map(([says, cls, all]) => {
+      const b = el('button', cls, says);
+      b.type = 'button';
+      b.dataset.act = '';
+      b.setAttribute('aria-label', `${says}: ${f.name}`);
+      b.addEventListener('click', () => replay(f, all));
+      return b;
+    }));
+    about.append(el('div', '', f.name), el('div', 'note', f.steps.map((s) => s.fire?.action ?? (s.advance === undefined ? 'check' : 'advance ' + s.advance)).join(' → ')));
+    box.append(about, ways);
     return box;
-  }));
+  };
+  /** A state, and under it the saved flows that start from it. */
+  const start = (name, head) => {
+    const box = el('div', 'state'), its = v.flows.filter((f) => f.enter.state === name), flows = el('div', 'flows');
+    flows.setAttribute('role', 'group');
+    flows.setAttribute('aria-label', 'Flows from ' + name);
+    flows.append(...its.map(flow));
+    box.append(head, ...(its.length ? [flows] : []));
+    return box;
+  };
+  // A flow from a state the product no longer has is shown too: replaying it says so.
+  const gone = [...new Set(v.flows.map((f) => f.enter.state))].filter((name) => !Object.hasOwn(m.states, name));
+  $('states-are').textContent = v.flows.length ? 'Start clean from a state, or replay a flow from it, checked at every step' : 'Start clean from a state';
+  $('states').replaceChildren(...Object.entries(m.states).map(([name, d]) => start(name, verb(form('enter', name, d.params, 'Start'), name, d.note))),
+    ...gone.map((name) => { const row = el('div', 'row'); row.append(el('code', 'name', name)); return start(name, verb(row, name, 'The product no longer declares this state')); }));
 
   $('world-box').hidden = !world.length;
   $('world').replaceChildren(...Object.entries(KINDS).filter(([is]) => world.some(([, w]) => w.is === is)).map(([is, means]) => {
@@ -453,7 +608,7 @@ function linesOf(text, old) {
   for (const t of text.split('\n')) { const at = left.indexOf(t); kept.push([t, old !== undefined && at < 0]); if (at >= 0) left.splice(at, 1); }
   return [...left.map((t) => el('del', 'mono', t)), ...kept.map(([t, anew]) => {
     const e = el(anew ? 'mark' : 'span', 'mono');
-    e.append(/^https?:\/\/\S+$/.test(t) ? link(t, t + ' ↗') : t);
+    e.append(address(t) ? link(t, t + ' ↗') : t);
     return e;
   })];
 }
@@ -462,7 +617,8 @@ let shown = '';
 function drawFacts() {
   const i = look ?? steps.length - 1, s = steps[i], facts = s?.after ?? latest, old = beforeOf(s) ?? {}, moved = movedIn(s, facts);
   // Unchanged facts keep their row, so a value being selected is not taken from under the pointer.
-  const now = JSON.stringify([look, facts, moved.map((n) => [n, old[n].text])]);
+  screens = screens.filter((x) => x.where === 'here' || !x.window.closed);
+  const now = JSON.stringify([look, screens.map((x) => [x.fact, x.where, x.origin]), facts, moved.map((n) => [n, old[n].text])]);
   if (!drawn || now === shown) return;
   shown = now;
   $('title').textContent = look === null ? `What ${drawn.manifest.product} says now` : `What it said after step ${i + 1}`;
@@ -474,6 +630,20 @@ function drawFacts() {
     title.append(el('strong', '', name));
     if (lit) title.append(el('span', 'chip', 'changed'));
     value.append(...linesOf(text, lit ? old[name].text : undefined));
+    if (!bad && address(text) && !away(text) && hasAddress(name)) {
+      const on = screens.find((x) => x.fact === name), ways = el('div', 'follows');
+      ways.append(...(on ? [['Stop following']] : [['Show here', 'here'], ['In a window', 'window']]).map(([says, where]) => {
+        const b = el('button', '', says);
+        b.type = 'button';
+        b.setAttribute('aria-label', `${says}: ${name}`);
+        // Smaller than a third of the page, a screen says nothing.
+        b.disabled = where === 'here' && screens.filter((x) => x.where === 'here' && x.origin !== originOf(name)).length >= 3;
+        if (b.disabled) b.title = 'Three screens at most: close one first';
+        b.addEventListener('click', () => (where ? follow(name, where) : leave(on)));
+        return b;
+      }), el('span', 'note', on ? 'It shows each step' : 'and follow each step'));
+      value.append(ways);
+    }
     if (!bad && away(text)) value.append(el('span', 'note', `opens on ${drawn.machine} only`));
     row.append(title, value);
     return row;
@@ -518,17 +688,21 @@ const copyable = () => (steps[0]?.step.verb === 'enter' && !steps[0].error ? ste
 $('copy').addEventListener('click', async () => {
   const [enter, ...rest] = copyable();
   const one = (s) => (s.verb === 'advance' ? { advance: s.params.n ?? 1 } : { fire: { action: s.name, params: s.params } });
-  const flow = { enter: { state: enter.name, params: enter.params }, steps: rest.map((s) => ({ ...one(s), expect: {} })) };
+  const flow = { enter: { state: enter.name, params: enter.params }, steps: rest.map((s) => ({ expect: {}, ...(s.saved ?? one(s)) })) };
   try {
     await navigator.clipboard.writeText(`'name this flow': ${JSON.stringify(flow, null, 2)},\n`);
-    $('copy').textContent = 'Copied: now fill each `expect`';
+    $('copy').textContent = rest.every((s) => s.saved) ? 'Copied' : 'Copied: now fill each `expect`';
   } catch { $('copy').textContent = 'This browser refused the copy'; }
 });
 $('again').addEventListener('click', async () => {
-  for (const s of steps.filter((x) => !x.error || x.step.play !== undefined).map((x) => x.step)) if (!(await act(s))) break;
+  if (sailing) { sailing = false; return drawVoyage(); }
+  if (canSail()) return sail(true);
+  const flow = steps.every((x) => x.step.flow !== undefined) && drawn.flows.find((f) => f.name === steps[0].step.flow);
+  if (flow) return replay(flow, true);
+  for (const s of steps.filter((x) => !x.error).map((x) => x.step)) if (!(await act(s))) break;
 });
 $('prev').addEventListener('click', () => lookAt((look ?? steps.length - 1) - 1));
-$('next').addEventListener('click', () => lookAt((look ?? steps.length - 1) + 1));
+$('next').addEventListener('click', () => { if ((look ?? steps.length - 1) < steps.length - 1) lookAt((look ?? 0) + 1); else if (canSail()) sail(false); });
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tab(b.dataset.to); });
 tab('states');
 drawVoyage();

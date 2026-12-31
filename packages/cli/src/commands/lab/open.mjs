@@ -8,18 +8,37 @@
 // WITHOUT IT, A TETHERED LAGOON THAT STAYS HOME. It shows what runs on this computer and can change it, so it listens on
 // the loopback only, answers to this computer's own names only (a site that points its name at 127.0.0.1 gets
 // nothing), and acts only for the page it served (each start has a secret, sent with every request).
-import { createServer } from 'node:http';
+import { lookup } from 'node:dns';
+import { createServer, get } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { hostname } from 'node:os';
 import { basename, resolve } from 'node:path';
-import { LAB_HEADERS, labPage } from '@motujs/chrome/lab';
-import { checkHealth, flowList, plainManifest, runLabFlows, LabRefusal, LabUnreachable } from '@motujs/lab';
+import { LAB_HEADERS_HERE, labPage } from '@motujs/chrome/lab';
+import { checkFlows, checkHealth, flowList, has, plainManifest, runLabFlows, runLabStep, whyDown, LabRefusal, LabUnreachable } from '@motujs/lab';
 import { color } from '../../lib/util.mjs';
 import { openTether, tetherTarget } from '../lagoon-tether.mjs';
 
 /** A step may wait for the product's own work (`settle`): its own deadline ends it, not this one. */
 const STEP_MS = 600_000;
 const ACTS = new Set(['enter', 'fire', 'advance', 'reset']);
+
+/** Why a browser would refuse to show `url` in a page of `from`, or null. */
+export async function whyNotFramed(url, from, hops = 5) {
+  if (!/^http:\/\/(([\w-]+\.)*localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) return 'only an address of this computer can be';
+  // A browser takes every name under localhost for this computer; not every system's resolver does.
+  const res = await new Promise((done, fail) => get(url, { agent: false, signal: AbortSignal.timeout(20_000), lookup: (_name, o, cb) => lookup('localhost', o, cb) }, done).on('error', fail));
+  const { statusCode, headers } = res;
+  res.on('error', () => {}).destroy();
+  if (statusCode >= 300 && statusCode < 400 && headers.location) return hops ? whyNotFramed(new URL(headers.location, url).href, from, hops - 1) : 'its address only redirects';
+  const allowed = headers['content-security-policy']?.match(/(?:^|[;,])\s*frame-ancestors\s+([^;,]*)/i)?.[1].trim().split(/\s+/);
+  // Where a policy names the ancestors, a browser ignores the older header.
+  if (allowed) {
+    const ours = (a) => a === '*' || a === from || a === from.replace(/:\d+$/, ':*') || a === 'http:' || (a === "'self'" && from === new URL(url).origin);
+    return allowed.some(ours) ? null : `the product refuses it (frame-ancestors ${allowed.join(' ')})`;
+  }
+  const old = headers['x-frame-options'];
+  return old ? `the product refuses it (X-Frame-Options: ${old})` : null;
+}
 
 /** The product's end, opened when first needed and again after it went away. */
 function connection(open) {
@@ -68,8 +87,42 @@ export async function serveLab({ open, flows = {}, port = 0 }) {
     return { machine: hostname(), manifest: plainManifest(manifest), flows: list.map((f) => ({ name: f.name, enter: f.enter, steps: f.steps ?? [] })), facts, health };
   }
 
-  async function act(step) {
+  /** One step of a saved flow, judged as `lab check` judges it. `at`: 0 enters its state, n is its nth step. */
+  async function sail({ flow: name, at }) {
     const client = await lab.get();
+    const flow = list.find((f) => f.name === name);
+    if (!flow) return { error: `no flow is named "${name}"` };
+    const step = at === 0 ? { enter: flow.enter } : flow.steps?.[at - 1];
+    if (!step) return { error: `"${name}" has no step ${at}` };
+    if (at === 0) {
+      const wrong = checkFlows([flow], client.manifest).filter((f) => f.level === 'error');
+      if (wrong.length) return { error: `It does not match what the product declares: ${wrong.map((f) => f.message).join('; ')}` };
+      if (flow.steps?.some((s) => s.advance !== undefined) && !has(client.manifest, 'advance')) return { error: 'It could not run: it advances, and the product declares no `advance` capability' };
+      const down = await whyDown(client.manifest);
+      if (down) return { error: `It could not run: the product is ${down}` };
+    }
+    const { refused, mismatches } = await runLabStep(client, step, { budgetMs: 5000, timeoutMs: STEP_MS });
+    if (refused === undefined && !mismatches.length) return { held: true };
+    // What stopped it may be an address of the product's that no longer answers: that decides nothing.
+    const down = await whyDown(client.manifest);
+    if (down) return { error: `It could not run: the product is ${down}` };
+    return { error: `It did not hold: ${refused !== undefined ? `the product refused: ${refused}` : mismatches.map((m) => `${m.fact} is ${JSON.stringify(m.actual)}, expected ${JSON.stringify(m.expected)}`).join('; ')}` };
+  }
+
+  async function act(step) {
+    if (step.flow !== undefined) return sail(step);
+    const client = await lab.get();
+    if (step.frame !== undefined) {
+      if (!Object.hasOwn(client.manifest.facts, step.frame)) return { error: 'the product reports no such fact' };
+      try {
+        const why = await whyNotFramed(String(await client.read(step.frame)), String(step.from));
+        return why ? { error: why } : { ok: true };
+      } catch (e) {
+        if (e instanceof LabUnreachable) throw e;
+        return { error: 'its address does not answer' };
+      }
+    }
+    // A whole flow in one request: a tethered page may be the lagoon host's, older than this command.
     if (step.play !== undefined) {
       const flow = list.find((f) => f.name === step.play);
       if (!flow) return { error: `no flow is named "${step.play}"` };
@@ -97,7 +150,7 @@ export async function serveLab({ open, flows = {}, port = 0 }) {
     }
   }
 
-  const say = (res, status, type, body) => { res.writeHead(status, { 'content-type': type, ...LAB_HEADERS }); res.end(body); };
+  const say = (res, status, type, body) => { res.writeHead(status, { 'content-type': type, ...LAB_HEADERS_HERE }); res.end(body); };
   const server = createServer((req, res) => {
     const json = (status, body) => say(res, status, 'application/json', JSON.stringify(body));
     if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? '')) return json(403, { error: 'this page is for the computer it runs on' });
@@ -132,21 +185,31 @@ export async function serveLab({ open, flows = {}, port = 0 }) {
   };
 }
 
+/** The flows of several evidence files as one list. The page replays a flow by its name, so two may not share one. */
+export function oneList(read) {
+  const from = new Map();
+  return read.flatMap(({ file, flows }) => flowList(flows).map((f) => {
+    if (from.has(f.name)) throw new Error(`two flows are named "${f.name}": in ${basename(from.get(f.name))} and in ${basename(file)}`);
+    from.set(f.name, file);
+    return f;
+  }));
+}
+
 /** Exit code: 0 it was stopped here, 2 it could not start. */
 export async function openCommand(argv, { opener, readLabEvidence, usage }) {
   const how = opener(argv);
   if (!how) { console.log(usage); return 2; }
   const port = Number(argv.port ?? 0);
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`--port wants a port number, got "${argv.port}"`);
-  const file = argv._[0] && resolve(argv._[0]);
-  const flows = file ? await readLabEvidence(file) : {};
+  const files = argv._.map((f) => resolve(f));
+  const flows = oneList(await Promise.all(files.map(async (file) => ({ file, flows: await readLabEvidence(file) }))));
   const target = argv.tether === undefined ? null : tetherTarget(argv, { slug: argv.tether, root: process.cwd() });
   if (target?.error) { console.error(color.red(`✗ ${target.error}`)); return target.code; }
   const first = await how.open(); // a wrong address is said here, not on the page
   let given = first;
   const page = await serveLab({ flows, port, open: async () => { const c = given ?? (await how.open()); given = null; return c; } });
   console.log(`${color.green('✓')} ${color.bold('the lab is open')} at ${page.url}`);
-  console.log(color.dim(`  this computer only${file ? `, with the flows of ${basename(file)}` : ''}; Ctrl-C closes the page, not the product`));
+  console.log(color.dim(`  this computer only${files.length ? `, with the flows of ${files.map((f) => basename(f)).join(' and ')}` : ''}; Ctrl-C closes the page, not the product`));
   const stopped = new Promise((r) => { for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, r); });
   let tether = null;
   if (target) {

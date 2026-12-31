@@ -52,8 +52,9 @@ the manifest is never a hand-kept list.
 |---|---|---|
 | JS | `createLab` in `@motujs/lab` | the package, or `$MOTU_LAB_ADAPTERS/js/motu_lab.mjs` |
 | Ruby | `packages/lab/adapters/ruby/motu_lab.rb` (stdlib only) | `ENV['MOTU_LAB_ADAPTERS']` |
-| Python (3.9+) | `packages/lab/adapters/python/motu_lab.py` (stdlib only; a backend: `motu_lab_backend.py`) | `$MOTU_LAB_ADAPTERS/python` on `sys.path` |
+| Python (3.9+) | `packages/lab/adapters/python/motu_lab.py` (stdlib only; a backend: `motu_lab_backend.py`, [and what surrounds it](#in-python-what-surrounds-the-product)) | `$MOTU_LAB_ADAPTERS/python` on `sys.path` |
 | Kotlin / JVM (Java too) | `packages/lab/adapters/kotlin/MotuLab.kt` | a source set at `$MOTU_LAB_ADAPTERS/kotlin` |
+| A web front end's screen | `packages/lab/adapters/web/motu_lab_screen.cjs` | `$MOTU_LAB_ADAPTERS/web`, see [the product's own screen](#the-products-own-screen) |
 
 motu sets `MOTU_LAB=1`, `MOTU_LAB_ADAPTERS` and the port variables when it starts the product, so a
 product loads the adapter of the motu driving it, never a copy of its own, and serves a lab only when
@@ -156,6 +157,40 @@ roll back. Offer it when work outlives its request: that is what a redeploy does
 driving the event loop the run lives in, keep a reference to it so nothing is finalised, and close its
 database connections.
 
+### In Python, what surrounds the product
+
+`BackendLab` asks for an environment; most of one is the same from product to product, and is beside it in
+`$MOTU_LAB_ADAPTERS/python`. The product keeps its states, its actions, its facts and what third parties answer.
+
+| Module | What it gives | Beyond the standard library |
+|---|---|---|
+| `motu_lab_outside` | `Outside({call: fn(body)})`: every httpx request answered by the lab, broken, held or slowed as asked. `serve` puts it at a loopback address, for a product in processes of its own | httpx, starlette (the product's) |
+| `motu_lab_asgi` | `AsgiEnvironment`: a FastAPI or Starlette application kept in the lab's process. Background tasks wait for `deliver`, a wait moves the clock at once, `killed` really stops halfway | time-machine |
+| `motu_lab_served` | `Served` and `Server`: the product in its own processes, stopped dead and started again. `Pulse` times what someone else waits for meanwhile, and the memory taken | |
+| `motu_lab_sql` | `fresh_database`: a SQLite file at the migrations' head for each state, migrated once. `connections`: what a dead process lets go of | SQLAlchemy, Alembic (the product's) |
+
+```python
+class Shop(AsgiEnvironment):
+    cut = staticmethod(connections(engine))
+    def __init__(self):
+        fresh_database(engine, BASE, BACKEND / "alembic")
+        super().__init__(app, Outside({"POST pay.test/charges": lambda body: {"id": "ch_1"}}), at=NOON)
+    def revived(self):          # what the product does when it starts again after `killed`
+        recover_orders()
+```
+
+For a product in its own processes, start each through the relay, from the product's folder: no request of its leaves
+this computer, and the lab knows when its background tasks are over.
+
+```python
+Server([sys.executable, f"{ADAPTERS}/python/motu_lab_outside.py", "uvicorn", "main:app", "--port", "8001"], BACKEND,
+       {"MOTU_LAB_OUTSIDE": serve(lambda: current.outside)}, url="http://127.0.0.1:8001/health")
+```
+
+`motu_lab_backend.scratch()` is a folder for this run, `at_end(fn)` what to do when the lab stops; `serve(first=fn)` opens
+on an environment, for a product that must be up before any state is entered. The same store under both, with one evidence:
+`packages/lab/test/fixtures/store`.
+
 ### The sweep
 
 `faultSweep` writes one flow per declared call and outcome: break exactly that, run the same steps, expect
@@ -173,8 +208,8 @@ export const flows = ({ faultSweep, declaredCalls }) => faultSweep({
 ```
 
 Each flow also expects `faults.unmet: []`, so a call the scenario never makes fails until it is skipped
-with a reason. `known` pins an unfixed defect to what really happens; fixing it breaks the flow. Run a
-sweep with `--no-mutate`: it already varies the input.
+with a reason. `known` pins an unfixed defect to what really happens; fixing it breaks the flow. In a sweep's
+file, `export const mutate = false`: it already varies the input.
 
 It breaks the FIRST call that matches. When a scenario makes the same call several times, `after: [0, 4]` also
 breaks the fifth (`after: { 'POST …': [0, 4] }` for that call only), in a lab that declares `after`. A
@@ -268,6 +303,10 @@ export const flows = {
 ignoring case. `flows` may be a function: see [the sweep](#the-sweep). Give either one string or a list: `$contains` needs every item in the list, and
 `$notContains` needs none of them. `defineLabFlows` (from `@motujs/lab`) types the module.
 
+A flow may also say `show: ['queue.waits']`, facts the report prints with the verdict and judges nothing on, such as
+measures; and `needs: ['ORDERS_DIR']`, environment variables without which it could not run (exit 2), never failed.
+A file whose flows take minutes, or already vary their input, exports `mutate = false`.
+
 The evidence is checked against the manifest **statically** first. motu caches the last `describe`
 beside the evidence as `<name>.manifest.generated.json`, so `motu lab check … --static` runs with no
 product. Commit it beside the evidence: it is what the static check reads. A name the product no longer declares, or a parameter of the wrong type, is exit 1 before
@@ -302,10 +341,55 @@ repair).
 | `motu lab describe` | the manifest, what is real, and whether its addresses answer; `--write <evidence>` refreshes the cached copy |
 | `motu lab health` | do the product's own addresses answer: 0 all do, 2 one does not, or it declares none |
 | `motu lab try … [step…]` | explore: `enter <state> [json]`, `fire <action> [json]`, `advance <n>`. After each step every fact is read and what moved is shown. Assertions stay yours to write. |
-| `motu lab check <evidence>` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product) |
-| `motu lab open [<evidence>]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay. What a step changed is lit, the state it starts from included, with the old value struck out; each step is kept, to look back at, run again or copy as a flow. `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
+| `motu lab check <evidence>…` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product). `--only a,b`: the flows whose name starts with one of these. `--jobs n`: n products side by side, with `--spawn`. `--output file`: what the product prints, with `--tcp` |
+| `motu lab open [<evidence>…]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay, each under the state it starts from. What a step changed is lit, the state it starts from included, with the old value struck out; each step is kept, to look back at, run again or copy as a flow. *Replay* sails a flow from step to step, each judged as `lab check` judges it, and stops at the first that does not hold; *Step by step* waits after each for `›`, so the product can be looked at in between; *Pause* does so on the way. An action fired by hand leaves the flow. A fact whose value is an address has *Show here* and *In a window*: the product's own screen, [following each step](#the-products-own-screen). `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
 | `motu lab console [<evidence>]` | a session from the manifest: Tab completion, `watch` for pushed facts, `expect`, and `keep "<name>"`, which writes the flow into the evidence only when every step asserts something and all of it held |
 | `motu lab probe --spawn "<cmd>"` | what channels a product already has, read from its system calls (strace), for the survey before writing a lab |
+
+### The product's own screen
+
+*Show here* puts the address in the page, *In a window* beside it. After each step the page opens it again, so the
+real front end shows where the step left it. The page only sets states and clicks nothing in the product; which
+screen an address leads to is the product's to decide.
+
+Opening an address again loses its scroll, and flickers. `packages/lab/adapters/web` keeps both: a page of the
+product's own origin holds the screen in a frame, loads the next one unseen after a step, gives it the scroll of the
+last, and swaps them. From a Node server, in the lab's launch only (`NODE_OPTIONS=--require`):
+
+```js
+const { answerScreen, letFrame } = require(`${process.env.MOTU_LAB_ADAPTERS}/web/motu_lab_screen.cjs`);
+// for each request, before the application sees it
+if (req.url.startsWith('/__lab/screen')) return answerScreen(req, res, { at: '/orders/12', storage: { token } });
+letFrame(res); // lifts the refusal to be framed, for the pages of this computer
+```
+
+When the lab is another process, a launch needs no code in the product: with `MOTU_LAB_SCREEN=<address>` set, the same file
+serves `/__lab/<name>` by itself, from what `<address><name>` answers (`{ at, storage }`, or 404 for a client the state does
+not have). `motu_lab_outside.serve(current, pages)` is such an address.
+
+`at` is where the last step can be seen, `storage` what localStorage must hold to see it. Opened by hand, the same
+address goes straight to `at`. Another server serves `motu_lab_screen.js` in a page, and `{ at, storage }` at that same
+address when asked for `application/json`. What a person had opened in the screen (a dialog, a draft) does not outlive
+a step.
+
+**Several clients.** Report one address per client, each a fact of its own: the page shows up to three side by side, more in
+windows, all of them following the same steps. A browser keeps one session per origin, so give each client its own name
+under `localhost` (`http://client-2.localhost:3000/…`), which Chrome, Edge and Firefox take for this computer without any
+setting; the product's API must accept those origins, in the lab's launch only. Two facts at the same origin take each
+other's place, and the page says so. A client the state does not have is `null`: its screen says so until it is back.
+
+Without the adapter, or for a page that shows steps its own way, the lab's page says a step ended and waits 400 ms for an answer
+before it opens the address again:
+
+```js
+addEventListener('message', (e) => {
+  if (e.data?.motu !== 'lab-step') return;   // { motu: 'lab-step', address }
+  e.source.postMessage({ motu: 'lab-shown' }, e.origin);
+});
+```
+
+A product that refuses to be framed (`X-Frame-Options`, `frame-ancestors`) is said to on the page, and the window
+still works. Let the lab's launch lift that refusal, never the application. A tethered page has neither.
 
 `keep` and `motu lagoon try --keep` share one writer (`packages/cli/src/lib/evidence-writer.mjs`). It
 appends the flow at the end of the export it belongs to (`flows` for a lab, `scenarios` for a region)

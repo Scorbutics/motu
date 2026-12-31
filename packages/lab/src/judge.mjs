@@ -17,6 +17,34 @@ import { whyDown } from './health.mjs';
 import { mutants } from './types.mjs';
 import { judgeExpect, mutantOutcome, mutationVerdict } from './verdict.mjs';
 
+/**
+ * ONE STEP of a flow on a connected client, judged. `runLabFlows` and the lab's page both go through it, so a
+ * flow watched step by step cannot hold where `lab check` fails it.
+ *
+ * @param {import('./client.mjs').LabClient} client
+ * @param {object} step  `{ enter: { state, params } }`, or a flow's step: `{ fire, advance, expect }`
+ * @returns {Promise<{ refused?: string, settleMs?: number, mismatches: Array }>}  `refused`: the product's own words
+ * @throws {LabUnreachable} the wire gave out: that decides nothing
+ */
+export async function runLabStep(client, step, { budgetMs = 2000, timeoutMs } = {}) {
+  const wait = timeoutMs === undefined ? [] : [{ timeoutMs }];
+  try {
+    if (step.enter) await client.enter(step.enter.state, step.enter.params ?? {}, ...wait);
+    if (step.fire) await client.fire(step.fire.action, step.fire.params ?? {}, ...wait);
+    if (step.advance !== undefined) await client.advance(step.advance, ...wait);
+  } catch (e) {
+    if (e instanceof LabRefusal) return { refused: e.message, mismatches: [] };
+    throw e;
+  }
+  const started = Date.now();
+  const readFacts = async (names) => {
+    const out = {};
+    for (const n of names) out[n] = await client.read(n);
+    return out;
+  };
+  const { mismatches } = await judgeExpect({ readFacts, phases: [step.expect ?? {}], budgetMs });
+  return { settleMs: Date.now() - started, mismatches };
+}
 
 /**
  * @param {object} o
@@ -87,6 +115,7 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
       if (down) Object.assign(real, { status: 'could-not-run', error: `during the flow, the product stopped answering — ${down}` });
     }
     const result = { name: flow.name, ...real };
+    if (flow.show && real.status !== 'could-not-run') result.shown = await readAll(flow.show).catch(() => undefined);
     if (mutate && real.status === 'held') result.mutation = await mutateFlow(flow, real);
     report.flows.push(result);
     onFlow?.(result);
@@ -101,9 +130,9 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
   else if (!report.flows.length) { report.exit = 1; report.error = 'no flows — a check that examined nothing has not passed'; }
   return report;
 
-  async function readAll() {
+  async function readAll(names = Object.keys(manifest.facts)) {
     const out = {};
-    for (const fact of Object.keys(manifest.facts)) {
+    for (const fact of names) {
       try { out[fact] = await client.read(fact); } catch (e) { if (e instanceof LabUnreachable) throw e; out[fact] = { error: e.message }; }
     }
     return out;
@@ -116,31 +145,20 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
       const why = await start();
       if (why) return { status: 'could-not-run', error: why, steps: [], started: false };
       const enterParams = params ?? flow.enter.params ?? {};
-      try {
-        await client.enter(flow.enter.state, enterParams);
-      } catch (e) {
-        if (e instanceof LabRefusal) return { status: 'failed', refused: true, error: `the product refused to enter "${flow.enter.state}" ${JSON.stringify(enterParams)}: ${e.message}`, steps: [] };
-        throw e;
-      }
+      const entered = await runLabStep(client, { enter: { state: flow.enter.state, params: enterParams } });
+      if (entered.refused !== undefined) return { status: 'failed', refused: true, error: `the product refused to enter "${flow.enter.state}" ${JSON.stringify(enterParams)}: ${entered.refused}`, steps: [] };
       if (tracing) out.entered = await readAll();
       for (const [i, step] of runSteps.entries()) {
         const record = { step: i + 1 };
-        try {
-          if (step.fire) await client.fire(step.fire.action, step.fire.params ?? {});
-          if (step.advance !== undefined) await client.advance(step.advance);
-        } catch (e) {
-          if (e instanceof LabRefusal) {
-            out.status = 'failed';
-            out.refused = true;
-            record.error = `the product refused: ${e.message}`;
-            out.steps.push(record);
-            return out;
-          }
-          throw e;
+        const { refused, settleMs, mismatches } = await runLabStep(client, step, { budgetMs: budget });
+        if (refused !== undefined) {
+          out.status = 'failed';
+          out.refused = true;
+          record.error = `the product refused: ${refused}`;
+          out.steps.push(record);
+          return out;
         }
-        const started = Date.now();
-        const { mismatches } = await judgeExpect({ readFacts, phases: [step.expect ?? {}], budgetMs: budget });
-        record.settleMs = Date.now() - started;
+        record.settleMs = settleMs;
         record.mismatches = mismatches;
         if (tracing) record.facts = await readAll();
         out.steps.push(record);
@@ -151,12 +169,6 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
       if (e instanceof LabUnreachable) return { status: 'could-not-run', error: e.message, steps: out.steps };
       return { status: 'failed', error: `the runner met: ${e.message}`, steps: out.steps };
     }
-  }
-
-  async function readFacts(names) {
-    const out = {};
-    for (const n of names) out[n] = await client.read(n);
-    return out;
   }
 
   // One mutant per leaf of the enter params and of each step's fire params. The question per leaf:
@@ -210,6 +222,41 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
   }
 }
 
+/**
+ * The same, several flows at a time: `jobs` products side by side, each taking the next flow when it is done with one.
+ * For products that are started (`restartable`): two flows on one would move each other's state.
+ */
+export async function runLabFlowsBeside({ jobs = 1, open, flows, onFlow = null, ...rest }) {
+  const list = flowList(flows);
+  if (jobs <= 1 || list.length <= 1) return runLabFlows({ open, restartable: true, flows, onFlow, ...rest });
+  const reports = new Array(list.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(jobs, list.length) }, async () => {
+    let client = null, used = false;
+    const drop = () => { client?.close(); client = null; used = false; };
+    while (next < list.length) {
+      const i = next++;
+      const report = reports[i] = await runLabFlows({
+        ...rest, onFlow, flows: [list[i]], restartable: true, fresh: !used,
+        // Kept from one flow to the next: starting a product may be most of what a flow costs.
+        open: async () => {
+          if (used && (!client || client.closed || !has(client.manifest, 'reset'))) drop();
+          if (!client) { client = await open(); await client.describe(); }
+          used = true;
+          return new Proxy(client, { get: (c, k) => (k === 'close' ? () => {} : typeof c[k] === 'function' ? c[k].bind(c) : c[k]) });
+        },
+      });
+      if (report.exit === 2) drop(); // whatever stopped it is not the next flow's to meet
+    }
+    drop();
+  }));
+  const exits = reports.map((r) => r.exit);
+  return {
+    exit: exits.includes(1) ? 1 : exits.includes(2) ? 2 : 0, manifest: reports.find((r) => r.manifest)?.manifest ?? null,
+    static: reports.flatMap((r) => r.static), flows: reports.flatMap((r, i) => (r.flows.length ? r.flows : [{ name: list[i].name, status: 'could-not-run', error: r.error, steps: [] }])),
+  };
+}
+
 /** A report as lines a person reads. */
 export function formatReport(report) {
   const lines = [];
@@ -223,6 +270,7 @@ export function formatReport(report) {
       if (s.error) lines.push(`    step ${s.step}: ${s.error}`);
       for (const m of s.mismatches ?? []) lines.push(`    step ${s.step}: ${m.fact} is ${JSON.stringify(m.actual)}, expected ${JSON.stringify(m.expected)}`);
     }
+    for (const [fact, value] of Object.entries(f.shown ?? {})) lines.push(`    ${fact} = ${JSON.stringify(value)}`);
     const mu = f.mutation;
     if (mu) {
       if (mu.status === 'constant') lines.push(`  ✗ mutation: no assertion depends on any param (${mu.survived.join(', ')}) — it asserts a constant`);

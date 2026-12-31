@@ -1723,3 +1723,8 @@ The survey said 44: rohitpaul1998/Buck-Wise did not build, for an error inside a
 
 Seven stay: openzone-swifters (a macro of the Composable Architecture crashes the compiler here), a Kotlin library (DecomposeKMPDemo), React Native (rock-brownfield-example), gRPC over C libraries (fyreplace-apple), code made by OpenAPI's build plugin (TravelSchedule), video decoding
 (studylapse), and Musicy, which gives an `Expression<UInt64>` to an `Expression<Int64>`: probably it compiles nowhere at this commit, but we count it as a failure.
+
+### Five hundred names to mend from (2026-12-31)
+
+**Written before any of them was fetched.** Names 241 to 740 of the eighth batch's search are used up on purpose: surveyed all at once, and what stops the most of them is mended first. They score nothing but
+their own first compile, before any mending. **Names 741 to 1,229 are kept unread for the batches that are scored after it.**

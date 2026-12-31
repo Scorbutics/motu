@@ -504,3 +504,31 @@ test('open: the page drives the product, for this computer and for the page it s
     assert.equal(opened, 2);
   } finally { await lab.close(); }
 });
+
+test('check: several files, only the flows named, side by side, and what one lacks is said', () => {
+  const lands = (x, extra = '') => `{ enter: { state: 'warp', params: { map: 5, x: ${x}, y: 4 } }, steps: [{ expect: { 'map.id': 5, 'player.position': { x: ${x}, y: 4 } } }]${extra} }`;
+  const one = scratchEvidence(`export const flows = { '1 left': ${lands(3, ", show: ['map.id']")}, '2 right': ${lands(4)}, '10 far': ${lands(5)} };`);
+  const other = scratchEvidence(`export const mutate = false;\nexport const flows = { '3 wants': ${lands(6, ", needs: ['MOTU_NO_SUCH']")}, '4 none': ${lands(7)} };`);
+
+  const all = motu('check', one, other, '--spawn', GAME, '--jobs', '3');
+  assert.equal(all.code, 2, all.out);
+  assert.match(all.out, /3 wants[\s\S]*it needs MOTU_NO_SUCH set/);
+  assert.match(all.out, /map\.id = 5/);
+  assert.equal(all.out.match(/mutant\(s\) killed/g).length, 3, 'the second file asks for no mutation');
+  assert.deepEqual(['1 left', '2 right', '10 far'].map((n) => all.out.indexOf(n)).toSorted((a, b) => a - b), ['1 left', '2 right', '10 far'].map((n) => all.out.indexOf(n)), 'told in the order written');
+
+  const some = motu('check', one, other, '--spawn', GAME, '--only', '2,4');
+  assert.equal(some.code, 0, some.out);
+  assert.match(some.out, /2 right[\s\S]*4 none/);
+  assert.doesNotMatch(some.out, /1 left|10 far|3 wants/);
+
+  assert.equal(motu('check', one, '--spawn', GAME, '--only', 'zzz').code, 2);
+  assert.match(motu('check', one, '--connect', '127.0.0.1:1', '--jobs', '2').out, /--jobs starts a product per job/);
+});
+
+test('--output keeps what a product prints', { skip: PYTHON_SKIP }, () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'motu-lab-')), 'said.log');
+  const r = motu('describe', '--spawn', PYTHON_SHOP, '--tcp', '--output', file);
+  assert.equal(r.code, 0, r.out);
+  assert.match(readFileSync(file, 'utf8'), /shop-py listening/);
+});

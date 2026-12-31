@@ -7,6 +7,6 @@ export { LabClient, LabRefusal, LabUnreachable } from './client.mjs';
 export { createLab, Refuse } from './adapter.mjs';
 export { checkHealth, whyDown } from './health.mjs';
 export { channelPair } from './channel.mjs';
-export { runLabFlows, runLabStep, formatReport } from './judge.mjs';
+export { runLabFlows, runLabFlowsBeside, runLabStep, formatReport } from './judge.mjs';
 export { settle, matches, isMatcher, unknownMatchers, judgeExpect, mutateJson, mutantOutcome, mutationVerdict, MUTANT_STRING } from './verdict.mjs';
 export { createProbe, formatProbe, straceArgs, PROBE_SYSCALLS } from './probe.mjs';

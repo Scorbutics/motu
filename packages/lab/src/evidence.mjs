@@ -43,6 +43,7 @@ export function checkFlows(flows, manifest) {
       if (!st) error(name, 0, `enters "${enter.state}", which the product does not declare (states: ${names(manifest.states)})`);
       else for (const e of check(st.$params, enter.params ?? {}, `enter.params`)) error(name, 0, `${e} — "${enter.state}" takes ${show(st.$params)}`);
     }
+    for (const fact of flow.show ?? []) if (!manifest.facts[fact]) error(name, 0, `shows fact "${fact}", which the product does not report (facts: ${names(manifest.facts)})`);
     const steps = flow.steps ?? [];
     if (!steps.length) error(name, 0, 'has no steps — a flow that asserts nothing has not passed');
     let asserted = false;

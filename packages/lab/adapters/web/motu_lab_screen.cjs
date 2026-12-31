@@ -50,4 +50,24 @@ function letFrame(res) {
   };
 }
 
-module.exports = { answerScreen, letFrame };
+/**
+ * All of it, for a Node server whose lab is elsewhere: `/__lab/<name>` is the screen `<name>`, asked of `source`
+ * (`<source><name>` answers `{ at, storage }`, or 404 for one the state does not have), and every other page may be framed.
+ * Loaded with MOTU_LAB_SCREEN set, this file does it by itself: `NODE_OPTIONS=--require …/motu_lab_screen.cjs`.
+ */
+function serveScreens(source, http = require('node:http')) {
+  const { emit } = http.Server.prototype;
+  http.Server.prototype.emit = function (event, req, res) {
+    if (event !== 'request') return emit.apply(this, arguments);
+    const name = req.url.match(/^\/__lab\/([\w-]+)(?:\?|$)/)?.[1];
+    if (!name) { letFrame(res); return emit.apply(this, arguments); }
+    fetch(source + name).then((r) => (r.ok ? r.json() : null), () => null).then((screen) => {
+      if (screen) return answerScreen(req, res, screen);
+      res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }).end(`The lab has no "${name}" now: enter a state that has one, then open this address again.`);
+    });
+    return true;
+  };
+}
+if (process.env.MOTU_LAB_SCREEN) serveScreens(process.env.MOTU_LAB_SCREEN);
+
+module.exports = { answerScreen, letFrame, serveScreens };

@@ -1,7 +1,7 @@
 // `motu lab` — drive a product that answers the LAB PROTOCOL (docs/proposals/lab-protocol.md).
 //
 //   motu lab describe  (--spawn "<cmd>" | --connect <host:port>) [--write <evidence>] [--json]
-//   motu lab check <evidence> (--spawn "<cmd>" | --connect <host:port> | --static) [--no-mutate] [--json]
+//   motu lab check <evidence>… (--spawn "<cmd>" | --connect <host:port> | --static) [--no-mutate] [--json]
 //   motu lab try (--spawn "<cmd>" | --connect <host:port>) [step…]
 //   motu lab probe --spawn "<cmd>" [--tcp] [--for <s>] [step…] [--json]
 //   motu lab console [<evidence>] (--spawn "<cmd>" [--tcp] | --connect <host:port>)
@@ -21,7 +21,7 @@ import { createInterface } from 'node:readline';
 import { dirname, join, resolve, basename } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, formatReport, checkHealth, LabRefusal, createProbe, formatProbe, straceArgs } from '@motujs/lab';
+import { LabClient, readManifest, plainManifest, checkFlows, flowList, runLabFlows, runLabFlowsBeside, formatReport, checkHealth, LabRefusal, createProbe, formatProbe, straceArgs } from '@motujs/lab';
 import { spawnChannel, spawnTcpChannel, connectChannel } from '@motujs/lab/node';
 import { declaredCalls, faultSweep } from '@motujs/lab/backend';
 import { color } from '../../lib/util.mjs';
@@ -39,7 +39,7 @@ export function worldLines(manifest) {
 export const healthLines = (health) => health.map((e) => `  ${e.ok ? color.green('✓') : color.red('✗')} ${e.name} ${e.url}${e.ok ? '' : color.red(`  ${e.why}`)}`);
 
 export const LAB_USAGE = `motu lab describe (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--write <evidence>] [--json]
-motu lab check <evidence> (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port> | --static) [--no-mutate] [--json]
+motu lab check <evidence>… (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port> | --static) [--only <names>] [--jobs <n>] [--no-mutate] [--json]
 motu lab try (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [step…]
 motu lab health (--spawn "<cmd>" [--tcp [--timeout <s>]] | --connect <host:port>) [--json]
 motu lab probe --spawn "<cmd>" [--tcp [--timeout <s>]] [--for <s>] [step…] [--json]
@@ -52,6 +52,9 @@ motu lab open [<evidence>…] (--spawn "<cmd>" [--tcp [--timeout <s>]] | --conne
   --connect host:port   a product already listening; runs reuse it, so it must declare \`reset\`
                         (used before the first run too)
   --timeout <s>         how long an answer may take (10; 60 with --tcp, the product's start included)
+  --output <file>       with --tcp: add what the product prints to this file
+  --only <a,b>          only the flows whose name starts with one of these
+  --jobs <n>            with --spawn: n products side by side, each taking the next flow when it is done with one
   --static              check the evidence against the cached manifest only — nothing runs
 
   try steps (each one argument — quote it):
@@ -87,7 +90,7 @@ function opener(argv) {
     // A product that owns its stdio (a game's own terminal): started fresh per run, protocol over TCP
     // on the port it announces.
     const timeoutMs = given ?? 60000;
-    return { restartable: true, open: async () => new LabClient(await spawnTcpChannel('sh', ['-c', `exec ${argv.spawn}`], { timeoutMs }), { timeoutMs }) };
+    return { restartable: true, open: async () => new LabClient(await spawnTcpChannel('sh', ['-c', `exec ${argv.spawn}`], { timeoutMs, output: argv.output && resolve(argv.output) }), { timeoutMs }) };
   }
   if (typeof argv.spawn === 'string') {
     // `exec` so the product IS the child: killing it stops the product, not a shell in front of it.
@@ -107,16 +110,18 @@ function opener(argv) {
  * `flows` may be a FUNCTION of `{ faultSweep, declaredCalls }`: evidence lives in the product's repository,
  * where `@motujs/lab` usually does not resolve, so what builds flows is handed to it.
  */
-async function readLabEvidence(file) {
+const readLabEvidence = async (file) => (await readEvidence(file)).flows;
+/** With `mutate`: a file may export `mutate = false`, for flows that already vary their input or take minutes. */
+async function readEvidence(file) {
   try {
     const mod = await import(`file://${file}?t=${Date.now()}`);
-    if (typeof mod.flows === 'function') return mod.flows({ faultSweep, declaredCalls });
-    if (mod.flows) return mod.flows;
+    if (typeof mod.flows === 'function') return { flows: mod.flows({ faultSweep, declaredCalls }), mutate: mod.mutate };
+    if (mod.flows) return { flows: mod.flows, mutate: mod.mutate };
     throw new Error('exports no `flows`');
   } catch (first) {
     const res = spawnSync(
       process.execPath,
-      ['--import', 'tsx', '--input-type=module', '-e', `const m = await import(${JSON.stringify(`file://${file}`)}); const { faultSweep, declaredCalls } = await import('@motujs/lab/backend'); const flows = typeof m.flows === 'function' ? m.flows({ faultSweep, declaredCalls }) : m.flows; process.stdout.write(JSON.stringify(flows ?? null));`],
+      ['--import', 'tsx', '--input-type=module', '-e', `const m = await import(${JSON.stringify(`file://${file}`)}); const { faultSweep, declaredCalls } = await import('@motujs/lab/backend'); const flows = typeof m.flows === 'function' ? m.flows({ faultSweep, declaredCalls }) : m.flows; process.stdout.write(JSON.stringify(flows ? { flows, mutate: m.mutate } : null));`],
       { encoding: 'utf8', cwd: CLI_PKG },
     );
     if (res.status === 0 && res.stdout && res.stdout !== 'null') return JSON.parse(res.stdout);
@@ -149,7 +154,7 @@ function readCache(evidence) {
  * value unless that starts with `--`, so `--tcp 'enter warp {…}'` silently swallowed the step after
  * it. Here only the flags that take a value take one.
  */
-const VALUED = new Set(['spawn', 'connect', 'write', 'timeout', 'for', 'port', 'tether', 'minutes', 'repo', 'remote', 'token']);
+const VALUED = new Set(['spawn', 'connect', 'write', 'timeout', 'for', 'port', 'tether', 'minutes', 'repo', 'remote', 'token', 'only', 'jobs', 'output']);
 export function parseLabArgs(args) {
   const out = { _: [] };
   for (let i = 0; i < args.length; i++) {
@@ -243,30 +248,59 @@ async function healthCommand(argv) {
 }
 
 async function checkCommand(argv) {
-  const evidenceArg = argv._[0];
-  if (!evidenceArg) { console.log(LAB_USAGE); return 2; }
-  const evidence = resolve(evidenceArg);
-  const flows = await readLabEvidence(evidence);
-
-  if (argv.static) {
-    const cached = readCache(evidence);
-    if (cached.error) { console.error(color.yellow(`? ${cached.error}`)); return 2; }
-    const findings = checkFlows(flows, cached.manifest);
-    const count = flowList(flows).length;
-    for (const f of findings) console.log(`${f.level === 'error' ? color.red('✗') : color.yellow('!')} ${f.flow}${f.step ? ` · step ${f.step}` : ''}: ${f.message}`);
-    if (!count) { console.log(color.red('✗ no flows — a check that examined nothing has not passed')); return 1; }
-    const errors = findings.filter((f) => f.level === 'error').length;
-    console.log(`${errors ? color.red('FAIL') : color.green('PASS')} ${count} flow(s) against ${basename(cached.file)} — static only, nothing ran`);
-    return errors ? 1 : 0;
+  if (!argv._.length) { console.log(LAB_USAGE); return 2; }
+  const how = argv.static ? null : opener(argv);
+  if (!argv.static && !how) { console.log(LAB_USAGE); return 2; }
+  const jobs = Number(argv.jobs ?? 1);
+  if (!(Number.isInteger(jobs) && jobs > 0)) throw new Error(`--jobs wants a number of products, got "${argv.jobs}"`);
+  if (jobs > 1 && !how?.restartable) throw new Error('--jobs starts a product per job: it needs --spawn');
+  const starts = argv.only ? argv.only.split(',').filter(Boolean) : null;
+  const read = [];
+  for (const file of argv._.map((f) => resolve(f))) {
+    const { flows, mutate } = await readEvidence(file);
+    read.push({ file, mutate, flows: starts ? flowList(flows).filter((f) => starts.some((s) => f.name.startsWith(s))) : flows });
   }
+  // A file --only leaves nothing of is not a check that examined nothing, unless they all are.
+  const kept = starts ? read.filter((r) => r.flows.length) : read;
+  if (!kept.length) throw new Error(`no flow has a name starting with ${starts.join(' or ')}`);
+  const reports = [];
+  const exits = [];
+  for (const one of kept) {
+    if (argv.static) { exits.push(staticCheck(one)); continue; }
+    const report = await checkOne(one, { how, jobs, mutate: argv.mutate !== false && one.mutate !== false });
+    if (kept.length > 1 && !argv.json) console.log(color.bold(basename(one.file)));
+    if (!argv.json) console.log(formatReport(report));
+    reports.push(report);
+    exits.push(report.exit);
+  }
+  if (argv.json && !argv.static) console.log(JSON.stringify(reports.length > 1 ? reports : reports[0], (k, v) => (k === '$params' || k === '$type' ? undefined : v), 2));
+  // Contradicted says more than could-not-run.
+  return exits.includes(1) ? 1 : exits.includes(2) ? 2 : 0;
+}
 
-  const how = opener(argv);
-  if (!how) { console.log(LAB_USAGE); return 2; }
-  const report = await runLabFlows({ open: how.open, restartable: how.restartable, flows, mutate: argv.mutate !== false });
-  if (report.manifest) writeCache(evidence, report.manifest);
-  if (argv.json) console.log(JSON.stringify(report, (k, v) => (k === '$params' || k === '$type' ? undefined : v), 2));
-  else console.log(formatReport(report));
-  return report.exit;
+function staticCheck({ file, flows }) {
+  const cached = readCache(file);
+  if (cached.error) { console.error(color.yellow(`? ${cached.error}`)); return 2; }
+  const findings = checkFlows(flows, cached.manifest);
+  const count = flowList(flows).length;
+  for (const f of findings) console.log(`${f.level === 'error' ? color.red('✗') : color.yellow('!')} ${f.flow}${f.step ? ` · step ${f.step}` : ''}: ${f.message}`);
+  if (!count) { console.log(color.red('✗ no flows — a check that examined nothing has not passed')); return 1; }
+  const errors = findings.filter((f) => f.level === 'error').length;
+  console.log(`${errors ? color.red('FAIL') : color.green('PASS')} ${count} flow(s) against ${basename(cached.file)} — static only, nothing ran`);
+  return errors ? 1 : 0;
+}
+
+async function checkOne({ file, flows }, { how, jobs, mutate }) {
+  const list = flowList(flows);
+  const lacks = (f) => (f.needs ?? []).filter((v) => !process.env[v]);
+  const ready = list.filter((f) => !lacks(f).length);
+  const unready = list.filter((f) => lacks(f).length).map((f) => ({ name: f.name, status: 'could-not-run', error: `it needs ${lacks(f).join(' and ')} set`, steps: [] }));
+  if (list.length && !ready.length) return { exit: 2, manifest: null, static: [], flows: unready };
+  const run = { open: how.open, flows: ready, mutate };
+  const report = jobs > 1 ? await runLabFlowsBeside({ ...run, jobs }) : await runLabFlows({ ...run, restartable: how.restartable });
+  if (report.manifest) writeCache(file, report.manifest);
+  if (unready.length) { report.flows.push(...unready); report.exit ||= 2; }
+  return report;
 }
 
 function parseSteps(args) {

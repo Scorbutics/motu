@@ -92,7 +92,7 @@ export function listen(lab, { port = Number(process.env.MOTU_LAB_PORT ?? 0), por
  * Start the product fresh and speak the protocol over TCP: the product listens on 127.0.0.1 and
  * announces its port in the file `MOTU_LAB_PORT_FILE` names (the Ruby adapter does). For a product
  * that owns its stdio — a game whose terminal reads stdin and prints to stdout — and still wants a
- * fresh process per run. Closing the channel stops the product.
+ * fresh process per run. Closing the channel stops the product. `output`: a file to add what it prints to.
  */
 const ADAPTERS = fileURLToPath(new URL('../adapters', import.meta.url)).replace(/\/$/, '');
 /** Where motu's product adapters live (MOTU_LAB_ADAPTERS), for whatever starts a product to serve its lab. */
@@ -100,8 +100,8 @@ export const LAB_ADAPTERS = ADAPTERS;
 
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
-export async function spawnTcpChannel(command, args = [], { cwd, env, timeoutMs = 60000 } = {}) {
-  const { mkdtempSync, readFileSync, existsSync, rmSync } = await import('node:fs');
+export async function spawnTcpChannel(command, args = [], { cwd, env, timeoutMs = 60000, output } = {}) {
+  const { appendFileSync, mkdtempSync, readFileSync, existsSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
   const dir = mkdtempSync(join(tmpdir(), 'motu-lab-'));
@@ -131,7 +131,7 @@ export async function spawnTcpChannel(command, args = [], { cwd, env, timeoutMs 
     detached: true, // its own process group, so stopping it stops what it started (a launcher script's game)
   });
   const log = [];
-  const keep = (d) => { log.push(...String(d).split('\n').filter(Boolean)); log.splice(0, Math.max(0, log.length - 40)); };
+  const keep = (d) => { if (output) appendFileSync(output, d); log.push(...String(d).split('\n').filter(Boolean)); log.splice(0, Math.max(0, log.length - 40)); };
   child.stdout.on('data', keep);
   child.stderr.on('data', keep);
   let exited = null;

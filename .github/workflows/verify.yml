@@ -74,6 +74,14 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # What a Python product brings, for the lab's adapters around one (packages/lab/test/python.test.mjs): without
+      # these two of its three tests skip.
+      - name: Python packages for the lab's adapters
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install --quiet httpx starlette uvicorn sqlalchemy alembic time-machine
+          echo "MOTU_LAB_TEST_PYTHON=$RUNNER_TEMP/python/bin/python" >> "$GITHUB_ENV"
+
       # THE PACKAGES' OWN UNIT TESTS. They existed and nothing here ran them — only host-app's did. No
       # browser, a few seconds; the react ones read `dist/`, which the build step above produced.
       - name: Package unit tests

@@ -45,6 +45,10 @@ export interface LabStep {
 export interface LabFlow {
   enter: { state: string; params?: Record<string, unknown> };
   steps: LabStep[];
+  /** Facts the report gives with the verdict, read when the flow ends: measures, say. Nothing is judged on them. */
+  show?: string[];
+  /** Environment variables without which `motu lab check` cannot run it: could-not-run, not a failure. */
+  needs?: string[];
 }
 
 export type LabFlows = Record<string, LabFlow> | Array<LabFlow & { name?: string }>;
@@ -148,6 +152,8 @@ export function runLabFlows(opts: {
   budgetMs?: number;
   onFlow?: (flow: LabReport['flows'][number]) => void;
 }): Promise<LabReport>;
+/** The same on `jobs` products side by side, each started by `open` and kept from flow to flow. */
+export function runLabFlowsBeside(opts: Omit<Parameters<typeof runLabFlows>[0], 'restartable' | 'fresh'> & { jobs?: number }): Promise<LabReport>;
 /** One step of a flow, or its `enter`, on a connected client, judged as `runLabFlows` judges it. Throws `LabUnreachable`. */
 export function runLabStep(
   client: LabClient,

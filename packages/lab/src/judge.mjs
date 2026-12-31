@@ -115,6 +115,7 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
       if (down) Object.assign(real, { status: 'could-not-run', error: `during the flow, the product stopped answering — ${down}` });
     }
     const result = { name: flow.name, ...real };
+    if (flow.show && real.status !== 'could-not-run') result.shown = await readAll(flow.show).catch(() => undefined);
     if (mutate && real.status === 'held') result.mutation = await mutateFlow(flow, real);
     report.flows.push(result);
     onFlow?.(result);
@@ -129,9 +130,9 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
   else if (!report.flows.length) { report.exit = 1; report.error = 'no flows — a check that examined nothing has not passed'; }
   return report;
 
-  async function readAll() {
+  async function readAll(names = Object.keys(manifest.facts)) {
     const out = {};
-    for (const fact of Object.keys(manifest.facts)) {
+    for (const fact of names) {
       try { out[fact] = await client.read(fact); } catch (e) { if (e instanceof LabUnreachable) throw e; out[fact] = { error: e.message }; }
     }
     return out;
@@ -221,6 +222,41 @@ export async function runLabFlows({ open, restartable = false, fresh = restartab
   }
 }
 
+/**
+ * The same, several flows at a time: `jobs` products side by side, each taking the next flow when it is done with one.
+ * For products that are started (`restartable`): two flows on one would move each other's state.
+ */
+export async function runLabFlowsBeside({ jobs = 1, open, flows, onFlow = null, ...rest }) {
+  const list = flowList(flows);
+  if (jobs <= 1 || list.length <= 1) return runLabFlows({ open, restartable: true, flows, onFlow, ...rest });
+  const reports = new Array(list.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(jobs, list.length) }, async () => {
+    let client = null, used = false;
+    const drop = () => { client?.close(); client = null; used = false; };
+    while (next < list.length) {
+      const i = next++;
+      const report = reports[i] = await runLabFlows({
+        ...rest, onFlow, flows: [list[i]], restartable: true, fresh: !used,
+        // Kept from one flow to the next: starting a product may be most of what a flow costs.
+        open: async () => {
+          if (used && (!client || client.closed || !has(client.manifest, 'reset'))) drop();
+          if (!client) { client = await open(); await client.describe(); }
+          used = true;
+          return new Proxy(client, { get: (c, k) => (k === 'close' ? () => {} : typeof c[k] === 'function' ? c[k].bind(c) : c[k]) });
+        },
+      });
+      if (report.exit === 2) drop(); // whatever stopped it is not the next flow's to meet
+    }
+    drop();
+  }));
+  const exits = reports.map((r) => r.exit);
+  return {
+    exit: exits.includes(1) ? 1 : exits.includes(2) ? 2 : 0, manifest: reports.find((r) => r.manifest)?.manifest ?? null,
+    static: reports.flatMap((r) => r.static), flows: reports.flatMap((r, i) => (r.flows.length ? r.flows : [{ name: list[i].name, status: 'could-not-run', error: r.error, steps: [] }])),
+  };
+}
+
 /** A report as lines a person reads. */
 export function formatReport(report) {
   const lines = [];
@@ -234,6 +270,7 @@ export function formatReport(report) {
       if (s.error) lines.push(`    step ${s.step}: ${s.error}`);
       for (const m of s.mismatches ?? []) lines.push(`    step ${s.step}: ${m.fact} is ${JSON.stringify(m.actual)}, expected ${JSON.stringify(m.expected)}`);
     }
+    for (const [fact, value] of Object.entries(f.shown ?? {})) lines.push(`    ${fact} = ${JSON.stringify(value)}`);
     const mu = f.mutation;
     if (mu) {
       if (mu.status === 'constant') lines.push(`  ✗ mutation: no assertion depends on any param (${mu.survived.join(', ')}) — it asserts a constant`);

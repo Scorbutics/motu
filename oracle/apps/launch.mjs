@@ -264,7 +264,11 @@ async function shoot(work, app, out, taps) {
       msg = { action: 'state', text: msg.text };
     }
     if (msg.action === 'drag') { await drag(host, msg.path, msg.wait, 200); msg = { action: 'state', text: msg.path.join(',') }; }
-    const a = await host.ask({ picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2), ...msg });
+    const look = { picture: true, play: Number(process.env.MOTU_APP_PLAY ?? 2) };
+    let a = await host.ask({ ...look, ...msg });
+    // An app's own wait on its first screen passes by the clock, not by the frames asked for: the recording on iOS looks
+    // seconds after the launch, past a splash of 1.35 (flight-log).
+    if (a?.png && msg.action === 'launch') { await new Promise((ok) => setTimeout(ok, 2500)); const { ms, timing } = a; a = await host.ask({ ...look, action: 'state' }); if (a?.png) Object.assign(a, { ms, timing }); }
     if (!a) { console.error(`${app}: ${host.why()} at ${msg.action} ${msg.text ?? ''}`); await end(1); }
     if (!a.png) { console.error(`${app}: ${msg.action} ${msg.text ?? ''}: ${a.message ?? a.error ?? JSON.stringify(a).slice(0, 400)}`); await end(1); }
     writeFileSync(join(out, `${shot}.png`), Buffer.from(a.png, 'base64'));

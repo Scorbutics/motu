@@ -1724,7 +1724,63 @@ The survey said 44: rohitpaul1998/Buck-Wise did not build, for an error inside a
 Seven stay: openzone-swifters (a macro of the Composable Architecture crashes the compiler here), a Kotlin library (DecomposeKMPDemo), React Native (rock-brownfield-example), gRPC over C libraries (fyreplace-apple), code made by OpenAPI's build plugin (TravelSchedule), video decoding
 (studylapse), and Musicy, which gives an `Expression<UInt64>` to an `Expression<Int64>`: probably it compiles nowhere at this commit, but we count it as a failure.
 
+**Beside iOS** (run [52839443848](https://github.com/Scorbutics/motu/actions/runs/52839443848), which ended at its limit of four hours after 20 of 24 apps, and the last three in run [52881239734](https://github.com/Scorbutics/motu/actions/runs/52881239734)). Scored with nothing mended since the pictures were drawn here:
+
+| App | Items within 4 points | Meets the bar | What misses |
+|---|---|---|---|
+| ActivityView | 100 % | yes |  |
+| ItemEditor | 100 % | yes |  |
+| OpenFitnessTracker | 100 % | yes |  |
+| ScrollNumber | 100 % | yes |  |
+| SwiftUI-Navigator | 100 % | yes |  |
+| SwiftUICharts | 100 % | yes |  |
+| SwiftUIMovieFlix | 100 % | yes |  |
+| SwiftUIQRCodeGenerator | 100 % | yes |  |
+| iCalorie-tracker | 100 % | yes |  |
+| iOS-DroneApp | 100 % | yes |  |
+| SwiftUI-RenderLock | 100 % | yes | |
+| SwiftUI_GithubDevelopersApp | 100 % | yes | |
+| hermes-agent-clients | 100 % | no | its editor is grey, not white in a frame |
+| combi | 96 % | no | the backgrounds of its fields are not drawn (`.background.quaternary`) |
+| OnflowStatus | 100 % | no | the button that sorts, in the bar, has no colour (`darkTextColor` of a colour set) |
+| SwiftCharts | 100 % | no | a bar chart by months: bars, colours and legend are wrong |
+| Fetch | 95 % | no | Windows line ends drawn as boxes |
+| WeeklyRecipePlanning | 83 % | no | a number's field is narrower; a tab bar without its background |
+| GreekWordsA2 | 76 % | no | in Russian here |
+| pocketchem | 72 % | no | a tab bar without its background; a header's icon |
+| CatCodes | 47 % | no | a stack in a pushed page: two bars over each other; the search field |
+| flight-log | 15 % | no | our pictures were taken during its splash of 1.35 s, one behind iOS's: our tool's fault; a search field that does not scroll away |
+
+**12 of the 22 meet the bar (55 %).** With the batches before: 41 of 72 (57 %). Not among them: Popopover, one of whose packages needs Xcode 26 (outside the target), and zermelo-app-ios, whose project
+names a settings file it does not hold (nobody can build it: left out).
+
+**After mending (not a score):** Fetch, OnflowStatus, SwiftCharts, pocketchem and hermes-agent-clients look as iOS does, every matched item within 4 points. Still apart: flight-log (at 100 % by its places, but a
+section's header that iOS keeps at the top while its rows go by is scrolled away here), CatCodes (a back button's title too long by its neighbour), GreekWordsA2 (rows of 48 for iOS's 44 with insets of its own,
+a coloured back arrow), WeeklyRecipePlanning (a number's field narrower than iOS's) and combi (the keyboard stays under an alert). The shared faults behind the ten: a search field that comes and goes with what
+is scrolled, a stack inside a pushed page, the background of a tab bar, a list's least row height, an editor's background, a header's icon, levels of the background, and charts beside dates and coloured by numbers.
+
+**Next to do, found by eye:** headers that stay (`pinnedViews`, and a plain list's sections). 20 and 58 of the 740 apps cloned so far use them, by their sources. How iOS draws one over the rows has to be recorded first.
+
 ### Five hundred names to mend from (2026-12-31)
 
 **Written before any of them was fetched.** Names 241 to 740 of the eighth batch's search are used up on purpose: surveyed all at once, and what stops the most of them is mended first. They score nothing but
 their own first compile, before any mending. **Names 741 to 1,229 are kept unread for the batches that are scored after it.**
+
+**161 of them count as ordinary iPhone apps by the same sift and boundary. Compiled untouched: 104 (65 %)**, the figure of the eighth batch over again: from two and a half times as many apps, it is a steadier one.
+
+**After mending: 124 of 161 (77 %)** in one survey of them all, and 60 of the 68 of the eighth batch; no app that compiled before stopped. chatgpt-client followed after it (swift-nio-ssl, swift-atomics).
+
+What was mended, by how many it stopped. None is keyed on an app:
+
+- packages of Swift 6 were never seen to be so (their version stands in a comment, which was taken out first): regular expressions written `/…/` and what Swift 6 always has on;
+- names Apple's frameworks have and the stand-ins had not: Bonjour's services, Core Data's attribute types, item providers' visibility, trust evaluated on a queue, Network's DNS errors, a chart's description to a screen reader, required initializers;
+- Objective-C's ways of a Mac: key-value coding of any object, fonts and numbers bridged by `as`, blocks with objects in them, overrides of what an extension computes;
+- a bridging header's C libraries, seen by every file; names of pictures of one letter; the word "class" in a comment, which hid the class after it;
+- OneSignal, by a stand-in.
+
+**Left out by the rule, found by compiling:** nobody can build Pinplore, HabitPilot, swift-favqs, HAConnect, TaskTrigger, Anagrams, FireUI, Music-Player, TonesChat, place-ios, ConvictConditioning, UM-SalaryPub and tic-tac-toe at their commits
+(files, types or keys not in the repository, or names their libraries no longer have); KlierSky, stem-examples and HomePad want a library that is only a binary; ai-monitor and othello-claude-4 are for the Mac;
+SwiftUI-Days, bowtie2 and ez-recipes-ios need iOS 26. That reading was made after the compile and by hand, so it is no score: of the 140 others, 125 build now (89 %), and 104 did untouched (74 %).
+
+**What stays** is one app each: gRPC, LeanCloud, Facebook's and other Objective-C libraries, lists of an Objective-C class's methods, a package of the app's own repository pinned to an older commit of itself (WeaveDI), an older Composable Architecture.
+There is no large shared cause left in these 161. The honest score is the next batch's, from the names kept unread.

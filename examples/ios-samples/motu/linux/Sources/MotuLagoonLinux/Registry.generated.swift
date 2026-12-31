@@ -1,1 +1,0 @@
-../../../ios/Generated/Registry.generated.swift

@@ -22,17 +22,8 @@ packages:
   - 'examples/kmp-wishapp/motu'
   # Its iOS side: the same shared Kotlin, compiled by Kotlin/Native under the app's own SwiftUI.
   - 'examples/kmp-wishapp/motu-ios'
-  # The iOS example's motu project (docs/proposals/ios-oracle.md): native islands over a SwiftUI app,
-  # rendered in the iOS Simulator on macOS CI and replayed in a published lagoon.
-  - 'examples/ios-hello/motu'
-  # OpenSwiftUI-Samples as test apps for the iOS engine (docs/proposals/ios-engine.md): the same
-  # islands drawn by the iOS Simulator and by OpenSwiftUI on Linux, scored against each other.
-  - 'examples/ios-samples/motu'
-  # The sample apps running in the viewer's browser: their Swift compiled to WebAssembly.
+  # The sample iOS apps running in the viewer's browser: their Swift compiled to WebAssembly. The apps, and the comparison
+  # with iOS that judges them, are Outrigger's (swift/linux-renderer/examples, swift/linux-renderer/oracle).
   - 'examples/ios-apps/motu'
-  # Held-out real apps for the iOS engine (oracle/coverage/held-out.json): each fetched at a pin, its own
-  # views drawn by the iOS Simulator and by OpenSwiftUI on Linux, never looked at by an engine fix.
-  - 'examples/ios-sudoku/motu'
-  - 'examples/ios-scrumdinger/motu'
   # PSDK's engine (arm64 libraries) on the app's SurfaceView: native libraries in the lagoon (packages/android-browser/native-libs).
   - 'examples/psdk-engine/motu'

@@ -1,5 +1,8 @@
 # iOS engine on Linux: step 2
 
+> `oracle/`, `examples/ios-{hello,samples,sudoku,scrumdinger}`, `handoff/`, `docs/ios-app-survey.md` and the `ios-*` workflows are in
+> [Outrigger](https://github.com/Scorbutics/outrigger) now (here: under `swift/linux-renderer/`), with their history.
+
 Step 2 of [motu for iOS without a Mac](https://claude.ai/artifact/URxSXv8teyBo6nQ5wx1JTW): bring
 [OpenSwiftUI](https://github.com/OpenSwiftUIProject/OpenSwiftUI) to Linux in a fork, so the app's own
 SwiftUI sources render without Apple's frameworks, and compare what they render with the oracle

@@ -24,7 +24,7 @@ say() { echo "motu-linux: $*" >&2; }
 config="${MOTU_LINUX_CONFIG:-debug}"
 testable=()
 if [ "$config" = release ]; then testable=(-Xswiftc -enable-testing); fi
-# As the other hosts: the app's code inlines the engine's opaque types (examples/ios-scrumdinger/motu/linux).
+# As the other hosts: the app's code inlines the engine's opaque types (swift/linux-renderer/examples/ios-scrumdinger/motu/linux).
 testable+=(-Xswiftc -disable-incremental-imports)
 
 "$here/prepare.sh"

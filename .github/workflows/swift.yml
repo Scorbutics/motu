@@ -1,0 +1,23 @@
+# motu's Swift side (swift/): the protocol and the registry generator, on Linux. Its lagoon host for iOS is built and
+# driven on a Mac by Outrigger's comparison with iOS (https://github.com/Scorbutics/outrigger, ios-oracle.yml), at the
+# commit of motu its oracle/motu.sh names.
+name: swift
+
+on:
+  push:
+    branches: [main]
+    paths: ['swift/**', '!swift/linux-renderer', '.github/workflows/swift.yml']
+  pull_request:
+    paths: ['swift/**', '!swift/linux-renderer', '.github/workflows/swift.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.0-jammy
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path swift

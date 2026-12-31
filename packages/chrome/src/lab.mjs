@@ -15,10 +15,11 @@ export const LAB_HEADERS = {
   'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 
-/** On the computer the product runs on, the page may also show the product's own screen, served there too. */
+/** On the computer the product runs on, the page may also show the product's own screens, served
+ *  there too. Any name under localhost is this computer: a client each, since a browser keeps one session per origin. */
 export const LAB_HEADERS_HERE = {
   ...LAB_HEADERS,
-  'content-security-policy': `${LAB_HEADERS['content-security-policy']}; frame-src http://localhost:* http://127.0.0.1:*`,
+  'content-security-policy': `${LAB_HEADERS['content-security-policy']}; frame-src http://localhost:* http://*.localhost:* http://127.0.0.1:*`,
 };
 
 /** The dock's own colours, from the tokens: the page has no stylesheet of motu's to load. */

@@ -19,9 +19,9 @@ function answerScreen(req, res, { at, storage = {} }) {
   const say = (type, body) => res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(body);
   if (req.headers.accept === 'application/json') return say('application/json', JSON.stringify({ at, storage }));
   const js = (x) => JSON.stringify(x).replace(/</g, '\\u003c');
-  // `motu-lab-beside`: the name of the window the lab's page opens.
+  // `motu-lab-beside …`: the names of the windows the lab's page opens.
   return say('text/html; charset=utf-8', `<!doctype html><meta charset="utf-8"><body><script>
-if (window === top && name !== 'motu-lab-beside') {
+if (window === top && !name.startsWith('motu-lab-beside')) {
   for (const [k, v] of Object.entries(${js(storage)})) localStorage.setItem(k, v);
   location.replace(${js(at)});
 } else {

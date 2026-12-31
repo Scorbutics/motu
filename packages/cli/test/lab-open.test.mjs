@@ -42,7 +42,7 @@ test('a flow is replayed step by step, and each one says whether it held', async
 
 test('whether a product\'s screen may be shown in the page is read from its own headers', async (t) => {
   let headers = {};
-  const site = createServer((_req, res) => { res.writeHead(200, headers); res.end('hello'); });
+  const site = createServer((_req, res) => { res.writeHead(_req.url === '/moved' ? 302 : 200, _req.url === '/moved' ? { location: '/' } : headers); res.end('hello'); });
   await new Promise((r) => site.listen(0, '127.0.0.1', r));
   t.after(() => { site.close(); site.closeAllConnections(); });
   const url = `http://127.0.0.1:${site.address().port}/`, from = 'http://127.0.0.1:4712';
@@ -53,6 +53,10 @@ test('whether a product\'s screen may be shown in the page is read from its own 
   assert.match(await why({ 'content-security-policy': "frame-ancestors 'self'" }), /refuses/, 'another port is another origin');
   assert.equal(await why({ 'content-security-policy': "frame-ancestors 'self' http://127.0.0.1:*", 'x-frame-options': 'DENY' }), null, 'the policy decides over the older header');
   assert.match(await whyNotFramed('https://example.com/', from), /only an address of this computer/);
+  assert.match(await whyNotFramed('http://localhost.example.com/', from), /only an address of this computer/);
+  headers = { 'x-frame-options': 'DENY' };
+  assert.match(await whyNotFramed(url.replace('127.0.0.1', 'client-2.localhost'), from), /X-Frame-Options/, 'a client under its own name is asked too');
+  assert.match(await whyNotFramed(url + 'moved', from), /X-Frame-Options/, 'what counts is where it leads');
 });
 
 test('several evidence files make one list, and no name stands for two flows', () => {

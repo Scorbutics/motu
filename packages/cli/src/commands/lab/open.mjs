@@ -8,7 +8,8 @@
 // WITHOUT IT, A TETHERED LAGOON THAT STAYS HOME. It shows what runs on this computer and can change it, so it listens on
 // the loopback only, answers to this computer's own names only (a site that points its name at 127.0.0.1 gets
 // nothing), and acts only for the page it served (each start has a secret, sent with every request).
-import { createServer } from 'node:http';
+import { lookup } from 'node:dns';
+import { createServer, get } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { hostname } from 'node:os';
 import { basename, resolve } from 'node:path';
@@ -22,16 +23,20 @@ const STEP_MS = 600_000;
 const ACTS = new Set(['enter', 'fire', 'advance', 'reset']);
 
 /** Why a browser would refuse to show `url` in a page of `from`, or null. */
-export async function whyNotFramed(url, from) {
-  if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) return 'only an address of this computer can be';
-  const { headers } = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-  const allowed = headers.get('content-security-policy')?.match(/(?:^|[;,])\s*frame-ancestors\s+([^;,]*)/i)?.[1].trim().split(/\s+/);
+export async function whyNotFramed(url, from, hops = 5) {
+  if (!/^http:\/\/(([\w-]+\.)*localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) return 'only an address of this computer can be';
+  // A browser takes every name under localhost for this computer; not every system's resolver does.
+  const res = await new Promise((done, fail) => get(url, { agent: false, signal: AbortSignal.timeout(20_000), lookup: (_name, o, cb) => lookup('localhost', o, cb) }, done).on('error', fail));
+  const { statusCode, headers } = res;
+  res.on('error', () => {}).destroy();
+  if (statusCode >= 300 && statusCode < 400 && headers.location) return hops ? whyNotFramed(new URL(headers.location, url).href, from, hops - 1) : 'its address only redirects';
+  const allowed = headers['content-security-policy']?.match(/(?:^|[;,])\s*frame-ancestors\s+([^;,]*)/i)?.[1].trim().split(/\s+/);
   // Where a policy names the ancestors, a browser ignores the older header.
   if (allowed) {
     const ours = (a) => a === '*' || a === from || a === from.replace(/:\d+$/, ':*') || a === 'http:' || (a === "'self'" && from === new URL(url).origin);
     return allowed.some(ours) ? null : `the product refuses it (frame-ancestors ${allowed.join(' ')})`;
   }
-  const old = headers.get('x-frame-options');
+  const old = headers['x-frame-options'];
   return old ? `the product refuses it (X-Frame-Options: ${old})` : null;
 }
 

@@ -304,7 +304,7 @@ repair).
 | `motu lab health` | do the product's own addresses answer: 0 all do, 2 one does not, or it declares none |
 | `motu lab try … [step…]` | explore: `enter <state> [json]`, `fire <action> [json]`, `advance <n>`. After each step every fact is read and what moved is shown. Assertions stay yours to write. |
 | `motu lab check <evidence>` | judge the evidence, mutation included (`--no-mutate` to skip, `--static` for no product) |
-| `motu lab open [<evidence>…]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay. What a step changed is lit, the state it starts from included, with the old value struck out; each step is kept, to look back at, run again or copy as a flow. *Replay* sails a flow from step to step, each judged as `lab check` judges it, and stops at the first that does not hold; *Step by step* waits after each for `›`, so the product can be looked at in between; *Pause* does so on the way. An action fired by hand leaves the flow. A fact whose value is an address has *Show here* and *In a window*: the product's own screen, [following each step](#the-products-own-screen). `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
+| `motu lab open [<evidence>…]` | the lab as a page on this computer only: states, what is real and what stands in for the rest, each stand-in's knobs beside the calls it received, facts as they move, the evidence's flows to replay, each under the state it starts from. What a step changed is lit, the state it starts from included, with the old value struck out; each step is kept, to look back at, run again or copy as a flow. *Replay* sails a flow from step to step, each judged as `lab check` judges it, and stops at the first that does not hold; *Step by step* waits after each for `›`, so the product can be looked at in between; *Pause* does so on the way. An action fired by hand leaves the flow. A fact whose value is an address has *Show here* and *In a window*: the product's own screen, [following each step](#the-products-own-screen). `--tether <slug>` opens it at a private repo's tethered address too, for `--minutes` (60), to whoever holds its control link; the product's own site is not carried |
 | `motu lab console [<evidence>]` | a session from the manifest: Tab completion, `watch` for pushed facts, `expect`, and `keep "<name>"`, which writes the flow into the evidence only when every step asserts something and all of it held |
 | `motu lab probe --spawn "<cmd>"` | what channels a product already has, read from its system calls (strace), for the survey before writing a lab |
 
@@ -330,7 +330,13 @@ address goes straight to `at`. Another server serves `motu_lab_screen.js` in a p
 address when asked for `application/json`. What a person had opened in the screen (a dialog, a draft) does not outlive
 a step.
 
-Without it, or for a page that shows steps its own way, the lab's page says a step ended and waits 400 ms for an answer
+**Several clients.** Report one address per client, each a fact of its own: the page shows up to three side by side, more in
+windows, all of them following the same steps. A browser keeps one session per origin, so give each client its own name
+under `localhost` (`http://client-2.localhost:3000/…`), which Chrome, Edge and Firefox take for this computer without any
+setting; the product's API must accept those origins, in the lab's launch only. Two facts at the same origin take each
+other's place, and the page says so. A client the state does not have is `null`: its screen says so until it is back.
+
+Without the adapter, or for a page that shows steps its own way, the lab's page says a step ended and waits 400 ms for an answer
 before it opens the address again:
 
 ```js

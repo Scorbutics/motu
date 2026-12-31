@@ -25,7 +25,7 @@ test('it loads nothing: its own policy would refuse it', () => {
   assert.match(LAB_HEADERS['content-security-policy'], /default-src 'none'/);
   assert.doesNotMatch(page, /<(link|img)\b|<iframe[^>]* src|<script src|url\(['"]?http|@import/);
   assert.doesNotMatch(LAB_HEADERS['content-security-policy'], /frame-src/, 'a tethered page frames nothing');
-  assert.match(LAB_HEADERS_HERE['content-security-policy'], /default-src 'none'.*; frame-src http:\/\/localhost:\* http:\/\/127\.0\.0\.1:\*$/, 'at home, this computer only');
+  assert.match(LAB_HEADERS_HERE['content-security-policy'], /default-src 'none'.*; frame-src http:\/\/localhost:\* http:\/\/\*\.localhost:\* http:\/\/127\.0\.0\.1:\*$/, 'at home, this computer only');
 });
 
 test('every element its script asks for is in the page', () => {

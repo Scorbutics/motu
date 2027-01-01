@@ -1,6 +1,7 @@
 // The app: the module (swift/linux-renderer/build-wasm.sh), alone on this thread. A request comes as text from
 // the page; its answers go back, and the frame that follows one goes to the painter on `port`.
 import { callsKotlin, loadKotlin } from './kotlin.js';
+import { dated } from './dated.js';
 import { Wasi, WasiExit } from './wasi.js';
 
 let x = null;
@@ -9,6 +10,7 @@ let port = null;
 let putBundle = () => {};
 let bring = async () => {}; // the files of one app (stage.mjs --apart), or of all
 let app = null; // its module's name
+let launch = () => {}; // the process arguments one is given (stage.mjs --launch)
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -37,6 +39,8 @@ async function start(base, compiled) {
   const all = [];
   const add = (files) => { for (const [path, bytes] of files) { all.push([path, bytes]); if (!path.startsWith('/bundles/')) wasi.writeFile(path, bytes); } };
   add(unpacked(index.files, bytes));
+  for (const path of index.dated ?? []) { const [at, length] = index.files[path]; wasi.writeFile(path, encoder.encode(dated(decoder.decode(new Uint8Array(bytes, at, length))))); }
+  launch = (name) => { wasi.args.push(...(index.launch?.[name] ?? [])); };
   bring = async (name) => {
     for (const each of name ? [name] : Object.keys(index.apps)) if (index.apps[each]) {
       const its = index.apps[each];
@@ -63,7 +67,7 @@ async function start(base, compiled) {
 async function request(id, text) {
   if (!app) {
     const m = JSON.parse(text);
-    if (m.type === 'app' && m.action === 'launch') { app = (m.activity ?? '').split('.')[0]; await bring(app); putBundle(app); }
+    if (m.type === 'app' && m.action === 'launch') { app = (m.activity ?? '').split('.')[0]; launch(app); await bring(app); putBundle(app); }
     else if (m.type === 'mount') await bring(); // An island does not say whose it is.
   }
   const began = performance.now();

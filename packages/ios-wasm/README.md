@@ -17,6 +17,9 @@ devices. The canvas path is a simple CPU one (Canvas 2D), and it is not tuned.
   `stage.mjs` packs it. `--catalog <Module>=<xcassets>` gives one app's pictures; `--bundle <Module>=<folder>` gives an
   app its whole main bundle (what it reads by name, and its own fonts), put at `/App.app` when it is the one launched.
   `--apart yes` keeps each app's files in a pack of its own, sent when that app is launched.
+  `--model <name>=<model.onnx>` with `--onnxruntime <onnxruntime-web's dist>` brings a model the app's lagoon can ask, in the
+  place of Core ML (Apple's systems only): Swift's side is the package `page-model/`, and `lagoon/model-worker.js` runs it with
+  ONNX Runtime on a thread of its own, so the app's screen goes on. Nothing of it is downloaded before the first question.
 - `page/`: the test page around the fork's `HeadlessWasmBrowser`, described below.
 
 ## How it fits together

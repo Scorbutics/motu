@@ -66,6 +66,34 @@ public final class KotlinByteArray: KotlinBase {
     public func set(index: Int32, value: Int8) { motu_kt_bytes_set(handle, index, value) }
 }
 
+/// Kotlin's IntArray. Not in Apple's: an array of Swift's, and back, in one go.
+public final class KotlinIntArray: KotlinBase {
+    public convenience init(size: Int32) { self.init([Int32](repeating: 0, count: Int(size))) }
+    public convenience init(_ values: [Int32]) { self.init(handle: kNumbers(26, values)) }
+    public var size: Int32 { motu_kt_numbers_size(handle) }
+    public var values: [Int32] { kNumbers(handle, 0) }
+    public func get(index: Int32) -> Int32 { kCheck(index, size); return Int32(motu_kt_numbers_get(handle, index)) }
+    public func set(index: Int32, value: Int32) { kCheck(index, size); motu_kt_numbers_set(handle, index, Double(value)) }
+}
+
+/// Kotlin's FloatArray. The same.
+public final class KotlinFloatArray: KotlinBase {
+    public convenience init(size: Int32) { self.init([Float](repeating: 0, count: Int(size))) }
+    public convenience init(_ values: [Float]) { self.init(handle: kNumbers(27, values)) }
+    public var size: Int32 { motu_kt_numbers_size(handle) }
+    public var values: [Float] { kNumbers(handle, 0) }
+    public func get(index: Int32) -> Float { kCheck(index, size); return Float(motu_kt_numbers_get(handle, index)) }
+    public func set(index: Int32, value: Float) { kCheck(index, size); motu_kt_numbers_set(handle, index, Double(value)) }
+}
+
+private func kCheck(_ index: Int32, _ size: Int32) { precondition(index >= 0 && index < size, "index \(index) out of a Kotlin array of \(size)") }
+private func kNumbers<N>(_ kind: Int32, _ values: [N]) -> KHandle { values.withUnsafeBytes { motu_kt_numbers(kind, $0.baseAddress, Int32(values.count))! } }
+private func kNumbers<N>(_ handle: KHandle, _ zero: N) -> [N] {
+    var values = [N](repeating: zero, count: Int(motu_kt_numbers_size(handle)))
+    values.withUnsafeMutableBytes { motu_kt_numbers_read(handle, $0.baseAddress) }
+    return values
+}
+
 private extension Data {
     var kotlin: KHandle { withUnsafeBytes { motu_kt_bytes($0.baseAddress, Int32($0.count))! } }
 }
@@ -194,6 +222,8 @@ func kAny(_ handle: KHandle) -> Any {
     case 21: return KotlinByteArray(handle: handle)
     case 22: return KotlinUnit(handle: handle)
     case 23: return kList(handle, kAny)
+    case 26: return KotlinIntArray(handle: handle)
+    case 27: return KotlinFloatArray(handle: handle)
     default: return (kClass(motu_kt_type(handle)) ?? KotlinBase.self).init(handle: handle)
     }
 }

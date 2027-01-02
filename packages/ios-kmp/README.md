@@ -54,6 +54,8 @@ the page's worker ─┬─ app.wasm (Swift)   imports the Kotlin's exports (`mo
 - **It is a `linuxX64` build.** An iOS binary cannot run on Linux.
 - What has no Swift counterpart yet is left out and listed with the reason in `skipped.txt`: functions
   taken as parameters and `Array`, so far. Types of other libraries are opaque.
+- Of Kotlin's primitive arrays, `ByteArray`, `IntArray` and `FloatArray` have their class. The last two also take and give a
+  Swift array at once (`KotlinFloatArray(values)`, `.values`), which Apple's framework does not.
 - `KotlinInt` and its siblings are not `NSNumber`; Swift cannot implement a Kotlin interface.
 - `--default-arguments` accepts calls that leave out trailing default arguments. Kotlin's own export refuses
   them: use it only for an app whose Swift does so.

@@ -15,6 +15,35 @@ const decoder = new TextDecoder();
 /** A pack's files (stage.mjs): {path: [offset, length]} and their bytes. */
 const unpacked = (index, bytes) => Object.entries(index).map(([path, [at, length]]) => [path, new Uint8Array(bytes, at, length)]);
 
+/** What the app's lagoon asks of the page (../page-model): the answers come between two requests. */
+function pageModels(base, names, log) {
+  let worker = null;
+  const copy = (p, n) => new Uint8Array(x.memory.buffer, p, n).slice();
+  const answer = ({ id, numbers, width = 0, height = 0, failed }) => {
+    const bytes = failed === undefined ? new Uint8Array(numbers.buffer) : encoder.encode(failed);
+    const p = x.motu_alloc(bytes.length);
+    new Uint8Array(x.memory.buffer, p, bytes.length).set(bytes);
+    x.motu_page_answer(id, failed === undefined ? 1 : 0, p, bytes.length, width, height);
+    x.motu_free(p);
+  };
+  const ask = (m) => {
+    if (!worker) {
+      worker = new Worker(new URL('model-worker.js', base), { type: 'module' });
+      worker.onmessage = ({ data }) => {
+        if (data.failed !== undefined) log(`the page's model: ${data.failed}`);
+        try { answer(data); } catch (e) { stopped(e); }
+      };
+      worker.onerror = (e) => stopped(new Error(`the page's model did not load: ${e.message ?? ''}`));
+    }
+    worker.postMessage(m, [(m.numbers ?? m.bytes).buffer]);
+  };
+  return {
+    has: (name, n) => (names.includes(decoder.decode(copy(name, n))) ? 1 : 0),
+    run: (id, name, n, numbers, count) => ask({ type: 'run', id, name: decoder.decode(copy(name, n)), numbers: new Float32Array(copy(numbers, count * 4).buffer) }),
+    picture: (id, bytes, n) => ask({ type: 'picture', id, bytes: copy(bytes, n) }),
+  };
+}
+
 async function start(base, compiled) {
   postMessage({ type: 'progress', step: 'download' });
   const get = (name) => fetch(new URL(`${name}.bin`, base)).then((r) => r.arrayBuffer());
@@ -50,7 +79,7 @@ async function start(base, compiled) {
     return name;
   };
   const kotlin = callsKotlin(module) ? await loadKotlin(base) : null;
-  const instance = await WebAssembly.instantiate(module, kotlin ? { ...wasi.imports, motu_kmp: kotlin.exports } : wasi.imports);
+  const instance = await WebAssembly.instantiate(module, { ...wasi.imports, motu_page: pageModels(base, index.models ?? [], log), ...(kotlin ? { motu_kmp: kotlin.exports } : {}) });
   kotlin?.connect(instance);
   wasi.start(instance);
   x = instance.exports;
@@ -84,11 +113,12 @@ async function request(id, text) {
 // In the order asked, though a launch waits for its app's files.
 let turn = Promise.resolve();
 onmessage = ({ data: m }) => { turn = turn.then(() => take(m)); };
+const stopped = (e) => postMessage({ type: 'failed', message: e instanceof WasiExit ? `the app exited with ${e.code}` : `the app stopped: ${e?.stack ?? e}` });
 async function take(m) {
   try {
     if (m.type === 'start') { port = m.port; await start(m.base, m.module); }
     else await request(m.id, m.text);
   } catch (e) {
-    postMessage({ type: 'failed', message: e instanceof WasiExit ? `the app exited with ${e.code}` : `the app stopped: ${e?.stack ?? e}` });
+    stopped(e);
   }
 }

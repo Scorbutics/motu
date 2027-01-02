@@ -24,6 +24,8 @@ private val free = ArrayList<Int>()
 private external fun memoryString(at: Int, size: Int): String
 @JsFun("(p) => globalThis.motuKmp.byte(p)")
 private external fun memoryByte(at: Int): Byte
+@JsFun("(p) => globalThis.motuKmp.int(p)")
+private external fun memoryInt(at: Int): Int
 @JsFun("(p, v) => globalThis.motuKmp.setByte(p, v)")
 private external fun setMemoryByte(at: Int, value: Byte)
 @JsFun("(p, v) => globalThis.motuKmp.setInt(p, v)")
@@ -84,6 +86,33 @@ fun motuBytesRead(handle: Int, into: Int) {
 fun motuBytesSet(handle: Int, index: Int, value: Int) { (motuPeek(handle) as ByteArray)[index] = value.toByte() }
 
 private fun motuRead(bytes: Int, size: Int): ByteArray = ByteArray(size) { memoryByte(bytes + it) }
+
+// Arrays of 32-bit numbers: [kind] 26 is an IntArray, 27 a FloatArray, as [motuKind] says of them.
+@WasmExport("motu_kt_numbers")
+fun motuNumbers(kind: Int, numbers: Int, count: Int): Int =
+    motuGive(if (kind == 26) IntArray(count) { memoryInt(numbers + 4 * it) } else FloatArray(count) { Float.fromBits(memoryInt(numbers + 4 * it)) })
+
+@WasmExport("motu_kt_numbers_read")
+fun motuNumbersRead(handle: Int, into: Int) {
+    when (val numbers = motuPeek(handle)) {
+        is IntArray -> for (i in numbers.indices) setMemoryInt(into + 4 * i, numbers[i])
+        else -> for ((i, number) in (numbers as FloatArray).withIndex()) setMemoryInt(into + 4 * i, number.toRawBits())
+    }
+}
+
+@WasmExport("motu_kt_numbers_size")
+fun motuNumbersSize(handle: Int): Int = motuPeek(handle).let { (it as? IntArray)?.size ?: (it as FloatArray).size }
+
+@WasmExport("motu_kt_numbers_get")
+fun motuNumbersGet(handle: Int, index: Int): Double = motuPeek(handle).let { (it as? IntArray)?.get(index)?.toDouble() ?: (it as FloatArray)[index].toDouble() }
+
+@WasmExport("motu_kt_numbers_set")
+fun motuNumbersSet(handle: Int, index: Int, value: Double) {
+    when (val numbers = motuPeek(handle)) {
+        is IntArray -> numbers[index] = value.toInt()
+        else -> (numbers as FloatArray)[index] = value.toFloat()
+    }
+}
 
 // Collections are copied across, as Kotlin's Objective-C export hands Swift an Array/Set/Dictionary.
 @WasmExport("motu_kt_list_new")
@@ -153,6 +182,8 @@ fun motuKind(handle: Int): Int = when (motuPeek(handle)) {
     is Char -> 11
     is String -> 20
     is ByteArray -> 21
+    is IntArray -> 26
+    is FloatArray -> 27
     is Unit -> 22
     is Map<*, *> -> 25
     is Set<*> -> 24

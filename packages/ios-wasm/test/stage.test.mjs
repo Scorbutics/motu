@@ -56,3 +56,21 @@ test('--apart keeps what is one app\'s in its own pack', { skip: !process.env.MO
     assert.deepEqual(JSON.parse(readFileSync(join(dir, 'out', 'motu-web.json'), 'utf8')).encoded.sort(), ['A.bin', 'B.bin', 'app.wasm', 'canvaskit.wasm', 'files.bin']);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('--model brings the model, and ONNX Runtime to run it', { skip: !process.env.MOTU_INTER && 'MOTU_INTER is not set' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'motu-stage-'));
+  const stage = (...more) => execFileSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), '..', 'stage.mjs'), '--module', join(dir, 'app.wasm'),
+    '--font', process.env.MOTU_INTER, '--out', join(dir, 'out'), '--optimize', 'no', '--quality', '1', ...more], { stdio: 'pipe' });
+  try {
+    for (const f of ['app.wasm', 'seen.onnx', 'ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) writeFileSync(join(dir, f), f);
+    assert.throws(() => stage('--model', `seen=${join(dir, 'seen.onnx')}`), /--onnxruntime/);
+    stage('--model', `seen=${join(dir, 'seen.onnx')}`, '--onnxruntime', dir);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'out', 'files.json'), 'utf8')).models, ['seen']);
+    assert.equal(readFileSync(join(dir, 'out', 'models', 'seen.onnx'), 'utf8'), 'seen.onnx');
+    assert.ok(readFileSync(join(dir, 'out', 'model-worker.js'), 'utf8').includes("'./onnxruntime/ort.wasm.min.mjs'"));
+    const { encoded } = JSON.parse(readFileSync(join(dir, 'out', 'motu-web.json'), 'utf8'));
+    assert.ok(encoded.includes('models/seen.onnx') && encoded.includes('onnxruntime/ort-wasm-simd-threaded.wasm'));
+    stage();
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'out', 'files.json'), 'utf8')).models, []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

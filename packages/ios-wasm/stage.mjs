@@ -7,6 +7,7 @@
 //                  [--catalog <name>=<Assets.xcassets>]… [--fonts [<Module>=]<folder>]… [--emoji <NotoColorEmoji.ttf>] [--symbols <symbols.json>]
 //                  [--kotlin <dir>] [--file </path>=<file or folder>]…
 //                  [--bundle <Module>=<folder>]… [--apart yes]
+//                  [--model <name>=<model.onnx>… --onnxruntime <onnxruntime-web's dist>]
 //                  [--warm <frames>] [--locales en,fr] [--optimize no] [--quality 9]
 //
 // --locales keeps ICU's data for these languages only (shrink.mjs); without it, every language stays. The
@@ -22,6 +23,9 @@
 // --apart puts what is one app's alone (--bundle, --fonts and --catalog under its module's name, its --warm frames) in a
 // pack of its own, <Module>.bin, sent when that app is launched: opening one does not download the others' photos.
 //
+// --model is one the app's lagoon asks by that name (page-model/), run in the viewer's browser by
+// ONNX Runtime: one input, one output, both of 32-bit floats. It is sent when the app first asks it.
+//
 // PYTHON names a python3 with fonttools (fonts.py). The apps' files (fonts, catalogs, the symbol table) are
 // packed in one: files.json, {files: {path: [offset, length]}, apps: {<Module>: the same}}, and files.bin.
 import { execFileSync } from 'node:child_process';
@@ -36,11 +40,14 @@ import { brotliCompress, constants } from 'node:zlib';
 import { optimize, trimLocales } from './shrink.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const args = { catalog: [], file: [], fonts: [], bundle: [] };
+const args = { catalog: [], file: [], fonts: [], bundle: [], model: [] };
 for (let i = 2; i < process.argv.length; i += 2) {
   const [k, v] = [process.argv[i].replace(/^--/, ''), process.argv[i + 1]];
   if (Array.isArray(args[k])) args[k].push(v); else args[k] = v;
 }
+
+/** A model is a hundred megabytes of numbers: more would take minutes, for little. */
+const MODEL_QUALITY = 5;
 
 if (args.serve) {
   const root = resolve(args.serve), port = Number(args.port ?? 8921);
@@ -64,6 +71,8 @@ function drawable(dir) {
 
 async function stage() {
   for (const k of ['module', 'font', 'out']) if (!args[k]) { console.error(`stage: --${k} is required`); process.exit(2); }
+  const models = args.model.map((m) => m.split(/=(.*)/s));
+  if (models.length && !args.onnxruntime) { console.error("stage: --model needs --onnxruntime, the folder dist of the npm package onnxruntime-web"); process.exit(2); }
   const out = resolve(args.out);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -113,6 +122,15 @@ async function stage() {
     for (const f of readdirSync(source, { recursive: true }).map(String).sort()) if (statSync(join(source, f)).isFile()) packed.push([`${path}/${f}`, readFileSync(join(source, f))]);
   }
   const encoded = ['app.wasm', 'canvaskit.wasm'];
+  if (models.length) {
+    cpSync(join(here, 'lagoon', 'model-worker.js'), join(out, 'model-worker.js'));
+    for (const f of ['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) cpSync(join(args.onnxruntime, f), join(out, 'onnxruntime', f));
+    encoded.push('onnxruntime/ort-wasm-simd-threaded.wasm');
+    for (const [name, file] of models) {
+      cpSync(file, join(out, 'models', `${name}.onnx`));
+      encoded.push(`models/${name}.onnx`);
+    }
+  }
   const pack = (name, files) => {
     const index = {};
     let at = 0;
@@ -124,7 +142,7 @@ async function stage() {
   const apps = Map.groupBy(packed, ([path]) => (args.apart ? /^\/(?:bundles\/([^/]+)\/|app-fonts\/([^/]+)\/|catalogs\/([^/]+)\.xcassets\/|warm\/([^/.]+)\.)/.exec(path)?.slice(1).find(Boolean) : null) ?? '');
   const common = apps.get('') ?? [];
   apps.delete('');
-  writeFileSync(join(out, 'files.json'), JSON.stringify({ files: pack('files', common), apps: Object.fromEntries([...apps].map(([name, files]) => [name, pack(name, files)])) }));
+  writeFileSync(join(out, 'files.json'), JSON.stringify({ models: models.map(([name]) => name), files: pack('files', common), apps: Object.fromEntries([...apps].map(([name, files]) => [name, pack(name, files)])) }));
 
   if (args.kotlin) {
     cpSync(args.kotlin, join(out, 'kotlin'), { recursive: true });
@@ -132,7 +150,7 @@ async function stage() {
   }
   await Promise.all(encoded.map(async (f) => {
     const bytes = readFileSync(join(out, f));
-    const br = await promisify(brotliCompress)(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: Number(args.quality ?? 9), [constants.BROTLI_PARAM_LGWIN]: 24, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } });
+    const br = await promisify(brotliCompress)(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: f.startsWith('models/') ? MODEL_QUALITY : Number(args.quality ?? 9), [constants.BROTLI_PARAM_LGWIN]: 24, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } });
     writeFileSync(join(out, `${f}.br`), br);
     console.log(`stage: ${f} ${(bytes.length / 1e6).toFixed(1)} MB, ${(br.length / 1e6).toFixed(1)} MB sent`);
   }));

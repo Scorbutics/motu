@@ -184,7 +184,7 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
             "kotlin.Unit" -> "KotlinUnit"
             "kotlin.String" -> "String"
             "kotlin.Any" -> "Any"
-            "kotlin.ByteArray" -> "KotlinByteArray"
+            in ARRAYS -> t.name.replace(".", "").replaceFirstChar(Char::uppercase)
             "kotlin.Throwable" -> "KotlinThrowable"
             in LISTS -> "[${swiftType(t.argument(0), true)}]"
             in SETS -> "Set<${swiftType(t.argument(0), true)}>"
@@ -203,7 +203,7 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
             "kotlin.String" -> "kString($h)"
             "kotlin.Any" -> "kAny($h)"
             "kotlin.Unit" -> "KotlinUnit(handle: $h)"
-            "kotlin.ByteArray" -> "KotlinByteArray(handle: $h)"
+            in ARRAYS -> "${swiftType(t)}(handle: $h)"
             "kotlin.Throwable" -> "KotlinThrowable(handle: $h)"
             in LISTS -> "kList($h, ${item(0)})"
             in SETS -> "Set(kList($h, ${item(0)}))"
@@ -613,7 +613,8 @@ class MotuKmpProcessor(private val env: SymbolProcessorEnvironment) : SymbolProc
             Primitive("ULong", "UInt64", "uint64_t", "KotlinULong", "uint64Value"),
             Primitive("Char", "UInt16", "uint16_t", "KotlinChar", "uint16Value"),
         ).associateBy { "kotlin.${it.kotlin}" }
-        val OBJECTS = setOf("kotlin.Unit", "kotlin.ByteArray", "kotlin.Throwable")
+        val ARRAYS = setOf("kotlin.ByteArray", "kotlin.IntArray", "kotlin.FloatArray")
+        val OBJECTS = setOf("kotlin.Unit", "kotlin.Throwable") + ARRAYS
         val LISTS = setOf("kotlin.collections.List", "kotlin.collections.Collection", "kotlin.collections.MutableList")
         val SETS = setOf("kotlin.collections.Set", "kotlin.collections.MutableSet")
         val MAPS = setOf("kotlin.collections.Map", "kotlin.collections.MutableMap")

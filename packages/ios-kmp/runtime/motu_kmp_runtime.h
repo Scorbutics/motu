@@ -22,6 +22,12 @@ MotuHandle motu_kt_bytes(const void *_Nullable bytes, int32_t size) MOTU_KMP(mot
 int32_t motu_kt_bytes_size(MotuHandle) MOTU_KMP(motu_kt_bytes_size);
 void motu_kt_bytes_read(MotuHandle, void *_Nullable into) MOTU_KMP(motu_kt_bytes_read);
 void motu_kt_bytes_set(MotuHandle, int32_t index, int8_t value) MOTU_KMP(motu_kt_bytes_set);
+// Arrays of 32-bit numbers, by their kind: 26 IntArray, 27 FloatArray.
+MotuHandle motu_kt_numbers(int32_t kind, const void *_Nullable numbers, int32_t count) MOTU_KMP(motu_kt_numbers);
+int32_t motu_kt_numbers_size(MotuHandle) MOTU_KMP(motu_kt_numbers_size);
+void motu_kt_numbers_read(MotuHandle, void *_Nullable into) MOTU_KMP(motu_kt_numbers_read);
+double motu_kt_numbers_get(MotuHandle, int32_t index) MOTU_KMP(motu_kt_numbers_get);
+void motu_kt_numbers_set(MotuHandle, int32_t index, double value) MOTU_KMP(motu_kt_numbers_set);
 MotuHandle motu_kt_list_new(int32_t kind) MOTU_KMP(motu_kt_list_new);
 void motu_kt_list_add(MotuHandle list, MotuHandle item) MOTU_KMP(motu_kt_list_add);
 void motu_kt_map_put(MotuHandle map, MotuHandle key, MotuHandle value) MOTU_KMP(motu_kt_map_put);

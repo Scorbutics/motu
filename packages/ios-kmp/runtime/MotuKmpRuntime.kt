@@ -89,6 +89,39 @@ fun motuBytesSet(handle: COpaquePointer?, index: Int, value: Byte) { (motuPeek(h
 private fun motuRead(bytes: COpaquePointer?, size: Int): ByteArray =
     if (size == 0 || bytes == null) ByteArray(0) else (bytes as CPointer<ByteVar>).readBytes(size)
 
+// Arrays of 32-bit numbers: [kind] 26 is an IntArray, 27 a FloatArray, as [motuKind] says of them.
+@CName("motu_kt_numbers")
+fun motuNumbers(kind: Int, numbers: COpaquePointer?, count: Int): COpaquePointer? {
+    val made: Any = if (kind == 26) IntArray(count) else FloatArray(count)
+    return motuGive(made).also { if (count > 0) motuNumbersCopy(made) { at, size -> memcpy(at, numbers, size) } }
+}
+
+@CName("motu_kt_numbers_read")
+fun motuNumbersRead(handle: COpaquePointer?, into: COpaquePointer?) {
+    if (motuNumbersSize(handle) > 0) motuNumbersCopy(motuPeek(handle)) { at, size -> memcpy(into, at, size) }
+}
+
+private inline fun motuNumbersCopy(numbers: Any, copy: (COpaquePointer, ULong) -> Unit) {
+    when (numbers) {
+        is IntArray -> numbers.usePinned { copy(it.addressOf(0), numbers.size.toULong() * 4u) }
+        else -> (numbers as FloatArray).usePinned { copy(it.addressOf(0), numbers.size.toULong() * 4u) }
+    }
+}
+
+@CName("motu_kt_numbers_size")
+fun motuNumbersSize(handle: COpaquePointer?): Int = motuPeek(handle).let { (it as? IntArray)?.size ?: (it as FloatArray).size }
+
+@CName("motu_kt_numbers_get")
+fun motuNumbersGet(handle: COpaquePointer?, index: Int): Double = motuPeek(handle).let { (it as? IntArray)?.get(index)?.toDouble() ?: (it as FloatArray)[index].toDouble() }
+
+@CName("motu_kt_numbers_set")
+fun motuNumbersSet(handle: COpaquePointer?, index: Int, value: Double) {
+    when (val numbers = motuPeek(handle)) {
+        is IntArray -> numbers[index] = value.toInt()
+        else -> (numbers as FloatArray)[index] = value.toFloat()
+    }
+}
+
 // Collections are copied across, as Kotlin's Objective-C export hands Swift an Array/Set/Dictionary.
 @CName("motu_kt_list_new")
 fun motuListNew(kind: Int): COpaquePointer? = motuGive(if (kind == 0) ArrayList<Any?>() else if (kind == 1) LinkedHashSet<Any?>() else LinkedHashMap<Any?, Any?>())
@@ -157,6 +190,8 @@ fun motuKind(handle: COpaquePointer?): Int = when (motuPeek(handle)) {
     is Char -> 11
     is String -> 20
     is ByteArray -> 21
+    is IntArray -> 26
+    is FloatArray -> 27
     is Unit -> 22
     is Map<*, *> -> 25
     is Set<*> -> 24

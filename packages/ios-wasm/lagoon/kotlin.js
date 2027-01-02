@@ -21,6 +21,7 @@ function bridge(exports) {
   return {
     string,
     byte: (p) => (now()[p] << 24) >> 24,
+    int: (p) => { now(); return view.getInt32(p, true); },
     setByte: (p, v) => { now()[p] = v; },
     setInt: (p, v) => { now(); view.setInt32(p, v, true); },
     call: (f, context, what, value, next) => { exports().__indirect_function_table.get(f)(context, what, value, next); },

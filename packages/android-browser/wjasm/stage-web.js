@@ -21,12 +21,6 @@
 // those: there, a renderer opened with &misskb=4 lists each page it lacked in `window.__spike.missed` ([path, page]).
 // The first sessions come first; a page in several is taken once.
 //
-// HOST_FILES=<path,...>: files the app reads that neither the snapshot nor its replay did, served as the others are (an
-// asset only one screen opens).
-//
-// MISS_KB=<KB>: how much the page asks for at once of a file its pack lacks (default 256), for an app that reads a large one
-// (a model: 106 MB is 424 requests of 256 KB, one after the other).
-//
 // Files are hard links into out/ where they can be (same disk), copies otherwise.
 "use strict";
 const fs = require("fs");
@@ -158,10 +152,10 @@ const astray = packed.find((f) => !mounts.some((m) => f.path.startsWith(m + "/")
 if (astray) throw new Error(`${astray.path}: the snapshot reads it, and it is in none of the mounts (${mounts.join(", ")}): stage with the APP, CLASSPATH_FILE and JVM_MOUNTS the snapshot was taken with`);
 const classpath = app.classpath().filter((e) => fs.existsSync(e));
 const known = new Set(packed.map((f) => f.path));
-const jars = []; // the classpath's jars the snapshot never opened, and HOST_FILES: served like the packed ones, by range
+const jars = []; // the classpath's jars the snapshot never opened: served like the packed ones, by range
 const loose = []; // its files in directories (classes): small, so whole in the pack, no request for each
-for (const e of [...classpath, ...(process.env.HOST_FILES || "").split(",").filter(Boolean)]) {
-  if (!mounts.some((m) => e.startsWith(m + "/"))) throw new Error(`${e}: in none of the mounts (${mounts.join(", ")})`);
+for (const e of classpath) {
+  if (!mounts.some((m) => e.startsWith(m + "/"))) throw new Error(`${e}: on the classpath, in none of the mounts (${mounts.join(", ")})`);
   if (fs.statSync(e).isDirectory()) {
     wayDown(e);
     whole(e);
@@ -258,7 +252,7 @@ const shipped = nativeLibraries.shipped(app.motuHome(), app.classpath());
 const libraries = shipped && nativeLibraries.told(shipped.loaded, process.env.EXTRA_PROPS);
 if (libraries?.translated.length) console.log(`native libraries, translated in the page: ${libraries.translated.join(", ")}`);
 if (libraries?.notRun.length) console.log(`native libraries this renderer does not run: ${libraries.notRun.join(", ")}`);
-const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}${hashQuery}&files=../app.files&hoststat=../../host.json&host=../../host${aheadQuery}${process.env.MISS_KB ? `&misskb=${Number(process.env.MISS_KB)}` : ""}&plugin=motu/motu.js&bridge`;
+const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}${hashQuery}&files=../app.files&hoststat=../../host.json&host=../../host${aheadQuery}&plugin=motu/motu.js&bridge`;
 fs.writeFileSync(path.join(out, "motu-web.json"), JSON.stringify({
   motu: "native-web-tree/1",
   renderer,

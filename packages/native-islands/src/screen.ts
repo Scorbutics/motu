@@ -4,7 +4,7 @@ import { keyboardAfterLift } from './keyboard.js';
 import { LabPanel, type LabAnswer, type LabRecipe } from './lab-ui.js';
 import { copied, DEVICE_CSS, DevicePanel, headsUp, SystemUi, systemBars, vibrate, type DeviceNotification, type DeviceOutside, type DevicePending, type DeviceState, type SystemBarsState } from './device-ui.js';
 import { type NativeBoot, type NativePlatform, type NativeDisplay, type NativeDisplayRequest, type NrpError, type SemanticsNode, type Settled, type Terminal, witnessEntries } from './protocol.js';
-import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, answers, automated, chooseGpu, chooseRenderer, gpu, mayLookLocally, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
+import { LOCAL_RENDERER_COMMAND, type RendererKind, SMALL_SCREEN, answers, automated, chooseGpu, chooseRenderer, gpu, mayLookLocally, nativeCodeNotice, pageDisplay, renderer, rendererUrl, renderers, withSession, withSnapshot } from './renderers.js';
 import { drawing as drawingOf } from './drawing.js';
 import { BOOT_CSS, BootView, bootLog, bootScene, phaseOf } from './boot.js';
 import { TIDE_CSS, TIDE_IN_MS, Tide } from './tide.js';
@@ -1047,10 +1047,7 @@ function defineScreen(): void {
           this.#places = new Set([...up].filter(([, yes]) => yes).map(([k]) => k));
           const options: HTMLOptionElement[] = [];
           for (const [k, label] of [['server', 'Server'], ['local', 'This computer'], ['browser', 'In this browser']] as const) {
-            if (k === 'browser' && offered.browserUnavailable) {
-              // The in-browser renderer this app cannot have (it ships native libraries): greyed out with why.
-              options.push(Object.assign(new Option(`${label} — not available`, k), { disabled: true, title: offered.browserUnavailable }));
-            } else if (up.get(k) || k === now) {
+            if (up.get(k) || k === now) {
               options.push(new Option(up.get(k) === false ? `${label} — not available` : label, k));
             }
           }
@@ -1060,7 +1057,6 @@ function defineScreen(): void {
             up.get('server') && `Server: ${this.#systemName()} runs on a machine and the frames are streamed.`,
             up.get('local') && `This computer: the renderer you started in the project (${LOCAL_RENDERER_COMMAND}).`,
             offered.browser && `In this browser: ${this.#systemName()} runs here (the first start downloads it).`,
-            offered.browserUnavailable && `In this browser — not available: ${offered.browserUnavailable}.`,
           ].filter(Boolean).join(' ');
           runs.hidden = options.length < 2;
           const none = known && !up.get('server') && !up.get('local');
@@ -1581,6 +1577,15 @@ function defineScreen(): void {
           setup.append(sized, rotate);
         }
         this.#whereItRuns(setup, field);
+        const native = nativeCodeNotice();
+        if (native) {
+          const told = document.createElement('p');
+          told.className = 'native-code';
+          told.setAttribute('part', 'native-code');
+          told.setAttribute('role', 'note');
+          told.textContent = native;
+          setup.append(told);
+        }
         if (relaunch) setup.append(relaunch);
         // Immersive: in (⛶, on a smaller screen) and out (✕), and what happened, as a bottom sheet.
         const enter = shellButton('immersive-in sh-round', 'fill', 'Fill the screen with the phone');

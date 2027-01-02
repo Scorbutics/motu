@@ -395,15 +395,20 @@ task exists only when named. `-Pmotu.apk=<apk, aab or folder>` examines another 
 `packages/android-browser` runs the same renderer in the viewer's browser: CheerpJ for the JVM, and
 AOSP's graphics compiled to wasm. Anyone can then open a published lagoon with no renderer process.
 It is **experimental**. Renderer changes do not keep it green, its first start downloads the whole
-runtime, and an app's own native libraries would need an arm64 emulation layer, which is too slow for
-use today.
+runtime.
 
-So the stage refuses such an app. `motuClasspath` lists the `.so` files in the merged APK, and
-`stage.mjs` writes `unavailable.json` instead of a build when any is left. Left means after
-`NEVER_LOADED`: libraries a dependency loads only below the renderer's API level, each with the reason
-written beside it. A publish then shows "In this browser — not available" above the phone, disabled, with
-the reason as its tooltip. It is never left out silently. A person who chose that renderer before is
-moved to the server renderer.
+An app's own native libraries do not keep it out. `motuClasspath` lists the `.so` files in the merged APK
+and a stage carries their arm64 builds. What becomes of them depends on the runtime, and a publish says it above the
+phone, by name:
+
+- **translated**, on WjASM linked with [sowasm](https://github.com/Scorbutics/sowasm)'s JIT
+  (`packages/android-browser/native-libs/`): arm64 code becomes WebAssembly as it runs. Slower than on a phone: about
+  30 times for ONNX Runtime's image models, which still makes under a second a picture with four threads (sowasm's docs/jit-speed.md).
+- **not run**, on CheerpJ, on a WjASM without the JIT, or for a library with no arm64 build. `System.loadLibrary`
+  throws `UnsatisfiedLinkError`: what needs the library fails, the rest of the app works.
+
+Nothing is said of a library that is never loaded here (`NEVER_LOADED` in `packages/android-browser/native-libraries.js`):
+one a dependency loads only below the renderer's API level, each with the reason beside it.
 
 ## What the app's own test task runs
 

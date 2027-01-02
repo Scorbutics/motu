@@ -74,6 +74,7 @@ export const SHELL_CSS = `
 .setup .sized { flex: 1 1 0; min-width: 0; }
 .setup .sized > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .setup .note { flex: 1 1 auto; white-space: normal; font-size: 13px; }
+.setup .native-code { flex: 1 1 100%; order: 1; margin: 0; padding: 2px 0 4px; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .setup .look { flex: none; font: inherit; font-size: 13px; color: inherit; background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .size, .where { box-sizing: border-box; min-width: 0; max-width: 100%; height: 40px; padding: 0 28px 0 0; border: 0; border-radius: 8px; appearance: none; color: inherit; font: 600 14px/1 var(--m-font); cursor: pointer;
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 4px center / 18px; }

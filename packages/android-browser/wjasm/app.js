@@ -55,7 +55,7 @@ function mounts() {
   return [...new Set(roots)];
 }
 
-module.exports = { load, need, classpathFile, classpath, webn, mounts };
+module.exports = { load, need, motuHome, classpathFile, classpath, webn, mounts };
 
 // node app.js <APP|CLASSPATH_FILE|WEBN|JVM_MOUNTS|other key>: the value, for shell scripts.
 if (require.main === module) {

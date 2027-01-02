@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createLagoonHost } from '../../host/src/server.mjs';
-import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, publishedNativeWeb, sendNativeWeb, PART } from '../src/lib/native-web.mjs';
+import { bakeNativeWeb, nativeWebTrees, nativeWebLibraries, publishedNativeWeb, sendNativeWeb, PART } from '../src/lib/native-web.mjs';
 
 const put = (root, rel, body) => {
   mkdirSync(dirname(join(root, rel)), { recursive: true });
@@ -76,20 +76,25 @@ test('a directory that is not a staged build is refused by name', () => {
   assert.throws(() => nativeWebTrees(mkdtempSync(join(tmpdir(), 'motu-not-web-'))), /not a staged native web build/);
 });
 
-test('a build staged as unavailable is read back, and its reason is baked where the bezel reads it', () => {
+test("a build's native libraries are read back, and baked where the phone says them", () => {
   const dir = mkdtempSync(join(tmpdir(), 'motu-native-web-'));
-  assert.equal(nativeWebUnavailable(dir), null, 'a build with no unavailable.json is available');
-  const reason = 'This renderer is not available because the app contains native libraries (libgame.so)';
-  put(dir, 'unavailable.json', JSON.stringify({ reason, nativeLibraries: ['libgame.so'], setAside: [] }));
-  assert.equal(nativeWebUnavailable(dir).reason, reason);
-  const html = bakeUnavailable('<!doctype html><p>lagoon</p>', reason);
-  const g = {};
-  new Function('window', html.match(/<script>([\s\S]*?)<\/script>/)[1])(g);
-  assert.equal(g.__MOTU_NATIVE_BROWSER_UNAVAILABLE__, reason);
+  assert.equal(nativeWebLibraries(dir), null, 'nothing staged');
+  put(dir, 'classpath.json', JSON.stringify({ classpath: [] }));
+  assert.equal(nativeWebLibraries(dir), null, 'a build older than the list');
+  put(dir, 'classpath.json', JSON.stringify({ classpath: [], nativeLibraries: { translated: [], notRun: [] } }));
+  assert.equal(nativeWebLibraries(dir), null, 'an app with none');
+  put(dir, 'motu-web.json', JSON.stringify({ nativeLibraries: { translated: ['libgame.so'], notRun: [] } }));
+  const libraries = nativeWebLibraries(dir);
+  assert.deepEqual(libraries, { translated: ['libgame.so'], notRun: [] });
+  const run = (html) => { const g = {}; new Function('window', html.match(/<script>([\s\S]*?)<\/script>/)[1])(g); return g; };
+  const html = bakeNativeWeb('<!doctype html><p>lagoon</p>', '/r?a', libraries);
+  assert.deepEqual(run(html), { __MOTU_NATIVE_URL__: '/r?a', __MOTU_NATIVE_LIBRARIES__: libraries });
   assert.ok(html.endsWith('<!doctype html><p>lagoon</p>'));
-  // A reason cannot close the script it is baked into.
-  const hostile = bakeUnavailable('<p/>', 'x</script><script>alert(1)</script>');
-  assert.equal(hostile.match(/<\/script>/g).length, 1);
+  assert.deepEqual(run(bakeNativeWeb('<p/>', '/r', null)), { __MOTU_NATIVE_URL__: '/r' });
+  // A name cannot close the script it is baked into, and is still read as itself.
+  const hostile = { translated: ['x</script><script>alert(1)</script>'], notRun: [] };
+  assert.equal(bakeNativeWeb('<p/>', '/r', hostile).match(/<\/script>/g).length, 1);
+  assert.deepEqual(run(bakeNativeWeb('<p/>', '/r', hostile)).__MOTU_NATIVE_LIBRARIES__, hostile);
 });
 
 test('a build staged as one directory (motu-web.json) is one tree: compressed files go encoded, the page isolates itself', async () => {

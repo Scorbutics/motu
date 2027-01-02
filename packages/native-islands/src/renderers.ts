@@ -81,12 +81,10 @@ function hubApp(): string | undefined {
  *   (`__MOTU_NATIVE_URL__`), and nothing else: no renderer process, and none on the viewer's computer,
  *   whatever else is on the page and whatever they chose on another.
  * - Served from the project, neither: a renderer process it is told of (`__MOTU_NATIVE_SERVER__`), or
- *   port 8787 on the host that served the page. `browserUnavailable` (`__MOTU_NATIVE_BROWSER_UNAVAILABLE__`, baked by a
- * publish whose app cannot run in a browser — it ships native libraries) says why there is no in-browser
- * renderer: the strip above the phone shows it greyed out with that reason rather than leaving it unexplained.
+ *   port 8787 on the host that served the page.
  */
-export function renderers(): { server?: string; browser?: string; local?: string; browserUnavailable?: string } {
-  const g = globalThis as { __MOTU_NATIVE_URL__?: string; __MOTU_NATIVE_SERVER__?: string; __MOTU_NATIVE_BROWSER_UNAVAILABLE__?: string; location?: Location };
+export function renderers(): { server?: string; browser?: string; local?: string } {
+  const g = globalThis as { __MOTU_NATIVE_URL__?: string; __MOTU_NATIVE_SERVER__?: string; location?: Location };
   const sealed = !!(g as { __MOTU_SEALED__?: boolean }).__MOTU_SEALED__;
   const absolute = (path: string) => (path.startsWith('/') && g.location ? `${g.location.protocol === 'https:' ? 'wss' : 'ws'}://${g.location.host}${path}` : path);
   const tether = tethered();
@@ -95,8 +93,7 @@ export function renderers(): { server?: string; browser?: string; local?: string
   const url = g.__MOTU_NATIVE_URL__ ?? env?.VITE_MOTU_NATIVE_URL;
   let server = !sealed && g.__MOTU_NATIVE_SERVER__ ? absolute(g.__MOTU_NATIVE_SERVER__) : undefined;
   if (!sealed && url && /^wss?:/i.test(url)) server ??= url;
-  const browserUnavailable = g.__MOTU_NATIVE_BROWSER_UNAVAILABLE__ || undefined;
-  const browser = url && !/^wss?:/i.test(url) && !browserUnavailable ? url : undefined;
+  const browser = url && !/^wss?:/i.test(url) ? url : undefined;
   // A page served from the project that names a renderer is offered the one on the viewer's own computer
   // (`motu renderer`) beside it — never looked for unless chosen, because reaching localhost from another
   // origin makes a browser ask the person first. One naming none: its default (port 8787 on its own host)
@@ -105,7 +102,20 @@ export function renderers(): { server?: string; browser?: string; local?: string
   if (!sealed && !server && !browser) server = `ws://${g.location?.hostname || '127.0.0.1'}:${DEFAULT_PORT}`;
   server = forApp(server);
   local = local && forApp(local);
-  return { server, browser, local, browserUnavailable };
+  return { server, browser, local };
+}
+
+/**
+ * What a person should know of the app's native code when it runs in their browser, or null: a publish bakes which libraries its
+ * renderer translates and which it does not run (`__MOTU_NATIVE_LIBRARIES__`). A renderer process loads the real ones.
+ */
+export function nativeCodeNotice(): string | null {
+  if (renderer() !== 'browser') return null;
+  const told = (globalThis as { __MOTU_NATIVE_LIBRARIES__?: { translated?: string[]; notRun?: string[] } }).__MOTU_NATIVE_LIBRARIES__;
+  const said: string[] = [];
+  if (told?.translated?.length) said.push(`Parts of this app are translated to run in the browser (${told.translated.join(', ')}): slower than on a phone, and they may behave differently.`);
+  if (told?.notRun?.length) said.push(`Parts of this app do not run in the browser (${told.notRun.join(', ')}): what needs them may fail here and work on a phone.`);
+  return said.join(' ') || null;
 }
 
 /**

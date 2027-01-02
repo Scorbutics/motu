@@ -2,7 +2,7 @@
 # A lagoon renderer for an app that ships arm64 native libraries: WjASM's java.wasm with sowasm's JIT, a snapshot warmed
 # with the libraries loaded, staged as one directory for `motu lagoon publish --native-web`.
 #   stage.sh APP READY [OUT]
-# APP: the app's Gradle root, built and staged first (./gradlew :app:motuClasspath, then MOTU_NATIVE_LIBS=translate
+# APP: the app's Gradle root, built and staged first (./gradlew :app:motuClasspath, then
 # node packages/android-browser/stage.mjs). READY: a composable (package.FileKt.Name) that loads the app's libraries and
 # starts no thread of its own: a snapshot cannot hold one, so whatever starts one runs after the restore, in the page.
 # LAUNCH=1: a lagoon of app screens (nativeApp), whose page launches the app after the restore: the replay launches it
@@ -16,7 +16,7 @@ APP=$(cd "$1" && pwd); READY=$2; NAME=$(basename "$APP")
 S=$(cd "${WJASM:-$HOME/dev/WjASM}" && pwd -P); SITE=$(cd "${SITE:-$S/out/nl-android-jit}" && pwd -P)
 OUT=$(realpath -m "${3:-$APP/motu/android/build/lagoon-web}"); T=$S/build/nativelib/lagoon/$NAME; mkdir -p "$T"
 WEB=$APP/motu/android/build/web
-[[ -d $WEB/lib && -d $WEB/native ]] || { echo "stage.sh: $WEB has no lib/ or native/: MOTU_NATIVE_LIBS=translate node $P/stage.mjs first" >&2; exit 1; }
+[[ -d $WEB/lib && -d $WEB/native ]] || { echo "stage.sh: $WEB has no lib/ or native/: node $P/stage.mjs first" >&2; exit 1; }
 ID=$(sed -n 's/.*applicationId *=\{0,1\} *["'"'"']\([^"'"'"']*\)["'"'"'].*/\1/p' "$APP"/app/build.gradle* 2>/dev/null | head -n 1)
 [[ -n $ID ]] || { echo "stage.sh: no applicationId in $APP/app/build.gradle(.kts)" >&2; exit 1; }
 

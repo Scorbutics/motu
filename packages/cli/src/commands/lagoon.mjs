@@ -27,7 +27,7 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, APP_ROOT, paths, names, color } from '../lib/util.mjs';
 import { gitIdentity, uploadLagoon, uploadManifest, loadHostConfig, prNumber, assertHostTakesPr } from '../lib/remote.mjs';
-import { bakeUnavailable, nativeWebTrees, nativeWebUnavailable, publishedNativeWeb, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
+import { bakeNativeWeb, nativeWebLibraries, nativeWebTrees, publishedNativeWeb, sendNativeWeb, shown as shownDir } from '../lib/native-web.mjs';
 import { gzipSync } from 'node:zlib';
 import { readChunkedBuild, manifestOf, placeAssets, contentTypeOf, sendMissingChunks, MANIFEST_TYPE } from '../lib/lagoon-bundle.mjs';
 
@@ -419,23 +419,19 @@ async function publishChunked({ argv, pr, remote, entry, target, fit, slug, titl
       const sent = await sendNativeWeb({ base: url.replace(/\/+$/, ''), token, blobs: build.blobs });
       if (!json) console.log(color.dim(`native web build: the one ${from} runs, ${(build.bytes / 1048576).toFixed(0)} MB, kept`));
       refs = Object.fromEntries(build.hashes.map((h) => [`__native/${h}`, h]));
-      bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_URL__=${JSON.stringify(build.rendererUrl)}</script>\n${bundle.html}` };
+      bundle = { ...bundle, html: bakeNativeWeb(bundle.html, build.rendererUrl, build.libraries) };
       nativeWeb = { sent: sent.sent, sentBytes: sent.sentBytes, reused: build.hashes.length - sent.sent, total: build.hashes.length, bytes: build.bytes, renderer: build.rendererUrl };
     } catch (err) {
       console.error(color.red(`✗ --keep-native-web: ${err.message}`));
       process.exit(1);
     }
   }
-  const unavailable = nativeWebDir && nativeWebUnavailable(nativeWebDir);
-  if (unavailable) {
-    // Staged as unavailable (the app ships native libraries): the bezel shows the in-browser renderer
-    // greyed out, with why, instead of offering one that cannot start.
-    if (!json) console.log(color.dim(`native web build ${shownDir(nativeWebDir)}: not available — ${unavailable.reason}`));
-    bundle = { ...bundle, html: bakeUnavailable(bundle.html, unavailable.reason) };
-  } else if (nativeWebDir) {
+  if (nativeWebDir) {
     const dir = nativeWebDir;
     try {
       const trees = nativeWebTrees(dir);
+      const libraries = nativeWebLibraries(dir);
+      if (!json && libraries) console.log(color.yellow(`native libraries: ${[['translated in the page', libraries.translated], ['not run in the page', libraries.notRun]].filter(([, l]) => l.length).map(([what, l]) => `${l.join(', ')} ${what}`).join('; ')} — the lagoon says so beside the phone`));
       if (!json) console.log(color.dim(`native web build ${shownDir(dir)}: ${(trees.bytes / 1048576).toFixed(0)} MB in ${trees.blobs.size} part(s) and tree(s) — sending what the host lacks…`));
       let last = 0;
       const sentNative = await sendNativeWeb({
@@ -443,7 +439,7 @@ async function publishChunked({ argv, pr, remote, entry, target, fit, slug, titl
         onProgress: (n, of, b) => { if (!json && Date.now() - last > 2000) { last = Date.now(); console.log(color.dim(`  ${n}/${of} sent (${(b / 1048576).toFixed(0)} MB gzipped)`)); } },
       });
       refs = Object.fromEntries([...trees.blobs.keys()].map((h) => [`__native/${h}`, h]));
-      bundle = { ...bundle, html: `<script>window.__MOTU_NATIVE_URL__=${JSON.stringify(trees.rendererUrl)}</script>\n${bundle.html}` };
+      bundle = { ...bundle, html: bakeNativeWeb(bundle.html, trees.rendererUrl, libraries) };
       nativeWeb = { ...sentNative, bytes: trees.bytes, renderer: trees.rendererUrl };
     } catch (err) {
       console.error(color.red(`✗ native web build: ${err.message}`));

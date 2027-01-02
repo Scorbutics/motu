@@ -25,7 +25,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const env = require("./wjasm.js").env, app = require("./app.js");
+const env = require("./wjasm.js").env, app = require("./app.js"), nativeLibraries = require("../native-libraries.js");
 
 const [outArg, snapArg, filesArg] = process.argv.slice(2);
 if (!outArg || !snapArg || !filesArg) {
@@ -247,6 +247,11 @@ for (const f of new Map([...packed, ...jars].map((f) => [f.path, f])).values()) 
 // (snap-web.js, &snaphash, &jdkhash) and reads it back instead of decoding the same bytes on every load.
 const sha = (f) => require("crypto").createHash("sha256").update(fs.readFileSync(f)).digest("hex").slice(0, 32);
 const hashQuery = `&snaphash=${sha(snapFile)}&jdkhash=${sha(path.join(site, "jdk.bundle.gz"))}`;
+// EXTRA_PROPS: the JVM's options, as the snapshot was taken with.
+const shipped = nativeLibraries.shipped(app.motuHome(), app.classpath());
+const libraries = shipped && nativeLibraries.told(shipped.loaded, process.env.EXTRA_PROPS);
+if (libraries?.translated.length) console.log(`native libraries, translated in the page: ${libraries.translated.join(", ")}`);
+if (libraries?.notRun.length) console.log(`native libraries this renderer does not run: ${libraries.notRun.join(", ")}`);
 const renderer = `snap/web/index.html?mode=restore&site=../../site&${snapQuery}${hashQuery}&files=../app.files&hoststat=../../host.json&host=../../host${aheadQuery}&plugin=motu/motu.js&bridge`;
 fs.writeFileSync(path.join(out, "motu-web.json"), JSON.stringify({
   motu: "native-web-tree/1",
@@ -255,6 +260,8 @@ fs.writeFileSync(path.join(out, "motu-web.json"), JSON.stringify({
   isolate: ["snap/web/index.html"],
   // Served with Content-Encoding: br from these .br copies.
   encoded,
+  // The app's native code: what this renderer translates and what it does not run, said beside the phone.
+  ...(libraries ? { nativeLibraries: libraries } : {}),
   credit: { text: "WjASM: OpenJDK in WebAssembly", href: "https://github.com/Scorbutics/WjASM" },
 }, null, 2) + "\n");
 

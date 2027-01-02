@@ -2,13 +2,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { answers, chooseGpu, expectedApp, gpu, mayLookLocally, renderer, renderers, rendererUrl } from '../dist/renderers.js';
+import { answers, chooseGpu, expectedApp, gpu, mayLookLocally, nativeCodeNotice, renderer, renderers, rendererUrl } from '../dist/renderers.js';
 
 const page = (globals, stored = {}) => {
   delete globalThis.__MOTU_NATIVE_URL__;
   delete globalThis.__MOTU_NATIVE_SERVER__;
   delete globalThis.__MOTU_SEALED__;
   delete globalThis.__MOTU_TETHERED__;
+  delete globalThis.__MOTU_NATIVE_LIBRARIES__;
   Object.assign(globalThis, globals);
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => stored.choice ?? null } });
 };
@@ -125,4 +126,19 @@ test('this computer is looked at only when the browser would not ask the person'
     permissions(states);
     assert.equal(await mayLookLocally(), may, JSON.stringify(states));
   }
+});
+
+test('the native code of an app is spoken of in the browser that translates it or does without it, nowhere else', () => {
+  const libraries = (translated, notRun) => ({ __MOTU_NATIVE_LIBRARIES__: { translated, notRun } });
+  page({ __MOTU_NATIVE_URL__: BROWSER });
+  assert.equal(nativeCodeNotice(), null);
+  page({ __MOTU_NATIVE_URL__: BROWSER, ...libraries([], []) });
+  assert.equal(nativeCodeNotice(), null);
+  page({ __MOTU_NATIVE_URL__: BROWSER, ...libraries(['liba.so'], []) });
+  assert.match(nativeCodeNotice(), /translated.*\(liba\.so\)/);
+  assert.doesNotMatch(nativeCodeNotice(), /do not run/);
+  page({ __MOTU_NATIVE_URL__: BROWSER, ...libraries(['liba.so'], ['libb.so']) });
+  assert.match(nativeCodeNotice(), /translated.*\(liba\.so\).*do not run.*\(libb\.so\)/);
+  page({ __MOTU_NATIVE_URL__: BROWSER, __MOTU_NATIVE_SERVER__: 'wss://host.example/r', ...libraries(['liba.so'], []) }, { choice: 'server' });
+  assert.equal(nativeCodeNotice(), null, 'a renderer process loads the real library');
 });

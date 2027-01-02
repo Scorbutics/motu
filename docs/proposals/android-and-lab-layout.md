@@ -154,8 +154,8 @@ Everything above, in that order, with these differences from the plan:
   islands' `index.ts` became `protocol`, `renderers`, `client`, `screen`, `mount` and `island`, layered in
   that order with no import cycles, and with type-only names imported as types (the dev server
   transpiles each file alone).
-- **The in-browser renderer refuses an app with native libraries.** It stages `unavailable.json`
-  instead, and the bezel shows the option disabled with the reason.
+- **The in-browser renderer refused an app with native libraries.** It no longer does: it translates them or does without,
+  and the lagoon says which (docs/16-android.md).
 - **The Android lab support class is `AppLab`** (`packages/android/lab/`): `tap`, `type` (settling),
   `back`, `screen`, `toast`. The `node(role, state)` picker was not built.
 - **The CLI:** `commands/lab/{index,console}.mjs`; `src/lagoon/{build,dev,lab-flows,playwright,runtime-harness}.mjs`;

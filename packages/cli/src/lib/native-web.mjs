@@ -60,27 +60,24 @@ const filesUnder = (dir) =>
     .sort();
 
 /**
- * Why a staged web build has no renderer in it, or null: stage.mjs writes `unavailable.json` instead of a
- * build when the app cannot run in a browser (it ships native libraries).
+ * The app's native libraries, as a staged build tells them: { translated, notRun } names (packages/android-browser/
+ * native-libraries.js), or null when it has none to speak of.
  */
-export function nativeWebUnavailable(dir) {
-  const file = join(dir, 'unavailable.json');
-  if (!existsSync(file)) return null;
-  try {
-    return JSON.parse(readFileSync(file, 'utf8'));
-  } catch {
-    return null;
-  }
+export function nativeWebLibraries(dir) {
+  const spec = ['motu-web.json', 'classpath.json'].map((f) => join(dir, f)).find(existsSync);
+  const told = spec ? JSON.parse(readFileSync(spec, 'utf8')).nativeLibraries : null;
+  const names = (l) => (Array.isArray(l) ? l.filter((n) => typeof n === 'string') : []);
+  const libraries = { translated: names(told?.translated), notRun: names(told?.notRun) };
+  return libraries.translated.length + libraries.notRun.length ? libraries : null;
 }
 
 /**
- * A published page that cannot offer the in-browser renderer: the reason, baked before the page's own
- * scripts so the bezel shows the choice greyed out with why. `<` is escaped so no reason can close the
- * script element it sits in.
+ * A published page with its in-browser renderer: its address, and the app's native libraries when it has some, baked before the
+ * page's own scripts for the phone to say. `<` is escaped so no name can close the script element it sits in.
  */
-export function bakeUnavailable(html, reason) {
-  const value = JSON.stringify(String(reason)).replace(/</g, '\\u003c');
-  return `<script>window.__MOTU_NATIVE_BROWSER_UNAVAILABLE__=${value}</script>\n${html}`;
+export function bakeNativeWeb(html, rendererUrl, libraries) {
+  const js = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
+  return `<script>window.__MOTU_NATIVE_URL__=${js(rendererUrl)}${libraries ? `;window.__MOTU_NATIVE_LIBRARIES__=${js(libraries)}` : ''}</script>\n${html}`;
 }
 
 /**
@@ -303,7 +300,8 @@ export async function publishedNativeWeb(url, pageDir = null) {
     for (const h of f.parts) hashes.add(h);
     if (f.at) hashes.add(f.at); // a tree of this one file: its parts are the file's own
   }
-  return { rendererUrl: at, hashes: [...hashes], bytes, blobs };
+  const libraries = /__MOTU_NATIVE_LIBRARIES__=(\{[^<]*?\})<\/script>/.exec(html);
+  return { rendererUrl: at, hashes: [...hashes], bytes, blobs, libraries: libraries && JSON.parse(libraries[1]) };
 }
 
 /** The relative path of a staged build, for messages. */

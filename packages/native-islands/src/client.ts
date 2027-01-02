@@ -134,9 +134,7 @@ class SealedSocket implements NrpSocket {
   onclose: NrpSocket['onclose'] = null;
   onmessage: NrpSocket['onmessage'] = null;
   constructor() {
-    // Why it carries none, when the publish said (the app ships native libraries, say).
-    const why = renderers().browserUnavailable;
-    this.failure = `this lagoon is sealed and carries nothing that runs its app here${why ? ` (${why})` : ''}: publish it with the app's in-browser build or a recording, or open its tethered address`;
+    this.failure = `this lagoon is sealed and carries nothing that runs its app here: publish it with the app's in-browser build or a recording, or open its tethered address`;
     setTimeout(() => { this.onerror?.(); this.onclose?.(); });
   }
   send(): void { /* nobody to hear it */ }

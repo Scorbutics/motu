@@ -89,8 +89,8 @@ export interface NativeAppSpec {
    */
   snapshot?: string;
   /**
-   * iOS: a starting state the app's lagoon host MAKES at each launch, by its name there (`MotuIsland.states`):
-   * the app's data written through the app's own code. A name the host does not have is refused. None: a
+   * A starting state the app's lagoon host MAKES at each launch, by its name there (iOS: `MotuIsland.states`;
+   * Android: `MotuStates`, on the tests' Application): the app put there through its own code. A name the host does not have is refused. None: a
    * fresh install.
    */
   state?: string;

@@ -202,6 +202,11 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
     }
 
     private fun launch(m: JSONObject) {
+        val named = m.optString("state").ifEmpty { null }
+        val start = named?.let { name ->
+            val states = (context as? MotuStates)?.motuStates.orEmpty()
+            states[name] ?: throw Contradicted("no starting state '$name': " + if (states.isEmpty()) "the app's test Application has none (MotuStates)" else "it has ${states.keys.sorted().joinToString()}")
+        }
         device.install()
         while (stack.isNotEmpty()) stack.removeAt(stack.size - 1).let { e -> Processes.inside(e.process) { e.controller.pause().stop().destroy() } }
         device.pending = null
@@ -230,7 +235,7 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
         }
         // The Activities a snapshot kept (AppData), on a launch that names none: the app comes back where it
         // was left, as after the system ended its process in the background.
-        val kept = if (m.optBoolean("fresh", false) || m.optString("activity").isNotEmpty()) null else AppData.activities
+        val kept = if (start != null || m.optBoolean("fresh", false) || m.optString("activity").isNotEmpty()) null else AppData.activities
         if (kept != null && kept.length() > 0) {
             for (i in 0 until kept.length()) {
                 val one = kept.getJSONObject(i)
@@ -245,7 +250,9 @@ class AppMode(private val settle: () -> Unit, private val afterInput: () -> Unit
             ?.let { Intent().setClassName(context, it) }
             ?: launcher()
             ?: throw Contradicted("the app declares no LAUNCHER activity, and the launch names none")
+        start?.let { device.granted(it.permissions) }
         push(intent, requestCode = null)
+        start?.let { s -> stack.last().let { e -> Processes.inside(e.process) { s.start(e.activity) } } }
     }
 
     /**

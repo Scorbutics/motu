@@ -19,7 +19,7 @@ import org.json.JSONObject
  *                         changes, answered without a frame (no settle): the next ticks show them.
  *                       input {…, action:"pointer", phase:"down"|"move"|"up"|"cancel", x, y}: a finger on the
  *                         window the device shows (window px), as touchscreen MotionEvents (see Finger). Live.
- *                       app {seq, action: "launch" {activity?, fresh?} | "tap" {node | text} | "back" | "state"
+ *                       app {seq, action: "launch" {activity?, fresh?, state? (MotuStates)} | "tap" {node | text} | "back" | "state"
  *                         | "pointer" {phase, x, y}} — a pointer's down and moves are live ({live:true}); its up
  *                         answers at once too, unless the app started or finished an Activity with nothing moving. A
  *                         screen that opens while the press still shows comes up in a later tick: until then ticks

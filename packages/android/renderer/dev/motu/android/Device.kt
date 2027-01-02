@@ -126,6 +126,9 @@ class Device(private val note: (JSONObject) -> Unit) {
         Decoders.install() // MediaCodec's audio decoders, for ExoPlayer and any app that decodes itself
     }
 
+    /** Permissions the person gave before the app was opened (a starting state's: [MotuState]). */
+    fun granted(permissions: List<String>) = permissions.forEach { this.permissions.setGrant(it, DevicePermissions.Grant.GRANTED) }
+
     /** A fresh install: the permissions the person gave are gone; the phone itself stays as it is. */
     fun freshInstall() {
         permissions.reset()

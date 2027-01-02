@@ -128,6 +128,11 @@ motu renderer stop [<id>]           # stop one (the next connection starts it ag
   renderer that did not start from its snapshot. `--from <snapshot>` keeps the data of the renderer that
   started from another one. Snapshots stay on the machine that took them. Take one while a page is
   open on the app: a renderer's data ends with it.
+- **Starting states the lagoon makes:** where the app's own code can reach a state at once, no snapshot is needed. The
+  Application the tests run on (`Test<Application>`) implements `MotuStates`: states by name, each with the permissions the
+  person gave before and a function called once the first Activity is up. A screen asks for one with
+  `nativeApp({ platform: 'android', state: '<name>' })`, in the viewer's browser as on a computer. A name it does not have is
+  refused with the ones it has. iOS has the same in `MotuIsland.states`.
 - **The screen it was on:** a snapshot also keeps the running app's Activities, each with its Intent and
   the state it saved (`onSaveInstanceState`: views, the fragments' back stack and arguments). A renderer
   started from it opens the app there on every launch that names no Activity (each page, Relaunch), as

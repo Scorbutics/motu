@@ -403,7 +403,7 @@ phone, by name:
 
 - **translated**, on WjASM linked with [sowasm](https://github.com/Scorbutics/sowasm)'s JIT
   (`packages/android-browser/native-libs/`): arm64 code becomes WebAssembly as it runs. Slower than on a phone: about
-  30 times for ONNX Runtime's image models, which still makes under a second a picture with four threads (sowasm's docs/jit-speed.md).
+  10 to 15 times for an image model in ONNX Runtime, half a second to a second a picture (sowasm's docs/jit-speed.md).
 - **not run**, on CheerpJ, on a WjASM without the JIT, or for a library with no arm64 build. `System.loadLibrary`
   throws `UnsatisfiedLinkError`: what needs the library fails, the rest of the app works.
 

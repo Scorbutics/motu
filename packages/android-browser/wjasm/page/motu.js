@@ -10,6 +10,24 @@
 // (as robo/nrp-node.js does in Node); the answers in window.__spike.answers, each PNG drawn on #frame.
 import "./frames-device.js"; // self.WjasmFrames
 
+/**
+ * A host file whose pages come as they are read (WjASM's snap-web.js: sparseFile) has no bytes for Emscripten's mmap to
+ * copy: mapped whole, it was all zeros. Here the memory is made as for an empty file, then read into. An app maps its large
+ * assets: a model.
+ */
+function mapSparseFiles(FS, api) {
+  const map = FS.mmap, MAP_PRIVATE = 2;
+  FS.mmap = (stream, length, position, prot, flags) => {
+    const { node } = stream, sparse = node.contents;
+    if (!sparse?.sparse) return map(stream, length, position, prot, flags);
+    let made;
+    node.contents = null;
+    try { made = map(stream, length, position, prot, flags | MAP_PRIVATE); } finally { node.contents = sparse; }
+    stream.stream_ops.read(stream, new Uint8Array(api.Module.wasmMemory.buffer), made.ptr, length, position);
+    return made;
+  };
+}
+
 export default function motu(api) {
   const { q, mode, spike, mark, status, line } = api;
   const BRIDGE = q.has("bridge") && window.parent !== window;
@@ -319,6 +337,7 @@ export default function motu(api) {
       toParent({ motuNrpProgress: { step, ...info, at: Math.round(performance.now()) } });
     },
     preRun(FS) {
+      mapSparseFiles(FS, api);
       // /dev/motu-frames: a renderer on the page transport (PAGE=1) writes its frames there, raw; the
       // answer that names one follows (frame "rgba" / "raw"), and gets the picture made here.
       WjasmFrames.frameDevice(FS, (f) => { if (f.kind === 8 || f.kind === 9) layerFrame(f); else rawFrames.set(f.seq, f); });

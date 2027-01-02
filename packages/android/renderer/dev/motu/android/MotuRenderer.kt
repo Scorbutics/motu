@@ -236,6 +236,10 @@ class MotuRenderer {
 
     /** Frames in a row with nothing moving before a stream rests (the page's live loop allowed 10 at 60 fps). */
     private val STREAM_REST = 10
+
+    /** How soon a page that ticks this renderer comes back while an app thread works (see [appThreadsBusy]). */
+    private val BUSY_LOOK_MS = 250L
+
     private fun isLiveInput(m: JSONObject): Boolean {
         val type = m.optString("type")
         return (type == "input" && m.optString("action") in setOf("down", "up", "pointer", "key", "text")) ||
@@ -1383,14 +1387,19 @@ class MotuRenderer {
         // thread, which only runs in ticks, must keep running while a producer is on screen (what a producer posts
         // to it, a game's import telling its views). Such a tick is cheap: a buffer does not dirty the window.
         val wake = (listOfNotNull(wakeInMs()) + listOfNotNull(16L.takeIf { SurfaceLayers.any(view) })).minOrNull()
-        wake?.let { out.put("wakeInMs", it) }
+        // An app thread still at work (a model over a photo library, a download) will hand the main thread something
+        // to show, and a page that ticks the renderer itself hears of it only by coming back. A stream looks by itself
+        // (see [rewake]).
+        val busy = !surface.animating && !settling && appThreadsBusy()
+        val back = (listOfNotNull(wake) + listOfNotNull(BUSY_LOOK_MS.takeIf { busy && stream == null })).minOrNull()
+        back?.let { out.put("wakeInMs", it) }
         SurfaceLayers.placed(view)?.let { out.put("layers", it) }
         // IDLE: nothing in this frame or after it can change the screen without new input — nothing moves
         // or settles, nothing is due on the main looper or Compose's clock, no finger is down and no app
         // thread may still post a result (see appThreadsBusy). A page may stop ticking at once then,
         // rather than ticking a rest period through for a result that cannot come. A SurfaceView's
         // producer keeps a wake, so such a page is never idle.
-        if (!surface.animating && !settling && wake == null && !finger.held && !appThreadsBusy()) out.put("idle", true)
+        if (!surface.animating && !settling && wake == null && !finger.held && !busy) out.put("idle", true)
         // A screen the app has started is still to come (the press that opened it plays first): the frames go on,
         // and the page is told, since the one that makes that screen is a long one.
         if (appInFront && app.opening) { out.put("opening", true).put("animating", true); out.remove("idle") }

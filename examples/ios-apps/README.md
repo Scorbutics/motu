@@ -2,15 +2,15 @@
 
 Seven iOS apps as a published lagoon with no renderer process and no recording: each app's own Swift, compiled
 ahead of time to WebAssembly with OpenSwiftUI, runs in the page. Four small ones and Skailer come from
-[`../ios-samples`](../ios-samples) (Wiggles, 2048, TimingCurves, HelloWorld); two larger ones, Expenso and Go Cycling, are
-laid out by `oracle/apps/launch.mjs page` (`motu/apps.sh`: their commits and licences), third-party packages, Core Data
+[`ios-samples`](../../swift/linux-renderer/examples/ios-samples), in Outrigger (Wiggles, 2048, TimingCurves, HelloWorld); two larger ones, Expenso and Go Cycling, are
+laid out by `swift/linux-renderer/oracle/apps/launch.mjs page` (`motu/apps.sh`: their commits and licences), third-party packages, Core Data
 models and all. No app's source is changed, and none is stored here.
 
 ```sh
 MOTU_OPENSWIFTUI=<the fork, linux/text> MOTU_INTER=<InterVariable.ttf> MOTU_EMOJI=<NotoColorEmoji.ttf> PYTHON=<python3 with fonttools> motu/publish.sh
 ```
 
-- The module: `../ios-samples/motu/linux`, the package the Linux renderer is built from, with `MOTU_WASM=1`
+- The module: `../../swift/linux-renderer/examples/ios-samples/motu/linux`, the package the Linux renderer is built from, with `MOTU_WASM=1`
   (`swift/linux-renderer/build-wasm.sh`, on the fork's `Scripts/build_wasm.sh`).
 - The page around it: `packages/ios-wasm` (`lagoon/`, packed by `stage.mjs`).
 - `STAGE_ONLY=1 motu/publish.sh`, then `node packages/ios-wasm/stage.mjs --serve examples/ios-apps/motu/.web`,
@@ -26,7 +26,7 @@ as long as the page.
 Not here yet: HEIC pictures (one owner's photo in Wiggles), Wiggles' own font
 (commercial: Inter stands in), and the lab's probe islands (the Linux renderer has them).
 
-Sudoku and Scrumdinger (`../ios-sudoku`, `../ios-scrumdinger`) are not here: their main screens do not compile
+Sudoku and Scrumdinger (`../../swift/linux-renderer/examples/ios-sudoku`, `../../swift/linux-renderer/examples/ios-scrumdinger`) are not here: their main screens do not compile
 against the engine yet (their `motu/linux/excluded.json`).
 
 ## 2026-12-22, the laptop, Chrome, devicePixelRatio 1

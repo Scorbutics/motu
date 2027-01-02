@@ -11,7 +11,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
-samples="$repo/examples/ios-samples"
+samples="$repo/swift/linux-renderer/examples/ios-samples"
 "$samples/upstream.sh" >&2
 "$here/apps.sh" >&2
 module="$("$repo/swift/linux-renderer/build-wasm.sh" "$samples/motu/linux" | tail -1)"

@@ -5,7 +5,7 @@
 //
 //   node stage.mjs --module <app.wasm> --font <InterVariable.ttf> --out <dir>
 //                  [--catalog <name>=<Assets.xcassets>]… [--fonts [<Module>=]<folder>]… [--emoji <NotoColorEmoji.ttf>] [--symbols <symbols.json>]
-//                  [--kotlin <dir>] [--file </path>=<file or folder>]…
+//                  [--kotlin <dir>] [--file </path>=<file or folder>]… [--dated </path>=<file>]… [--launch <Module>=<arguments>]…
 //                  [--bundle <Module>=<folder>]… [--apart yes]
 //                  [--model <name>=<model.onnx>… --onnxruntime <onnxruntime-web's dist>]
 //                  [--warm <frames>] [--locales en,fr] [--optimize no] [--quality 9]
@@ -14,6 +14,8 @@
 // module is optimised (wasm-opt on the PATH, or WASM_OPT) and loses its function names; `--optimize no` leaves it as built, for a profile.
 // --kotlin is the app's Kotlin, a module of its own (packages/ios-kmp's build.sh --wasm). --file puts a file, or a
 // folder's, where the app looks for it: its bundle is /App.app (/App.app/Info.plist, /App.app/en.lproj).
+// --dated puts a text file whose dates are counted from the day it is opened (page/dated.js), as sample data's are. --launch
+// gives one app the process arguments its own code reads, as its Xcode scheme would.
 // --bundle is one app's of several in the module (`<Module>.<App>`, as it is launched): what is in the folder is in
 // its bundle, for it alone, and its fonts are found by their names.
 // --fonts are an app's own (.ttf, .otf), which it names as it does on iOS (UIAppFonts).
@@ -40,7 +42,7 @@ import { brotliCompress, constants } from 'node:zlib';
 import { optimize, trimLocales } from './shrink.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const args = { catalog: [], file: [], fonts: [], bundle: [], model: [] };
+const args = { catalog: [], file: [], fonts: [], bundle: [], model: [], dated: [], launch: [] };
 for (let i = 2; i < process.argv.length; i += 2) {
   const [k, v] = [process.argv[i].replace(/^--/, ''), process.argv[i + 1]];
   if (Array.isArray(args[k])) args[k].push(v); else args[k] = v;
@@ -77,7 +79,7 @@ async function stage() {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const f of ['index.html', 'lagoon.js', 'engine-worker.js', 'kotlin.js', 'paint-worker.js']) cpSync(join(here, 'lagoon', f), join(out, f));
-  for (const f of ['wasi.js', 'display-list.js']) cpSync(join(here, 'page', f), join(out, f));
+  for (const f of ['wasi.js', 'display-list.js', 'dated.js']) cpSync(join(here, 'page', f), join(out, f));
 
   // CanvasKit's script is not an ES module, which is what a module worker loads.
   const kit = dirname(createRequire(import.meta.url).resolve('canvaskit-wasm/bin/canvaskit.js'));
@@ -121,6 +123,7 @@ async function stage() {
     if (!statSync(source).isDirectory()) { packed.push([path, readFileSync(source)]); continue; }
     for (const f of readdirSync(source, { recursive: true }).map(String).sort()) if (statSync(join(source, f)).isFile()) packed.push([`${path}/${f}`, readFileSync(join(source, f))]);
   }
+  for (const each of args.dated) { const [path, source] = each.split(/=(.*)/s); packed.push([path, readFileSync(source)]); }
   const encoded = ['app.wasm', 'canvaskit.wasm'];
   if (models.length) {
     cpSync(join(here, 'lagoon', 'model-worker.js'), join(out, 'model-worker.js'));
@@ -142,7 +145,7 @@ async function stage() {
   const apps = Map.groupBy(packed, ([path]) => (args.apart ? /^\/(?:bundles\/([^/]+)\/|app-fonts\/([^/]+)\/|catalogs\/([^/]+)\.xcassets\/|warm\/([^/.]+)\.)/.exec(path)?.slice(1).find(Boolean) : null) ?? '');
   const common = apps.get('') ?? [];
   apps.delete('');
-  writeFileSync(join(out, 'files.json'), JSON.stringify({ models: models.map(([name]) => name), files: pack('files', common), apps: Object.fromEntries([...apps].map(([name, files]) => [name, pack(name, files)])) }));
+  writeFileSync(join(out, 'files.json'), JSON.stringify({ models: models.map(([name]) => name), dated: args.dated.map((d) => d.split('=')[0]), launch: Object.fromEntries(args.launch.map((l) => { const [name, list] = l.split(/=(.*)/s); return [name, list.split(/\s+/)]; })), files: pack('files', common), apps: Object.fromEntries([...apps].map(([name, files]) => [name, pack(name, files)])) }));
 
   if (args.kotlin) {
     cpSync(args.kotlin, join(out, 'kotlin'), { recursive: true });

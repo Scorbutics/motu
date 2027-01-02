@@ -1,0 +1,10 @@
+{
+  "about": "Inpenso, a whole iOS app for a person's money (github.com/VintusS/Inpenso, MIT, by Dragomir Mindrescu), running in your browser: its own SwiftUI source, unchanged, compiled to WebAssembly with OpenSwiftUI and drawn by Skia. No iPhone, no simulator, no recording. The household and its figures are made up; what you add lasts as long as the page.",
+  "transport": "mock",
+  "defaultTheme": "motu",
+  "mount": "react",
+  "stations": {},
+  "native": {
+    "web": "../../.web"
+  }
+}

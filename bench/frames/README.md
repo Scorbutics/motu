@@ -7,7 +7,7 @@ from OpenSwiftUI's frame tracer: input, update and displayList (the snapshot bui
 encode (the flat binary display list) and raster (the frame drawn whole on the CPU).
 `MOTU_BENCH_RECORD=<dir>` also writes each frame's binary display list, for the drawing spike.
 
-    cd examples/ios-samples/motu/linux
+    cd swift/linux-renderer/examples/ios-samples/motu/linux
     MOTU_OPENSWIFTUI=<engine checkout, branch linux/wasm-bench> MOTU_LINUX_CONFIG=release \
     MOTU_BENCH=/tmp/bench.jsonl ./run-renderer.sh
 

@@ -1,5 +1,8 @@
 # iOS oracle: implementation of step 1
 
+> `oracle/`, `examples/ios-{hello,samples,sudoku,scrumdinger}`, `handoff/`, `docs/ios-app-survey.md` and the `ios-*` workflows are in
+> [Outrigger](https://github.com/Scorbutics/outrigger) now (here: under `swift/linux-renderer/`), with their history.
+
 Companion to the plan **"motu for iOS without a Mac"**
 (https://claude.ai/artifact/URxSXv8teyBo6nQ5wx1JTW). The plan has three steps. Step 1 is a CI pipeline
 that renders every declared state in the iOS Simulator and publishes a static iOS lagoon. Step 2 is

@@ -1,12 +1,12 @@
 // node build.mjs <out>: the table (../linux/run-renderer.sh makes it) of the SF Symbols WishApp draws with, for OpenSwiftUI on Linux
-// (OPENSWIFTUI_SYMBOLS), as ../../../ios-samples/symbols/build.mjs makes the samples'.
+// (OPENSWIFTUI_SYMBOLS), as ../../../../swift/linux-renderer/examples/ios-samples/symbols/build.mjs makes the samples'.
 //
 // The samples' symbols keep the sizes measured on iOS. The others' are ESTIMATED: no probe has measured
 // them, so a bar or a row they are in can be off by a point or two from an iPhone's.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { absolute, bounds, iconPath } from '../../../ios-samples/symbols/build.mjs';
+import { absolute, bounds } from '../../../../swift/linux-renderer/examples/ios-samples/symbols/build.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 /** symbol → [the icon that stands in, its drawing's height in the font's size, its label] */
@@ -25,9 +25,17 @@ const standIns = {
   pencil: ['edit', 0.95, 'Edit'],
   'arrow.uturn.backward': ['undo', 0.7, 'Undo'],
 };
+/** The icon's drawn path (the one that is not the 24×24 "fill=none" frame). */
+function iconPath(svg) {
+  const paths = [...svg.matchAll(/<path([^>]*)\/>/g)].map((m) => m[1]).filter((a) => !/fill="none"/.test(a));
+  // A polygon is a closed path through its points.
+  const polygons = [...svg.matchAll(/<polygon([^>]*)\/>/g)].map((m) => m[1].match(/\spoints="([^"]+)"/)[1].trim())
+    .map((points) => `M${points.split(/\s+/).join('L')}Z`);
+  return [...paths.map((a) => a.match(/\sd="([^"]+)"/)[1]), ...polygons].join(' ');
+}
 const round = (v) => Math.round(v * 1000) / 1000;
 
-const { symbols } = JSON.parse(readFileSync(join(here, '../../../ios-samples/symbols/symbols.json'), 'utf8'));
+const { symbols } = JSON.parse(readFileSync(join(here, '../../../../swift/linux-renderer/examples/ios-samples/symbols/symbols.json'), 'utf8'));
 for (const [name, [icon, height, label]] of Object.entries(standIns)) {
   const segments = absolute(iconPath(readFileSync(join(here, 'icons', `${icon}.svg`), 'utf8')));
   const viewBox = bounds(segments).map(round);

@@ -1,5 +1,8 @@
 # Brief: OpenSwiftUI on Linux, matched to the iOS oracle (cloud session)
 
+> `oracle/`, `examples/ios-{hello,samples,sudoku,scrumdinger}`, `handoff/`, `docs/ios-app-survey.md` and the `ios-*` workflows are in
+> [Outrigger](https://github.com/Scorbutics/outrigger) now (here: under `swift/linux-renderer/`), with their history.
+
 You continue a long-running piece of work. This brief is `docs/ios-cloud-brief.md` on motu's `ios-oracle`
 branch. The work was done until now on the user's laptop. Everything you
 need is on GitHub; nothing on the laptop is needed. Read this whole brief before you run anything.
